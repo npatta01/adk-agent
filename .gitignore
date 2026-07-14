@@ -11,3 +11,4 @@ coverage/
 .DS_Store
 __pycache__/
 *.py[cod]
+.worktrees/
