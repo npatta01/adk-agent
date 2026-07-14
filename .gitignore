@@ -12,3 +12,8 @@ coverage/
 __pycache__/
 *.py[cod]
 .worktrees/
+
+# Local notebook credentials
+.env
+!.env.example
+.ipynb_checkpoints/
