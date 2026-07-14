@@ -90,7 +90,7 @@ Assert that `IMG_0297` contains a sample chatbot answer and three agent actions;
 
 - [x] **Step 2: Build and run browser verification to verify RED**
 
-Run: `npm run build && TMPDIR=/home/npatta01/.cache/tmp CHROME=/home/npatta01/.cache/ms-playwright/chromium_headless_shell-1500787146/chrome-headless-shell-linux64/chrome-headless-shell node scripts/verify_browser.mjs`
+Run: `npm run build && node scripts/verify_browser.mjs`
 
 Expected: failure on the first missing annotation-specific class or copy assertion.
 
@@ -220,13 +220,13 @@ Confirm the early example is callback-free and the dedicated callback lesson rem
 
 - [x] **Step 1: Run the full automated suite**
 
-Run: `npm test && npm run build && TMPDIR=/home/npatta01/.cache/tmp CHROME=/home/npatta01/.cache/ms-playwright/chromium_headless_shell-1500787146/chrome-headless-shell-linux64/chrome-headless-shell node scripts/verify_browser.mjs`
+Run: `npm test && npm run build && node scripts/verify_browser.mjs`
 
 Expected: all tests pass, build exits 0, browser checks the metadata-defined total, responsive bounds pass, and console errors equal zero.
 
 - [x] **Step 2: Render every slide**
 
-Run: `TMPDIR=/home/npatta01/.cache/tmp CHROME=/home/npatta01/.cache/ms-playwright/chromium_headless_shell-1500787146/chrome-headless-shell-linux64/chrome-headless-shell node scripts/render_deck.mjs`
+Run: `node scripts/render_deck.mjs`
 
 Expected: `Rendered <final>/<final> slides`, where `<final>` is read from metadata.
 

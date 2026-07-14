@@ -37,6 +37,22 @@ class PrepareSourcesTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Expected IMG_0291 through IMG_0322"):
                 module.discover_source_files(source)
 
+    def test_cli_requires_source_and_accepts_output_directory(self):
+        module = self.load_module()
+
+        args = module.parse_args(["photos", "previews"])
+
+        self.assertEqual(args.source_dir, Path("photos"))
+        self.assertEqual(args.output_dir, Path("previews"))
+
+    def test_cli_defaults_output_to_source_preview(self):
+        module = self.load_module()
+
+        args = module.parse_args(["photos"])
+
+        self.assertEqual(args.source_dir, Path("photos"))
+        self.assertEqual(args.output_dir, Path("source-preview"))
+
 
 if __name__ == "__main__":
     unittest.main()

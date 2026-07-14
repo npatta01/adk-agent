@@ -6,8 +6,8 @@ Reduce the deck's cognitive load by separating high-level orientation from secti
 
 ## Selected visual targets
 
-- Contents: `/home/npatta01/data/presentation/adk_agent/html-deck/design-references/contents-selected.png`
-- Chapter divider: `/home/npatta01/data/presentation/adk_agent/html-deck/design-references/chapter-divider-selected.png`
+- Contents: `design-references/contents-selected.png`
+- Chapter divider: `design-references/chapter-divider-selected.png`
 
 ## Information architecture
 

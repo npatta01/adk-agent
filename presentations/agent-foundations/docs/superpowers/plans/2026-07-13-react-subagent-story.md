@@ -75,7 +75,7 @@ On `IMG_0305`, assert six `.trace-node` elements, zero `.story-step` elements, o
 
 - [x] **Step 2: Build and run browser verification to verify RED**
 
-Run: `npm run build && TMPDIR=/home/npatta01/.cache/tmp CHROME=/home/npatta01/.cache/ms-playwright/chromium_headless_shell-1500787146/chrome-headless-shell-linux64/chrome-headless-shell node scripts/verify_browser.mjs`
+Run: `npm run build && node scripts/verify_browser.mjs`
 
 Expected: failure because the current slide still renders six cards.
 
@@ -139,13 +139,13 @@ Expected: all problem, definition, and benefit assertions pass with no console e
 
 - [x] **Step 1: Run the full automated suite**
 
-Run: `npm test && npm run build && TMPDIR=/home/npatta01/.cache/tmp CHROME=/home/npatta01/.cache/ms-playwright/chromium_headless_shell-1500787146/chrome-headless-shell-linux64/chrome-headless-shell node scripts/verify_browser.mjs`
+Run: `npm test && npm run build && node scripts/verify_browser.mjs`
 
 Expected: all tests pass, browser reports 43 slides and zero console errors.
 
 - [x] **Step 2: Render every slide**
 
-Run: `TMPDIR=/home/npatta01/.cache/tmp CHROME=/home/npatta01/.cache/ms-playwright/chromium_headless_shell-1500787146/chrome-headless-shell-linux64/chrome-headless-shell node scripts/render_deck.mjs`
+Run: `node scripts/render_deck.mjs`
 
 Expected: `Rendered 43/43 slides`.
 
