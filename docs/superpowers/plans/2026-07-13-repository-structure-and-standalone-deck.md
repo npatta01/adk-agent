@@ -202,7 +202,20 @@ Use package-relative paths such as `design-references/contents-selected.png` and
 Run from the repository root:
 
 ```bash
-git grep -n -E '(/home/|/Users/|npatta01/data|\.codex/attachments)' -- ':!docs/superpowers/specs/2026-07-13-repository-structure-and-standalone-deck-design.md'
+python - <<'PY'
+from pathlib import Path
+import subprocess
+
+needles = [
+    b"/" + b"home" + b"/",
+    b"/" + b"Users" + b"/",
+    b"npatta01" + b"/data",
+    b".codex" + b"/attachments",
+]
+tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
+matches = [name for name in tracked if name and any(needle in Path(name.decode()).read_bytes() for needle in needles)]
+assert not matches, matches
+PY
 cd presentations/agent-foundations && npm test
 ```
 

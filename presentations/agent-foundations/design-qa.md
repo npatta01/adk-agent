@@ -1,18 +1,18 @@
 # Design QA — Beginner Visual Redesign
 
-- Source contents visual truth: `/home/npatta01/data/presentation/adk_agent/html-deck/design-references/contents-selected.png`
-- Source divider visual truth: `/home/npatta01/data/presentation/adk_agent/html-deck/design-references/chapter-divider-selected.png`
-- Implementation contents capture: `/home/npatta01/data/presentation/adk_agent/html-deck/renders/slide-02.png`
-- Implementation divider capture: `/home/npatta01/data/presentation/adk_agent/html-deck/renders/slide-03.png`
-- Full-view comparison evidence: `/home/npatta01/data/presentation/adk_agent/html-deck/renders/chapter-qa-comparison.png`
-- Full-deck evidence: `/home/npatta01/data/presentation/adk_agent/html-deck/renders/contact-sheet.png`
-- Beginner-redesign evidence: `/home/npatta01/data/presentation/adk_agent/html-deck/renders/beginner-redesign-contact.png`
-- Annotation-resolution evidence: `/home/npatta01/data/presentation/adk_agent/html-deck/renders/annotation-qa-contact.png`
-- Annotation round-two evidence: `/home/npatta01/data/presentation/adk_agent/html-deck/renders/annotation-round-two-contact.png`
-- ReAct and sub-agent story evidence: `/home/npatta01/data/presentation/adk_agent/html-deck/renders/react-subagent-contact.png`
-- Python syntax evidence: `/home/npatta01/data/presentation/adk_agent/html-deck/renders/slide-14.png`
-- Navigation compass divider evidence: `/home/npatta01/data/presentation/adk_agent/html-deck/renders/navigation-compass-divider.png`
-- Navigation compass content evidence: `/home/npatta01/data/presentation/adk_agent/html-deck/renders/navigation-compass-content.png`
+- Source contents visual truth: `design-references/contents-selected.png`
+- Source divider visual truth: `design-references/chapter-divider-selected.png`
+- Implementation contents capture: `renders/slide-02.png`
+- Implementation divider capture: `renders/slide-03.png`
+- Full-view comparison evidence: `renders/chapter-qa-comparison.png`
+- Full-deck evidence: `renders/contact-sheet.png`
+- Beginner-redesign evidence: `renders/beginner-redesign-contact.png`
+- Annotation-resolution evidence: `renders/annotation-qa-contact.png`
+- Annotation round-two evidence: `renders/annotation-round-two-contact.png`
+- ReAct and sub-agent story evidence: `renders/react-subagent-contact.png`
+- Python syntax evidence: `renders/slide-14.png`
+- Navigation compass divider evidence: `renders/navigation-compass-divider.png`
+- Navigation compass content evidence: `renders/navigation-compass-content.png`
 - Viewport: 1600 × 900 capture stage; source mockups normalized onto the same canvas because their generated aspect ratio is wider than 16:9
 - States: contents, six chapter dividers, all 43 slides, overview, horizontal section navigation, vertical in-section navigation, hash navigation, and 390 × 844 responsive shell
 

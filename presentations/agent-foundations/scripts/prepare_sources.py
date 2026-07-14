@@ -8,9 +8,6 @@ from PIL import Image, ImageOps
 from pillow_heif import register_heif_opener
 
 
-DEFAULT_SOURCE = Path(
-    "/home/npatta01/.codex/attachments/2a195048-9d4c-4230-93cb-cb38d4a1a994"
-)
 EXPECTED_NAMES = [f"IMG_{number:04d}.HEIC" for number in range(291, 323)]
 
 
@@ -35,16 +32,23 @@ def prepare_sources(source_dir: Path, output_dir: Path) -> int:
     return len(files)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=Path(__file__).parents[1] / "source-preview",
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Convert photographed HEIC slide sources into JPEG previews."
     )
-    args = parser.parse_args()
-    count = prepare_sources(args.source, args.output)
+    parser.add_argument("source_dir", type=Path)
+    parser.add_argument(
+        "output_dir",
+        nargs="?",
+        type=Path,
+        default=Path("source-preview"),
+    )
+    return parser.parse_args(argv)
+
+
+def main() -> None:
+    args = parse_args()
+    count = prepare_sources(args.source_dir, args.output_dir)
     print(f"Prepared {count} source images (IMG_0291–IMG_0322)")
 
 
