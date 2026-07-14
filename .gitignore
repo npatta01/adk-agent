@@ -1,0 +1,13 @@
+node_modules/
+dist/
+renders/
+source-preview/
+.npm-cache/
+.npmrc
+
+# Local tooling and test output
+coverage/
+*.log
+.DS_Store
+__pycache__/
+*.py[cod]
