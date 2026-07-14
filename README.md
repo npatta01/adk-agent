@@ -12,3 +12,23 @@ An accessible 43-slide introduction to language models, context, tools, agent lo
 - [Standalone HTML deck](presentations/agent-foundations/agent-foundations.html)
 
 The standalone deck is one self-contained HTML file. Download it and open it directly in a modern browser; no server or dependency installation is required.
+
+## Notebook
+
+### From a stateless LLM to a grounded ADK agent
+
+[Notebook 1](notebooks/01_adk_fundamentals.ipynb) is a beginner-friendly walkthrough of:
+
+- independent LLM calls and explicitly resent history;
+- an ADK conversation session;
+- a generic catalog-search tool;
+- automatic Langfuse tracing; and
+- public trace screenshots embedded directly in the notebook.
+
+To run it:
+
+```bash
+cp .env.example .env
+```
+
+Fill the three secret values in `.env`, open the notebook, and run it from top to bottom. `.env` is ignored by Git and must never be committed.
