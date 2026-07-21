@@ -72,6 +72,19 @@ def test_dockerfile_packaging_check_accepts_active_copy_layouts(
     assert _active_dockerfile_copy_sources(dockerfile) == expected_sources
 
 
+def test_deploy_script_pins_the_built_image_by_digest():
+    script = Path(__file__).with_name("deploy.sh").read_text()
+
+    build = script.index("gcloud builds submit")
+    resolve = script.index("gcloud artifacts docker images describe")
+    render = script.index("envsubst < service.yaml")
+
+    assert build < resolve < render
+    assert 'IMAGE_TAG="${IMAGE_REPOSITORY}:latest"' in script
+    assert 'IMAGE="${IMAGE_REPOSITORY}@${IMAGE_DIGEST}"' in script
+    assert '[[ ! "${IMAGE_DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]' in script
+
+
 @pytest.mark.asyncio
 async def test_orders_and_swagger():
     transport = httpx.ASGITransport(app=service.app)

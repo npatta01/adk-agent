@@ -63,7 +63,7 @@ Cloud Run ultimately stores these as service environment variables, visible to p
 
 ## Deploy to Cloud Run
 
-The checked-in script builds with Cloud Build, asks SOPS to expose decrypted values only to `envsubst`, renders `service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit:
+The checked-in script builds with Cloud Build, resolves the pushed tag to an immutable image digest, asks SOPS to expose decrypted values only to `envsubst`, renders `service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit. Pinning the digest ensures each successful build creates a Cloud Run revision even when the `latest` tag name is unchanged:
 
 ```bash
 ./deploy.sh
@@ -94,13 +94,21 @@ Equivalent manual deployment steps:
 
 ```bash
 export SERVICE=walmart-demo-api
-export IMAGE=us-east1-docker.pkg.dev/np-public-training/walmart-demo/walmart-demo-api:latest
+export IMAGE_REPOSITORY=us-east1-docker.pkg.dev/np-public-training/walmart-demo/walmart-demo-api
+export IMAGE_TAG="${IMAGE_REPOSITORY}:latest"
 export RENDERED_SERVICE="$(mktemp)"
 trap 'rm -f "${RENDERED_SERVICE}"' EXIT
 
 gcloud builds submit \
   --project=np-public-training \
-  --tag="${IMAGE}" .
+  --tag="${IMAGE_TAG}" .
+export IMAGE_DIGEST="$(
+  gcloud artifacts docker images describe "${IMAGE_TAG}" \
+    --project=np-public-training \
+    --format='value(image_summary.digest)'
+)"
+[[ "${IMAGE_DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]
+export IMAGE="${IMAGE_REPOSITORY}@${IMAGE_DIGEST}"
 sops exec-env .env.deploy.enc.yaml \
   'envsubst < service.yaml > "${RENDERED_SERVICE}"'
 gcloud run services replace "${RENDERED_SERVICE}" \
