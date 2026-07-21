@@ -132,12 +132,12 @@
 - Consumes: the six `image/png` payloads already stored in Markdown-cell `attachments` inside `notebooks/01_adk_fundamentals_phoenix.ipynb`.
 - Produces: `load_embedded_attachments() -> dict[str, dict[str, str]]`, which returns the validated attachment mappings used by `markdown_with_png_attachments()`.
 
-- [ ] Add a failing test that asserts `notebooks/assets/phoenix` contains no PNG files and that running the builder preserves the SHA-256 digest of each embedded attachment.
-- [ ] Run `pytest -q tests/test_phoenix_companion_notebook.py`; expect failure because the PNG files still exist and the builder still reads `ASSET_DIR`.
-- [ ] Replace `ASSET_DIR` and filesystem PNG reads with a loader that reads the current `OUTPUT`, collects all required attachment mappings, and raises `ValueError("Missing embedded Phoenix attachment: <filename>")` for an absent payload.
-- [ ] Delete the six PNG files with `git rm notebooks/assets/phoenix/*.png`.
-- [ ] Run the builder and `pytest -q tests/test_phoenix_companion_notebook.py`; expect every attachment digest to remain unchanged and all tests to pass.
-- [ ] Validate notebook JSON, render the sanitized HTML, run the repository secret scan and `git diff --check`, then commit and push the PR update.
+- [x] Add a failing test that asserts `notebooks/assets/phoenix` contains no PNG files and that running the builder preserves the SHA-256 digest of each embedded attachment.
+- [x] Run `pytest -q tests/test_phoenix_companion_notebook.py`; expect failure because the PNG files still exist and the builder still reads `ASSET_DIR`.
+- [x] Replace `ASSET_DIR` and filesystem PNG reads with a loader that reads the current `OUTPUT`, collects all required attachment mappings, and raises `ValueError("Missing embedded Phoenix attachment: <filename>")` for an absent payload.
+- [x] Delete the six PNG files with `git rm notebooks/assets/phoenix/*.png`.
+- [x] Run the builder and `pytest -q tests/test_phoenix_companion_notebook.py`; expect every attachment digest to remain unchanged and all tests to pass.
+- [x] Validate notebook JSON, render the sanitized HTML, run the repository secret scan and `git diff --check`, then commit and push the PR update.
 
 ## Plan Review Checklist
 

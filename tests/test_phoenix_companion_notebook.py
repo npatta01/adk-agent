@@ -7,15 +7,19 @@ import sys
 from pathlib import Path
 
 import nbformat
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.build_phoenix_companion_notebook import build_notebook
+from scripts import build_phoenix_companion_notebook as builder
+
+build_notebook = builder.build_notebook
 
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = ROOT / "notebooks" / "01_adk_fundamentals.ipynb"
 COMPANION = ROOT / "notebooks" / "01_adk_fundamentals_phoenix.ipynb"
 ORIGINAL_SHA256 = "6a64a72f8a413ebe060eca7a64da2f0cd62df769658332c32d449297deb52d78"
+PHOENIX_ASSET_DIR = ROOT / "notebooks" / "assets" / "phoenix"
 
 
 def _read_companion() -> nbformat.NotebookNode:
@@ -26,6 +30,15 @@ def _all_source(notebook: nbformat.NotebookNode) -> str:
     return "\n".join(cell.source for cell in notebook.cells)
 
 
+def _attachment_digests(notebook: nbformat.NotebookNode) -> dict[str, str]:
+    return {
+        filename: hashlib.sha256(payload["image/png"].encode("ascii")).hexdigest()
+        for cell in notebook.cells
+        if cell.cell_type == "markdown"
+        for filename, payload in cell.get("attachments", {}).items()
+    }
+
+
 def test_companion_is_valid_notebook() -> None:
     notebook = _read_companion()
     nbformat.validate(notebook)
@@ -33,6 +46,22 @@ def test_companion_is_valid_notebook() -> None:
 
 def test_builder_is_deterministic() -> None:
     assert nbformat.writes(build_notebook()) == nbformat.writes(build_notebook())
+
+
+def test_builder_preserves_embedded_images_without_separate_pngs() -> None:
+    assert not list(PHOENIX_ASSET_DIR.glob("*.png"))
+    assert _attachment_digests(build_notebook()) == _attachment_digests(
+        _read_companion()
+    )
+
+
+def test_attachment_loader_rejects_a_missing_notebook(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(builder, "OUTPUT", tmp_path / "missing.ipynb")
+
+    with pytest.raises(ValueError, match="Missing embedded Phoenix attachment"):
+        builder.load_embedded_attachments()
 
 
 def test_stateless_trace_images_are_inline_attachments() -> None:

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import base64
 import copy
 import textwrap
 from pathlib import Path
@@ -11,24 +10,45 @@ import nbformat
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "notebooks" / "01_adk_fundamentals.ipynb"
 OUTPUT = ROOT / "notebooks" / "01_adk_fundamentals_phoenix.ipynb"
-ASSET_DIR = ROOT / "notebooks" / "assets" / "phoenix"
+REQUIRED_ATTACHMENTS = (
+    "phoenix-stateless-overview.png",
+    "phoenix-stateless-input.png",
+    "phoenix-stateless-output.png",
+    "phoenix-agent-tool-call.png",
+    "phoenix-agent-grounded-answer.png",
+    "phoenix-tool-execution-schema.png",
+)
 
 
 def markdown(source: str) -> nbformat.NotebookNode:
     return nbformat.v4.new_markdown_cell(textwrap.dedent(source).strip())
 
 
+def load_embedded_attachments() -> dict[str, dict[str, str]]:
+    attachments: dict[str, dict[str, str]] = {}
+    if OUTPUT.exists():
+        notebook = nbformat.read(OUTPUT, as_version=4)
+        for cell in notebook.cells:
+            if cell.cell_type != "markdown":
+                continue
+            for filename, payload in cell.get("attachments", {}).items():
+                if filename in REQUIRED_ATTACHMENTS and payload.get("image/png"):
+                    attachments[filename] = copy.deepcopy(payload)
+
+    for filename in REQUIRED_ATTACHMENTS:
+        if filename not in attachments:
+            raise ValueError(f"Missing embedded Phoenix attachment: {filename}")
+    return attachments
+
+
 def markdown_with_png_attachments(
     source: str,
     filenames: tuple[str, ...],
+    embedded_attachments: dict[str, dict[str, str]],
 ) -> nbformat.NotebookNode:
     cell = markdown(source)
     cell.attachments = {
-        filename: {
-            "image/png": base64.b64encode(
-                (ASSET_DIR / filename).read_bytes()
-            ).decode("ascii")
-        }
+        filename: copy.deepcopy(embedded_attachments[filename])
         for filename in filenames
     }
     return cell
@@ -40,6 +60,7 @@ def code(source: str) -> nbformat.NotebookNode:
 
 def build_notebook() -> nbformat.NotebookNode:
     original = nbformat.read(SOURCE, as_version=4)
+    embedded_attachments = load_embedded_attachments()
 
     cells = [
         markdown(
@@ -318,6 +339,7 @@ def build_notebook() -> nbformat.NotebookNode:
                 "phoenix-stateless-input.png",
                 "phoenix-stateless-output.png",
             ),
+            embedded_attachments,
         ),
         markdown_with_png_attachments(
             """
@@ -335,6 +357,7 @@ def build_notebook() -> nbformat.NotebookNode:
                 "phoenix-agent-tool-call.png",
                 "phoenix-agent-grounded-answer.png",
             ),
+            embedded_attachments,
         ),
         markdown_with_png_attachments(
             """
@@ -349,6 +372,7 @@ def build_notebook() -> nbformat.NotebookNode:
             ![Phoenix tool span showing search_items input, output, description, and parameters](attachment:phoenix-tool-execution-schema.png)
             """,
             ("phoenix-tool-execution-schema.png",),
+            embedded_attachments,
         ),
         markdown(
             """
