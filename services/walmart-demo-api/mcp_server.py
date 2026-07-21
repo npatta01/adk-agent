@@ -7,7 +7,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import Field
 
-from animal_facts_service import AnimalFactsService
+from animal_facts_service import AnimalFact, AnimalFactsService
 from orders_service import OrdersService
 from product_service import ProductService
 
@@ -85,11 +85,6 @@ class ShippingAddress(TypedDict):
 class OrderDetail(OrderSummary):
     items: list[OrderItem]
     shipping_address: ShippingAddress
-
-
-class AnimalFact(TypedDict):
-    animal: str
-    fact: str
 
 
 def create_mcp_server(

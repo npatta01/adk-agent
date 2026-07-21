@@ -350,3 +350,126 @@ async def test_mcp_product_contract_accepts_nested_provider_metadata(monkeypatch
         "string",
         "object",
     }
+
+
+async def _call_product_tool(products, tool_name, arguments):
+    test_mcp = create_mcp_server(products, service.orders, service.animal_facts)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        async with test_mcp.session_manager.run():
+            yield
+
+    test_app = FastAPI(lifespan=lifespan)
+    test_app.add_route(
+        "/mcp",
+        CanonicalMcpPath(test_mcp.streamable_http_app()),
+        methods=["POST"],
+    )
+    transport = httpx.ASGITransport(app=test_app)
+    async with test_app.router.lifespan_context(test_app):
+        async with httpx.AsyncClient(
+            transport=transport, base_url="https://demo.run.app"
+        ) as client:
+            async with streamable_http_client(
+                "https://demo.run.app/mcp", http_client=client
+            ) as (read, write, _):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    return await session.call_tool(tool_name, arguments)
+
+
+@pytest.mark.asyncio
+async def test_mcp_search_normalizes_adverse_provider_values(monkeypatch):
+    memory_store = FirestoreStore(service.settings, use_memory=True)
+    monkeypatch.setattr(service.products, "store", memory_store)
+
+    async def fake_search(_query):
+        return [
+            {
+                "us_item_id": 123,
+                "name": "Demo tablet",
+                "price": "$19.95",
+                "currency": 840,
+                "image_url": 101,
+                "url": 202,
+                "average_rating": "4.25",
+                "number_of_reviews": 7.5,
+            }
+        ]
+
+    monkeypatch.setattr(service.products, "provider_search", fake_search)
+
+    result = await _call_product_tool(
+        service.products, "search_walmart_products", {"query": "demo tablet"}
+    )
+
+    assert result.isError is False
+    assert result.structuredContent == {
+        "query": "demo tablet",
+        "count": 1,
+        "cached": False,
+        "products": [
+            {
+                "product_id": "123",
+                "name": "Demo tablet",
+                "price": 19.95,
+                "currency": "840",
+                "image_url": "101",
+                "url": "202",
+                "rating": 4.25,
+                "review_count": "7.5",
+            }
+        ],
+    }
+
+
+@pytest.mark.asyncio
+async def test_mcp_product_normalizes_adverse_legacy_cached_values():
+    memory_store = FirestoreStore(service.settings, use_memory=True)
+    await memory_store.put(
+        "walmart:product:456",
+        "product",
+        {
+            "product_id": 456,
+            "name": 789,
+            "url": 101,
+            "price": "$29.50",
+            "currency": 840,
+            "availability": 1,
+            "seller": 2,
+            "brand": 3,
+            "description": 4,
+            "images": [5, "https://example.test/image.jpg"],
+            "category_path": ["Home"],
+            "rating": "4.5",
+            "review_count": 12.5,
+            "specifications": {"Width": 6},
+            "cached": False,
+        },
+    )
+
+    result = await _call_product_tool(
+        service.ProductService(service.settings, memory_store),
+        "get_walmart_product",
+        {"product_id": "456"},
+    )
+
+    assert result.isError is False
+    assert result.structuredContent == {
+        "product_id": "456",
+        "name": "789",
+        "url": "101",
+        "price": 29.5,
+        "currency": "840",
+        "availability": "1",
+        "seller": "2",
+        "brand": "3",
+        "description": "4",
+        "images": ["5", "https://example.test/image.jpg"],
+        "category_path": ["Home"],
+        "rating": 4.5,
+        "review_count": "12.5",
+        "specifications": {"Width": 6},
+        "cached": True,
+    }

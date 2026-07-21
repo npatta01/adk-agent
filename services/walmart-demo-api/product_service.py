@@ -26,8 +26,32 @@ def _number(value: Any) -> float | None:
         return None
     try:
         return float(Decimal(str(value).strip().replace("$", "").replace(",", "")))
-    except (InvalidOperation, ValueError):
+    except (InvalidOperation, TypeError, ValueError):
         return None
+
+
+def _text(value: Any, default: str | None = None) -> str | None:
+    return default if value is None else str(value)
+
+
+def _review_count(value: Any) -> int | str | None:
+    if value in (None, ""):
+        return None
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return str(value)
+
+
+def _json_value(value: Any) -> Any:
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, Mapping):
+        return {str(key): _json_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_value(item) for item in value]
+    return str(value)
 
 
 def _product_id(record: Mapping[str, Any]) -> str | None:
@@ -154,13 +178,88 @@ class ProductService:
             "cached": False,
         }
 
+    @staticmethod
+    def normalize_search(
+        result: Mapping[str, Any], query: str, cached: bool
+    ) -> dict[str, Any]:
+        products = []
+        raw_products = result.get("products")
+        if isinstance(raw_products, list):
+            for raw_product in raw_products:
+                if not isinstance(raw_product, Mapping):
+                    continue
+                products.append(
+                    {
+                        "product_id": _text(raw_product.get("product_id"), ""),
+                        "name": _text(raw_product.get("name"), "Unknown"),
+                        "price": _number(raw_product.get("price")),
+                        "currency": _text(raw_product.get("currency"), "USD"),
+                        "image_url": _text(raw_product.get("image_url")),
+                        "url": _text(raw_product.get("url")),
+                        "rating": _number(raw_product.get("rating")),
+                        "review_count": _review_count(raw_product.get("review_count")),
+                    }
+                )
+        return {
+            "query": query,
+            "count": len(products),
+            "cached": cached,
+            "products": products,
+        }
+
+    @staticmethod
+    def normalize_product(
+        result: Mapping[str, Any], product_id: str, cached: bool
+    ) -> dict[str, Any]:
+        raw_images = result.get("images")
+        images = (
+            [str(image) for image in raw_images if image is not None]
+            if isinstance(raw_images, list)
+            else []
+        )
+        raw_category_path = result.get("category_path")
+        category_path = []
+        if isinstance(raw_category_path, list):
+            for breadcrumb in raw_category_path:
+                if isinstance(breadcrumb, Mapping):
+                    category_path.append(_json_value(breadcrumb))
+                elif breadcrumb is not None:
+                    category_path.append(str(breadcrumb))
+        raw_specifications = result.get("specifications")
+        specifications = (
+            _json_value(raw_specifications)
+            if isinstance(raw_specifications, Mapping)
+            else {}
+        )
+        return {
+            "product_id": product_id,
+            "name": _text(result.get("name"), "Unknown"),
+            "url": _text(result.get("url")),
+            "price": _number(result.get("price")),
+            "currency": _text(result.get("currency"), "USD"),
+            "availability": _text(result.get("availability")),
+            "seller": _text(result.get("seller")),
+            "brand": _text(result.get("brand")),
+            "description": _text(result.get("description")),
+            "images": images,
+            "category_path": category_path,
+            "rating": _number(result.get("rating")),
+            "review_count": _review_count(result.get("review_count")),
+            "specifications": specifications,
+            "cached": cached,
+        }
+
     async def search(self, query: str) -> dict[str, Any]:
         query = " ".join(query.casefold().split())
         key = f"walmart:search:{query}"
         if cached := await self.store.get(key):
-            return {**cached, "cached": True}
+            return self.normalize_search(cached, query, cached=True)
         await self.store.reserve()
-        result = self.clean_search(await self.provider_search(query), query)
+        result = self.normalize_search(
+            self.clean_search(await self.provider_search(query), query),
+            query,
+            cached=False,
+        )
         await self.store.put(key, "search", result)
         return result
 
@@ -169,8 +268,12 @@ class ProductService:
             raise HTTPException(400, "Invalid Walmart product ID")
         key = f"walmart:product:{product_id}"
         if cached := await self.store.get(key):
-            return {**cached, "cached": True}
+            return self.normalize_product(cached, product_id, cached=True)
         await self.store.reserve()
-        result = self.clean_product(await self.provider_product(product_id), product_id)
+        result = self.normalize_product(
+            self.clean_product(await self.provider_product(product_id), product_id),
+            product_id,
+            cached=False,
+        )
         await self.store.put(key, "product", result)
         return result

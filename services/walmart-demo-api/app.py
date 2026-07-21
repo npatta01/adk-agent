@@ -4,9 +4,8 @@ from contextlib import asynccontextmanager
 from datetime import date
 
 from fastapi import FastAPI, Path, Query, Response
-from pydantic import BaseModel
 
-from animal_facts_service import AnimalFactsService
+from animal_facts_service import AnimalFact, AnimalFactsService
 from config import settings
 from firestore_store import FirestoreStore
 from mcp_server import CanonicalMcpPath, create_mcp_server
@@ -19,11 +18,6 @@ products = ProductService(settings, store)
 orders = OrdersService()
 animal_facts = AnimalFactsService()
 mcp = create_mcp_server(products, orders, animal_facts)
-
-
-class AnimalFactResponse(BaseModel):
-    animal: str
-    fact: str
 
 
 @asynccontextmanager
@@ -61,7 +55,7 @@ async def search_products(
     return result
 
 
-@app.get("/v1/animal-facts/random", response_model=AnimalFactResponse)
+@app.get("/v1/animal-facts/random", response_model=AnimalFact)
 def get_random_animal_fact():
     return animal_facts.random_fact()
 
