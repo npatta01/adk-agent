@@ -102,8 +102,8 @@ def test_companion_contains_required_phoenix_flow() -> None:
 
     required_fragments = (
         "from phoenix.otel import register",
-        'project_name=PHOENIX_PROJECT_NAME',
-        'PHOENIX_PROJECT_NAME = os.getenv("PHOENIX_PROJECT_NAME", "npatta01")',
+        "project_name=PROJECT_NAME",
+        'PROJECT_NAME = os.getenv("PHOENIX_PROJECT_NAME")',
         'GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-2.5-flash-lite")',
         "GoogleGenAIInstrumentor",
         "GoogleADKInstrumentor",
@@ -129,8 +129,43 @@ def test_companion_contains_required_phoenix_flow() -> None:
         "LiteLlm",
         "OPENROUTER_API_KEY",
         "OPENROUTER_MODEL",
+        "OpenRouter",
     ):
         assert removed_fragment not in source
+
+
+def test_participant_setup_uses_a_replaceable_wiki_cell() -> None:
+    notebook = _read_companion()
+    source = _all_source(notebook)
+    placeholder_cells = [
+        cell
+        for cell in notebook.cells
+        if cell.cell_type == "code" and "# ⬇️ REPLACE THIS CELL" in cell.source
+    ]
+    load_cells = [
+        cell
+        for cell in notebook.cells
+        if cell.cell_type == "code" and 'PROJECT_NAME = os.getenv("PHOENIX_PROJECT_NAME")' in cell.source
+    ]
+    assert len(placeholder_cells) == 1
+    assert len(load_cells) == 1
+    placeholder_cell = placeholder_cells[0]
+    load_cell = load_cells[0]
+
+    assert "### 2. Participant setup — paste the wiki cell" in source
+    assert "internal wiki" in placeholder_cell.source
+    assert "PHOENIX_PROJECT_NAME" in placeholder_cell.source
+    assert "from getpass import getpass" not in source
+    assert "%%writefile" not in source
+    assert len([line for line in load_cell.source.splitlines() if line.strip()]) <= 10
+
+    for redundant_fragment in (
+        "required_values =",
+        "PHOENIX_API_KEY = os.getenv",
+        'os.environ["PHOENIX_API_KEY"] = PHOENIX_API_KEY',
+        "PHOENIX_COLLECTOR_ENDPOINT = os.getenv",
+    ):
+        assert redundant_fragment not in source
 
 
 def test_python_cells_compile_with_top_level_await() -> None:

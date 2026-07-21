@@ -52,4 +52,4 @@ Fill the model and tracing credentials required by the notebook you choose:
 - Langfuse notebook: `OPENROUTER_API_KEY`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY`
 - Phoenix notebook: `GOOGLE_API_KEY` and `PHOENIX_API_KEY`
 
-The Phoenix endpoint, project, Gemini model, and OpenRouter model have usable defaults in `.env.example`. Open one notebook and run it from top to bottom. `.env` is ignored by Git and must never be committed; real keys must stay in `.env` or the process environment, never in notebook cells.
+The Phoenix endpoint, Gemini model, and OpenRouter model have usable defaults in `.env.example`. In the Phoenix notebook, replace the marked placeholder cell with the setup cell from the internal wiki, then change `PHOENIX_PROJECT_NAME` to your name or another unique study-group project name. Do not save or share a notebook after pasting credentials. `.env` remains ignored by Git and must never be committed.

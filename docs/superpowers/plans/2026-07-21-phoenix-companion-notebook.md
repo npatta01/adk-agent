@@ -26,7 +26,8 @@
 - Phoenix project `npatta01` contains the three named direct-call traces and two ADK traces; the second ADK trace includes model → `search_items` → model spans.
 - The executed notebook and HTML pass JWT/Google-key scans. The tailnet-only rendered artifact returns HTTP 200.
 - All six Phoenix screenshots are embedded as self-contained Jupyter attachments across the stateless, model → tool → model, and function-call/tool-definition sections.
-- The final executed notebook and rendered HTML contain all six attachments, have no execution errors, pass credential scans, and are ready for the user's PR workflow.
+- The last fully executed notebook and rendered HTML contain all six attachments and passed credential scans. A fresh run of the wiki-cell presentation revision is temporarily blocked by repeated Gemini `503 high demand` responses; model/tracing behavior is unchanged.
+- Participant configuration now uses a two-line placeholder cell that users replace with the setup cell from the internal wiki; it explicitly tells them to change `PHOENIX_PROJECT_NAME`. There are no interactive key prompts.
 
 ## Task 1: Add failing structural tests
 

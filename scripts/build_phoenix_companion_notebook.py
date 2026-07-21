@@ -71,22 +71,17 @@ def build_notebook() -> nbformat.NotebookNode:
         ),
         markdown(
             """
-            ### 2. Create your local `.env`
+            ### 2. Participant setup — paste the wiki cell
 
-            From the repository root, copy the safe template once:
+            **Replace the next cell with the setup cell from the internal wiki.**
 
-            ```bash
-            cp .env.example .env
-            ```
-
-            Fill in `GOOGLE_API_KEY` and `PHOENIX_API_KEY`. The Gemini model, Phoenix endpoint, and project already default to this study-group demo. The repository ignores `.env`; never commit it or paste credentials into notebook cells.
+            Before running it, change `PHOENIX_PROJECT_NAME` to your name or a unique project name, such as `alex-adk-demo`. Do not save or share the notebook after pasting credentials.
             """
         ),
-        markdown(
+        code(
             """
-            ### 3. Load the environment and enable Phoenix tracing
-
-            This cell reads `.env`, validates required values without printing them, and initializes one tracer provider plus the Google GenAI and Google ADK instrumentors. Rerunning the cell in the same kernel reuses the existing provider instead of double-instrumenting calls.
+            # ⬇️ REPLACE THIS CELL with the setup cell from the internal wiki.
+            # In the pasted cell, change PHOENIX_PROJECT_NAME to your name.
             """
         ),
         code(
@@ -94,42 +89,43 @@ def build_notebook() -> nbformat.NotebookNode:
             import os
 
             from dotenv import load_dotenv
+
+            load_dotenv()
+
+            PROJECT_NAME = os.getenv("PHOENIX_PROJECT_NAME")
+            GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-2.5-flash-lite")
+
+            missing = [key for key in ("GOOGLE_API_KEY", "PHOENIX_API_KEY", "PHOENIX_PROJECT_NAME") if not os.getenv(key)]
+            if missing:
+                raise ValueError("Paste the internal wiki setup cell first. Missing: " + ", ".join(missing))
+
+            print(f"Ready: project={PROJECT_NAME!r}, model={GOOGLE_MODEL!r}")
+            """
+        ),
+        markdown(
+            """
+            ### 3. Enable Phoenix tracing
+
+            Run this cell once per kernel. It connects the Google GenAI and Google ADK instrumentors to your Phoenix project.
+            """
+        ),
+        code(
+            """
             from openinference.instrumentation.google_adk import GoogleADKInstrumentor
             from openinference.instrumentation.google_genai import GoogleGenAIInstrumentor
             from opentelemetry import trace
             from phoenix.otel import register
 
-            load_dotenv()
-
-            GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "").strip()
-            PHOENIX_API_KEY = os.getenv("PHOENIX_API_KEY", "").strip()
-            PHOENIX_COLLECTOR_ENDPOINT = os.getenv(
+            os.environ["PHOENIX_PROJECT_NAME"] = PROJECT_NAME
+            os.environ.setdefault(
                 "PHOENIX_COLLECTOR_ENDPOINT",
                 "https://app.phoenix.arize.com/s/adk-demo-search",
-            ).strip()
-            PHOENIX_PROJECT_NAME = os.getenv("PHOENIX_PROJECT_NAME", "npatta01").strip()
-            GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-2.5-flash-lite").strip()
-
-            required_values = {
-                "GOOGLE_API_KEY": GOOGLE_API_KEY,
-                "PHOENIX_API_KEY": PHOENIX_API_KEY,
-            }
-            missing = [name for name, value in required_values.items() if not value]
-            if missing:
-                raise ValueError(
-                    "Copy .env.example to .env, fill the missing values, and rerun "
-                    "this cell: " + ", ".join(missing)
-                )
-
-            # Phoenix's exporter reads these standard environment variables.
-            os.environ["GOOGLE_API_KEY"] = GOOGLE_API_KEY
-            os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "FALSE"
-            os.environ["PHOENIX_API_KEY"] = PHOENIX_API_KEY
-            os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = PHOENIX_COLLECTOR_ENDPOINT
+            )
+            os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
 
             if "_PHOENIX_TRACER_PROVIDER" not in globals():
                 _PHOENIX_TRACER_PROVIDER = register(
-                    project_name=PHOENIX_PROJECT_NAME,
+                    project_name=PROJECT_NAME,
                     batch=True,
                 )
                 GoogleGenAIInstrumentor().instrument(
@@ -143,18 +139,26 @@ def build_notebook() -> nbformat.NotebookNode:
             tracer = trace.get_tracer("adk-fundamentals-phoenix")
 
             print(
-                "Environment loaded. Phoenix tracing enabled for "
-                f"project={PHOENIX_PROJECT_NAME!r}, model={GOOGLE_MODEL!r}"
+                "Phoenix tracing enabled for "
+                f"project={PROJECT_NAME!r}, model={GOOGLE_MODEL!r}"
             )
             """
         ),
-        copy.deepcopy(original.cells[6]),
+        markdown(
+            """
+            ## Steps
+
+            ### Step 1 — Tell a plain LLM your preference
+
+            This is one request and one response. There is no ADK agent, session, or tool. The helper below only keeps the repeated Gemini call short; it does not store conversation history.
+            """
+        ),
         code(
             """
             from google import genai
             from google.genai import types
 
-            gemini = genai.Client(api_key=GOOGLE_API_KEY)
+            gemini = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
 
             SYSTEM_INSTRUCTION = (
                 "Answer concisely using only facts in the messages you receive. "
@@ -273,7 +277,7 @@ def build_notebook() -> nbformat.NotebookNode:
             flush_ok = tracer_provider.force_flush()
             if not flush_ok:
                 raise RuntimeError("Phoenix telemetry did not flush before the timeout.")
-            print(f"Traces flushed to Phoenix project {PHOENIX_PROJECT_NAME!r}.")
+            print(f"Traces flushed to Phoenix project {PROJECT_NAME!r}.")
             """
         ),
         markdown(
