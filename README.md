@@ -55,3 +55,11 @@ Fill the model and tracing credentials required by the notebook you choose:
 - Phoenix notebook: `GOOGLE_API_KEY` and `PHOENIX_API_KEY`
 
 The Phoenix endpoint, Gemini model, and OpenRouter model have usable defaults in `.env.example`. In the Phoenix notebook, replace the marked placeholder cell with the setup cell from the internal wiki, then change `PHOENIX_PROJECT_NAME` to your name or another unique study-group project name. Do not save or share a notebook after pasting credentials. `.env` remains ignored by Git and must never be committed.
+
+### Product shopping agent: function tools and Agent Skill
+
+[Notebook 2 — ordinary function tools](notebooks/02_product_function_tools_phoenix.ipynb) builds a shopping agent with two directly registered ADK tools: product search and product details.
+
+[Notebook 3 — self-contained Agent Skill](notebooks/03_product_agent_skill_phoenix.ipynb) runs the same prompts through the directory-backed [`product-shopping` skill](skills/product-shopping/SKILL.md). The skill packages its procedure and trusted product CLI together, so the Phoenix trace shows skill loading and script execution instead of direct product function tools.
+
+Both notebooks reuse the Phoenix participant setup described above. Notebook 3 runs only the repository-owned skill script with ADK's local executor; do not use that executor for unknown or user-supplied skills.
