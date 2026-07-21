@@ -27,11 +27,11 @@ An accessible 43-slide introduction to language models, context, tools, agent lo
 
 The standalone deck is one self-contained HTML file. Download it and open it directly in a modern browser; no server or dependency installation is required.
 
-## Notebook
+## Notebooks
 
 ### From a stateless LLM to a grounded ADK agent
 
-[Notebook 1](notebooks/01_adk_fundamentals.ipynb) is a beginner-friendly walkthrough of:
+[Notebook 1 — Langfuse](notebooks/01_adk_fundamentals.ipynb) is a beginner-friendly walkthrough of:
 
 - independent LLM calls and explicitly resent history;
 - an ADK conversation session;
@@ -39,10 +39,17 @@ The standalone deck is one self-contained HTML file. Download it and open it dir
 - automatic Langfuse tracing; and
 - public trace screenshots embedded directly in the notebook.
 
+[Notebook 1 — Phoenix companion](notebooks/01_adk_fundamentals_phoenix.ipynb) follows the same examples while exporting OpenTelemetry traces to Arize Phoenix project `npatta01`. It uses named parent spans for the three direct OpenRouter calls and automatic instrumentation for the Google ADK agent/tool flow.
+
 To run it:
 
 ```bash
 cp .env.example .env
 ```
 
-Fill the three secret values in `.env`, open the notebook, and run it from top to bottom. `.env` is ignored by Git and must never be committed.
+Fill `OPENROUTER_API_KEY` plus the tracing credentials required by the notebook you choose:
+
+- Langfuse: `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`
+- Phoenix: `PHOENIX_API_KEY`
+
+The Phoenix endpoint, project, and OpenRouter model have usable defaults in `.env.example`. Open one notebook and run it from top to bottom. `.env` is ignored by Git and must never be committed; real keys must stay in `.env` or the process environment, never in notebook cells.
