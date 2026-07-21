@@ -15,6 +15,8 @@ A compact public Python service for teaching REST and MCP tool use with ecommerc
 
 Only an uncached Bright Data attempt increments the atomic Firestore counter. The hard lifetime ceiling is 1,000 calls; cached products and fake orders continue working after exhaustion.
 
+Cloud Run is configured to **scale to zero** when idle and to run at most one instance. These settings, the 240-second timeout, image, concurrency, and environment variables are declared in `service.yaml`.
+
 ## Run with uv
 
 ```bash
@@ -58,29 +60,50 @@ Cloud Run ultimately stores these as service environment variables, visible to p
 
 ## Deploy to Cloud Run
 
-The checked-in script decrypts to a temporary file, builds with Cloud Build, deploys to Cloud Run, and deletes the plaintext file on exit:
+The checked-in script builds with Cloud Build, asks SOPS to expose decrypted values only to `envsubst`, renders `service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit:
 
 ```bash
 ./deploy.sh
 ```
 
-Equivalent manual commands:
+The deployment manifest is the source of truth:
 
 ```bash
-DEPLOY_ENV="$(mktemp)"
-trap 'rm -f "${DEPLOY_ENV}"' EXIT
-sops decrypt --output "${DEPLOY_ENV}" .env.deploy.enc.yaml
+sed -n '1,240p' service.yaml
+```
+
+Its important scaling section is:
+
+```yaml
+metadata:
+  annotations:
+    run.googleapis.com/minScale: "0"
+    run.googleapis.com/maxScale: "1"
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "1"
+```
+
+Equivalent manual deployment steps:
+
+```bash
+export SERVICE=walmart-demo-api
+export IMAGE=us-east1-docker.pkg.dev/np-public-training/walmart-demo/walmart-demo-api:latest
+export RENDERED_SERVICE="$(mktemp)"
+trap 'rm -f "${RENDERED_SERVICE}"' EXIT
 
 gcloud builds submit \
   --project=np-public-training \
-  --tag=us-east1-docker.pkg.dev/np-public-training/walmart-demo/walmart-demo-api:latest .
-gcloud run deploy walmart-demo-api \
+  --tag="${IMAGE}" .
+sops exec-env .env.deploy.enc.yaml \
+  'envsubst < service.yaml > "${RENDERED_SERVICE}"'
+gcloud run services replace "${RENDERED_SERVICE}" \
   --project=np-public-training \
   --region=us-east1 \
-  --image=us-east1-docker.pkg.dev/np-public-training/walmart-demo/walmart-demo-api:latest \
-  --env-vars-file="${DEPLOY_ENV}" \
-  --allow-unauthenticated \
-  --min=0 --max=1
+  --quiet
 ```
 
 The Cloud Run service account needs Firestore access. Cache documents live in `cache_entries`; quota state lives at `service_state/bright_data_quota`. To raise an existing deployment's limit, update that document's `limit` while preserving `used`.
@@ -98,4 +121,6 @@ orders.json          deterministic teaching orders
 test_app.py          three focused behavior tests
 pyproject.toml       uv dependencies
 Dockerfile           uv-based Cloud Run image
+service.yaml         declarative Cloud Run service configuration
+deploy.sh            SOPS-aware build and deployment
 ```

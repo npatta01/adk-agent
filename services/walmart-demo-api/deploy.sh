@@ -8,18 +8,20 @@ PROJECT_ID="${PROJECT_ID:-np-public-training}"
 REGION="${REGION:-us-east1}"
 SERVICE="${SERVICE:-walmart-demo-api}"
 IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/walmart-demo/${SERVICE}:latest"
-DECRYPTED_ENV="$(mktemp)"
-trap 'rm -f "${DECRYPTED_ENV}"' EXIT
+RENDERED_SERVICE="$(mktemp)"
+export PROJECT_ID REGION SERVICE IMAGE RENDERED_SERVICE
+trap 'rm -f "${RENDERED_SERVICE}"' EXIT
 
-sops decrypt --output "${DECRYPTED_ENV}" .env.deploy.enc.yaml
 gcloud builds submit --project="${PROJECT_ID}" --tag="${IMAGE}" .
-gcloud run deploy "${SERVICE}" \
+sops exec-env .env.deploy.enc.yaml \
+  'envsubst < service.yaml > "${RENDERED_SERVICE}"'
+gcloud run services replace "${RENDERED_SERVICE}" \
   --project="${PROJECT_ID}" \
   --region="${REGION}" \
-  --image="${IMAGE}" \
-  --env-vars-file="${DECRYPTED_ENV}" \
-  --allow-unauthenticated \
-  --min=0 \
-  --max=1 \
-  --timeout=240 \
+  --quiet
+gcloud run services add-iam-policy-binding "${SERVICE}" \
+  --project="${PROJECT_ID}" \
+  --region="${REGION}" \
+  --member=allUsers \
+  --role=roles/run.invoker \
   --quiet
