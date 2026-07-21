@@ -35,6 +35,27 @@ def test_builder_is_deterministic() -> None:
     assert nbformat.writes(build_notebook()) == nbformat.writes(build_notebook())
 
 
+def test_stateless_trace_images_are_inline_attachments() -> None:
+    notebook = _read_companion()
+    cells = [
+        cell
+        for cell in notebook.cells
+        if cell.cell_type == "markdown" and "### 1. Stateless request" in cell.source
+    ]
+    assert len(cells) == 1, "missing the stateless-trace screenshot section"
+    cell = cells[0]
+    expected = {
+        "phoenix-stateless-overview.png",
+        "phoenix-stateless-input.png",
+        "phoenix-stateless-output.png",
+    }
+
+    assert set(cell.attachments) == expected
+    for filename in expected:
+        assert f"attachment:{filename}" in cell.source
+        assert cell.attachments[filename]["image/png"]
+
+
 def test_original_notebook_is_unchanged() -> None:
     assert hashlib.sha256(ORIGINAL.read_bytes()).hexdigest() == ORIGINAL_SHA256
 

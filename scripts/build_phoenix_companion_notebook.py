@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import copy
 import textwrap
 from pathlib import Path
@@ -10,10 +11,27 @@ import nbformat
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "notebooks" / "01_adk_fundamentals.ipynb"
 OUTPUT = ROOT / "notebooks" / "01_adk_fundamentals_phoenix.ipynb"
+ASSET_DIR = ROOT / "notebooks" / "assets" / "phoenix"
 
 
 def markdown(source: str) -> nbformat.NotebookNode:
     return nbformat.v4.new_markdown_cell(textwrap.dedent(source).strip())
+
+
+def markdown_with_png_attachments(
+    source: str,
+    filenames: tuple[str, ...],
+) -> nbformat.NotebookNode:
+    cell = markdown(source)
+    cell.attachments = {
+        filename: {
+            "image/png": base64.b64encode(
+                (ASSET_DIR / filename).read_bytes()
+            ).decode("ascii")
+        }
+        for filename in filenames
+    }
+    return cell
 
 
 def code(source: str) -> nbformat.NotebookNode:
@@ -269,14 +287,40 @@ def build_notebook() -> nbformat.NotebookNode:
             | `03 — Resend history` | The application resends the earlier messages |
             | First ADK turn | The preference enters `shopping-session` |
             | Second ADK turn | Model → `search_items` → model trajectory |
+            """
+        ),
+        markdown_with_png_attachments(
+            """
+            ### 1. Stateless request
 
-            ### Read the traces
+            The `02 — Stateless question` trace proves that the second call receives only its own system instruction and user question. The model therefore answers that it does not know the earlier preference or a catalog price.
 
-            Capture three Phoenix views for the study-group walkthrough:
+            The overview shows the named parent span, its `GenerateContent` child, the Gemini 2.5 Flash-Lite input messages, and the grounded refusal to invent missing context:
 
-            1. **Stateless request:** show that `02 — Stateless question` contains only the new question.
-            2. **Model → tool → model:** show the second ADK turn selecting `search_items`, receiving the catalog row, and generating the grounded answer.
-            3. **Function call and tool schema:** show the model-generated arguments separately from the function definition ADK derived from the Python signature and docstring.
+            ![Phoenix overview of the stateless trace with its input and output messages](attachment:phoenix-stateless-overview.png)
+
+            The raw LLM input contains the new user question and system instruction, but no message saying “I like almond milk”:
+
+            ![Phoenix JSON view of the stateless Gemini request](attachment:phoenix-stateless-input.png)
+
+            The raw response says the model does not know the preference or cost. Phoenix also records 47 prompt tokens, 11 candidate tokens, and 58 total tokens for this call:
+
+            ![Phoenix JSON view of the stateless Gemini response and token usage](attachment:phoenix-stateless-output.png)
+            """,
+            (
+                "phoenix-stateless-overview.png",
+                "phoenix-stateless-input.png",
+                "phoenix-stateless-output.png",
+            ),
+        ),
+        markdown(
+            """
+            ### Remaining trace views
+
+            Two Phoenix views remain to complete the study-group walkthrough:
+
+            1. **Model → tool → model:** show the second ADK turn selecting `search_items`, receiving the catalog row, and generating the grounded answer.
+            2. **Function call and tool schema:** show the model-generated arguments separately from the function definition ADK derived from the Python signature and docstring.
 
             Questions:
 

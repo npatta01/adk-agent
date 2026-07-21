@@ -25,7 +25,8 @@
 - The notebook executed all 12 code cells without errors using process-only credentials.
 - Phoenix project `npatta01` contains the three named direct-call traces and two ADK traces; the second ADK trace includes model → `search_items` → model spans.
 - The executed notebook and HTML pass JWT/Google-key scans. The tailnet-only rendered artifact returns HTTP 200.
-- Next action: receive the user's three Phoenix screenshots, embed them, and rerun the final verification cycle.
+- The first trace section now embeds the user's three stateless-trace screenshots as self-contained Jupyter attachments.
+- Next action: receive the model → tool → model and function-schema screenshots, embed them, and rerun the final verification cycle.
 
 ## Task 1: Add failing structural tests
 
