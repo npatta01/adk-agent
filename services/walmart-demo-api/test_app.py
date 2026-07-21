@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import app as service
 import httpx
@@ -8,6 +9,12 @@ from firestore_store import FirestoreStore
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from mcp_server import CanonicalMcpPath, create_mcp_server
+
+
+def test_dockerfile_packages_animal_facts_dataset():
+    dockerfile = Path(__file__).with_name("Dockerfile").read_text()
+
+    assert "COPY *.py orders.json animal_facts.jsonl ./" in dockerfile
 
 
 @pytest.mark.asyncio
