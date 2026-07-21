@@ -32,22 +32,53 @@ Run the focused tests:
 uv run pytest -q
 ```
 
-## Deploy to Cloud Run
+## Encrypted deployment secrets
 
-Create `.env.deploy` from `.env.deploy.example`, insert the Bright Data key, and keep that file out of Git.
+The repository contains `.env.deploy.enc.yaml`, encrypted by [SOPS](https://github.com/getsops/sops) with this GCP KMS key:
 
 ```bash
-PROJECT_ID=np-public-training
-REGION=us-east1
-SERVICE=walmart-demo-api
-IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/walmart-demo/$SERVICE:latest"
+projects/np-public-training/locations/us-east1/keyRings/walmart-demo-sops/cryptoKeys/deployment-secrets
+```
 
-gcloud builds submit --project="$PROJECT_ID" --tag="$IMAGE" .
-gcloud run deploy "$SERVICE" \
-  --project="$PROJECT_ID" \
-  --region="$REGION" \
-  --image="$IMAGE" \
-  --env-vars-file=.env.deploy \
+Only `BRIGHTDATA_API_KEY` is encrypted; non-secret deployment settings remain readable in the diff. A developer needs `roles/cloudkms.cryptoKeyEncrypterDecrypter` on that key and authenticated Google Application Default Credentials.
+
+Edit the encrypted file without creating plaintext in the repository:
+
+```bash
+sops .env.deploy.enc.yaml
+```
+
+Verify that it decrypts:
+
+```bash
+sops decrypt .env.deploy.enc.yaml >/dev/null
+```
+
+Cloud Run ultimately stores these as service environment variables, visible to principals allowed to inspect the service. SOPS protects the secret in Git; it is not a substitute for Secret Manager at runtime.
+
+## Deploy to Cloud Run
+
+The checked-in script decrypts to a temporary file, builds with Cloud Build, deploys to Cloud Run, and deletes the plaintext file on exit:
+
+```bash
+./deploy.sh
+```
+
+Equivalent manual commands:
+
+```bash
+DEPLOY_ENV="$(mktemp)"
+trap 'rm -f "${DEPLOY_ENV}"' EXIT
+sops decrypt --output "${DEPLOY_ENV}" .env.deploy.enc.yaml
+
+gcloud builds submit \
+  --project=np-public-training \
+  --tag=us-east1-docker.pkg.dev/np-public-training/walmart-demo/walmart-demo-api:latest .
+gcloud run deploy walmart-demo-api \
+  --project=np-public-training \
+  --region=us-east1 \
+  --image=us-east1-docker.pkg.dev/np-public-training/walmart-demo/walmart-demo-api:latest \
+  --env-vars-file="${DEPLOY_ENV}" \
   --allow-unauthenticated \
   --min=0 --max=1
 ```
