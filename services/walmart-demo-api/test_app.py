@@ -1,6 +1,7 @@
 import app as service
 import httpx
 import pytest
+from firestore_store import FirestoreStore
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
@@ -19,9 +20,9 @@ async def test_orders_and_swagger():
 
 @pytest.mark.asyncio
 async def test_product_is_cached_without_spending_twice(monkeypatch):
-    service.USE_MEMORY_STORE = True
-    service._memory_cache.clear()
-    service._memory_used = 0
+    memory_store = FirestoreStore(service.settings, use_memory=True)
+    monkeypatch.setattr(service.products, "store", memory_store)
+    monkeypatch.setattr(service, "store", memory_store)
     calls = 0
 
     async def fake_product(product_id):
@@ -29,14 +30,14 @@ async def test_product_is_cached_without_spending_twice(monkeypatch):
         calls += 1
         return [{"us_item_id": product_id, "name": "Demo", "price": 12.5}]
 
-    monkeypatch.setattr(service, "_bright_product", fake_product)
-    first = await service.get_product_data("123")
-    second = await service.get_product_data("123")
+    monkeypatch.setattr(service.products, "provider_product", fake_product)
+    first = await service.products.get("123")
+    second = await service.products.get("123")
 
     assert first["cached"] is False
     assert second["cached"] is True
     assert calls == 1
-    assert service._memory_used == 1
+    assert memory_store.used == 1
 
 
 @pytest.mark.asyncio

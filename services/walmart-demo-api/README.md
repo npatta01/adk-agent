@@ -57,9 +57,14 @@ The Cloud Run service account needs Firestore access. Cache documents live in `c
 ## Structure
 
 ```text
-app.py             REST, MCP, Bright Data, cache and quota logic
-orders.json        deterministic teaching orders
-test_app.py        three focused behavior tests
-pyproject.toml     uv dependencies
-Dockerfile         uv-based Cloud Run image
+app.py               lean FastAPI composition and REST routes
+config.py            environment settings
+firestore_store.py   permanent cache and atomic quota
+orders_service.py    deterministic order queries
+product_service.py   Bright Data, cleanup and cache orchestration
+mcp_server.py        four MCP tools over the same services
+orders.json          deterministic teaching orders
+test_app.py          three focused behavior tests
+pyproject.toml       uv dependencies
+Dockerfile           uv-based Cloud Run image
 ```

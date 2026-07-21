@@ -5,6 +5,6 @@ WORKDIR /app
 
 COPY pyproject.toml ./
 RUN uv sync --no-install-project
-COPY app.py orders.json ./
+COPY *.py orders.json ./
 
 CMD ["sh", "-c", "exec uv run --no-sync uvicorn app:app --host 0.0.0.0 --port ${PORT:-8080} --no-access-log"]
