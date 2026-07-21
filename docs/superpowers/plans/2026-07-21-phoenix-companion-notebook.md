@@ -20,10 +20,12 @@
 
 ## Current Status — 2026-07-21
 
-- Tasks 1–3 are implemented on `agent/add-phoenix-companion`; six notebook tests pass.
-- Phoenix collector authentication is verified: project `npatta01` accepted trace `00 — Phoenix connection check`, and the authenticated trace API returned it.
+- Tasks 1–5 are implemented on `agent/add-phoenix-companion`; six notebook tests pass.
 - The user changed the companion to native Google Gemini; `gemini-2.5-flash-lite` is the stable cost-efficient default.
-- Next action: execute with the user-supplied Google and Phoenix keys in process memory and verify the demonstration traces.
+- The notebook executed all 12 code cells without errors using process-only credentials.
+- Phoenix project `npatta01` contains the three named direct-call traces and two ADK traces; the second ADK trace includes model → `search_items` → model spans.
+- The executed notebook and HTML pass JWT/Google-key scans. The tailnet-only rendered artifact returns HTTP 200.
+- Next action: receive the user's three Phoenix screenshots, embed them, and rerun the final verification cycle.
 
 ## Task 1: Add failing structural tests
 

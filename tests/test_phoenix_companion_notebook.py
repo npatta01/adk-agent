@@ -3,9 +3,13 @@ from __future__ import annotations
 import ast
 import hashlib
 import re
+import sys
 from pathlib import Path
 
 import nbformat
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.build_phoenix_companion_notebook import build_notebook
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +29,10 @@ def _all_source(notebook: nbformat.NotebookNode) -> str:
 def test_companion_is_valid_notebook() -> None:
     notebook = _read_companion()
     nbformat.validate(notebook)
+
+
+def test_builder_is_deterministic() -> None:
+    assert nbformat.writes(build_notebook()) == nbformat.writes(build_notebook())
 
 
 def test_original_notebook_is_unchanged() -> None:

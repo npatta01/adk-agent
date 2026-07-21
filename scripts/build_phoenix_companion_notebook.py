@@ -311,7 +311,8 @@ def build_notebook() -> nbformat.NotebookNode:
         cells=cells,
         metadata=copy.deepcopy(original.metadata),
     )
-    for cell in notebook.cells:
+    for index, cell in enumerate(notebook.cells):
+        cell.id = f"phoenix-{index:02d}"
         if cell.cell_type == "code":
             cell.execution_count = None
             cell.outputs = []
