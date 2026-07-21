@@ -112,7 +112,6 @@ def build_notebook() -> nbformat.NotebookNode:
             if "_PHOENIX_TRACER_PROVIDER" not in globals():
                 _PHOENIX_TRACER_PROVIDER = register(
                     project_name=PHOENIX_PROJECT_NAME,
-                    endpoint=PHOENIX_COLLECTOR_ENDPOINT,
                     batch=True,
                 )
                 OpenAIInstrumentor().instrument(

@@ -51,6 +51,11 @@ def test_companion_contains_required_phoenix_flow() -> None:
     for fragment in required_fragments:
         assert fragment in source, f"missing notebook fragment: {fragment}"
 
+    # The environment-variable form accepts the Phoenix space base URL and
+    # derives the OTLP path. Passing that base URL as register(endpoint=...)
+    # would require callers to append /v1/traces themselves.
+    assert "endpoint=PHOENIX_COLLECTOR_ENDPOINT" not in source
+
 
 def test_python_cells_compile_with_top_level_await() -> None:
     for index, cell in enumerate(_read_companion().cells):
