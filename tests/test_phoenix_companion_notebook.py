@@ -56,6 +56,43 @@ def test_stateless_trace_images_are_inline_attachments() -> None:
         assert cell.attachments[filename]["image/png"]
 
 
+def test_agent_loop_images_are_inline_attachments() -> None:
+    notebook = _read_companion()
+    cells = [
+        cell
+        for cell in notebook.cells
+        if cell.cell_type == "markdown" and "### 2. Model → tool → model" in cell.source
+    ]
+    assert len(cells) == 1, "missing the agent-loop screenshot section"
+    cell = cells[0]
+    expected = {
+        "phoenix-agent-tool-call.png",
+        "phoenix-agent-grounded-answer.png",
+    }
+
+    assert set(cell.attachments) == expected
+    for filename in expected:
+        assert f"attachment:{filename}" in cell.source
+        assert cell.attachments[filename]["image/png"]
+
+
+def test_tool_schema_image_is_inline_attachment() -> None:
+    notebook = _read_companion()
+    cells = [
+        cell
+        for cell in notebook.cells
+        if cell.cell_type == "markdown"
+        and "### 3. Function call and tool definition" in cell.source
+    ]
+    assert len(cells) == 1, "missing the tool-schema screenshot section"
+    cell = cells[0]
+    filename = "phoenix-tool-execution-schema.png"
+
+    assert set(cell.attachments) == {filename}
+    assert f"attachment:{filename}" in cell.source
+    assert cell.attachments[filename]["image/png"]
+
+
 def test_original_notebook_is_unchanged() -> None:
     assert hashlib.sha256(ORIGINAL.read_bytes()).hexdigest() == ORIGINAL_SHA256
 

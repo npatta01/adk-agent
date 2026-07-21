@@ -313,16 +313,40 @@ def build_notebook() -> nbformat.NotebookNode:
                 "phoenix-stateless-output.png",
             ),
         ),
+        markdown_with_png_attachments(
+            """
+            ### 2. Model → tool → model
+
+            The second ADK turn starts with the complete session history: the user's preference, the agent's acknowledgment, and the new price question. The first model call does not invent a price. Instead, it emits `search_items(query="almond milk")`:
+
+            ![Phoenix agent trace showing session history and the model requesting search_items](attachment:phoenix-agent-tool-call.png)
+
+            After ADK executes the tool, the next model call receives the returned catalog row—including `price: 3.49`—and produces the grounded final answer, “Almond milk costs $3.49.” The trace tree on the left makes the sequence visible: model → tool → model.
+
+            ![Phoenix agent trace showing the tool result followed by the grounded final answer](attachment:phoenix-agent-grounded-answer.png)
+            """,
+            (
+                "phoenix-agent-tool-call.png",
+                "phoenix-agent-grounded-answer.png",
+            ),
+        ),
+        markdown_with_png_attachments(
+            """
+            ### 3. Function call and tool definition
+
+            The selected `execute_tool search_items` span separates the model-proposed argument from the deterministic Python result:
+
+            - **Input:** `query` is `"almond milk"`.
+            - **Output:** the matching catalog row contains the item ID, name, description, and `$3.49` price.
+            - **Tool contract:** Phoenix displays the `search_items` description derived from the Python docstring alongside the call parameters.
+
+            ![Phoenix tool span showing search_items input, output, description, and parameters](attachment:phoenix-tool-execution-schema.png)
+            """,
+            ("phoenix-tool-execution-schema.png",),
+        ),
         markdown(
             """
-            ### Remaining trace views
-
-            Two Phoenix views remain to complete the study-group walkthrough:
-
-            1. **Model → tool → model:** show the second ADK turn selecting `search_items`, receiving the catalog row, and generating the grounded answer.
-            2. **Function call and tool schema:** show the model-generated arguments separately from the function definition ADK derived from the Python signature and docstring.
-
-            Questions:
+            ### Review questions
 
             1. Which request first contains enough context to identify almond milk?
             2. Why can the bridge call identify the preference but not verify a price?

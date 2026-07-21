@@ -20,13 +20,13 @@
 
 ## Current Status — 2026-07-21
 
-- Tasks 1–5 are implemented on `agent/add-phoenix-companion`; six notebook tests pass.
+- Tasks 1–6 are implemented on `agent/add-phoenix-companion`.
 - The user changed the companion to native Google Gemini; `gemini-2.5-flash-lite` is the stable cost-efficient default.
 - The notebook executed all 12 code cells without errors using process-only credentials.
 - Phoenix project `npatta01` contains the three named direct-call traces and two ADK traces; the second ADK trace includes model → `search_items` → model spans.
 - The executed notebook and HTML pass JWT/Google-key scans. The tailnet-only rendered artifact returns HTTP 200.
-- The first trace section now embeds the user's three stateless-trace screenshots as self-contained Jupyter attachments.
-- Next action: receive the model → tool → model and function-schema screenshots, embed them, and rerun the final verification cycle.
+- All six Phoenix screenshots are embedded as self-contained Jupyter attachments across the stateless, model → tool → model, and function-call/tool-definition sections.
+- The final executed notebook and rendered HTML contain all six attachments, have no execution errors, pass credential scans, and are ready for the user's PR workflow.
 
 ## Task 1: Add failing structural tests
 
