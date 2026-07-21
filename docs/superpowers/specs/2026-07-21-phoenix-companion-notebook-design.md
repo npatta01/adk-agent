@@ -68,6 +68,8 @@ The initial implementation exports traces and identifies the expected Phoenix en
 
 Those images replace the original Langfuse screenshots and are embedded as notebook attachments. No placeholder image is presented as a Phoenix screenshot.
 
+The committed notebook is the sole storage location for the screenshots. The repository does not keep duplicate PNG files. When the deterministic builder regenerates the notebook, it first reads the six existing attachment payloads from the tracked companion notebook, validates that every required attachment is present, and then copies those payloads into the rebuilt Markdown cells. If the notebook or an attachment is missing, the builder fails with a clear error instead of producing a notebook with broken images.
+
 ## Verification
 
 - Validate notebook JSON with `nbformat`.
