@@ -138,7 +138,7 @@ def create_mcp_server(
             Field(description="Optional inclusive end date in YYYY-MM-DD format."),
         ] = None,
     ) -> list[OrderSummary]:
-        """List demo order summaries for inclusive dates; omitted dates use 30 days."""
+        """List fake teaching-data orders for inclusive dates; omitted dates use 30 days."""
         return orders.list(start_date, end_date)
 
     @mcp.tool()
@@ -148,7 +148,7 @@ def create_mcp_server(
             Field(description="Demo order ID shaped like WM-DEMO-1001; list orders to recover IDs."),
         ],
     ) -> OrderDetail:
-        """Fetch one demo order with items; list orders if the ID is unknown."""
+        """Fetch one of the fake teaching-data orders; list orders if the ID is unknown."""
         return orders.get(order_id)
 
     @mcp.tool()

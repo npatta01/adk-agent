@@ -1,5 +1,8 @@
 from contextlib import asynccontextmanager
+from fnmatch import fnmatch
+import json
 from pathlib import Path
+import shlex
 
 import app as service
 import httpx
@@ -11,10 +14,62 @@ from mcp.client.streamable_http import streamable_http_client
 from mcp_server import CanonicalMcpPath, create_mcp_server
 
 
+def _active_dockerfile_copy_sources(dockerfile: str) -> list[str]:
+    logical_lines = []
+    continued = ""
+    for line in dockerfile.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        continued += stripped
+        if continued.endswith("\\"):
+            continued = f"{continued[:-1]} "
+            continue
+        logical_lines.append(continued)
+        continued = ""
+
+    sources = []
+    for line in logical_lines:
+        instruction, separator, arguments = line.partition(" ")
+        if not separator or instruction.casefold() != "copy":
+            continue
+        words = shlex.split(arguments)
+        while words and words[0].startswith("--"):
+            option = words.pop(0)
+            arguments = arguments.lstrip()[len(option) :].lstrip()
+        paths = json.loads(arguments) if arguments.startswith("[") else words
+        sources.extend(paths[:-1])
+    return sources
+
+
 def test_dockerfile_packages_animal_facts_dataset():
     dockerfile = Path(__file__).with_name("Dockerfile").read_text()
+    copy_sources = _active_dockerfile_copy_sources(dockerfile)
 
-    assert "COPY *.py orders.json animal_facts.jsonl ./" in dockerfile
+    assert any(
+        source.rstrip("/") == "." or fnmatch("animal_facts.jsonl", source)
+        for source in copy_sources
+    )
+
+
+def test_dockerfile_packaging_check_ignores_commented_copy_instructions():
+    dockerfile = "# COPY *.py orders.json animal_facts.jsonl ./\n"
+
+    assert _active_dockerfile_copy_sources(dockerfile) == []
+
+
+@pytest.mark.parametrize(
+    ("dockerfile", "expected_sources"),
+    [
+        ("COPY animal_facts.jsonl /app/\n", ["animal_facts.jsonl"]),
+        ('COPY ["animal_facts.jsonl", "/app/"]\n', ["animal_facts.jsonl"]),
+        ("COPY --chown=app *.py \\\n             animal_facts.jsonl /app/\n", ["*.py", "animal_facts.jsonl"]),
+    ],
+)
+def test_dockerfile_packaging_check_accepts_active_copy_layouts(
+    dockerfile, expected_sources
+):
+    assert _active_dockerfile_copy_sources(dockerfile) == expected_sources
 
 
 @pytest.mark.asyncio
@@ -81,6 +136,7 @@ async def test_mcp_exposes_five_documented_public_tools():
 
     list_orders = tools["list_orders"]
     assert "inclusive" in list_orders.description.casefold()
+    assert "fake teaching-data orders" in list_orders.description.casefold()
     order_summary = list_orders.outputSchema["$defs"]["OrderSummary"]
     assert {
         "order_id",
@@ -92,6 +148,7 @@ async def test_mcp_exposes_five_documented_public_tools():
     } <= set(order_summary["required"])
 
     get_order = tools["get_order"]
+    assert "fake teaching-data orders" in get_order.description.casefold()
     assert "WM-DEMO-" in get_order.inputSchema["properties"]["order_id"]["description"]
     assert "items" in get_order.outputSchema["required"]
 
