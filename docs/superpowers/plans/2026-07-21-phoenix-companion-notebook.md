@@ -18,6 +18,13 @@
 - Commit only cleared notebook outputs; keep executed/rendered review artifacts outside the repository.
 - Use `apply_patch` for authored source edits and scripts for mechanical notebook generation.
 
+## Current Status — 2026-07-21
+
+- Tasks 1–3 are implemented on `agent/add-phoenix-companion`; six notebook tests pass.
+- Phoenix collector authentication is verified: project `npatta01` accepted trace `00 — Phoenix connection check`, and the authenticated trace API returned it.
+- Task 4 is paused before model execution because the only local `.env` has an empty `OPENROUTER_API_KEY`.
+- Next action: load an OpenRouter key, rerun the notebook, and verify the five demonstration traces.
+
 ## Task 1: Add failing structural tests
 
 **Files:**
