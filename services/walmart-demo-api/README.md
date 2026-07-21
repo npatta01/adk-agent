@@ -10,6 +10,7 @@ A compact public Python service for teaching REST and MCP tool use with ecommerc
 | `GET /v1/products/{product_id}` | Live Walmart PDP, then permanent cache |
 | `GET /v1/orders` | Four fake orders; defaults to the last 30 days |
 | `GET /v1/orders/{order_id}` | Fake order linked to real Walmart product IDs |
+| `GET /v1/animal-facts/random` | One randomly selected fact from the packaged dataset |
 | MCP `get_random_animal_fact` | One randomly selected fact from the packaged dataset |
 | `POST /mcp` | The five operations above as MCP tools |
 | `GET /docs` | Swagger UI |

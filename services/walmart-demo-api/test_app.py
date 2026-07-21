@@ -172,6 +172,34 @@ async def test_orders_and_swagger():
 
 
 @pytest.mark.asyncio
+async def test_random_animal_fact_rest_endpoint_is_documented(monkeypatch):
+    monkeypatch.setattr(
+        service.animal_facts,
+        "random_fact",
+        lambda: {"animal": "Octopus", "fact": "Octopuses have three hearts."},
+    )
+    transport = httpx.ASGITransport(app=service.app)
+    async with httpx.AsyncClient(
+        transport=transport, base_url="https://demo.run.app"
+    ) as client:
+        response = await client.get("/v1/animal-facts/random")
+        openapi = (await client.get("/openapi.json")).json()
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "animal": "Octopus",
+        "fact": "Octopuses have three hearts.",
+    }
+    operation = openapi["paths"]["/v1/animal-facts/random"]["get"]
+    schema = operation["responses"]["200"]["content"]["application/json"]["schema"]
+    model_name = schema["$ref"].rsplit("/", 1)[-1]
+    model = openapi["components"]["schemas"][model_name]
+    assert set(model["required"]) == {"animal", "fact"}
+    assert model["properties"]["animal"]["type"] == "string"
+    assert model["properties"]["fact"]["type"] == "string"
+
+
+@pytest.mark.asyncio
 async def test_product_is_cached_without_spending_twice(monkeypatch):
     memory_store = FirestoreStore(service.settings, use_memory=True)
     monkeypatch.setattr(service.products, "store", memory_store)

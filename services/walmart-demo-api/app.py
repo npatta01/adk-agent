@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from datetime import date
 
 from fastapi import FastAPI, Path, Query, Response
+from pydantic import BaseModel
 
 from animal_facts_service import AnimalFactsService
 from config import settings
@@ -18,6 +19,11 @@ products = ProductService(settings, store)
 orders = OrdersService()
 animal_facts = AnimalFactsService()
 mcp = create_mcp_server(products, orders, animal_facts)
+
+
+class AnimalFactResponse(BaseModel):
+    animal: str
+    fact: str
 
 
 @asynccontextmanager
@@ -53,6 +59,11 @@ async def search_products(
     result = await products.search(q)
     await add_product_headers(response, result["cached"])
     return result
+
+
+@app.get("/v1/animal-facts/random", response_model=AnimalFactResponse)
+def get_random_animal_fact():
+    return animal_facts.random_fact()
 
 
 @app.get("/v1/products/{product_id}")
