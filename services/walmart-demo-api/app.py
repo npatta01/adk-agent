@@ -5,6 +5,7 @@ from datetime import date
 
 from fastapi import FastAPI, Path, Query, Response
 
+from animal_facts_service import AnimalFact, AnimalFactsService
 from config import settings
 from firestore_store import FirestoreStore
 from mcp_server import CanonicalMcpPath, create_mcp_server
@@ -15,7 +16,8 @@ from product_service import ProductService
 store = FirestoreStore(settings)
 products = ProductService(settings, store)
 orders = OrdersService()
-mcp = create_mcp_server(products, orders)
+animal_facts = AnimalFactsService()
+mcp = create_mcp_server(products, orders, animal_facts)
 
 
 @asynccontextmanager
@@ -51,6 +53,11 @@ async def search_products(
     result = await products.search(q)
     await add_product_headers(response, result["cached"])
     return result
+
+
+@app.get("/v1/animal-facts/random", response_model=AnimalFact)
+def get_random_animal_fact():
+    return animal_facts.random_fact()
 
 
 @app.get("/v1/products/{product_id}")

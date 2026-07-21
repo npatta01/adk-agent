@@ -10,8 +10,12 @@ A compact public Python service for teaching REST and MCP tool use with ecommerc
 | `GET /v1/products/{product_id}` | Live Walmart PDP, then permanent cache |
 | `GET /v1/orders` | Four fake orders; defaults to the last 30 days |
 | `GET /v1/orders/{order_id}` | Fake order linked to real Walmart product IDs |
-| `POST /mcp` | The same four operations as MCP tools |
+| `GET /v1/animal-facts/random` | One randomly selected fact from the packaged dataset |
+| MCP `get_random_animal_fact` | One randomly selected fact from the packaged dataset |
+| `POST /mcp` | The five operations above as MCP tools |
 | `GET /docs` | Swagger UI |
+
+MCP clients discover the available tools automatically by initializing a session and calling `tools/list` on `POST /mcp`; no separately maintained tool registry is required. Each listed tool includes a description of when to use it, documented input fields, and a structured output schema so clients can select and call it correctly.
 
 Only an uncached Bright Data attempt increments the atomic Firestore counter. The hard lifetime ceiling is 1,000 calls; cached products and fake orders continue working after exhaustion.
 
@@ -60,7 +64,7 @@ Cloud Run ultimately stores these as service environment variables, visible to p
 
 ## Deploy to Cloud Run
 
-The checked-in script builds with Cloud Build, asks SOPS to expose decrypted values only to `envsubst`, renders `service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit:
+The checked-in script builds with Cloud Build, captures that build's immutable image digest, asks SOPS to expose decrypted values only to `envsubst`, renders `service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit. Pinning the build result ensures Cloud Run deploys the intended image rather than treating the unchanged `latest` tag name as unchanged configuration:
 
 ```bash
 ./deploy.sh
@@ -91,13 +95,33 @@ Equivalent manual deployment steps:
 
 ```bash
 export SERVICE=walmart-demo-api
-export IMAGE=us-east1-docker.pkg.dev/np-public-training/walmart-demo/walmart-demo-api:latest
+export IMAGE_REPOSITORY=us-east1-docker.pkg.dev/np-public-training/walmart-demo/walmart-demo-api
+export IMAGE_TAG="${IMAGE_REPOSITORY}:latest"
 export RENDERED_SERVICE="$(mktemp)"
 trap 'rm -f "${RENDERED_SERVICE}"' EXIT
 
-gcloud builds submit \
-  --project=np-public-training \
-  --tag="${IMAGE}" .
+export BUILD_ID="$(
+  gcloud builds submit \
+    --project=np-public-training \
+    --tag="${IMAGE_TAG}" \
+    --suppress-logs \
+    --format='value(id)' \
+    .
+)"
+if [[ -z "${BUILD_ID}" ]]; then
+  echo "Cloud Build did not return a build ID" >&2
+  exit 1
+fi
+export IMAGE_DIGEST="$(
+  gcloud builds describe "${BUILD_ID}" \
+    --project=np-public-training \
+    --format='value(results.images[0].digest)'
+)"
+if [[ ! "${IMAGE_DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+  echo "Could not resolve an immutable digest for ${IMAGE_TAG}" >&2
+  exit 1
+fi
+export IMAGE="${IMAGE_REPOSITORY}@${IMAGE_DIGEST}"
 sops exec-env .env.deploy.enc.yaml \
   'envsubst < service.yaml > "${RENDERED_SERVICE}"'
 gcloud run services replace "${RENDERED_SERVICE}" \
@@ -115,10 +139,12 @@ app.py               lean FastAPI composition and REST routes
 config.py            environment settings
 firestore_store.py   permanent cache and atomic quota
 orders_service.py    deterministic order queries
+animal_facts_service.py  random fact selection from packaged JSONL data
 product_service.py   Bright Data, cleanup and cache orchestration
-mcp_server.py        four MCP tools over the same services
+mcp_server.py        five discoverable MCP tools over the same services
 orders.json          deterministic teaching orders
-test_app.py          three focused behavior tests
+animal_facts.jsonl   animal facts dataset packaged with the service
+test_app.py          focused behavior and packaging regression tests
 pyproject.toml       uv dependencies
 Dockerfile           uv-based Cloud Run image
 service.yaml         declarative Cloud Run service configuration
