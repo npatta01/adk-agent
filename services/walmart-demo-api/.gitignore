@@ -4,5 +4,6 @@
 !.env.deploy.example
 .pytest_cache/
 .venv/
+uv.lock
 **/__pycache__/
 **/*.py[cod]
