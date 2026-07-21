@@ -104,7 +104,7 @@ def test_companion_contains_required_phoenix_flow() -> None:
         "from phoenix.otel import register",
         "project_name=PROJECT_NAME",
         'PROJECT_NAME = os.getenv("PHOENIX_PROJECT_NAME")',
-        'GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-2.5-flash-lite")',
+        'GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-3.1-flash-lite")',
         "GoogleGenAIInstrumentor",
         "GoogleADKInstrumentor",
         "tracer.start_as_current_span(trace_name)",

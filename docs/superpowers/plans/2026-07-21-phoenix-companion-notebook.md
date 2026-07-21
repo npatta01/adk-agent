@@ -21,8 +21,8 @@
 ## Current Status — 2026-07-21
 
 - Tasks 1–6 are implemented on `agent/add-phoenix-companion`.
-- The user changed the companion to native Google Gemini; `gemini-2.5-flash-lite` is the stable cost-efficient default.
-- The notebook executed all 12 code cells without errors using process-only credentials.
+- The companion uses native Google Gemini; `gemini-3.1-flash-lite` is the stable cost-efficient default.
+- The notebook executed all 14 code cells without errors using process-only credentials and `gemini-3.1-flash-lite`.
 - Phoenix project `npatta01` contains the three named direct-call traces and two ADK traces; the second ADK trace includes model → `search_items` → model spans.
 - The executed notebook and HTML pass JWT/Google-key scans. The tailnet-only rendered artifact returns HTTP 200.
 - All six Phoenix screenshots are embedded as self-contained Jupyter attachments across the stateless, model → tool → model, and function-call/tool-definition sections.

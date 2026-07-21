@@ -39,7 +39,7 @@ The standalone deck is one self-contained HTML file. Download it and open it dir
 - automatic Langfuse tracing; and
 - public trace screenshots embedded directly in the notebook.
 
-[Notebook 1 — Phoenix companion](notebooks/01_adk_fundamentals_phoenix.ipynb) follows the same examples with native Gemini 2.5 Flash-Lite while exporting OpenTelemetry traces to Arize Phoenix project `npatta01`. It uses named parent spans for the three direct Gemini calls and automatic instrumentation for the Google ADK agent/tool flow.
+[Notebook 1 — Phoenix companion](notebooks/01_adk_fundamentals_phoenix.ipynb) follows the same examples with native Gemini 3.1 Flash-Lite while exporting OpenTelemetry traces to Arize Phoenix project `npatta01`. It uses named parent spans for the three direct Gemini calls and automatic instrumentation for the Google ADK agent/tool flow.
 
 To run it:
 

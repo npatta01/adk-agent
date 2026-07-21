@@ -36,7 +36,7 @@ The setup cell reads these values from `.env`:
 - `PHOENIX_API_KEY`
 - `PHOENIX_COLLECTOR_ENDPOINT`, defaulting to `https://app.phoenix.arize.com/s/adk-demo-search`
 - `PHOENIX_PROJECT_NAME`, defaulting to `npatta01`
-- `GOOGLE_MODEL` (default `gemini-2.5-flash-lite`)
+- `GOOGLE_MODEL` (default `gemini-3.1-flash-lite`)
 
 The API key is never embedded in a cell, output, Markdown attachment, committed file, command line, or rendered artifact.
 

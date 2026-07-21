@@ -46,7 +46,7 @@ def build_notebook() -> nbformat.NotebookNode:
             """
             # From a Stateless LLM to a Grounded ADK Agent — Phoenix Companion
 
-            This notebook follows the same shopping story as the original ADK fundamentals notebook, but sends OpenTelemetry traces to **Arize Phoenix**. All inference uses Google's native Gemini API with the cost-efficient stable **Gemini 2.5 Flash-Lite** model.
+            This notebook follows the same shopping story as the original ADK fundamentals notebook, but sends OpenTelemetry traces to **Arize Phoenix**. All inference uses Google's native Gemini API with the cost-efficient stable **Gemini 3.1 Flash-Lite** model.
 
             > **Tracing notice:** automatic tracing sends model and agent activity to the configured Phoenix project. Use only the synthetic demo data supplied here; never enter secrets, personal data, or real customer information.
 
@@ -93,7 +93,7 @@ def build_notebook() -> nbformat.NotebookNode:
             load_dotenv()
 
             PROJECT_NAME = os.getenv("PHOENIX_PROJECT_NAME")
-            GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-2.5-flash-lite")
+            GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-3.1-flash-lite")
 
             missing = [key for key in ("GOOGLE_API_KEY", "PHOENIX_API_KEY", "PHOENIX_PROJECT_NAME") if not os.getenv(key)]
             if missing:
@@ -299,7 +299,9 @@ def build_notebook() -> nbformat.NotebookNode:
 
             The `02 — Stateless question` trace proves that the second call receives only its own system instruction and user question. The model therefore answers that it does not know the earlier preference or a catalog price.
 
-            The overview shows the named parent span, its `GenerateContent` child, the Gemini 2.5 Flash-Lite input messages, and the grounded refusal to invent missing context:
+            This trace was captured during the initial Gemini 2.5 Flash-Lite run. The current notebook defaults to Gemini 3.1 Flash-Lite; the span structure is the same.
+
+            The overview shows the named parent span, its `GenerateContent` child, the input messages, and the grounded refusal to invent missing context:
 
             ![Phoenix overview of the stateless trace with its input and output messages](attachment:phoenix-stateless-overview.png)
 
