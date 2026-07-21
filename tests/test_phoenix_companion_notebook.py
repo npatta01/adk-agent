@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+import ast
+import hashlib
+import re
+from pathlib import Path
+
+import nbformat
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ORIGINAL = ROOT / "notebooks" / "01_adk_fundamentals.ipynb"
+COMPANION = ROOT / "notebooks" / "01_adk_fundamentals_phoenix.ipynb"
+ORIGINAL_SHA256 = "6a64a72f8a413ebe060eca7a64da2f0cd62df769658332c32d449297deb52d78"
+
+
+def _read_companion() -> nbformat.NotebookNode:
+    return nbformat.read(COMPANION, as_version=4)
+
+
+def _all_source(notebook: nbformat.NotebookNode) -> str:
+    return "\n".join(cell.source for cell in notebook.cells)
+
+
+def test_companion_is_valid_notebook() -> None:
+    notebook = _read_companion()
+    nbformat.validate(notebook)
+
+
+def test_original_notebook_is_unchanged() -> None:
+    assert hashlib.sha256(ORIGINAL.read_bytes()).hexdigest() == ORIGINAL_SHA256
+
+
+def test_companion_contains_required_phoenix_flow() -> None:
+    source = _all_source(_read_companion())
+
+    required_fragments = (
+        "from phoenix.otel import register",
+        'project_name=PHOENIX_PROJECT_NAME',
+        'PHOENIX_PROJECT_NAME = os.getenv("PHOENIX_PROJECT_NAME", "npatta01")',
+        "OpenAIInstrumentor",
+        "GoogleADKInstrumentor",
+        'start_as_current_span("01 — State preference")',
+        'start_as_current_span("02 — Stateless question")',
+        'start_as_current_span("03 — Resend history")',
+        "agent_runner.run_debug",
+        "force_flush()",
+        "## Checks",
+    )
+    for fragment in required_fragments:
+        assert fragment in source, f"missing notebook fragment: {fragment}"
+
+
+def test_python_cells_compile_with_top_level_await() -> None:
+    for index, cell in enumerate(_read_companion().cells):
+        if cell.cell_type != "code" or not cell.source.strip():
+            continue
+        if cell.source.lstrip().startswith("%"):
+            continue
+        compile(
+            cell.source,
+            f"cell-{index}",
+            "exec",
+            flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT,
+        )
+
+
+def test_repository_artifacts_do_not_contain_secrets() -> None:
+    paths = [
+        ROOT / ".env.example",
+        ROOT / "README.md",
+        COMPANION,
+        ROOT / "scripts" / "build_phoenix_companion_notebook.py",
+        Path(__file__),
+    ]
+    jwt_pattern = re.compile(
+        r"(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\."
+        r"[A-Za-z0-9_-]{20,}(?![A-Za-z0-9_-])"
+    )
+
+    for path in paths:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        assert not jwt_pattern.search(text), f"JWT-shaped secret found in {path}"
+        assignment_marker = "PHOENIX_API" + "_KEY="
+        assert assignment_marker not in text or path.name == ".env.example"
+
+
+def test_committed_notebook_has_no_outputs() -> None:
+    notebook = _read_companion()
+    for cell in notebook.cells:
+        if cell.cell_type == "code":
+            assert cell.execution_count is None
+            assert cell.outputs == []
