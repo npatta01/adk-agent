@@ -1,9 +1,13 @@
+from contextlib import asynccontextmanager
+
 import app as service
 import httpx
 import pytest
+from fastapi import FastAPI
 from firestore_store import FirestoreStore
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
+from mcp_server import CanonicalMcpPath, create_mcp_server
 
 
 @pytest.mark.asyncio
@@ -98,3 +102,72 @@ async def test_mcp_exposes_five_documented_public_tools():
     assert animal_fact.structuredContent is not None
     assert animal_fact.structuredContent["animal"].strip()
     assert animal_fact.structuredContent["fact"].strip()
+
+
+@pytest.mark.asyncio
+async def test_mcp_product_contract_accepts_nested_provider_metadata(monkeypatch):
+    memory_store = FirestoreStore(service.settings, use_memory=True)
+    monkeypatch.setattr(service.products, "store", memory_store)
+
+    async def fake_product(product_id):
+        return [
+            {
+                "us_item_id": product_id,
+                "name": "Demo shelf",
+                "category_path": [
+                    "Home",
+                    {"name": "Furniture", "url": "/cp/furniture/103150"},
+                ],
+                "specifications": {
+                    "Dimensions": {"height": "10 in", "width": 5},
+                    "Assembly required": False,
+                },
+            }
+        ]
+
+    monkeypatch.setattr(service.products, "provider_product", fake_product)
+    test_mcp = create_mcp_server(
+        service.products, service.orders, service.animal_facts
+    )
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        async with test_mcp.session_manager.run():
+            yield
+
+    test_app = FastAPI(lifespan=lifespan)
+    test_app.add_route(
+        "/mcp",
+        CanonicalMcpPath(test_mcp.streamable_http_app()),
+        methods=["POST"],
+    )
+    transport = httpx.ASGITransport(app=test_app)
+    async with test_app.router.lifespan_context(test_app):
+        async with httpx.AsyncClient(
+            transport=transport, base_url="https://demo.run.app"
+        ) as client:
+            async with streamable_http_client(
+                "https://demo.run.app/mcp", http_client=client
+            ) as (read, write, _):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    result = await session.call_tool(
+                        "get_walmart_product", {"product_id": "987654321"}
+                    )
+                    listed = await session.list_tools()
+
+    assert result.isError is False
+    assert result.structuredContent["specifications"] == {
+        "Dimensions": {"height": "10 in", "width": 5},
+        "Assembly required": False,
+    }
+    product_tool = next(
+        tool for tool in listed.tools if tool.name == "get_walmart_product"
+    )
+    category_items = product_tool.outputSchema["properties"]["category_path"]["items"]
+    breadcrumb_name = category_items["$ref"].rsplit("/", 1)[-1]
+    breadcrumb_schema = product_tool.outputSchema["$defs"][breadcrumb_name]
+    assert {option.get("type") for option in breadcrumb_schema["anyOf"]} == {
+        "string",
+        "object",
+    }
