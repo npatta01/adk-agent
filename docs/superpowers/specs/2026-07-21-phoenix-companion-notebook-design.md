@@ -2,7 +2,7 @@
 
 ## Objective
 
-Add a beginner-friendly Phoenix-instrumented companion to `notebooks/01_adk_fundamentals.ipynb` without changing the original Langfuse notebook. The companion must execute the same OpenRouter and Google ADK lesson, export traces to the Phoenix Cloud space `adk-demo-search`, and place them in Phoenix project `npatta01`.
+Add a beginner-friendly Phoenix-instrumented companion to `notebooks/01_adk_fundamentals.ipynb` without changing the original Langfuse notebook. The companion must teach the same stateless-to-agent progression with native Google Gemini, export traces to the Phoenix Cloud space `adk-demo-search`, and place them in Phoenix project `npatta01`.
 
 ## Deliverables
 
@@ -26,21 +26,21 @@ The companion preserves the source notebook's teaching progression and section o
 8. Phoenix trace walkthrough
 9. Next steps
 
-Only provider-specific observability content changes. The OpenRouter calls, catalog data, ADK agent, session, and lesson conclusions remain equivalent to the source notebook.
+The companion uses Google's native Gemini API for both direct calls and ADK. The catalog data, ADK agent, session, and lesson conclusions remain equivalent to the source notebook.
 
 ## Tracing Design
 
 The setup cell reads these values from `.env`:
 
-- `OPENROUTER_API_KEY`
+- `GOOGLE_API_KEY`
 - `PHOENIX_API_KEY`
 - `PHOENIX_COLLECTOR_ENDPOINT`, defaulting to `https://app.phoenix.arize.com/s/adk-demo-search`
 - `PHOENIX_PROJECT_NAME`, defaulting to `npatta01`
-- `OPENROUTER_MODEL`
+- `GOOGLE_MODEL` (default `gemini-2.5-flash-lite`)
 
 The API key is never embedded in a cell, output, Markdown attachment, committed file, command line, or rendered artifact.
 
-`phoenix.otel.register()` creates the OpenTelemetry tracer provider for project `npatta01`. The OpenInference OpenAI and Google ADK instrumentors attach to that provider. Direct model calls run within named parent spans so Phoenix displays the existing lesson names:
+`phoenix.otel.register()` creates the OpenTelemetry tracer provider for project `npatta01`. The OpenInference Google GenAI and Google ADK instrumentors attach to that provider. Direct model calls run within named parent spans so Phoenix displays the existing lesson names:
 
 - `01 — State preference`
 - `02 — Stateless question`
@@ -51,7 +51,7 @@ The Google ADK instrumentor captures the two `run_debug` turns, agent/model acti
 ## Security and Failure Handling
 
 - `.env.example` contains only empty secret values and safe defaults.
-- The setup cell rejects missing OpenRouter or Phoenix keys without printing their values.
+- The setup cell rejects missing Google or Phoenix keys without printing their values.
 - Phoenix endpoint and project name are validated as non-empty.
 - The notebook warns that prompts, model responses, tool arguments, and tool results are sent to the shared project.
 - Only synthetic catalog data is used.

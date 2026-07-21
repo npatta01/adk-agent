@@ -39,7 +39,7 @@ The standalone deck is one self-contained HTML file. Download it and open it dir
 - automatic Langfuse tracing; and
 - public trace screenshots embedded directly in the notebook.
 
-[Notebook 1 — Phoenix companion](notebooks/01_adk_fundamentals_phoenix.ipynb) follows the same examples while exporting OpenTelemetry traces to Arize Phoenix project `npatta01`. It uses named parent spans for the three direct OpenRouter calls and automatic instrumentation for the Google ADK agent/tool flow.
+[Notebook 1 — Phoenix companion](notebooks/01_adk_fundamentals_phoenix.ipynb) follows the same examples with native Gemini 2.5 Flash-Lite while exporting OpenTelemetry traces to Arize Phoenix project `npatta01`. It uses named parent spans for the three direct Gemini calls and automatic instrumentation for the Google ADK agent/tool flow.
 
 To run it:
 
@@ -47,9 +47,9 @@ To run it:
 cp .env.example .env
 ```
 
-Fill `OPENROUTER_API_KEY` plus the tracing credentials required by the notebook you choose:
+Fill the model and tracing credentials required by the notebook you choose:
 
-- Langfuse: `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`
-- Phoenix: `PHOENIX_API_KEY`
+- Langfuse notebook: `OPENROUTER_API_KEY`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY`
+- Phoenix notebook: `GOOGLE_API_KEY` and `PHOENIX_API_KEY`
 
-The Phoenix endpoint, project, and OpenRouter model have usable defaults in `.env.example`. Open one notebook and run it from top to bottom. `.env` is ignored by Git and must never be committed; real keys must stay in `.env` or the process environment, never in notebook cells.
+The Phoenix endpoint, project, Gemini model, and OpenRouter model have usable defaults in `.env.example`. Open one notebook and run it from top to bottom. `.env` is ignored by Git and must never be committed; real keys must stay in `.env` or the process environment, never in notebook cells.

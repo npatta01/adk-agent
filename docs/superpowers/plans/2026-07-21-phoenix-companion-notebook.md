@@ -4,14 +4,14 @@
 
 **Goal:** Add a runnable Phoenix-instrumented companion to the ADK fundamentals notebook, export real traces to Phoenix project `npatta01`, and provide a sanitized rendered notebook for review.
 
-**Architecture:** Preserve the teaching flow and OpenRouter/Google ADK examples from the original notebook. Replace Langfuse setup with one kernel-safe Phoenix OpenTelemetry setup using explicit OpenInference OpenAI and Google ADK instrumentors. Wrap the three direct OpenAI calls in named parent spans, let the ADK instrumentor capture the agent/tool turns, and force-flush the provider before validation.
+**Architecture:** Preserve the teaching flow with native Gemini direct calls and a native Gemini Google ADK agent. Replace Langfuse setup with one kernel-safe Phoenix OpenTelemetry setup using explicit OpenInference Google GenAI and Google ADK instrumentors. Wrap the three direct Gemini calls in named parent spans, let the ADK instrumentor capture the agent/tool turns, and force-flush the provider before validation.
 
-**Tech Stack:** Jupyter/nbformat, Python 3.11+, `arize-phoenix-otel`, OpenTelemetry, OpenInference OpenAI and Google ADK instrumentors, Google ADK, OpenAI SDK, pytest, nbconvert.
+**Tech Stack:** Jupyter/nbformat, Python 3.11+, `arize-phoenix-otel`, OpenTelemetry, OpenInference Google GenAI and Google ADK instrumentors, Google GenAI SDK, Google ADK, pytest, nbconvert.
 
 ## Global Constraints
 
 - Do not modify `notebooks/01_adk_fundamentals.ipynb`.
-- Never place, print, persist, or commit the Phoenix API key or OpenRouter API key.
+- Never place, print, persist, or commit the Phoenix API key or Google API key.
 - Keep credentials in process environment only during execution.
 - Default the collector endpoint to `https://app.phoenix.arize.com/s/adk-demo-search` and project to `npatta01` while permitting environment overrides.
 - Do not push, publish publicly, create a PR, or alter Phoenix sharing settings.
@@ -22,8 +22,8 @@
 
 - Tasks 1–3 are implemented on `agent/add-phoenix-companion`; six notebook tests pass.
 - Phoenix collector authentication is verified: project `npatta01` accepted trace `00 — Phoenix connection check`, and the authenticated trace API returned it.
-- Task 4 is paused before model execution because the only local `.env` has an empty `OPENROUTER_API_KEY`.
-- Next action: load an OpenRouter key, rerun the notebook, and verify the five demonstration traces.
+- The user changed the companion to native Google Gemini; `gemini-2.5-flash-lite` is the stable cost-efficient default.
+- Next action: execute with the user-supplied Google and Phoenix keys in process memory and verify the demonstration traces.
 
 ## Task 1: Add failing structural tests
 
@@ -50,10 +50,10 @@
 - Test: `tests/test_phoenix_companion_notebook.py`
 
 - [ ] Implement a deterministic `nbformat` builder that uses the original notebook as the teaching reference but authors Phoenix-specific cells explicitly.
-- [ ] Add installation imports for `arize-phoenix-otel`, OpenInference OpenAI/Google ADK instrumentation, OpenAI, Google ADK, dotenv, and nbformat support.
+- [ ] Add installation imports for `arize-phoenix-otel`, OpenInference Google GenAI/Google ADK instrumentation, Google GenAI, Google ADK, dotenv, and nbformat support.
 - [ ] Add a credential-validation cell that reads environment variables without printing their values.
-- [ ] Register Phoenix once per kernel using `phoenix.otel.register(project_name=..., endpoint=..., batch=True)` and explicitly instrument OpenAI and Google ADK once.
-- [ ] Preserve the three direct OpenRouter examples and wrap them in spans named exactly `01 — State preference`, `02 — Stateless question`, and `03 — Resend history`.
+- [ ] Register Phoenix once per kernel using `phoenix.otel.register(project_name=..., batch=True)` and explicitly instrument Google GenAI and Google ADK once.
+- [ ] Preserve the three direct-call examples with Gemini and wrap them in spans named exactly `01 — State preference`, `02 — Stateless question`, and `03 — Resend history`.
 - [ ] Preserve the catalog tool, ADK agent, in-memory runner, and two `run_debug` turns.
 - [ ] Add a flush cell that calls `tracer_provider.force_flush()` and reports only success/failure metadata.
 - [ ] Add a Checks section explaining the expected Phoenix trace shapes and three screenshots that will be embedded after the user supplies them.
@@ -81,7 +81,7 @@
 - Create outside repo: `/home/npatta01/codex-rendered/plans/01_adk_fundamentals_phoenix.executed.ipynb`
 
 - [ ] Confirm the required environment-variable names exist without printing values.
-- [ ] Start an interactive shell, source the user-owned OpenRouter environment, and read the Phoenix API key silently from stdin into an exported process variable.
+- [ ] Start an isolated process with the user-supplied Google and Phoenix keys present only in its environment.
 - [ ] Execute the notebook top-to-bottom into the external rendered-artifact directory with `jupyter nbconvert --execute` or `nbclient`; expect exit code 0.
 - [ ] Query Phoenix through an authenticated API/client call using the same in-memory environment and confirm project `npatta01` contains fresh traces matching the named direct-call spans and ADK activity.
 - [ ] Record only non-secret verification evidence: execution status, trace/project names, and timestamps/counts.

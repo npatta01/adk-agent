@@ -38,7 +38,8 @@ def test_companion_contains_required_phoenix_flow() -> None:
         "from phoenix.otel import register",
         'project_name=PHOENIX_PROJECT_NAME',
         'PHOENIX_PROJECT_NAME = os.getenv("PHOENIX_PROJECT_NAME", "npatta01")',
-        "OpenAIInstrumentor",
+        'GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-2.5-flash-lite")',
+        "GoogleGenAIInstrumentor",
         "GoogleADKInstrumentor",
         "tracer.start_as_current_span(trace_name)",
         '"01 — State preference"',
@@ -55,6 +56,15 @@ def test_companion_contains_required_phoenix_flow() -> None:
     # derives the OTLP path. Passing that base URL as register(endpoint=...)
     # would require callers to append /v1/traces themselves.
     assert "endpoint=PHOENIX_COLLECTOR_ENDPOINT" not in source
+
+    for removed_fragment in (
+        "OpenAIInstrumentor",
+        "from openai import OpenAI",
+        "LiteLlm",
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_MODEL",
+    ):
+        assert removed_fragment not in source
 
 
 def test_python_cells_compile_with_top_level_await() -> None:

@@ -28,7 +28,7 @@ def build_notebook() -> nbformat.NotebookNode:
             """
             # From a Stateless LLM to a Grounded ADK Agent — Phoenix Companion
 
-            This notebook follows the same shopping story as the original ADK fundamentals notebook, but sends OpenTelemetry traces to **Arize Phoenix**. All inference uses **OpenRouter**.
+            This notebook follows the same shopping story as the original ADK fundamentals notebook, but sends OpenTelemetry traces to **Arize Phoenix**. All inference uses Google's native Gemini API with the cost-efficient stable **Gemini 2.5 Flash-Lite** model.
 
             > **Tracing notice:** automatic tracing sends model and agent activity to the configured Phoenix project. Use only the synthetic demo data supplied here; never enter secrets, personal data, or real customer information.
 
@@ -47,8 +47,8 @@ def build_notebook() -> nbformat.NotebookNode:
         code(
             """
             %pip install -q "google-adk[extensions]>=1.26.0" "arize-phoenix-otel>=0.16.0" \\
-                openinference-instrumentation-google-adk openinference-instrumentation-openai \\
-                openai python-dotenv nbformat
+                openinference-instrumentation-google-adk \\
+                openinference-instrumentation-google-genai google-genai python-dotenv nbformat
             """
         ),
         markdown(
@@ -61,14 +61,14 @@ def build_notebook() -> nbformat.NotebookNode:
             cp .env.example .env
             ```
 
-            Fill in `OPENROUTER_API_KEY` and `PHOENIX_API_KEY`. The endpoint and project already default to this study-group demo. The repository ignores `.env`; never commit it or paste credentials into notebook cells.
+            Fill in `GOOGLE_API_KEY` and `PHOENIX_API_KEY`. The Gemini model, Phoenix endpoint, and project already default to this study-group demo. The repository ignores `.env`; never commit it or paste credentials into notebook cells.
             """
         ),
         markdown(
             """
             ### 3. Load the environment and enable Phoenix tracing
 
-            This cell reads `.env`, validates required values without printing them, and initializes one tracer provider plus the OpenAI and Google ADK instrumentors. Rerunning the cell in the same kernel reuses the existing provider instead of double-instrumenting calls.
+            This cell reads `.env`, validates required values without printing them, and initializes one tracer provider plus the Google GenAI and Google ADK instrumentors. Rerunning the cell in the same kernel reuses the existing provider instead of double-instrumenting calls.
             """
         ),
         code(
@@ -77,25 +77,23 @@ def build_notebook() -> nbformat.NotebookNode:
 
             from dotenv import load_dotenv
             from openinference.instrumentation.google_adk import GoogleADKInstrumentor
-            from openinference.instrumentation.openai import OpenAIInstrumentor
+            from openinference.instrumentation.google_genai import GoogleGenAIInstrumentor
             from opentelemetry import trace
             from phoenix.otel import register
 
             load_dotenv()
 
-            OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+            GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "").strip()
             PHOENIX_API_KEY = os.getenv("PHOENIX_API_KEY", "").strip()
             PHOENIX_COLLECTOR_ENDPOINT = os.getenv(
                 "PHOENIX_COLLECTOR_ENDPOINT",
                 "https://app.phoenix.arize.com/s/adk-demo-search",
             ).strip()
             PHOENIX_PROJECT_NAME = os.getenv("PHOENIX_PROJECT_NAME", "npatta01").strip()
-            OPENROUTER_MODEL = os.getenv(
-                "OPENROUTER_MODEL", "openai/gpt-4.1-mini"
-            ).strip()
+            GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-2.5-flash-lite").strip()
 
             required_values = {
-                "OPENROUTER_API_KEY": OPENROUTER_API_KEY,
+                "GOOGLE_API_KEY": GOOGLE_API_KEY,
                 "PHOENIX_API_KEY": PHOENIX_API_KEY,
             }
             missing = [name for name, value in required_values.items() if not value]
@@ -106,6 +104,8 @@ def build_notebook() -> nbformat.NotebookNode:
                 )
 
             # Phoenix's exporter reads these standard environment variables.
+            os.environ["GOOGLE_API_KEY"] = GOOGLE_API_KEY
+            os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "FALSE"
             os.environ["PHOENIX_API_KEY"] = PHOENIX_API_KEY
             os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = PHOENIX_COLLECTOR_ENDPOINT
 
@@ -114,7 +114,7 @@ def build_notebook() -> nbformat.NotebookNode:
                     project_name=PHOENIX_PROJECT_NAME,
                     batch=True,
                 )
-                OpenAIInstrumentor().instrument(
+                GoogleGenAIInstrumentor().instrument(
                     tracer_provider=_PHOENIX_TRACER_PROVIDER
                 )
                 GoogleADKInstrumentor().instrument(
@@ -126,19 +126,17 @@ def build_notebook() -> nbformat.NotebookNode:
 
             print(
                 "Environment loaded. Phoenix tracing enabled for "
-                f"project={PHOENIX_PROJECT_NAME!r}, model={OPENROUTER_MODEL!r}"
+                f"project={PHOENIX_PROJECT_NAME!r}, model={GOOGLE_MODEL!r}"
             )
             """
         ),
         copy.deepcopy(original.cells[6]),
         code(
             """
-            from openai import OpenAI
+            from google import genai
+            from google.genai import types
 
-            openrouter = OpenAI(
-                api_key=OPENROUTER_API_KEY,
-                base_url="https://openrouter.ai/api/v1",
-            )
+            gemini = genai.Client(api_key=GOOGLE_API_KEY)
 
             SYSTEM_INSTRUCTION = (
                 "Answer concisely using only facts in the messages you receive. "
@@ -147,16 +145,25 @@ def build_notebook() -> nbformat.NotebookNode:
             )
 
 
+            def as_gemini_content(message: dict) -> types.Content:
+                role = "model" if message["role"] == "assistant" else "user"
+                return types.Content(
+                    role=role,
+                    parts=[types.Part.from_text(text=message["content"])],
+                )
+
+
             def ask_llm(messages: list[dict], trace_name: str) -> str:
                 with tracer.start_as_current_span(trace_name):
-                    response = openrouter.chat.completions.create(
-                        model=OPENROUTER_MODEL,
-                        messages=[
-                            {"role": "system", "content": SYSTEM_INSTRUCTION},
-                            *messages,
-                        ],
+                    response = gemini.models.generate_content(
+                        model=GOOGLE_MODEL,
+                        contents=[as_gemini_content(message) for message in messages],
+                        config=types.GenerateContentConfig(
+                            system_instruction=SYSTEM_INSTRUCTION,
+                            temperature=0,
+                        ),
                     )
-                    return response.choices[0].message.content
+                    return response.text
             """
         ),
         code(
@@ -212,7 +219,28 @@ def build_notebook() -> nbformat.NotebookNode:
         copy.deepcopy(original.cells[15]),
         copy.deepcopy(original.cells[16]),
         copy.deepcopy(original.cells[17]),
-        copy.deepcopy(original.cells[18]),
+        code(
+            """
+            from google.adk.agents import Agent
+            from google.adk.runners import InMemoryRunner
+
+            shopping_agent = Agent(
+                name="shopping_assistant",
+                model=GOOGLE_MODEL,
+                instruction=(
+                    "You are a concise shopping assistant. Use this session's conversation "
+                    "to recall preferences. Acknowledge a preference without using a tool. "
+                    "You MUST call search_items before stating any catalog price, and base "
+                    "prices only on returned rows. If no row matches, say so."
+                ),
+                tools=[search_items],
+            )
+            agent_runner = InMemoryRunner(
+                agent=shopping_agent,
+                app_name="04_agent_with_catalog",
+            )
+            """
+        ),
         copy.deepcopy(original.cells[19]),
         copy.deepcopy(original.cells[20]),
         markdown(
@@ -271,8 +299,8 @@ def build_notebook() -> nbformat.NotebookNode:
             Primary references:
 
             - [Google ADK documentation](https://google.github.io/adk-docs/)
-            - [OpenRouter API](https://openrouter.ai/docs/api/reference/overview)
-            - [OpenRouter tool calling](https://openrouter.ai/docs/guides/features/tool-calling)
+            - [Gemini API models](https://ai.google.dev/gemini-api/docs/models)
+            - [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing)
             - [Phoenix tracing documentation](https://arize.com/docs/phoenix/tracing/how-to-tracing/setup-tracing)
             - [Phoenix authentication](https://arize.com/docs/phoenix/learn/authentication)
             """
