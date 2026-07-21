@@ -1,0 +1,41 @@
+[
+  {
+    "product_id": "22048376",
+    "sku": "22048376",
+    "product_name": "Linon Turino Sturdy 5 Piece Wood Dining Set Padded Seats in Weathered Gray Stain",
+    "price": "$713.01",
+    "final_price": 713.01,
+    "currency": "USD",
+    "availability": "in_stock",
+    "availability_text": "In stock",
+    "seller": "Walmart.com",
+    "brand": "Linon",
+    "description": "<p>Gather around this <b>solid wood</b> dining set.</p><br><ul><li>Seats four people.</li></ul>",
+    "image_urls": [
+      "https://i5.walmartimages.com/seo/Powell-Turino-5pc-Dining-Set.jpeg",
+      "https://i5.walmartimages.com/asr/Powell-Turino-detail.jpeg"
+    ],
+    "url": "https://www.walmart.com/ip/Powell-Turino-5pc-Dining-Set/22048376",
+    "category_path": ["Home", "Dining Room", "Dining Sets"],
+    "fulfillment": {"delivery": true, "pickup": false},
+    "rating": 5,
+    "review_count": 1,
+    "upc": "081438237084",
+    "gtin": "081438237084",
+    "product_identifiers": {
+      "id": "22048376",
+      "model": "457-417M1",
+      "product_type_id": "4541",
+      "upc": "081438237084",
+      "us_item_id": "22048376"
+    },
+    "specifications": [
+      {"name": "Material", "value": "Wood"},
+      {"name": "Color", "value": "Gray"},
+      {"name": "Model", "value": "457-417M1"}
+    ],
+    "tracking_beacon": "https://collector.example/ignored",
+    "seller_privacy_policy": "ignored",
+    "internal_display_metadata": {"layout": "ignored"}
+  }
+]
