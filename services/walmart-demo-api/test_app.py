@@ -1,8 +1,10 @@
 from contextlib import asynccontextmanager
 from fnmatch import fnmatch
 import json
+import os
 from pathlib import Path
 import shlex
+import subprocess
 
 import app as service
 import httpx
@@ -72,17 +74,89 @@ def test_dockerfile_packaging_check_accepts_active_copy_layouts(
     assert _active_dockerfile_copy_sources(dockerfile) == expected_sources
 
 
-def test_deploy_script_pins_the_built_image_by_digest():
-    script = Path(__file__).with_name("deploy.sh").read_text()
+def _run_deploy_with_fake_commands(tmp_path, build_digest):
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    call_log = tmp_path / "calls.log"
+    rendered_service = tmp_path / "rendered-service.yaml"
 
-    build = script.index("gcloud builds submit")
-    resolve = script.index("gcloud artifacts docker images describe")
-    render = script.index("envsubst < service.yaml")
+    fake_gcloud = fake_bin / "gcloud"
+    fake_gcloud.write_text(
+        """#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\\n' "$*" >> "${FAKE_CALL_LOG}"
+if [[ "$1 $2" == "builds submit" ]]; then
+  printf '%s\\n' "${FAKE_BUILD_ID}"
+elif [[ "$1 $2 $3" == "builds describe ${FAKE_BUILD_ID}" ]]; then
+  printf '%s\\n' "${FAKE_BUILD_DIGEST}"
+elif [[ "$1 $2 $3" == "run services replace" ]]; then
+  cp "$4" "${FAKE_RENDERED_SERVICE}"
+fi
+"""
+    )
+    fake_gcloud.chmod(0o755)
 
-    assert build < resolve < render
-    assert 'IMAGE_TAG="${IMAGE_REPOSITORY}:latest"' in script
-    assert 'IMAGE="${IMAGE_REPOSITORY}@${IMAGE_DIGEST}"' in script
-    assert '[[ ! "${IMAGE_DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]' in script
+    fake_sops = fake_bin / "sops"
+    fake_sops.write_text(
+        """#!/usr/bin/env bash
+set -euo pipefail
+printf 'sops %s\\n' "$*" >> "${FAKE_CALL_LOG}"
+printf 'image: %s\\n' "${IMAGE}" > "${RENDERED_SERVICE}"
+"""
+    )
+    fake_sops.chmod(0o755)
+
+    env = {
+        **os.environ,
+        "PATH": f"{fake_bin}:{os.environ['PATH']}",
+        "PROJECT_ID": "test-project",
+        "REGION": "test-region",
+        "SERVICE": "test-service",
+        "FAKE_BUILD_ID": "build-123",
+        "FAKE_BUILD_DIGEST": build_digest,
+        "FAKE_CALL_LOG": str(call_log),
+        "FAKE_RENDERED_SERVICE": str(rendered_service),
+    }
+    result = subprocess.run(
+        [str(Path(__file__).with_name("deploy.sh"))],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    calls = call_log.read_text() if call_log.exists() else ""
+    return result, calls, rendered_service
+
+
+def test_deploy_script_pins_the_digest_from_its_cloud_build(tmp_path):
+    digest = f"sha256:{'a' * 64}"
+
+    result, calls, rendered_service = _run_deploy_with_fake_commands(
+        tmp_path, digest
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "builds submit" in calls
+    assert "--suppress-logs" in calls
+    assert "--format=value(id)" in calls
+    assert "builds describe build-123" in calls
+    assert "--format=value(results.images[0].digest)" in calls
+    assert "artifacts docker images describe" not in calls
+    assert rendered_service.read_text() == (
+        "image: "
+        f"test-region-docker.pkg.dev/test-project/walmart-demo/test-service@{digest}\n"
+    )
+
+
+def test_deploy_script_stops_before_rendering_for_an_invalid_digest(tmp_path):
+    result, calls, rendered_service = _run_deploy_with_fake_commands(
+        tmp_path, "not-a-digest"
+    )
+
+    assert result.returncode != 0
+    assert "Could not resolve an immutable digest" in result.stderr
+    assert "sops " not in calls
+    assert "run services replace" not in calls
+    assert not rendered_service.exists()
 
 
 @pytest.mark.asyncio

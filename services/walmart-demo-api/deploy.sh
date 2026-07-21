@@ -13,11 +13,22 @@ RENDERED_SERVICE="$(mktemp)"
 export PROJECT_ID REGION SERVICE RENDERED_SERVICE
 trap 'rm -f "${RENDERED_SERVICE}"' EXIT
 
-gcloud builds submit --project="${PROJECT_ID}" --tag="${IMAGE_TAG}" .
-IMAGE_DIGEST="$(
-  gcloud artifacts docker images describe "${IMAGE_TAG}" \
+BUILD_ID="$(
+  gcloud builds submit \
     --project="${PROJECT_ID}" \
-    --format='value(image_summary.digest)'
+    --tag="${IMAGE_TAG}" \
+    --suppress-logs \
+    --format='value(id)' \
+    .
+)"
+if [[ -z "${BUILD_ID}" ]]; then
+  echo "Cloud Build did not return a build ID" >&2
+  exit 1
+fi
+IMAGE_DIGEST="$(
+  gcloud builds describe "${BUILD_ID}" \
+    --project="${PROJECT_ID}" \
+    --format='value(results.images[0].digest)'
 )"
 if [[ ! "${IMAGE_DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
   echo "Could not resolve an immutable digest for ${IMAGE_TAG}" >&2

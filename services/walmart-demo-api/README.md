@@ -63,7 +63,7 @@ Cloud Run ultimately stores these as service environment variables, visible to p
 
 ## Deploy to Cloud Run
 
-The checked-in script builds with Cloud Build, resolves the pushed tag to an immutable image digest, asks SOPS to expose decrypted values only to `envsubst`, renders `service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit. Pinning the digest ensures each successful build creates a Cloud Run revision even when the `latest` tag name is unchanged:
+The checked-in script builds with Cloud Build, captures that build's immutable image digest, asks SOPS to expose decrypted values only to `envsubst`, renders `service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit. Pinning the build result ensures Cloud Run deploys the intended image rather than treating the unchanged `latest` tag name as unchanged configuration:
 
 ```bash
 ./deploy.sh
@@ -99,15 +99,27 @@ export IMAGE_TAG="${IMAGE_REPOSITORY}:latest"
 export RENDERED_SERVICE="$(mktemp)"
 trap 'rm -f "${RENDERED_SERVICE}"' EXIT
 
-gcloud builds submit \
-  --project=np-public-training \
-  --tag="${IMAGE_TAG}" .
-export IMAGE_DIGEST="$(
-  gcloud artifacts docker images describe "${IMAGE_TAG}" \
+export BUILD_ID="$(
+  gcloud builds submit \
     --project=np-public-training \
-    --format='value(image_summary.digest)'
+    --tag="${IMAGE_TAG}" \
+    --suppress-logs \
+    --format='value(id)' \
+    .
 )"
-[[ "${IMAGE_DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]
+if [[ -z "${BUILD_ID}" ]]; then
+  echo "Cloud Build did not return a build ID" >&2
+  exit 1
+fi
+export IMAGE_DIGEST="$(
+  gcloud builds describe "${BUILD_ID}" \
+    --project=np-public-training \
+    --format='value(results.images[0].digest)'
+)"
+if [[ ! "${IMAGE_DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+  echo "Could not resolve an immutable digest for ${IMAGE_TAG}" >&2
+  exit 1
+fi
 export IMAGE="${IMAGE_REPOSITORY}@${IMAGE_DIGEST}"
 sops exec-env .env.deploy.enc.yaml \
   'envsubst < service.yaml > "${RENDERED_SERVICE}"'
