@@ -473,3 +473,92 @@ async def test_mcp_product_normalizes_adverse_legacy_cached_values():
         "specifications": {"Width": 6},
         "cached": True,
     }
+
+
+@pytest.mark.asyncio
+async def test_rest_search_normalizes_non_finite_fresh_provider_numbers(monkeypatch):
+    memory_store = FirestoreStore(service.settings, use_memory=True)
+    monkeypatch.setattr(service.products, "store", memory_store)
+    monkeypatch.setattr(service, "store", memory_store)
+
+    async def fake_search(_query):
+        return [
+            {
+                "us_item_id": 789,
+                "name": "Finite tablet",
+                "price": "NaN",
+                "average_rating": "1e9999",
+            }
+        ]
+
+    monkeypatch.setattr(service.products, "provider_search", fake_search)
+    transport = httpx.ASGITransport(app=service.app, raise_app_exceptions=False)
+
+    async with httpx.AsyncClient(
+        transport=transport, base_url="https://demo.run.app"
+    ) as client:
+        response = await client.get(
+            "/v1/products/search", params={"q": "finite tablet"}
+        )
+
+    assert response.status_code == 200
+    assert response.json()["products"][0]["price"] is None
+    assert response.json()["products"][0]["rating"] is None
+    cached = await memory_store.get("walmart:search:finite tablet")
+    assert cached["products"][0]["price"] is None
+    assert cached["products"][0]["rating"] is None
+
+
+@pytest.mark.asyncio
+async def test_mcp_product_normalizes_non_finite_legacy_cached_metadata():
+    memory_store = FirestoreStore(service.settings, use_memory=True)
+    await memory_store.put(
+        "walmart:product:987",
+        "product",
+        {
+            "product_id": "987",
+            "name": "Legacy shelf",
+            "price": float("inf"),
+            "currency": "USD",
+            "rating": float("nan"),
+            "category_path": [
+                {
+                    "name": "Furniture",
+                    "scores": [1.5, float("-inf")],
+                }
+            ],
+            "specifications": {
+                "Measurements": {
+                    "width": 12.5,
+                    "confidence": float("nan"),
+                }
+            },
+            "cached": False,
+        },
+    )
+
+    products = service.ProductService(service.settings, memory_store)
+    result = await _call_product_tool(
+        products,
+        "get_walmart_product",
+        {"product_id": "987"},
+    )
+    normalized = await products.get("987")
+
+    assert result.isError is False
+    assert normalized["price"] is None
+    assert normalized["rating"] is None
+    assert normalized["category_path"] == [
+        {"name": "Furniture", "scores": [1.5, None]}
+    ]
+    assert normalized["specifications"] == {
+        "Measurements": {"width": 12.5, "confidence": None}
+    }
+    assert result.structuredContent["price"] is None
+    assert result.structuredContent["rating"] is None
+    assert result.structuredContent["category_path"] == [
+        {"name": "Furniture", "scores": [1.5, None]}
+    ]
+    assert result.structuredContent["specifications"] == {
+        "Measurements": {"width": 12.5, "confidence": None}
+    }

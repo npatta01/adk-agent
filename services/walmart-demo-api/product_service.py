@@ -1,6 +1,7 @@
 """Bright Data Walmart client, response cleanup, and cache orchestration."""
 
 import asyncio
+import math
 import os
 import re
 from decimal import Decimal, InvalidOperation
@@ -25,7 +26,10 @@ def _number(value: Any) -> float | None:
     if value in (None, ""):
         return None
     try:
-        return float(Decimal(str(value).strip().replace("$", "").replace(",", "")))
+        number = float(
+            Decimal(str(value).strip().replace("$", "").replace(",", ""))
+        )
+        return number if math.isfinite(number) else None
     except (InvalidOperation, TypeError, ValueError):
         return None
 
@@ -45,7 +49,9 @@ def _review_count(value: Any) -> int | str | None:
 
 
 def _json_value(value: Any) -> Any:
-    if value is None or isinstance(value, (str, int, float, bool)):
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if value is None or isinstance(value, (str, int, bool)):
         return value
     if isinstance(value, Mapping):
         return {str(key): _json_value(item) for key, item in value.items()}
