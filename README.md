@@ -63,3 +63,13 @@ The Phoenix endpoint, Gemini model, and OpenRouter model have usable defaults in
 [Notebook 3 — self-contained Agent Skill](notebooks/03_product_agent_skill_phoenix.ipynb) runs the same prompts through the directory-backed [`product-shopping` skill](skills/product-shopping/SKILL.md). The skill packages its procedure and trusted product CLI together, so the Phoenix trace shows skill loading and script execution instead of direct product function tools.
 
 Both notebooks reuse the Phoenix participant setup described above. Notebook 3 runs only the repository-owned skill script with ADK's local executor; do not use that executor for unknown or user-supplied skills.
+
+### Orders agent and Phoenix workshop
+
+[Notebook 4 — exercise](notebooks/04_orders_agent_exercise_phoenix.ipynb) is the learner copy for a 45-minute hands-on lesson. [Notebook 4 — solution](notebooks/04_orders_agent_solution_phoenix.ipynb) is the available answer key; learners can consult it at any point.
+
+For the hosted workshop, JupyterHub preinstalls the versions in [`requirements-orders-workshop.txt`](notebooks/requirements-orders-workshop.txt) and copies a `.env` containing `GOOGLE_API_KEY`, `PHOENIX_API_KEY`, and `PHOENIX_COLLECTOR_ENDPOINT`. Instructors provide those values; learners do not need to edit or display them. Open the learner copy, run its hidden setup cell, and enter your name when prompted. The notebook uses that entry directly as the Phoenix project name so you can find your own traces.
+
+The lesson progresses from a complete fake-weather example to a one-tool order list and then a multi-tool order-details request. After each run, use Phoenix to compare the predicted path with the observed model calls, tool calls, arguments, and token totals. Prompts, responses, tool arguments, and tool results are traced, so use only synthetic classroom data—never personal or customer data.
+
+The closing preview connects this lesson to Skills, MCP, and subagents. Those patterns are introduced conceptually; this notebook does not run them.

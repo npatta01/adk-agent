@@ -17,6 +17,20 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILDER = ROOT / "scripts" / "build_orders_agent_notebooks.py"
 EXERCISE = ROOT / "notebooks" / "04_orders_agent_exercise_phoenix.ipynb"
 SOLUTION = ROOT / "notebooks" / "04_orders_agent_solution_phoenix.ipynb"
+README = ROOT / "README.md"
+REQUIREMENTS = ROOT / "notebooks" / "requirements-orders-workshop.txt"
+
+EXPECTED_REQUIREMENTS = (
+    "google-adk==2.5.0",
+    "arize-phoenix-otel==0.16.1",
+    "openinference-instrumentation-google-adk==0.1.17",
+    "openinference-instrumentation-google-genai==1.2.0",
+    "google-genai==2.12.1",
+    "httpx==0.28.1",
+    "rich==14.2.0",
+    "python-dotenv==1.1.0",
+    "nbformat==5.10.4",
+)
 
 SECTION_ORDER = (
     "Goal",
@@ -68,6 +82,46 @@ def code_cells(notebook: nbformat.NotebookNode) -> list[nbformat.NotebookNode]:
 
 def code_by_name(notebook: nbformat.NotebookNode) -> dict[str, nbformat.NotebookNode]:
     return {cell.metadata["name"]: cell for cell in code_cells(notebook)}
+
+
+def test_orders_workshop_requirements_are_exactly_pinned() -> None:
+    assert REQUIREMENTS.exists(), f"missing requirements file: {REQUIREMENTS}"
+    assert REQUIREMENTS.read_text(encoding="utf-8") == (
+        "\n".join(EXPECTED_REQUIREMENTS) + "\n"
+    )
+
+
+def test_readme_explains_orders_workshop_setup_and_learning_path() -> None:
+    source = README.read_text(encoding="utf-8")
+    section_heading = "### Orders agent and Phoenix workshop"
+
+    assert section_heading in source
+    section = source.split(section_heading, maxsplit=1)[1]
+    expected_fragments = (
+        "04_orders_agent_exercise_phoenix.ipynb",
+        "learner copy",
+        "04_orders_agent_solution_phoenix.ipynb",
+        "answer key",
+        "45-minute",
+        "requirements-orders-workshop.txt",
+        "JupyterHub",
+        "preinstalls",
+        "copies a `.env`",
+        "`GOOGLE_API_KEY`",
+        "`PHOENIX_API_KEY`",
+        "`PHOENIX_COLLECTOR_ENDPOINT`",
+        "enter your name",
+        "Phoenix project name",
+        "synthetic classroom data",
+        "weather example",
+        "one-tool order list",
+        "multi-tool order-details",
+        "Skills",
+        "MCP",
+        "subagents",
+    )
+    for fragment in expected_fragments:
+        assert fragment in section
 
 
 def seed_edited_notebook_pair(
