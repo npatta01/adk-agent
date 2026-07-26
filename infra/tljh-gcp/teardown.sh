@@ -13,10 +13,10 @@ Optional environment:
   HUB_NAME      default: tljh
 
 Preview:
-  GCP_PROJECT=my-project ./teardown.sh
+  GCP_PROJECT=np-public-training ./teardown.sh
 
 Delete:
-  GCP_PROJECT=my-project ./teardown.sh --confirm
+  GCP_PROJECT=np-public-training ./teardown.sh --confirm
 EOF
 }
 

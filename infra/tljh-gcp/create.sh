@@ -14,7 +14,7 @@ Optional environment:
   HUB_NAME      default: tljh
 
 Example:
-  GCP_PROJECT=my-project ADMIN_USER=gh-octocat ./create.sh
+  GCP_PROJECT=np-public-training ADMIN_USER=gh-npatta01 ./create.sh
 EOF
 }
 

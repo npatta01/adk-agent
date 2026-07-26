@@ -1,6 +1,13 @@
 # Small TLJH on Google Cloud
 
-This is intentionally a small setup for one `e2-medium` and about six users. One script creates the VM; TLJH configuration and the Admin UI handle the rest.
+This is intentionally a small workshop setup on one `e2-medium`. One script
+creates the VM; TLJH configuration, Clerk, and the Admin UI handle the rest.
+There is no configured user-count limit; available CPU and memory are the
+practical limits when several notebooks run at once.
+
+The deployment project is `np-public-training`. The existing hostname remains
+`search-workshop.np-training.dev`; a DNS name is independent of the GCP
+project that hosts the VM.
 
 ## 1. Create the VM
 
@@ -8,7 +15,7 @@ The included script creates the static IP, firewall rules, and Compute Engine VM
 
 ```bash
 gcloud auth login
-GCP_PROJECT=my-project \
+GCP_PROJECT=np-public-training \
 ADMIN_USER=gh-npatta01 \
 ./create.sh
 ```
@@ -16,6 +23,10 @@ ADMIN_USER=gh-npatta01 \
 Defaults are `us-east4-c`, VM name `tljh`, Ubuntu 24.04, `e2-medium`, and a 40-GB balanced disk. Override the first two with `GCP_ZONE` and `HUB_NAME`. The VM has no service account; web traffic is public on 80/443 and SSH is restricted to Google's IAP range.
 
 Create a DNS `A` record for `search-workshop.np-training.dev` pointing to the static IP printed by the script. Installation takes several minutes. Log in once as `gh-npatta01` before changing authentication. Daily disk snapshots are optional but recommended.
+
+Recreating this VM in another GCP project assigns a new static IP. Update the
+Squarespace `A` record to that new IP before enabling HTTPS; the Clerk callback
+URL does not change because the hostname stays the same.
 
 ## 2. Enable HTTPS
 
@@ -107,11 +118,19 @@ sudo /opt/tljh/user/bin/python -m pip install PACKAGE_NAME
 
 Restart running user servers afterward so notebooks load the new package. Do not use the system Python's `pip`.
 
-## 5. Add or remove users in the UI
+## 5. Manage users
 
-Open **Hub Control Panel → Admin → Add Users**. Paste the six generated Hub usernames, one per line, and leave the Admin checkbox off.
+Clerk controls who can authenticate. With the Clerk waitlist enabled, approve a
+person in the Clerk dashboard; the Hub user is created automatically on their
+first successful sign-in. For a short open enrollment period, temporarily
+enable Clerk sign-ups and disable them again afterward. No JupyterHub user
+needs to be pre-created.
 
-To remove access, stop the server and delete the Hub user from the same Admin page. Stock TLJH deliberately leaves the Unix account and home directory in place, so removing the Hub record alone does not remove the user's files.
+Use **Hub Control Panel → Admin** to manage admin status and running servers.
+To revoke access, block or delete the identity in Clerk, then stop and delete
+the Hub user. Stock TLJH deliberately leaves the Unix account and home
+directory in place, so removing the Hub record alone does not remove the
+user's files.
 
 ### Permanently delete a user's files
 
@@ -143,28 +162,22 @@ next server start will clone/sync that repository again. Deleting an entire
 home while leaving its Unix account in place is not supported; remove the
 account with the procedure above so TLJH can recreate it.
 
-You can also manage the allowlist from an admin terminal:
-
-```bash
-sudo tljh-config add-item users.allowed gh-octocat
-sudo tljh-config remove-item users.allowed gh-octocat
-sudo tljh-config reload
-```
-
-That is the whole operating model: GCP Console for the VM, Clerk for identity providers, `tljh-config` for Hub settings, and `/hub/admin` for users.
+That is the whole operating model: GCP Console for the VM, Clerk for sign-in
+and access approval, `tljh-config` for Hub settings, and `/hub/admin` for
+servers and Hub administrators.
 
 ## 6. Teardown
 
 Preview the exact resources first:
 
 ```bash
-GCP_PROJECT=my-project ./teardown.sh
+GCP_PROJECT=np-public-training ./teardown.sh
 ```
 
 Delete the VM and boot disk, the two firewall rules, and the reserved IP:
 
 ```bash
-GCP_PROJECT=my-project ./teardown.sh --confirm
+GCP_PROJECT=np-public-training ./teardown.sh --confirm
 ```
 
 This permanently deletes Hub configuration, notebooks, and user homes on the boot disk. It does not delete the default network, DNS, Clerk configuration, or snapshots.
