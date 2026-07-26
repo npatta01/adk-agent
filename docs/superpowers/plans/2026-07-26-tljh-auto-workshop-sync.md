@@ -114,4 +114,4 @@ c.Spawner.default_url = '/git-pull?' + urlencode(
 - [x] Ask an independent reviewer to inspect the final diff and verification
   evidence; resolve actionable findings.
 - [x] Run `pytest -q tests`, shell syntax checks, and `git diff --check`.
-- [ ] Commit only the scoped files and push `codex/gcp-tljh-simple` to PR #7.
+- [x] Commit only the scoped files and push `codex/gcp-tljh-simple` to PR #7.
