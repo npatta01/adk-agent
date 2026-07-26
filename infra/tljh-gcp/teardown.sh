@@ -48,7 +48,7 @@ Resources to delete:
   Firewall rules:   $web_rule, $ssh_rule
   Reserved IP:      $address_name ($region)
 
-Not deleted: the default network, DNS, Auth0, snapshots, or other resources.
+Not deleted: the default network, DNS, Clerk, snapshots, or other resources.
 WARNING: deleting the boot disk permanently removes Hub configuration and user homes.
 EOF
 
@@ -79,4 +79,4 @@ if gcloud compute addresses describe "$address_name" --region "$region" --projec
     --quiet
 fi
 
-echo "Teardown complete. Remove DNS and Auth0 configuration manually if no longer needed."
+echo "Teardown complete. Remove DNS and Clerk configuration manually if no longer needed."

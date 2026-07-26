@@ -29,55 +29,42 @@ sudo tljh-config reload
 sudo tljh-config reload proxy
 ```
 
-DNS must already resolve before Let's Encrypt can issue the certificate. Confirm `https://search-workshop.np-training.dev` works before configuring OAuth.
+DNS must already resolve before Let's Encrypt can issue the certificate. Confirm `https://search-workshop.np-training.dev` works before configuring Clerk.
 
-## 3. Configure Auth0
+## 3. Configure Clerk
 
-Auth0 is the single broker because JupyterHub uses one authenticator while this Hub accepts both Google and GitHub.
+Clerk is the only identity provider. Enable Google and GitHub in the Clerk
+application, and add this redirect URL:
 
-In Auth0:
-
-1. Create a Regular Web Application.
-2. Set its callback URL to `https://search-workshop.np-training.dev/hub/oauth_callback`.
-3. Enable the Google and GitHub social connections for this application.
-4. Add [post-login.js](auth0/post-login.js) as a Login Flow Action.
-5. Give the Action two secrets:
-   - `JUPYTERHUB_CLIENT_ID`: the Auth0 application client ID
-   - `CLAIM_NAMESPACE`: `https://search-workshop.np-training.dev/claims`
-
-The Action allows verified `@walmart.com` Google accounts and GitHub accounts. It keeps their Hub identities separate:
-
-- `john.doe@walmart.com` becomes `g-john-doe`
-- GitHub `octocat` becomes `gh-octocat`
-
-Check that the six resulting names are unique and no longer than 32 characters.
-
-Then configure TLJH, replacing the placeholders:
-
-```bash
-sudo tljh-config set auth.type auth0
-sudo tljh-config set auth.Auth0OAuthenticator.auth0_domain tenant.us.auth0.com
-sudo tljh-config set auth.Auth0OAuthenticator.client_id AUTH0_CLIENT_ID
-sudo tljh-config set auth.Auth0OAuthenticator.oauth_callback_url https://search-workshop.np-training.dev/hub/oauth_callback
-sudo tljh-config set auth.Auth0OAuthenticator.username_claim https://search-workshop.np-training.dev/claims/hub_username
-sudo tljh-config set auth.Auth0OAuthenticator.userdata_from_id_token True
-sudo tljh-config set auth.Auth0OAuthenticator.allow_existing_users True
-sudo tljh-config add-item auth.Auth0OAuthenticator.scope openid
-sudo tljh-config add-item auth.Auth0OAuthenticator.scope profile
-sudo tljh-config add-item auth.Auth0OAuthenticator.scope email
-sudo tljh-config add-item users.admin gh-npatta01
+```text
+https://search-workshop.np-training.dev/hub/oauth_callback
 ```
 
-Enter the client secret without putting it directly in shell history:
+Create a Clerk OAuth application and configure TLJH with its client ID and
+secret. The following is the complete OIDC setup; replace the client ID and
+secret, but keep the Clerk instance URLs:
 
 ```bash
-read -rsp 'Auth0 client secret: ' AUTH0_CLIENT_SECRET; echo
-sudo tljh-config set auth.Auth0OAuthenticator.client_secret "$AUTH0_CLIENT_SECRET"
-unset AUTH0_CLIENT_SECRET
+sudo tljh-config set auth.type oauthenticator.generic.GenericOAuthenticator
+sudo tljh-config set auth.GenericOAuthenticator.client_id CLERK_CLIENT_ID
+sudo tljh-config set auth.GenericOAuthenticator.authorize_url https://next-shark-17.clerk.accounts.dev/oauth/authorize
+sudo tljh-config set auth.GenericOAuthenticator.token_url https://next-shark-17.clerk.accounts.dev/oauth/token
+sudo tljh-config set auth.GenericOAuthenticator.userdata_url https://next-shark-17.clerk.accounts.dev/oauth/userinfo
+sudo tljh-config set auth.GenericOAuthenticator.oauth_callback_url https://search-workshop.np-training.dev/hub/oauth_callback
+sudo tljh-config set auth.GenericOAuthenticator.username_claim sub
+sudo tljh-config set auth.GenericOAuthenticator.userdata_from_id_token False
+sudo tljh-config set auth.GenericOAuthenticator.allow_all True
+sudo tljh-config add-item auth.GenericOAuthenticator.scope openid
+sudo tljh-config add-item auth.GenericOAuthenticator.scope email
+read -rsp 'Clerk client secret: ' CLERK_CLIENT_SECRET; echo
+sudo tljh-config set auth.GenericOAuthenticator.client_secret "$CLERK_CLIENT_SECRET"
+unset CLERK_CLIENT_SECRET
 sudo tljh-config reload
 ```
 
-Keep the current administrator session open and test Auth0 in a private browser window.
+The Clerk-hosted sign-in page provides both Google and GitHub buttons. User
+names are the Clerk `sub` values (for example, `user_...`); manage access and
+admin status from **Hub Control Panel → Admin**.
 
 ## 4. Workshop repository and packages
 
@@ -130,7 +117,7 @@ sudo tljh-config remove-item users.allowed gh-octocat
 sudo tljh-config reload
 ```
 
-That is the whole operating model: GCP Console for the VM, Auth0 UI for identity providers, `tljh-config` for Hub settings, and `/hub/admin` for users.
+That is the whole operating model: GCP Console for the VM, Clerk for identity providers, `tljh-config` for Hub settings, and `/hub/admin` for users.
 
 ## 6. Teardown
 
@@ -146,4 +133,4 @@ Delete the VM and boot disk, the two firewall rules, and the reserved IP:
 GCP_PROJECT=my-project ./teardown.sh --confirm
 ```
 
-This permanently deletes Hub configuration, notebooks, and user homes on the boot disk. It does not delete the default network, DNS, Auth0 configuration, or snapshots.
+This permanently deletes Hub configuration, notebooks, and user homes on the boot disk. It does not delete the default network, DNS, Clerk configuration, or snapshots.
