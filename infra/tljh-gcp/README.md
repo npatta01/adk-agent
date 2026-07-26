@@ -83,6 +83,12 @@ names are their verified primary email addresses. The `email` scope already
 provides this value, so no custom authenticator or mapping is needed. Manage
 access and admin status from **Hub Control Panel → Admin**.
 
+Email punctuation such as `.` and `@` is valid in the Hub username. TLJH keeps
+that email visible in JupyterHub and deterministically derives a separate Linux
+account name for the user's server and home directory. The Linux name can be
+shortened and given a numeric suffix, so never strip punctuation or guess it;
+use `generate_system_username` as shown in the cleanup procedure below.
+
 ## 4. Workshop repository and packages
 
 Each user's server automatically syncs the workshop repository before it
@@ -140,9 +146,10 @@ user's files.
 
 ### Permanently delete a user's files
 
-Run this manually over SSH when you want a clean reset. Replace
-`person@example.com` with the exact Hub username shown in the Admin page. The helper computes
-TLJH's shortened Unix name (including its collision-avoidance hash), and the
+First stop the user's server from the Hub Admin page. Then run this manually
+over SSH when you want a clean reset. Replace `person@example.com` with the
+exact Hub username shown in the Admin page. The helper computes TLJH's
+shortened Unix name (including its collision-avoidance hash), and the
 home-directory check prevents deleting the wrong account:
 
 ```bash
