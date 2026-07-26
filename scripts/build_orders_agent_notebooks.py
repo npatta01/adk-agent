@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import copy
+import os
+import tempfile
 import textwrap
 from pathlib import Path
 
@@ -326,9 +328,9 @@ def checkpoint(
 def scorecard(*, solution: bool) -> NotebookNode:
     rows = (
         [
-            "| Weather example | 1 | expected 1 | expected 2 | example-run value |",
-            "| Order list | 1 | expected 1 | expected 2 | example-run value |",
-            "| Latest order details | 2 | expected 2 | expected 3 | example-run value |",
+            "| Weather example | 1 | unobserved | unobserved | unobserved |",
+            "| Order list | 1 | unobserved | unobserved | unobserved |",
+            "| Latest order details | 2 | unobserved | unobserved | unobserved |",
         ]
         if solution
         else [
@@ -457,6 +459,13 @@ def workshop_cells(*, solution: bool) -> list[NotebookNode]:
             """
         ),
         code(agent_source, name=agent_name),
+        checkpoint(
+            prediction="Which Agent field guides tool use, and which field registers callable functions?",
+            observation="Which field explains when to use a capability, and which field makes it available?",
+            solution_note=solution_only(
+                "The instruction explains when and how to use capabilities; the tools field makes the functions available."
+            ),
+        ),
         markdown(
             """
             ### Validate the guided build
@@ -465,13 +474,6 @@ def workshop_cells(*, solution: bool) -> list[NotebookNode]:
             """
         ),
         code(VALIDATE_AGENT_SOURCE, name="validate-orders-agent"),
-        checkpoint(
-            prediction="Which Agent field guides tool use, and which field registers callable functions?",
-            observation="Which field explains when to use a capability, and which field makes it available?",
-            solution_note=solution_only(
-                "The instruction explains when and how to use capabilities; the tools field makes the functions available."
-            ),
-        ),
         markdown(
             """
             ## Run 1
@@ -572,17 +574,99 @@ def preserve_successful_outputs(
     return rebuilt
 
 
+def _serialized_notebook(notebook: NotebookNode) -> bytes:
+    nbformat.validate(notebook)
+    source = nbformat.writes(notebook)
+    if not source.endswith("\n"):
+        source += "\n"
+    return source.encode("utf-8")
+
+
+def _stage_bytes(path: Path, payload: bytes, *, mode: int) -> Path:
+    staged_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as staged_file:
+            staged_path = Path(staged_file.name)
+            staged_file.write(payload)
+            staged_file.flush()
+            os.fsync(staged_file.fileno())
+        os.chmod(staged_path, mode)
+        return staged_path
+    except Exception:
+        if staged_path is not None:
+            staged_path.unlink(missing_ok=True)
+        raise
+
+
+def _replace_notebook_pair(outputs: tuple[tuple[Path, bytes], ...]) -> None:
+    originals = {
+        path: (
+            (path.read_bytes(), path.stat().st_mode & 0o777) if path.exists() else None
+        )
+        for path, _ in outputs
+    }
+    staged: dict[Path, Path] = {}
+    replaced: list[Path] = []
+    try:
+        for path, payload in outputs:
+            staged[path] = _stage_bytes(
+                path,
+                payload,
+                mode=originals[path][1] if originals[path] is not None else 0o644,
+            )
+        for path, _ in outputs:
+            os.replace(staged[path], path)
+            replaced.append(path)
+    except Exception:
+        rollback_errors = []
+        for path in reversed(replaced):
+            original = originals[path]
+            try:
+                if original is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    original_payload, original_mode = original
+                    restore_path = _stage_bytes(
+                        path,
+                        original_payload,
+                        mode=original_mode,
+                    )
+                    try:
+                        os.replace(restore_path, path)
+                    finally:
+                        restore_path.unlink(missing_ok=True)
+            except Exception as rollback_error:
+                rollback_errors.append(rollback_error)
+        if rollback_errors:
+            raise RuntimeError(
+                "Notebook generation failed and the output rollback was incomplete."
+            ) from rollback_errors[0]
+        raise
+    finally:
+        for staged_path in staged.values():
+            staged_path.unlink(missing_ok=True)
+
+
 def write_notebooks(include_screenshots: bool = False) -> None:
     exercise = build_exercise_notebook()
-    nbformat.write(exercise, EXERCISE_OUTPUT)
-
     solution = build_solution_notebook(include_screenshots=False)
     if SOLUTION_OUTPUT.exists():
         existing = nbformat.read(SOLUTION_OUTPUT, as_version=4)
         solution = preserve_successful_outputs(existing, solution)
     if include_screenshots:
         solution = embed_solution_screenshots(solution)
-    nbformat.write(solution, SOLUTION_OUTPUT)
+
+    outputs = (
+        (EXERCISE_OUTPUT, _serialized_notebook(exercise)),
+        (SOLUTION_OUTPUT, _serialized_notebook(solution)),
+    )
+    _replace_notebook_pair(outputs)
 
 
 def main() -> None:

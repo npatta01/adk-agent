@@ -3,6 +3,7 @@ from __future__ import annotations
 import ast
 import asyncio
 import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -67,6 +68,39 @@ def code_cells(notebook: nbformat.NotebookNode) -> list[nbformat.NotebookNode]:
 
 def code_by_name(notebook: nbformat.NotebookNode) -> dict[str, nbformat.NotebookNode]:
     return {cell.metadata["name"]: cell for cell in code_cells(notebook)}
+
+
+def seed_edited_notebook_pair(
+    builder, tmp_path: Path
+) -> tuple[Path, Path, bytes, bytes]:
+    exercise_path = tmp_path / EXERCISE.name
+    solution_path = tmp_path / SOLUTION.name
+
+    exercise = builder.build_exercise_notebook()
+    exercise_agent = next(
+        cell
+        for cell in code_cells(exercise)
+        if cell.metadata["name"] == "build-orders-agent-exercise"
+    )
+    exercise_agent.source += "\n# learner edit that must survive a failed rebuild"
+
+    solution = builder.build_solution_notebook(include_screenshots=False)
+    solution_setup = code_by_name(solution)["workshop-setup"]
+    solution_setup.execution_count = 9
+    solution_setup.outputs = [
+        nbformat.v4.new_output(
+            output_type="stream", name="stdout", text="verified output\n"
+        )
+    ]
+
+    nbformat.write(exercise, exercise_path)
+    nbformat.write(solution, solution_path)
+    return (
+        exercise_path,
+        solution_path,
+        exercise_path.read_bytes(),
+        solution_path.read_bytes(),
+    )
 
 
 def test_notebooks_are_valid_and_deterministic() -> None:
@@ -545,7 +579,6 @@ def test_each_conceptual_step_is_followed_by_prediction_and_observation() -> Non
         "define-weather-agent": "Which parts of get_weather become visible in the model's tool contract?",
         "run-weather-demo": "How many execute_tool spans, call_llm spans, and total tokens appear?",
         "inspect-order-tools": "Which tool discovers order IDs, and which tool is required for item details?",
-        "validate-orders-agent": "Which field explains when to use a capability, and which field makes it available?",
         "run-orders-list": "start_date",
         "run-orders-details": "transferred order ID",
     }
@@ -562,6 +595,25 @@ def test_each_conceptual_step_is_followed_by_prediction_and_observation() -> Non
             assert "**Prediction:**" in checkpoint.source
             assert "**Observation:**" in checkpoint.source
             assert required_text in checkpoint.source
+
+        agent_name = next(
+            name
+            for name in code_by_name(notebook)
+            if name.startswith("build-orders-agent-")
+        )
+        agent_index = next(
+            index
+            for index, cell in enumerate(notebook.cells)
+            if cell.metadata.get("name") == agent_name
+        )
+        agent_checkpoint = notebook.cells[agent_index + 1]
+        assert agent_checkpoint.cell_type == "markdown"
+        assert "**Prediction:**" in agent_checkpoint.source
+        assert "**Observation:**" in agent_checkpoint.source
+        assert (
+            "Which field explains when to use a capability, and which field makes it available?"
+            in agent_checkpoint.source
+        )
 
         source = all_source(notebook)
         assert source.count("**Prediction:**") == 8
@@ -614,9 +666,27 @@ def test_trace_scorecard_uses_the_approved_columns_and_counting_rules() -> None:
         ):
             assert term in source
 
-    solution_source = all_source(read_notebook(SOLUTION))
+    solution = read_notebook(SOLUTION)
+    solution_source = all_source(solution)
     assert "WM-DEMO-1004" in solution_source
     assert "example-run value" in solution_source
+
+    solution_scorecard = next(
+        cell.source
+        for cell in solution.cells
+        if cell.cell_type == "markdown" and cell.source.startswith("## Trace Scorecard")
+    )
+    for row in (
+        "| Weather example | 1 | unobserved | unobserved | unobserved |",
+        "| Order list | 1 | unobserved | unobserved | unobserved |",
+        "| Latest order details | 2 | unobserved | unobserved | unobserved |",
+    ):
+        assert row in solution_scorecard
+    solution_table = "\n".join(
+        line for line in solution_scorecard.splitlines() if line.startswith("|")
+    )
+    assert "expected" not in solution_table
+    assert "example-run value" not in solution_table
 
 
 def test_notebooks_end_with_the_approved_conceptual_bridge_only() -> None:
@@ -755,3 +825,168 @@ def test_preserve_successful_outputs_rejects_any_existing_error() -> None:
 
     with pytest.raises(RuntimeError, match="execution errors"):
         builder.preserve_successful_outputs(existing, rebuilt)
+
+
+def test_failed_default_generation_leaves_learner_edits_and_solution_unchanged(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    builder = load_builder()
+    exercise_path, solution_path, exercise_before, solution_before = (
+        seed_edited_notebook_pair(builder, tmp_path)
+    )
+    monkeypatch.setattr(builder, "EXERCISE_OUTPUT", exercise_path)
+    monkeypatch.setattr(builder, "SOLUTION_OUTPUT", solution_path)
+
+    def unavailable_screenshots(notebook):
+        raise FileNotFoundError("screenshots unavailable")
+
+    monkeypatch.setattr(builder, "embed_solution_screenshots", unavailable_screenshots)
+
+    with pytest.raises(FileNotFoundError, match="screenshots unavailable"):
+        builder.write_notebooks(include_screenshots=True)
+
+    assert exercise_path.read_bytes() == exercise_before
+    assert solution_path.read_bytes() == solution_before
+
+
+def test_preservation_failure_through_write_path_leaves_both_outputs_unchanged(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    builder = load_builder()
+    exercise_path, solution_path, exercise_before, _ = seed_edited_notebook_pair(
+        builder, tmp_path
+    )
+    solution = read_notebook(solution_path)
+    solution_setup = code_by_name(solution)["workshop-setup"]
+    solution_setup.execution_count = 10
+    solution_setup.outputs = [
+        nbformat.v4.new_output(
+            output_type="error",
+            ename="RuntimeError",
+            evalue="learner execution failed",
+            traceback=[],
+        )
+    ]
+    nbformat.write(solution, solution_path)
+    solution_before = solution_path.read_bytes()
+    monkeypatch.setattr(builder, "EXERCISE_OUTPUT", exercise_path)
+    monkeypatch.setattr(builder, "SOLUTION_OUTPUT", solution_path)
+
+    with pytest.raises(RuntimeError, match="execution errors"):
+        builder.write_notebooks(include_screenshots=False)
+
+    assert exercise_path.read_bytes() == exercise_before
+    assert solution_path.read_bytes() == solution_before
+
+
+def test_invalid_rebuild_is_rejected_before_either_output_changes(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    builder = load_builder()
+    exercise_path, solution_path, exercise_before, solution_before = (
+        seed_edited_notebook_pair(builder, tmp_path)
+    )
+    monkeypatch.setattr(builder, "EXERCISE_OUTPUT", exercise_path)
+    monkeypatch.setattr(builder, "SOLUTION_OUTPUT", solution_path)
+
+    def invalid_screenshot_build(notebook):
+        notebook.cells.append(
+            nbformat.NotebookNode(
+                cell_type="invalid",
+                id="invalid-cell",
+                metadata={},
+                source="invalid",
+            )
+        )
+        return notebook
+
+    monkeypatch.setattr(builder, "embed_solution_screenshots", invalid_screenshot_build)
+
+    with pytest.raises(nbformat.validator.NotebookValidationError):
+        builder.write_notebooks(include_screenshots=True)
+
+    assert exercise_path.read_bytes() == exercise_before
+    assert solution_path.read_bytes() == solution_before
+
+
+def test_stage_bytes_cleans_its_temp_file_when_staging_fails(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    builder = load_builder()
+    destination = tmp_path / "notebook.ipynb"
+
+    def fail_chmod(path, mode):
+        raise OSError("simulated chmod failure")
+
+    monkeypatch.setattr(builder.os, "chmod", fail_chmod)
+
+    with pytest.raises(OSError, match="simulated chmod failure"):
+        builder._stage_bytes(destination, b"notebook", mode=0o644)
+
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_second_staging_failure_cleans_prior_temp_and_preserves_both_outputs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    builder = load_builder()
+    exercise_path, solution_path, exercise_before, solution_before = (
+        seed_edited_notebook_pair(builder, tmp_path)
+    )
+    monkeypatch.setattr(builder, "EXERCISE_OUTPUT", exercise_path)
+    monkeypatch.setattr(builder, "SOLUTION_OUTPUT", solution_path)
+
+    real_stage_bytes = builder._stage_bytes
+    stage_calls = 0
+
+    def fail_second_stage(path, payload, *, mode):
+        nonlocal stage_calls
+        stage_calls += 1
+        if stage_calls == 2:
+            raise OSError("simulated second staging failure")
+        return real_stage_bytes(path, payload, mode=mode)
+
+    monkeypatch.setattr(builder, "_stage_bytes", fail_second_stage)
+
+    with pytest.raises(OSError, match="simulated second staging failure"):
+        builder.write_notebooks(include_screenshots=False)
+
+    assert stage_calls == 2
+    assert exercise_path.read_bytes() == exercise_before
+    assert solution_path.read_bytes() == solution_before
+    assert set(tmp_path.iterdir()) == {exercise_path, solution_path}
+
+
+def test_atomic_pair_write_rolls_back_if_the_second_replace_fails(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    builder = load_builder()
+    exercise_path, solution_path, exercise_before, solution_before = (
+        seed_edited_notebook_pair(builder, tmp_path)
+    )
+    monkeypatch.setattr(builder, "EXERCISE_OUTPUT", exercise_path)
+    monkeypatch.setattr(builder, "SOLUTION_OUTPUT", solution_path)
+
+    real_replace = os.replace
+    replace_destinations = []
+    successful_forward_replacements = []
+
+    def fail_second_forward_replace(source, destination):
+        replace_destinations.append(Path(destination))
+        if len(replace_destinations) == 2:
+            raise OSError("simulated second replace failure")
+        real_replace(source, destination)
+        if len(replace_destinations) == 1:
+            successful_forward_replacements.append(Path(destination))
+
+    monkeypatch.setattr(os, "replace", fail_second_forward_replace)
+
+    with pytest.raises(OSError, match="simulated second replace failure"):
+        builder.write_notebooks(include_screenshots=False)
+
+    assert len(successful_forward_replacements) == 1
+    assert len(replace_destinations) == 3
+    assert replace_destinations[2] == successful_forward_replacements[0]
+    assert exercise_path.read_bytes() == exercise_before
+    assert solution_path.read_bytes() == solution_before
+    assert set(tmp_path.iterdir()) == {exercise_path, solution_path}
