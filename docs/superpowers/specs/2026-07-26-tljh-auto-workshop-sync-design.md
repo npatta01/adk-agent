@@ -2,33 +2,47 @@
 
 ## Goal
 
-Every user server start should synchronize the public workshop repository into
-the user's home directory and expose the shared workshop `.env` file there.
+Automatically synchronize the public workshop repository when a user's server
+opens and provide the shared workshop credentials without custom Unix-user
+creation or filesystem hooks.
 
 ## Design
 
-JupyterHub invokes `pre_spawn_hook` before TLJH's `UserCreatingSpawner.start()`.
-The hook therefore computes TLJH's deterministic system username and calls
-TLJH's idempotent `ensure_user()` first. It then runs nbgitpuller's `gitpuller`
-executable as that Unix account and creates
-`~/search-agent-study-group/.env` as a symlink to `/srv/search-workshop/.env`.
-The spawner repeats the same account setup idempotently afterward.
+Use two standard JupyterHub `Spawner` settings:
 
-The repository is public, so no per-user GitHub credentials are required.
-nbgitpuller preserves local changes while bringing in upstream changes. A
-sync failure fails the server start, making the problem visible rather than
-leaving an incomplete workspace.
+- `Spawner.default_url` points at nbgitpuller's `/git-pull` endpoint with the
+  workshop repository, `main` branch, `search-agent-study-group` target, and
+  JupyterLab redirect. JupyterHub starts the server normally; the browser then
+  runs nbgitpuller and opens the synchronized workspace.
+- `Spawner.environment` receives values loaded from
+  `/srv/search-workshop/.env` with `python-dotenv`. The workshop notebooks call
+  `load_dotenv()` and then `os.getenv()`, so existing spawned environment values
+  remain authoritative without a per-user `.env` symlink.
 
-## Scope
+Install `python-dotenv` in TLJH's Hub environment because JupyterHub evaluates
+the drop-in. Keep nbgitpuller in TLJH's shared user environment because it is a
+Jupyter Server extension.
 
-- Modify the TLJH config emitted by `create.sh`.
-- Keep the same config in the checked-in live-deploy helper.
-- Update the runbook to explain automatic first clone and subsequent sync.
-- Add one unit test for the hook's command and shared-env link behavior.
-- Deploy the config to the current VM and verify a fresh spawn.
+This removes the `pre_spawn_hook`, early `ensure_user()` call, duplicated TLJH
+username logic, `runuser` subprocess, ownership changes, and shared `.env`
+symlink. Repository synchronization occurs after the server is ready. A sync
+failure is shown by nbgitpuller but does not prevent access to the server.
 
-## Out of scope
+Editing `/srv/search-workshop/.env` requires a Hub reload and restart of running
+user servers before the new values appear in their environments.
+
+## Cleanup
+
+- Replace `shared-workshop-env.py` with the focused `workshop.py` drop-in.
+- Remove the obsolete live drop-in from the VM after installing its replacement.
+- Leave existing user files and `.env` symlinks untouched; they are harmless and
+  deleting user-owned files is outside this change.
+- Update tests, the runbook, and the existing implementation plan so agents do
+  not reintroduce the hook.
+
+## Out of Scope
 
 - Private repository authentication.
-- Deleting or overwriting user files.
-- Changing Clerk or JupyterHub authentication.
+- Deleting or overwriting user workspaces.
+- Changing Clerk, HTTPS, or JupyterHub access controls.
+- Changing the shared package environment.
