@@ -81,11 +81,22 @@ Keep the current administrator session open and test Auth0 in a private browser 
 
 ## 4. Workshop repository and packages
 
-Use this link whenever users need the workshop materials or updates:
+Each user's server automatically syncs the workshop repository before it
+starts. The first start clones the repository; later starts pull upstream
+changes while preserving local work:
+
+```text
+~/search-agent-study-group
+```
+
+Users can also refresh it immediately without stopping their server with this
+link:
 
 [Open or sync `search-agent-study-group`](https://search-workshop.np-training.dev/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2Fabsurdwall%2Fsearch-agent-study-group.git&urlpath=lab%2Ftree%2Fsearch-agent-study-group&branch=main)
 
-nbgitpuller copies `https://github.com/absurdwall/search-agent-study-group.git` into each user's home directory. Clicking the link again pulls upstream updates while preserving the user's work.
+The automatic sync uses nbgitpuller as the Unix user who owns the workspace.
+If the repository sync fails, the server start fails so the error is visible in
+the Hub logs instead of leaving a partial checkout.
 
 nbgitpuller syncs files; it does not install Python packages. `create.sh` installs the combined notebook dependencies once into TLJH's shared user environment, so all users see the same packages. The notebooks' `%pip install` cells should then find the requirements already satisfied.
 
