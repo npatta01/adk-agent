@@ -65,11 +65,13 @@ sudo tljh-config set auth.GenericOAuthenticator.authorize_url https://next-shark
 sudo tljh-config set auth.GenericOAuthenticator.token_url https://next-shark-17.clerk.accounts.dev/oauth/token
 sudo tljh-config set auth.GenericOAuthenticator.userdata_url https://next-shark-17.clerk.accounts.dev/oauth/userinfo
 sudo tljh-config set auth.GenericOAuthenticator.oauth_callback_url https://search-workshop.np-training.dev/hub/oauth_callback
-sudo tljh-config set auth.GenericOAuthenticator.username_claim sub
+sudo tljh-config set auth.GenericOAuthenticator.username_claim email
 sudo tljh-config set auth.GenericOAuthenticator.userdata_from_id_token False
 sudo tljh-config set auth.GenericOAuthenticator.allow_all True
 sudo tljh-config add-item auth.GenericOAuthenticator.scope openid
 sudo tljh-config add-item auth.GenericOAuthenticator.scope email
+sudo tljh-config remove-item users.admin gh-npatta01
+sudo tljh-config add-item users.admin npatta01@gmail.com
 read -rsp 'Clerk client secret: ' CLERK_CLIENT_SECRET; echo
 sudo tljh-config set auth.GenericOAuthenticator.client_secret "$CLERK_CLIENT_SECRET"
 unset CLERK_CLIENT_SECRET
@@ -77,8 +79,9 @@ sudo tljh-config reload
 ```
 
 The Clerk-hosted sign-in page provides both Google and GitHub buttons. User
-names are the Clerk `sub` values (for example, `user_...`); manage access and
-admin status from **Hub Control Panel → Admin**.
+names are their verified primary email addresses. The `email` scope already
+provides this value, so no custom authenticator or mapping is needed. Manage
+access and admin status from **Hub Control Panel → Admin**.
 
 ## 4. Workshop repository and packages
 
@@ -137,13 +140,13 @@ user's files.
 
 ### Permanently delete a user's files
 
-Run this manually over SSH when you want a clean reset. Replace `user_...`
-with the exact Hub username shown in the Admin page. The helper computes
+Run this manually over SSH when you want a clean reset. Replace
+`person@example.com` with the exact Hub username shown in the Admin page. The helper computes
 TLJH's shortened Unix name (including its collision-avoidance hash), and the
 home-directory check prevents deleting the wrong account:
 
 ```bash
-HUB_USER='user_...'
+HUB_USER='person@example.com'
 SYSTEM_USER="$(sudo /opt/tljh/hub/bin/python3 - "$HUB_USER" <<'PY'
 import sys
 from tljh.user_creating_spawner import generate_system_username

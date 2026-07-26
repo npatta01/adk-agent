@@ -18,7 +18,9 @@
 - Removed: the source VM, boot disk, `tljh-web`, `tljh-iap-ssh`, and `tljh-ip`
   from `np-training`.
 - Completed: Clerk login redirects to the existing Clerk application, the Hub
-  API returns HTTP 200, and the final target contains zero migrated user homes.
+  API returns HTTP 200, usernames use Clerk's verified primary email claim,
+  `npatta01@gmail.com` is the configured Hub admin, and the final target
+  contains zero migrated user homes.
 
 ## Global Constraints
 
