@@ -13,11 +13,12 @@
 - Replacement: `np-public-training` / `us-east4-c` / `tljh` / `136.70.136.17`.
 - Verified: startup succeeded; JupyterHub and Traefik are active; Clerk OIDC,
   nbgitpuller, shared packages, and the shared `.env` are installed; no user
-  homes were migrated.
+  homes were migrated. Public DNS resolves to the replacement, HTTP redirects
+  to HTTPS, and Let's Encrypt serves a valid certificate for the hostname.
 - Removed: the source VM, boot disk, `tljh-web`, `tljh-iap-ssh`, and `tljh-ip`
   from `np-training`.
-- Waiting on: the Squarespace A record still resolves to the deleted source IP
-  `8.234.227.103`. Change it to `136.70.136.17`, then enable and verify HTTPS.
+- Completed: Clerk login redirects to the existing Clerk application, the Hub
+  API returns HTTP 200, and the final target contains zero migrated user homes.
 
 ## Global Constraints
 
@@ -103,9 +104,9 @@
 - Produces: working `https://search-workshop.np-training.dev` deployment.
 
 - [x] Ask the user to update the Squarespace A record to the replacement static IP (`136.70.136.17`).
-- [ ] Verify public DNS resolves to the replacement IP.
-- [ ] Enable the preserved TLJH HTTPS configuration and reload Traefik.
-- [ ] Verify HTTPS, Clerk login redirect, JupyterHub, Traefik, nbgitpuller target path, and absence of migrated user homes.
+- [x] Verify public DNS resolves to the replacement IP.
+- [x] Enable the preserved TLJH HTTPS configuration and reload Traefik before reloading the Hub.
+- [x] Verify HTTPS, Clerk login redirect, JupyterHub, Traefik, nbgitpuller target path, and absence of migrated user homes.
 - [x] Remove the temporary secret directory.
 - [x] Run `pytest -q tests`, shell syntax checks, and `git diff --check` (37 tests passed).
 - [x] Commit and push the documentation updates to `codex/gcp-tljh-simple` / PR #7 (`945148d`).

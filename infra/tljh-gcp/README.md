@@ -36,11 +36,14 @@ Run these commands in an administrator terminal inside JupyterHub, replacing the
 sudo tljh-config set https.enabled true
 sudo tljh-config set https.letsencrypt.email you@example.com
 sudo tljh-config add-item https.letsencrypt.domains search-workshop.np-training.dev
-sudo tljh-config reload
 sudo tljh-config reload proxy
+sudo tljh-config reload hub
 ```
 
-DNS must already resolve before Let's Encrypt can issue the certificate. Confirm `https://search-workshop.np-training.dev` works before configuring Clerk.
+DNS must already resolve before Let's Encrypt can issue the certificate. Reload
+the proxy first so Traefik creates its HTTPS entrypoint before JupyterHub starts
+using it. Confirm `https://search-workshop.np-training.dev` works before
+configuring Clerk.
 
 ## 3. Configure Clerk
 
