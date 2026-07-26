@@ -79,7 +79,11 @@ changes while preserving local work:
 Users can also refresh it immediately without stopping their server with this
 link:
 
-[Open or sync `search-agent-study-group`](https://search-workshop.np-training.dev/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2Fabsurdwall%2Fsearch-agent-study-group.git&urlpath=lab%2Ftree%2Fsearch-agent-study-group&branch=main)
+[Open or sync `search-agent-study-group`](https://search-workshop.np-training.dev/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2Fabsurdwall%2Fsearch-agent-study-group.git&targetPath=search-agent-study-group&urlpath=lab%2Ftree%2Fsearch-agent-study-group&branch=main)
+
+The explicit `targetPath` keeps this link aligned with the automatic startup
+sync. Without it, nbgitpuller derives the folder name from the URL and may
+create a second folder named `search-agent-study-group.git`.
 
 The automatic sync uses nbgitpuller as the Unix user who owns the workspace.
 If the repository sync fails, the server start fails so the error is visible in
