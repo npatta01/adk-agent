@@ -107,7 +107,37 @@ Restart running user servers afterward so notebooks load the new package. Do not
 
 Open **Hub Control Panel → Admin → Add Users**. Paste the six generated Hub usernames, one per line, and leave the Admin checkbox off.
 
-To remove someone, stop their server and delete the Hub user from the same Admin page. This installation intentionally deletes the generated Unix account and its home directory (including the cloned repository) when the Hub user is deleted. This is permanent; if the same Clerk identity signs in again, it receives a clean home and a fresh repository clone. Always stop the server before deleting the user. Deleting a user only in Clerk does not trigger this cleanup; delete the user from Hub as well.
+To remove access, stop the server and delete the Hub user from the same Admin page. Stock TLJH deliberately leaves the Unix account and home directory in place, so removing the Hub record alone does not remove the user's files.
+
+### Permanently delete a user's files
+
+Run this manually over SSH when you want a clean reset. Replace `user_...`
+with the exact Hub username shown in the Admin page. The helper computes
+TLJH's shortened Unix name (including its collision-avoidance hash), and the
+home-directory check prevents deleting the wrong account:
+
+```bash
+HUB_USER='user_...'
+SYSTEM_USER="$(sudo /opt/tljh/hub/bin/python3 - "$HUB_USER" <<'PY'
+import sys
+from tljh.user_creating_spawner import generate_system_username
+
+print(generate_system_username("jupyter-" + sys.argv[1]))
+PY
+)"
+HOME_DIR="$(getent passwd "$SYSTEM_USER" | cut -d: -f6)"
+test "$HOME_DIR" = "/home/$SYSTEM_USER" || {
+  echo "Refusing to delete unexpected account/home: $SYSTEM_USER $HOME_DIR" >&2
+  exit 1
+}
+sudo userdel --remove "$SYSTEM_USER"
+```
+
+Afterward, the same Clerk identity can sign in again and TLJH will create a
+new home. Deleting only `~/search-agent-study-group` is less destructive: the
+next server start will clone/sync that repository again. Deleting an entire
+home while leaving its Unix account in place is not supported; remove the
+account with the procedure above so TLJH can recreate it.
 
 You can also manage the allowlist from an admin terminal:
 
