@@ -91,9 +91,9 @@ use `generate_system_username` as shown in the cleanup procedure below.
 
 ## 4. Workshop repository and packages
 
-Each user's server automatically syncs the workshop repository before it
-starts. The first start clones the repository; later starts pull upstream
-changes while preserving local work:
+Each user's browser automatically opens nbgitpuller after their server is
+ready. The first visit clones the repository; later visits pull upstream
+changes while preserving local work, then open JupyterLab here:
 
 ```text
 ~/search-agent-study-group
@@ -108,19 +108,27 @@ The explicit `targetPath` keeps this link aligned with the automatic startup
 sync. Without it, nbgitpuller derives the folder name from the URL and may
 create a second folder named `search-agent-study-group.git`.
 
-The automatic sync uses nbgitpuller as the Unix user who owns the workspace.
-If the repository sync fails, the server start fails so the error is visible in
-the Hub logs instead of leaving a partial checkout.
+If a sync fails, nbgitpuller shows the error in the browser without blocking
+access to the running server. The user can return to the Hub home page or open
+JupyterLab directly and retry the sync link later.
 
 nbgitpuller syncs files; it does not install Python packages. `create.sh` installs the combined notebook dependencies once into TLJH's shared user environment, so all users see the same packages. The notebooks' `%pip install` cells should then find the requirements already satisfied.
 
-`create.sh` also creates one shared `/srv/search-workshop/.env`. When a user's Jupyter server starts, it links that file to `~/search-agent-study-group/.env`. Fill it in once over SSH:
+`create.sh` also creates one shared `/srv/search-workshop/.env`. Fill it in once
+over SSH:
 
 ```bash
 sudo nano /srv/search-workshop/.env
+sudo tljh-config reload hub
 ```
 
-All Hub users can read these shared credentials. Do not put personal credentials in this file. If a user already has their own `.env`, the startup hook leaves it unchanged; remove it and restart their server to switch to the shared file.
+The Hub loads these values into each new user-server process. Restart running
+user servers after changing the file. The workshop notebooks use
+`load_dotenv()` followed by `os.getenv()`, so the preloaded values work without
+creating a per-user `.env` file.
+
+All Hub users can read these shared credentials from their server environment.
+Do not put personal credentials in this file.
 
 To install another Python package for everyone, use TLJH's shared user environment:
 
@@ -130,7 +138,24 @@ sudo /opt/tljh/user/bin/python -m pip install PACKAGE_NAME
 
 Restart running user servers afterward so notebooks load the new package. Do not use the system Python's `pip`.
 
-## 5. Manage users
+## 5. Apply configuration updates
+
+`workshop.py` is the complete workshop-specific JupyterHub configuration. To
+apply a newer copy to an existing VM, run from this directory:
+
+```bash
+gcloud compute scp workshop.py tljh:/tmp/workshop.py \
+  --project np-public-training --zone us-east4-c --tunnel-through-iap
+gcloud compute ssh tljh \
+  --project np-public-training --zone us-east4-c --tunnel-through-iap \
+  --command 'sudo /opt/tljh/hub/bin/python -m pip install "python-dotenv>=1,<2" && sudo install -m 0644 /tmp/workshop.py /opt/tljh/config/jupyterhub_config.d/workshop.py && sudo rm -f /opt/tljh/config/jupyterhub_config.d/shared-workshop-env.py && rm -f /tmp/workshop.py && sudo tljh-config reload hub'
+```
+
+This replaces only the Hub drop-in. It does not delete user homes, notebooks,
+or existing repository checkouts. Restart running user servers to receive any
+changed shared environment values.
+
+## 6. Manage users
 
 Clerk controls who can authenticate. With the Clerk waitlist enabled, approve a
 person in the Clerk dashboard; the Hub user is created automatically on their
@@ -179,7 +204,7 @@ That is the whole operating model: GCP Console for the VM, Clerk for sign-in
 and access approval, `tljh-config` for Hub settings, and `/hub/admin` for
 servers and Hub administrators.
 
-## 6. Teardown
+## 7. Teardown
 
 Preview the exact resources first:
 

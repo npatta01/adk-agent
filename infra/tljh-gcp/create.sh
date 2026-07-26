@@ -35,6 +35,10 @@ HUB_NAME=${HUB_NAME:-tljh}
 [[ "$HUB_NAME" =~ ^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$ ]] || { echo "Invalid HUB_NAME" >&2; exit 2; }
 command -v gcloud >/dev/null || { echo "gcloud is required" >&2; exit 1; }
 
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+workshop_config="$script_dir/workshop.py"
+[[ -f "$workshop_config" ]] || { echo "Missing $workshop_config" >&2; exit 1; }
+
 region=${GCP_ZONE%-*}
 address_name="${HUB_NAME}-ip"
 web_rule="${HUB_NAME}-web"
@@ -78,6 +82,7 @@ apt-get update
 apt-get install -y curl python3
 curl -fsSL https://tljh.jupyter.org/bootstrap.py -o /tmp/tljh-bootstrap.py
 python3 /tmp/tljh-bootstrap.py --admin "$ADMIN_USER"
+/opt/tljh/hub/bin/python -m pip install "python-dotenv>=1,<2"
 /opt/tljh/user/bin/python -m pip install \
   "google-adk[extensions]>=2.5.0,<3" \
   "langfuse>=3.0" \
@@ -98,56 +103,10 @@ ENV
   chmod 0644 /srv/search-workshop/.env
 fi
 install -d -m 0755 /opt/tljh/config/jupyterhub_config.d
-cat >/opt/tljh/config/jupyterhub_config.d/shared-workshop-env.py <<'PY'
-import os
-import pwd
-import subprocess
-from pathlib import Path
-
-from tljh import user
-from tljh.user_creating_spawner import generate_system_username
-
-
-WORKSHOP_REPO = "https://github.com/absurdwall/search-agent-study-group.git"
-WORKSHOP_BRANCH = "main"
-WORKSHOP_DIR = "search-agent-study-group"
-GITPULLER = "/opt/tljh/user/bin/gitpuller"
-
-
-def link_shared_workshop_env(spawner):
-    # JupyterHub invokes pre_spawn_hook before UserCreatingSpawner.start().
-    # Create the same deterministic account up front; UserCreatingSpawner's
-    # later ensure_user call is idempotent.
-    system_username = generate_system_username("jupyter-" + spawner.user.name)
-    spawner.username_template = system_username
-    user.ensure_user(system_username)
-    account = pwd.getpwnam(system_username)
-    workshop = Path(account.pw_dir) / WORKSHOP_DIR
-
-    subprocess.run(
-        [
-            "runuser",
-            "-u",
-            account.pw_name,
-            "--",
-            GITPULLER,
-            WORKSHOP_REPO,
-            WORKSHOP_BRANCH,
-            str(workshop),
-        ],
-        check=True,
-    )
-    os.chown(workshop, account.pw_uid, account.pw_gid)
-
-    destination = workshop / ".env"
-    if destination.exists() or destination.is_symlink():
-        return
-
-    destination.symlink_to("/srv/search-workshop/.env")
-    os.lchown(destination, account.pw_uid, account.pw_gid)
-
-
-c.Spawner.pre_spawn_hook = link_shared_workshop_env
+cat >/opt/tljh/config/jupyterhub_config.d/workshop.py <<'PY'
+EOF
+  cat "$workshop_config" >>"$startup_script"
+  cat >>"$startup_script" <<'EOF'
 PY
 tljh-config set services.cull.timeout 1800
 tljh-config reload

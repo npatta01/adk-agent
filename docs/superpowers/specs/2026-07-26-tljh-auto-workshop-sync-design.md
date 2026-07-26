@@ -23,6 +23,10 @@ Install `python-dotenv` in TLJH's Hub environment because JupyterHub evaluates
 the drop-in. Keep nbgitpuller in TLJH's shared user environment because it is a
 Jupyter Server extension.
 
+Keep `infra/tljh-gcp/workshop.py` as the single source of the drop-in.
+`create.sh` appends that file verbatim to the generated VM startup script rather
+than maintaining a second embedded Python copy.
+
 This removes the `pre_spawn_hook`, early `ensure_user()` call, duplicated TLJH
 username logic, `runuser` subprocess, ownership changes, and shared `.env`
 symlink. Repository synchronization occurs after the server is ready. A sync
