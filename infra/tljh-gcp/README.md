@@ -120,7 +120,7 @@ Restart running user servers afterward so notebooks load the new package. Do not
 
 Open **Hub Control Panel → Admin → Add Users**. Paste the six generated Hub usernames, one per line, and leave the Admin checkbox off.
 
-To remove someone, stop their server and delete the Hub user from the same Admin page. Removing the Hub user does not delete their home directory.
+To remove someone, stop their server and delete the Hub user from the same Admin page. This installation intentionally deletes the generated Unix account and its home directory (including the cloned repository) when the Hub user is deleted. This is permanent; if the same Clerk identity signs in again, it receives a clean home and a fresh repository clone. Always stop the server before deleting the user. Deleting a user only in Clerk does not trigger this cleanup; delete the user from Hub as well.
 
 You can also manage the allowlist from an admin terminal:
 
