@@ -108,4 +108,4 @@
 - [ ] Verify HTTPS, Clerk login redirect, JupyterHub, Traefik, nbgitpuller target path, and absence of migrated user homes.
 - [x] Remove the temporary secret directory.
 - [x] Run `pytest -q tests`, shell syntax checks, and `git diff --check` (37 tests passed).
-- [ ] Commit and push the documentation updates to `codex/gcp-tljh-simple` / PR #7.
+- [x] Commit and push the documentation updates to `codex/gcp-tljh-simple` / PR #7 (`945148d`).
