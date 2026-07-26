@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import asyncio
+import base64
 import importlib.util
 import os
 import re
@@ -19,6 +20,25 @@ EXERCISE = ROOT / "notebooks" / "04_orders_agent_exercise_phoenix.ipynb"
 SOLUTION = ROOT / "notebooks" / "04_orders_agent_solution_phoenix.ipynb"
 README = ROOT / "README.md"
 REQUIREMENTS = ROOT / "notebooks" / "requirements-orders-workshop.txt"
+ASSET_DIR = ROOT / "notebooks" / "assets" / "orders-workshop"
+
+EVIDENCE_ASSETS = (
+    (
+        "run-weather-demo",
+        "weather-trace.png",
+        "Phoenix trace for the weather example",
+    ),
+    (
+        "run-orders-list",
+        "orders-list-trace.png",
+        "Phoenix trace for the one-tool order list",
+    ),
+    (
+        "run-orders-details",
+        "orders-details-trace.png",
+        "Phoenix trace for the multi-tool latest-order details run",
+    ),
+)
 
 EXPECTED_REQUIREMENTS = (
     "google-adk==2.5.0",
@@ -184,6 +204,83 @@ def test_builder_cli_supports_offline_generation_without_screenshots() -> None:
     assert result.returncode == 0, result.stderr
     assert EXERCISE.exists()
     assert SOLUTION.exists()
+
+
+def test_embed_solution_screenshots_uses_portable_accessible_attachments(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Catches missing, misordered, external, or inaccessible evidence embeds."""
+    builder = load_builder()
+    source_bytes = {}
+    for index, (_, filename, _) in enumerate(EVIDENCE_ASSETS, start=1):
+        payload = b"\x89PNG\r\n\x1a\n" + f"verified-image-{index}".encode()
+        (tmp_path / filename).write_bytes(payload)
+        source_bytes[filename] = payload
+    monkeypatch.setattr(builder, "ASSET_DIR", tmp_path)
+
+    notebook = builder.build_solution_notebook(include_screenshots=False)
+    embedded = builder.embed_solution_screenshots(notebook)
+
+    for run_name, filename, expected_alt in EVIDENCE_ASSETS:
+        run_index = next(
+            index
+            for index, cell in enumerate(embedded.cells)
+            if cell.metadata.get("name") == run_name
+        )
+        evidence = embedded.cells[run_index + 1]
+        assert evidence.cell_type == "markdown"
+        assert evidence.metadata["name"] == f"evidence-{run_name.removeprefix('run-')}"
+        assert evidence.source.startswith(f"![{expected_alt}](attachment:{filename})")
+        assert "\n\n*" in evidence.source
+        assert evidence.source.rstrip().endswith("*")
+        assert filename in evidence.attachments
+        decoded = base64.b64decode(evidence.attachments[filename]["image/png"])
+        assert decoded == source_bytes[filename]
+
+    assert [cell.id for cell in embedded.cells] == [
+        f"cell-{index:02d}" for index in range(len(embedded.cells))
+    ]
+
+
+def test_embedding_preserves_successful_outputs_and_rejects_error_outputs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Catches evidence persistence that rebuilds away verified execution output."""
+    builder = load_builder()
+    for _, filename, _ in EVIDENCE_ASSETS:
+        (tmp_path / filename).write_bytes(b"\x89PNG\r\n\x1a\nverified")
+    monkeypatch.setattr(builder, "ASSET_DIR", tmp_path)
+
+    executed = builder.build_solution_notebook(include_screenshots=False)
+    original_outputs = {}
+    for execution_count, cell in enumerate(code_cells(executed), start=1):
+        output = nbformat.v4.new_output(
+            output_type="stream",
+            name="stdout",
+            text=f"successful output {execution_count}\n",
+        )
+        cell.execution_count = execution_count
+        cell.outputs = [output]
+        original_outputs[cell.metadata["name"]] = (execution_count, [output])
+
+    embedded = builder.embed_solution_screenshots(executed)
+    for cell in code_cells(embedded):
+        expected_count, expected_outputs = original_outputs[cell.metadata["name"]]
+        assert cell.execution_count == expected_count
+        assert cell.outputs == expected_outputs
+        assert all(output.output_type != "error" for output in cell.outputs)
+
+    failed = builder.build_solution_notebook(include_screenshots=False)
+    code_cells(failed)[0].outputs = [
+        nbformat.v4.new_output(
+            output_type="error",
+            ename="RuntimeError",
+            evalue="boom",
+            traceback=[],
+        )
+    ]
+    with pytest.raises(RuntimeError, match="execution errors"):
+        builder.embed_solution_screenshots(failed)
 
 
 def test_saved_notebooks_match_the_canonical_offline_builds() -> None:

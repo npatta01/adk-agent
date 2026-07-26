@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import os
 import tempfile
@@ -15,6 +16,27 @@ ROOT = Path(__file__).resolve().parents[1]
 EXERCISE_OUTPUT = ROOT / "notebooks" / "04_orders_agent_exercise_phoenix.ipynb"
 SOLUTION_OUTPUT = ROOT / "notebooks" / "04_orders_agent_solution_phoenix.ipynb"
 ASSET_DIR = ROOT / "notebooks" / "assets" / "orders-workshop"
+
+EVIDENCE_SPECS = (
+    (
+        "run-weather-demo",
+        "weather-trace.png",
+        "Phoenix trace for the weather example",
+        "Numbered callouts identify the two model calls, get_weather execution, and token field in the verified weather trace.",
+    ),
+    (
+        "run-orders-list",
+        "orders-list-trace.png",
+        "Phoenix trace for the one-tool order list",
+        "Numbered callouts identify the inclusive date arguments, single list_orders execution, and token field in the verified order-list trace.",
+    ),
+    (
+        "run-orders-details",
+        "orders-details-trace.png",
+        "Phoenix trace for the multi-tool latest-order details run",
+        "Numbered callouts identify the list-to-WM-DEMO-1004-to-detail handoff, extra model round, and token field in the verified order-details trace.",
+    ),
+)
 
 
 def markdown(source: str, *, name: str | None = None) -> NotebookNode:
@@ -537,11 +559,55 @@ def build_solution_notebook(include_screenshots: bool = False) -> NotebookNode:
 
 
 def embed_solution_screenshots(notebook: NotebookNode) -> NotebookNode:
-    """Attach verified Phoenix evidence after Task 4 captures it."""
-    raise FileNotFoundError(
-        f"Verified Phoenix screenshots are not available in {ASSET_DIR}; "
-        "use --without-screenshots for the offline build."
-    )
+    """Attach verified Phoenix evidence after each executed workshop run."""
+    errors = [
+        output
+        for cell in notebook.cells
+        if cell.cell_type == "code"
+        for output in cell.outputs
+        if output.output_type == "error"
+    ]
+    if errors:
+        raise RuntimeError(
+            "Refusing to attach evidence to a notebook with execution errors."
+        )
+
+    evidence_by_run = {}
+    for run_name, filename, alt_text, caption in EVIDENCE_SPECS:
+        asset_path = ASSET_DIR / filename
+        payload = asset_path.read_bytes()
+        if not payload.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(f"Verified evidence asset is not a PNG: {asset_path}")
+        evidence = markdown(
+            f"![{alt_text}](attachment:{filename})\n\n*{caption}*",
+            name=f"evidence-{run_name.removeprefix('run-')}",
+        )
+        evidence.attachments = {
+            filename: {
+                "image/png": base64.b64encode(payload).decode("ascii"),
+            }
+        }
+        evidence_by_run[run_name] = evidence
+
+    embedded = copy.deepcopy(notebook)
+    cells = []
+    found_runs = set()
+    for cell in embedded.cells:
+        cells.append(cell)
+        run_name = cell.metadata.get("name")
+        if run_name in evidence_by_run:
+            cells.append(evidence_by_run[run_name])
+            found_runs.add(run_name)
+    missing_runs = set(evidence_by_run) - found_runs
+    if missing_runs:
+        raise ValueError(
+            "Cannot attach evidence; missing run cells: "
+            + ", ".join(sorted(missing_runs))
+        )
+    embedded.cells = cells
+    for index, cell in enumerate(embedded.cells):
+        cell.id = f"cell-{index:02d}"
+    return embedded
 
 
 def preserve_successful_outputs(
