@@ -21,6 +21,10 @@ SOLUTION = ROOT / "notebooks" / "04_orders_agent_solution_phoenix.ipynb"
 README = ROOT / "README.md"
 REQUIREMENTS = ROOT / "notebooks" / "requirements-orders-workshop.txt"
 ASSET_DIR = ROOT / "notebooks" / "assets" / "orders-workshop"
+PREFLIGHT = ROOT / "scripts" / "validate_orders_workshop_environment.py"
+WEATHER_TOOLS = ROOT / "notebooks" / "tools_weather.py"
+ORDER_TOOLS = ROOT / "notebooks" / "tools_order.py"
+WORKSHOP_HELPERS = ROOT / "notebooks" / "workshop_helpers.py"
 
 EVIDENCE_ASSETS = (
     (
@@ -37,6 +41,21 @@ EVIDENCE_ASSETS = (
         "run-orders-details",
         "orders-details-trace.png",
         "Phoenix trace for the multi-tool latest-order details run",
+    ),
+)
+
+ILLUSTRATION_ASSETS = (
+    (
+        "welcome-animals.png",
+        "Friendly animal customers with a small robot order helper",
+    ),
+    (
+        "tool-call-toolbox.png",
+        "A cheerful toolbox representing callable Agent tools",
+    ),
+    (
+        "phoenix-trace-detective.png",
+        "A friendly trace detective following colorful Agent spans",
     ),
 )
 
@@ -59,7 +78,7 @@ SECTION_ORDER = (
     "Build",
     "Run 1",
     "Run 2",
-    "Trace Scorecard",
+    "Trace Investigation",
     "Next Week",
 )
 
@@ -111,6 +130,16 @@ def test_orders_workshop_requirements_are_exactly_pinned() -> None:
     )
 
 
+def test_tool_source_files_are_present_and_teachable() -> None:
+    assert WEATHER_TOOLS.exists(), f"missing weather tools file: {WEATHER_TOOLS}"
+    assert ORDER_TOOLS.exists(), f"missing order tools file: {ORDER_TOOLS}"
+    weather_source = WEATHER_TOOLS.read_text(encoding="utf-8")
+    order_source = ORDER_TOOLS.read_text(encoding="utf-8")
+    assert "def get_weather(city: str) -> dict:" in weather_source
+    for function_name in ("healthcheck", "list_orders", "get_order"):
+        assert f"def {function_name}" in order_source
+
+
 def test_readme_explains_orders_workshop_setup_and_learning_path() -> None:
     source = README.read_text(encoding="utf-8")
     section_heading = "### Orders agent and Phoenix workshop"
@@ -126,12 +155,11 @@ def test_readme_explains_orders_workshop_setup_and_learning_path() -> None:
         "requirements-orders-workshop.txt",
         "JupyterHub",
         "preinstalls",
-        "copies a `.env`",
         "`GOOGLE_API_KEY`",
         "`PHOENIX_API_KEY`",
         "`PHOENIX_COLLECTOR_ENDPOINT`",
-        "enter your name",
-        "Phoenix project name",
+        "JUPYTERHUB_USER",
+        "validate_orders_workshop_environment.py",
         "synthetic classroom data",
         "weather example",
         "one-tool order list",
@@ -216,6 +244,10 @@ def test_embed_solution_screenshots_uses_portable_accessible_attachments(
         payload = b"\x89PNG\r\n\x1a\n" + f"verified-image-{index}".encode()
         (tmp_path / filename).write_bytes(payload)
         source_bytes[filename] = payload
+    for index, (filename, _) in enumerate(ILLUSTRATION_ASSETS, start=1):
+        (tmp_path / filename).write_bytes(
+            b"\x89PNG\r\n\x1a\n" + f"illustration-{index}".encode()
+        )
     monkeypatch.setattr(builder, "ASSET_DIR", tmp_path)
 
     notebook = builder.build_solution_notebook(include_screenshots=False)
@@ -242,6 +274,24 @@ def test_embed_solution_screenshots_uses_portable_accessible_attachments(
     ]
 
 
+def test_notebooks_embed_friendly_illustrations_as_accessible_attachments() -> None:
+    for notebook in notebooks():
+        image_cells = [
+            cell
+            for cell in notebook.cells
+            if cell.cell_type == "markdown" and cell.get("attachments")
+        ]
+        for filename, expected_alt in ILLUSTRATION_ASSETS:
+            matches = [cell for cell in image_cells if filename in cell.source]
+            assert len(matches) == 1
+            cell = matches[0]
+            assert cell.source.startswith("#") or "attachment:" in cell.source
+            assert expected_alt in cell.source
+            assert filename in cell.get("attachments", {})
+            payload = base64.b64decode(cell.attachments[filename]["image/png"])
+            assert payload.startswith(b"\x89PNG\r\n\x1a\n")
+
+
 def test_embedding_preserves_successful_outputs_and_rejects_error_outputs(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -249,6 +299,10 @@ def test_embedding_preserves_successful_outputs_and_rejects_error_outputs(
     builder = load_builder()
     for _, filename, _ in EVIDENCE_ASSETS:
         (tmp_path / filename).write_bytes(b"\x89PNG\r\n\x1a\nverified")
+    for index, (filename, _) in enumerate(ILLUSTRATION_ASSETS, start=1):
+        (tmp_path / filename).write_bytes(
+            b"\x89PNG\r\n\x1a\n" + f"illustration-{index}".encode()
+        )
     monkeypatch.setattr(builder, "ASSET_DIR", tmp_path)
 
     executed = builder.build_solution_notebook(include_screenshots=False)
@@ -348,54 +402,54 @@ def test_setup_is_one_hidden_code_cell_without_install_commands() -> None:
         assert setup.cell_type == "code"
         assert setup.metadata["jupyter"]["source_hidden"] is True
         assert "%pip install" not in setup.source
-        assert "load_dotenv" in setup.source
-        assert "WORKSHOP_PROJECT_NAME" in setup.source
-        assert "input(" in setup.source
-        assert "GoogleGenAIInstrumentor" in setup.source
-        assert "GoogleADKInstrumentor" in setup.source
-        assert "force_flush" in setup.source
+        assert setup.source.startswith("import sys\nfrom pathlib import Path")
+        assert "from workshop_helpers import" in setup.source
+        assert len(setup.source.splitlines()) <= 24
+        assert "register(" not in setup.source
+        assert "force_flush" not in setup.source
+        assert "raise" not in setup.source
 
 
-def test_setup_validates_dependencies_loads_tools_and_registers_once() -> None:
-    setup = code_by_name(notebooks()[0])["workshop-setup"]
+def test_helper_loads_tools_and_registers_once_without_preflight_work() -> None:
+    source = WORKSHOP_HELPERS.read_text(encoding="utf-8")
 
     for fragment in (
-        "importlib.metadata",
-        '"google-adk": "2.5.0"',
-        '"arize-phoenix-otel": "0.16.1"',
-        '"openinference-instrumentation-google-adk": "0.1.17"',
-        '"openinference-instrumentation-google-genai": "1.2.0"',
-        '"google-genai": "2.12.1"',
-        '"httpx": "0.28.1"',
-        '"rich": "14.2.0"',
-        '"python-dotenv": "1.1.0"',
-        '"nbformat": "5.10.4"',
-        "notebooks/orders_agent_tools.py",
-        "from orders_agent_tools import healthcheck, list_orders, get_order",
-        "healthcheck()",
+        "notebooks/tools_order.py",
+        "from tools_order import get_order, list_orders",
+        "from getpass import getuser",
+        'PROJECT_NAME = os.getenv("JUPYTERHUB_USER") or getuser()',
         'if "_ORDERS_WORKSHOP_TRACER_PROVIDER" not in globals():',
         "workshop_tracer = trace.get_tracer",
     ):
-        assert fragment in setup.source
-    assert setup.source.count("register(") == 1
+        assert fragment in source
+    assert source.count("register(") == 1
 
 
-def test_setup_uses_exact_configuration_and_trace_runner_contract() -> None:
-    setup = code_by_name(notebooks()[0])["workshop-setup"].source
+def test_helper_uses_the_configured_phoenix_space_endpoint() -> None:
+    source = WORKSHOP_HELPERS.read_text(encoding="utf-8")
+    for fragment in (
+        "PHOENIX_COLLECTOR_ENDPOINT = (",
+        'os.getenv("PHOENIX_COLLECTOR_ENDPOINT")',
+        'os.getenv("PHOENIX_BASE_ENDPOINT")',
+        '"https://app.phoenix.arize.com/s/adk-demo-search"',
+        'os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = PHOENIX_COLLECTOR_ENDPOINT',
+        'protocol="http/protobuf"',
+    ):
+        assert fragment in source
+    assert "localhost" not in source
+
+
+def test_setup_uses_rehearsed_environment_and_trace_runner_contract() -> None:
+    setup = WORKSHOP_HELPERS.read_text(encoding="utf-8")
 
     for fragment in (
-        'required = ["GOOGLE_API_KEY", "PHOENIX_API_KEY", "PHOENIX_COLLECTOR_ENDPOINT"]',
-        'raise RuntimeError("Missing workshop configuration: " + ", ".join(missing))',
-        'PROJECT_NAME = os.getenv("WORKSHOP_PROJECT_NAME") or input(',
-        '"Enter your name for the Phoenix project: "',
-        'raise ValueError("Enter a non-empty name for the Phoenix project.")',
+        "from getpass import getuser",
+        'PROJECT_NAME = os.getenv("JUPYTERHUB_USER") or getuser()',
         'os.environ["PHOENIX_PROJECT_NAME"] = PROJECT_NAME',
         'os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")',
         'GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-3.1-flash-lite")',
         "async def run_traced_turn(*, trace_name, runner, prompt, session_id):",
         "with workshop_tracer.start_as_current_span(trace_name):",
-        "await runner.session_service.delete_session(",
-        'user_id="debug_user_id",',
         "result = await runner.run_debug(",
         "session_id=session_id,",
         "verbose=True,",
@@ -435,8 +489,8 @@ def test_setup_uses_exact_configuration_and_trace_runner_contract() -> None:
     assert ast.literal_eval(register_keywords["verbose"]) is False
 
 
-def test_trace_runner_resets_the_fixed_session_before_each_turn() -> None:
-    setup = code_by_name(notebooks()[0])["workshop-setup"].source
+def test_trace_runner_retains_the_fixed_session_between_turns() -> None:
+    setup = WORKSHOP_HELPERS.read_text(encoding="utf-8")
     setup_tree = ast.parse(setup)
     function = next(
         node
@@ -469,19 +523,10 @@ def test_trace_runner_resets_the_fixed_session_before_each_turn() -> None:
             events.append(("flush",))
             return True
 
-    class SessionService:
-        def __init__(self):
-            self.deleted = []
-
-        async def delete_session(self, **kwargs):
-            self.deleted.append(kwargs)
-            events.append(("delete", kwargs))
-
     class Runner:
         app_name = "test-app"
 
         def __init__(self):
-            self.session_service = SessionService()
             self.calls = []
 
         async def run_debug(self, prompt, **kwargs):
@@ -505,49 +550,48 @@ def test_trace_runner_resets_the_fixed_session_before_each_turn() -> None:
         )
         assert result == ["event"]
 
-    assert runner.session_service.deleted == [
-        {
-            "app_name": "test-app",
-            "user_id": "debug_user_id",
-            "session_id": "fixed-session",
-        },
-        {
-            "app_name": "test-app",
-            "user_id": "debug_user_id",
-            "session_id": "fixed-session",
-        },
-    ]
     assert runner.calls == [
         ("hello", {"session_id": "fixed-session", "verbose": True}),
         ("hello", {"session_id": "fixed-session", "verbose": True}),
     ]
-    expected_delete = (
-        "delete",
-        {
-            "app_name": "test-app",
-            "user_id": "debug_user_id",
-            "session_id": "fixed-session",
-        },
-    )
     expected_run = (
         "run",
         "hello",
         {"session_id": "fixed-session", "verbose": True},
     )
     assert events == [
-        expected_delete,
         ("span", "test-trace"),
         expected_run,
         ("flush",),
-        expected_delete,
         ("span", "test-trace"),
         expected_run,
         ("flush",),
     ]
 
 
+def test_facilitator_preflight_owns_environment_validation() -> None:
+    source = PREFLIGHT.read_text(encoding="utf-8")
+
+    for fragment in (
+        "importlib.metadata",
+        '"google-adk": "2.5.0"',
+        '"arize-phoenix-otel": "0.16.1"',
+        '"openinference-instrumentation-google-adk": "0.1.17"',
+        '"openinference-instrumentation-google-genai": "1.2.0"',
+        '"google-genai": "2.12.1"',
+        '"httpx": "0.28.1"',
+        '"rich": "14.2.0"',
+        '"python-dotenv": "1.1.0"',
+        '"nbformat": "5.10.4"',
+        'required = ["GOOGLE_API_KEY", "PHOENIX_API_KEY", "PHOENIX_COLLECTOR_ENDPOINT", "JUPYTERHUB_USER"]',
+        "healthcheck()",
+        "force_flush()",
+    ):
+        assert fragment in source
+
+
 def test_trace_runner_flushes_failed_turns_without_masking_the_error() -> None:
-    setup = code_by_name(notebooks()[0])["workshop-setup"].source
+    setup = WORKSHOP_HELPERS.read_text(encoding="utf-8")
     setup_tree = ast.parse(setup)
     function = next(
         node
@@ -614,8 +658,7 @@ def test_both_notebooks_include_the_complete_worked_weather_trace() -> None:
     for notebook in notebooks():
         source = all_source(notebook)
         for fragment in (
-            "FAKE_WEATHER",
-            "def get_weather(city: str) -> dict:",
+            "from tools_weather import get_weather",
             "Agent(",
             "InMemoryRunner(",
             'name="weather_example_agent"',
@@ -629,15 +672,63 @@ def test_both_notebooks_include_the_complete_worked_weather_trace() -> None:
 
 def test_rich_renders_only_the_two_file_backed_order_tools() -> None:
     for notebook in notebooks():
-        source = code_by_name(notebook)["inspect-order-tools"].source
-        assert "from IPython.display import display" in source
-        assert "from rich.syntax import Syntax" in source
-        assert "for function in (list_orders, get_order):" in source
-        assert (
-            'inspect.getsource(function), "python", theme="monokai", line_numbers=True'
-            in source
-        )
-        assert "healthcheck" not in source
+        weather_source = code_by_name(notebook)["inspect-weather-tool"].source
+        order_source = code_by_name(notebook)["inspect-order-tools"].source
+        for source in (weather_source, order_source):
+            assert "from IPython.display import Code, display" in source
+            assert "Code(filename=" in source
+            assert "language=\"python\"" in source
+            assert "rich" not in source
+            assert "inspect.getsource" not in source
+        assert "tools_weather.py" in weather_source
+        assert "tools_order.py" in order_source
+        assert "from tools_order import get_order, list_orders" in order_source
+
+
+def test_next_week_is_beginner_friendly_and_vertically_scannable() -> None:
+    for notebook in notebooks():
+        source = all_source(notebook)
+        assert "Today you built one agent" in source
+        assert "Today's pressure points motivate" not in source
+        assert "| Pressure in today's design | Next pattern |" not in source
+        for heading in (
+            "### Skills: package repeatable know-how",
+            "### MCP: connect to tools through a shared standard",
+            "### Subagents: give specialists their own focus",
+            "### Guardrails: set safe boundaries",
+        ):
+            assert heading in source
+
+
+def test_workshop_copy_is_playful_without_hiding_the_concepts() -> None:
+    for notebook in notebooks():
+        source = all_source(notebook)
+        for playful_fragment in (
+            "🐾",
+            "☔",
+            "📦",
+            "🤖",
+            "🕵️",
+            "No magic wand required",
+            "Quick check 🤔",
+        ):
+            assert playful_fragment in source
+        for concept in ("Agent", "Phoenix", "tool", "tokens", "guardrail"):
+            assert concept.casefold() in source.casefold()
+
+
+def test_reader_copy_uses_short_blocks_and_scanable_lists() -> None:
+    for notebook in notebooks():
+        source = all_source(notebook)
+        assert "By the end, you can:" in source
+        assert "- name an Agent's instructions, model, and tools" in source
+        assert "- register normal Python functions as tools" in source
+        assert "- read Phoenix traces for calls and tokens" in source
+
+        next_week = notebook.cells[-1].source
+        assert next_week.count("**What it is:**") == 4
+        assert next_week.count("**Why it helps:**") == 4
+        assert next_week.count("**Today’s connection:**") == 4
 
 
 def test_exercise_has_exactly_two_learner_edits_and_no_saved_outputs() -> None:
@@ -670,20 +761,17 @@ def test_solution_has_the_complete_grounded_agent_and_exact_tool_list() -> None:
         assert grounding_rule in source
 
 
-def test_guided_build_validates_both_learner_fields_before_creating_runner() -> None:
+def test_runner_cell_stays_small_and_does_not_expose_validation_plumbing() -> None:
     for notebook in notebooks():
-        validation = code_by_name(notebook)["validate-orders-agent"].source
-        for fragment in (
-            'learner_marker = "# YOUR" + " TURN:"',
-            "if learner_marker in str(orders_agent.instruction):",
-            'raise ValueError("Complete the orders agent instruction before continuing.")',
-            "registered_tools = {tool.__name__ for tool in orders_agent.tools}",
-            'expected_tools = {"list_orders", "get_order"}',
-            'raise ValueError("Register both list_orders and get_order before continuing.")',
-            'orders_runner = InMemoryRunner(agent=orders_agent, app_name="orders_agent_workshop")',
-            'print("Orders agent ready.")',
-        ):
-            assert fragment in validation
+        runner = code_by_name(notebook)["create-orders-runner"].source
+        assert runner.strip() == (
+            'orders_runner = InMemoryRunner(\n'
+            '    agent=orders_agent,\n'
+            '    app_name="orders_agent_workshop",\n'
+            ")"
+        )
+        assert "YOUR TURN" not in runner
+        assert "raise" not in runner
 
 
 def test_prompts_trace_names_and_fresh_session_ids_are_exact_and_distinct() -> None:
@@ -724,7 +812,7 @@ def test_prompts_trace_names_and_fresh_session_ids_are_exact_and_distinct() -> N
         assert len(session_ids) == 3
 
 
-def test_each_conceptual_step_is_followed_by_prediction_and_observation() -> None:
+def test_each_conceptual_step_is_followed_by_a_concept_check() -> None:
     checkpoints = {
         "workshop-setup": "Which Phoenix project are your traces entering?",
         "define-weather-agent": "Which parts of get_weather become visible in the model's tool contract?",
@@ -743,8 +831,7 @@ def test_each_conceptual_step_is_followed_by_prediction_and_observation() -> Non
             )
             checkpoint = notebook.cells[index + 1]
             assert checkpoint.cell_type == "markdown"
-            assert "**Prediction:**" in checkpoint.source
-            assert "**Observation:**" in checkpoint.source
+            assert "**Concept check:**" in checkpoint.source
             assert required_text in checkpoint.source
 
         agent_name = next(
@@ -759,16 +846,16 @@ def test_each_conceptual_step_is_followed_by_prediction_and_observation() -> Non
         )
         agent_checkpoint = notebook.cells[agent_index + 1]
         assert agent_checkpoint.cell_type == "markdown"
-        assert "**Prediction:**" in agent_checkpoint.source
-        assert "**Observation:**" in agent_checkpoint.source
+        assert "**Concept check:**" in agent_checkpoint.source
         assert (
             "Which field explains when to use a capability, and which field makes it available?"
             in agent_checkpoint.source
         )
 
         source = all_source(notebook)
-        assert source.count("**Prediction:**") == 8
-        assert source.count("**Observation:**") == 8
+        assert source.count("**Concept check:**") == 8
+        assert "**Prediction:**" not in source
+        assert "**Observation:**" not in source
         assert "actual tool calls" in source
         assert "model calls" in source
         assert "end_date" in source
@@ -777,6 +864,39 @@ def test_each_conceptual_step_is_followed_by_prediction_and_observation() -> Non
             "Which run used more tokens, and what extra model round or tool result explains the difference?"
             in source
         )
+
+
+def test_concept_checks_present_multi_part_answers_as_numbered_questions() -> None:
+    for notebook in notebooks():
+        checks = [
+            cell.source.split("**Concept check:**", maxsplit=1)[1]
+            for cell in notebook.cells
+            if cell.cell_type == "markdown" and "**Concept check:**" in cell.source
+        ]
+        assert len(checks) == 8
+        assert all(re.search(r"(?m)^1\. ", check) for check in checks)
+
+
+def test_trace_investigation_asks_phoenix_grounded_questions() -> None:
+    for notebook in notebooks():
+        source = all_source(notebook)
+        assert "## Trace Investigation" in source
+        assert "learner records" not in source
+        assert "| Trace | Predicted tool calls |" not in source
+        for question_fragment in (
+            "parent span",
+            "execute_tool",
+            "call_llm",
+            "tool contract",
+            "start_date",
+            "end_date",
+            "`list_orders` output",
+            "`get_order` input",
+            "llm.token_count.total",
+            "nested `AsyncGenerateContent`",
+            "Which run used more tokens, and what extra model round or tool result explains the difference?",
+        ):
+            assert question_fragment in source
 
 
 def test_reader_facing_markdown_is_not_accidentally_rendered_as_code() -> None:
@@ -788,32 +908,29 @@ def test_reader_facing_markdown_is_not_accidentally_rendered_as_code() -> None:
                 f"Markdown cell {cell.id} contains an unintended indented code block"
             )
 
-        scorecard = next(
+        investigation = next(
             cell
             for cell in notebook.cells
             if cell.cell_type == "markdown"
-            and cell.source.startswith("## Trace Scorecard")
+            and cell.source.startswith("## Trace Investigation")
         )
-        table_lines = [line for line in scorecard.source.splitlines() if "|" in line]
-        assert len(table_lines) == 5
-        assert all(line.startswith("|") for line in table_lines)
+        assert "learner records" not in investigation.source
+        assert "| Trace |" not in investigation.source
 
 
-def test_trace_scorecard_uses_the_approved_columns_and_counting_rules() -> None:
+def test_trace_investigation_has_the_approved_phoenix_concepts() -> None:
     for notebook in notebooks():
         source = all_source(notebook)
-        assert (
-            "| Trace | Predicted tool calls | Actual tool calls | Model calls | Total tokens |"
-            in source
-        )
-        assert "| Weather example | 1 |" in source
-        assert "| Order list | 1 |" in source
-        assert "| Latest order details | 2 |" in source
         for term in (
             "execute_tool",
             "call_llm",
             "llm.token_count.total",
             "AsyncGenerateContent",
+            "tool contract",
+            "start_date",
+            "end_date",
+            "list_orders",
+            "get_order",
         ):
             assert term in source
 
@@ -821,36 +938,30 @@ def test_trace_scorecard_uses_the_approved_columns_and_counting_rules() -> None:
     solution_source = all_source(solution)
     assert "WM-DEMO-1004" in solution_source
     assert "example-run value" in solution_source
-
-    solution_scorecard = next(
+    assert "The latest-details run normally adds a `get_order` span" in solution_source
+    solution_investigation = next(
         cell.source
         for cell in solution.cells
-        if cell.cell_type == "markdown" and cell.source.startswith("## Trace Scorecard")
+        if cell.cell_type == "markdown"
+        and cell.source.startswith("## Trace Investigation")
     )
-    for row in (
-        "| Weather example | 1 | unobserved | unobserved | unobserved |",
-        "| Order list | 1 | unobserved | unobserved | unobserved |",
-        "| Latest order details | 2 | unobserved | unobserved | unobserved |",
-    ):
-        assert row in solution_scorecard
-    solution_table = "\n".join(
-        line for line in solution_scorecard.splitlines() if line.startswith("|")
-    )
-    assert "expected" not in solution_table
-    assert "example-run value" not in solution_table
+    assert solution_investigation.count("> **Solution note:**") >= 6
 
 
 def test_notebooks_end_with_the_approved_conceptual_bridge_only() -> None:
-    expected_rows = (
-        "Hand-registering many tools and keeping all procedures in context | Skills package procedures and load context when relevant",
-        "Every client hand-writing REST wrappers | MCP provides a standard, discoverable remote-tool boundary",
-        "One agent accumulating every responsibility | Subagents isolate specialist context and work",
+    expected_sections = (
+        "### Skills: package repeatable know-how",
+        "### MCP: connect to tools through a shared standard",
+        "### Subagents: give specialists their own focus",
+        "### Guardrails: set safe boundaries",
     )
     for notebook in notebooks():
         final_cell = notebook.cells[-1]
         assert final_cell.cell_type == "markdown"
-        for row in expected_rows:
-            assert row in final_cell.source
+        assert "Today you built one agent" in final_cell.source
+        assert "there is no extra code to run" in final_cell.source
+        for section in expected_sections:
+            assert section in final_cell.source
         for cell in code_cells(notebook):
             assert "MCP" not in cell.source
             assert "Skill" not in cell.source

@@ -38,6 +38,27 @@ EVIDENCE_SPECS = (
     ),
 )
 
+ILLUSTRATION_SPECS = (
+    (
+        "welcome-animals.png",
+        "Friendly animal customers with a small robot order helper",
+        "A tiny order helper is ready to lend a paw.",
+        "# Build an Orders Agent",
+    ),
+    (
+        "tool-call-toolbox.png",
+        "A cheerful toolbox representing callable Agent tools",
+        "Tools are the little handles your Agent can reach for.",
+        "## Build",
+    ),
+    (
+        "phoenix-trace-detective.png",
+        "A friendly trace detective following colorful Agent spans",
+        "Phoenix helps us follow each step of the Agent's journey.",
+        "## Trace Investigation",
+    ),
+)
+
 
 def markdown(source: str, *, name: str | None = None) -> NotebookNode:
     cell = nbformat.v4.new_markdown_cell(textwrap.dedent(source).strip())
@@ -72,157 +93,30 @@ def finalize(cells: list[NotebookNode]) -> NotebookNode:
 
 
 SETUP_SOURCE = r"""
-import importlib.metadata
-import os
 import sys
 from pathlib import Path
 
 
-EXPECTED_VERSIONS = {
-    "google-adk": "2.5.0",
-    "arize-phoenix-otel": "0.16.1",
-    "openinference-instrumentation-google-adk": "0.1.17",
-    "openinference-instrumentation-google-genai": "1.2.0",
-    "google-genai": "2.12.1",
-    "httpx": "0.28.1",
-    "rich": "14.2.0",
-    "python-dotenv": "1.1.0",
-    "nbformat": "5.10.4",
-}
-dependency_mismatches = []
-for distribution, expected_version in EXPECTED_VERSIONS.items():
-    try:
-        actual_version = importlib.metadata.version(distribution)
-    except importlib.metadata.PackageNotFoundError:
-        actual_version = "not installed"
-    if actual_version != expected_version:
-        dependency_mismatches.append(
-            f"{distribution}={actual_version} (expected {expected_version})"
-        )
-if sys.version_info[:2] != (3, 13):
-    dependency_mismatches.append(
-        f"Python={sys.version_info.major}.{sys.version_info.minor} (expected 3.13)"
-    )
-if dependency_mismatches:
-    raise RuntimeError(
-        "Workshop dependency mismatch: " + "; ".join(dependency_mismatches)
-    )
-
-
-from dotenv import load_dotenv
-from google.adk.agents import Agent
-from google.adk.runners import InMemoryRunner
-from openinference.instrumentation.google_adk import GoogleADKInstrumentor
-from openinference.instrumentation.google_genai import GoogleGenAIInstrumentor
-from opentelemetry import trace
-from phoenix.otel import register
-
-
-load_dotenv()
-required = ["GOOGLE_API_KEY", "PHOENIX_API_KEY", "PHOENIX_COLLECTOR_ENDPOINT"]
-missing = [name for name in required if not os.getenv(name)]
-if missing:
-    raise RuntimeError("Missing workshop configuration: " + ", ".join(missing))
-
-if "PROJECT_NAME" not in globals():
-    PROJECT_NAME = os.getenv("WORKSHOP_PROJECT_NAME") or input(
-        "Enter your name for the Phoenix project: "
-    ).strip()
-if not PROJECT_NAME:
-    raise ValueError("Enter a non-empty name for the Phoenix project.")
-
-os.environ["PHOENIX_PROJECT_NAME"] = PROJECT_NAME
-os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
-GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-3.1-flash-lite")
-
-
-search_root = Path.cwd().resolve()
-repository_root = next(
-    (
-        candidate
-        for candidate in (search_root, *search_root.parents)
-        if (candidate / "notebooks/orders_agent_tools.py").is_file()
-    ),
-    None,
+_repository_root = next(
+    candidate
+    for candidate in (Path.cwd(), *Path.cwd().parents)
+    if (candidate / "notebooks/workshop_helpers.py").is_file()
 )
-if repository_root is None:
-    raise RuntimeError(
-        "Could not find notebooks/orders_agent_tools.py. Start JupyterLab from this repository."
-    )
-notebooks_path = str(repository_root / "notebooks")
-if notebooks_path not in sys.path:
-    sys.path.insert(0, notebooks_path)
+sys.path.insert(0, str(_repository_root / "notebooks"))
 
-from orders_agent_tools import healthcheck, list_orders, get_order
-
-
-healthcheck()
-
-if "_ORDERS_WORKSHOP_TRACER_PROVIDER" not in globals():
-    _ORDERS_WORKSHOP_TRACER_PROVIDER = register(
-        project_name=PROJECT_NAME,
-        batch=True,
-        verbose=False,
-    )
-    GoogleGenAIInstrumentor().instrument(
-        tracer_provider=_ORDERS_WORKSHOP_TRACER_PROVIDER
-    )
-    GoogleADKInstrumentor().instrument(
-        tracer_provider=_ORDERS_WORKSHOP_TRACER_PROVIDER
-    )
-
-tracer_provider = _ORDERS_WORKSHOP_TRACER_PROVIDER
-workshop_tracer = trace.get_tracer("orders-agent-workshop")
-
-
-async def run_traced_turn(*, trace_name, runner, prompt, session_id):
-    await runner.session_service.delete_session(
-        app_name=runner.app_name,
-        user_id="debug_user_id",
-        session_id=session_id,
-    )
-    try:
-        with workshop_tracer.start_as_current_span(trace_name):
-            result = await runner.run_debug(
-                prompt,
-                session_id=session_id,
-                verbose=True,
-            )
-    except Exception:
-        try:
-            tracer_provider.force_flush()
-        except Exception:
-            pass
-        raise
-    if not tracer_provider.force_flush():
-        raise RuntimeError("Phoenix telemetry did not flush before the timeout.")
-    return result
-
-
-print(
-    f"Model: {GOOGLE_MODEL}\n"
-    f"Phoenix project: {PROJECT_NAME}\n"
-    "Orders API: ready\n"
-    "Tracing: ready"
+from workshop_helpers import (
+    Agent,
+    GOOGLE_MODEL,
+    InMemoryRunner,
+    PROJECT_NAME,
+    repository_root,
+    run_traced_turn,
 )
 """
 
 
 WEATHER_SOURCE = r'''
-FAKE_WEATHER = {
-    "seattle": {
-        "city": "Seattle",
-        "condition": "rain",
-        "temperature_f": 58,
-        "precipitation_chance_percent": 80,
-    }
-}
-
-
-def get_weather(city: str) -> dict:
-    """Return simulated current weather for a supported city."""
-    normalized = " ".join(city.split()).casefold()
-    return FAKE_WEATHER.get(normalized, {"error": f"No simulated weather for {city}."})
+from tools_weather import get_weather
 
 
 weather_agent = Agent(
@@ -248,15 +142,22 @@ await run_traced_turn(
 """
 
 
-TOOL_INSPECTION_SOURCE = r"""
-import inspect
-
-from IPython.display import display
-from rich.syntax import Syntax
+WEATHER_INSPECTION_SOURCE = r"""
+from IPython.display import Code, display
 
 
-for function in (list_orders, get_order):
-    display(Syntax(inspect.getsource(function), "python", theme="monokai", line_numbers=True))
+display(Code(filename=str(repository_root / "notebooks/tools_weather.py"), language="python"))
+"""
+
+
+ORDER_INSPECTION_SOURCE = r"""
+from IPython.display import Code, display
+
+
+display(Code(filename=str(repository_root / "notebooks/tools_order.py"), language="python"))
+
+
+from tools_order import get_order, list_orders
 """
 
 
@@ -288,18 +189,11 @@ orders_agent = Agent(
 """
 
 
-VALIDATE_AGENT_SOURCE = r"""
-learner_marker = "# YOUR" + " TURN:"
-if learner_marker in str(orders_agent.instruction):
-    raise ValueError("Complete the orders agent instruction before continuing.")
-
-registered_tools = {tool.__name__ for tool in orders_agent.tools}
-expected_tools = {"list_orders", "get_order"}
-if registered_tools != expected_tools:
-    raise ValueError("Register both list_orders and get_order before continuing.")
-
-orders_runner = InMemoryRunner(agent=orders_agent, app_name="orders_agent_workshop")
-print("Orders agent ready.")
+RUNNER_SOURCE = r"""
+orders_runner = InMemoryRunner(
+    agent=orders_agent,
+    app_name="orders_agent_workshop",
+)
 """
 
 
@@ -334,62 +228,99 @@ await run_traced_turn(
 
 
 def checkpoint(
-    *, prediction: str, observation: str, solution_note: str | None = None
+    *, question: str, solution_note: str | None = None
 ) -> NotebookNode:
     lines = [
-        "### Checkpoint — predict, then observe",
+        "### Quick check 🤔 — concept check",
         "",
-        f"- **Prediction:** {prediction}",
-        f"- **Observation:** {observation}",
+        "**Concept check:**",
+        "",
+        question,
     ]
     if solution_note:
         lines.extend(("", f"> **Solution note:** {solution_note}"))
     return markdown("\n".join(lines))
 
 
-def scorecard(*, solution: bool) -> NotebookNode:
-    rows = (
-        [
-            "| Weather example | 1 | unobserved | unobserved | unobserved |",
-            "| Order list | 1 | unobserved | unobserved | unobserved |",
-            "| Latest order details | 2 | unobserved | unobserved | unobserved |",
-        ]
-        if solution
-        else [
-            "| Weather example | 1 | learner records | learner records | learner records |",
-            "| Order list | 1 | learner records | learner records | learner records |",
-            "| Latest order details | 2 | learner records | learner records | learner records |",
-        ]
-    )
+def trace_investigation(*, solution: bool) -> NotebookNode:
     lines = [
-        "## Trace Scorecard",
+        "## Trace Investigation",
         "",
-        "Fill the five-column scorecard from Phoenix. Expected paths are hypotheses; valid model behavior can vary.",
+        "Time to be a Phoenix trace detective 🕵️! Open the named traces and answer these questions from the spans and attributes you can see. Your run may look a little different, and that is useful evidence—not a pop quiz with only one right answer.",
         "",
-        "| Trace | Predicted tool calls | Actual tool calls | Model calls | Total tokens |",
-        "| --- | ---: | ---: | ---: | ---: |",
-        *rows,
+        "### 1. Reconstruct the path 🧩",
         "",
-        "Counting rules:",
+        "For each trace, open the parent span and follow its children.\n\n- What sequence of `call_llm` and `execute_tool` spans do you see?\n- Which trace has an extra model round, and why?",
+        *(('', "> **Solution note:** The weather and order-list runs normally have one tool execution between two model calls; the latest-details run adds `get_order` and another model round.") if solution else ()),
         "",
-        "- Count yellow `execute_tool` spans as tool executions.",
-        "- Count orange `call_llm` spans as model calls.",
-        "- Add `llm.token_count.total` from the `call_llm` spans for the trace total.",
-        "- Do not add nested `AsyncGenerateContent` token values again.",
+        "### 2. Read the tool contract 🧾",
         "",
-        "### Final comparison",
+        "In the weather trace, open the tool-call details.\n\n- Which function name, parameter, and description did the model receive?\n- What evidence shows that the tool contract and Agent instruction led to the call?",
+        *(('', "> **Solution note:** The trace exposes `get_weather`, its `city` parameter, and its docstring; the `execute_tool` span is evidence that the model selected the advertised function.") if solution else ()),
         "",
-        "- **Prediction:** Which run do you expect to use more context and output tokens?",
-        "- **Observation:** Which run used more tokens, and what extra model round or tool result explains the difference?",
+        "### 3. Check the order-list arguments 📅",
+        "",
+        "In `02-orders-list`, inspect the `list_orders` input.\n\n- What exact `start_date` and `end_date` were passed?\n- Why does “through July 31” require an inclusive end date?",
+        *(('', "> **Solution note:** The expected arguments are `2026-07-01` and `2026-07-31`; the end date is included so the final day is not silently excluded.") if solution else ()),
+        "",
+        "### 4. Follow the data handoff 🏃",
+        "",
+        "In `03-orders-latest-details`, follow the `list_orders` output into the `get_order` input.\n\n- What order ID was transferred?\n- What evidence says the ID came from the service rather than being invented by the model?",
+        *(('', "> **Solution note:** The current fixture transfers `WM-DEMO-1004`; compare the list result and the next tool input to verify the handoff.") if solution else ()),
+        "",
+        "### 5. Explain the token fields 🔢",
+        "",
+        "Open the `call_llm` spans.\n\n- Where is `llm.token_count.total` shown, and which span owns it?\n- Why should nested `AsyncGenerateContent` token values not be added again?",
+        *(('', "> **Solution note:** Sum `llm.token_count.total` on the `call_llm` spans only; nested provider spans are children and would double-count the same generation.") if solution else ()),
+        "",
+        "### 6. Compare the runs 🏁",
+        "",
+        "**Concept check:**",
+        "",
+        "1. Which run do you expect to use more context and output tokens?",
+        "",
+        "2. Which run used more tokens, and what extra model round or tool result explains the difference?",
     ]
     if solution:
         lines.extend(
             (
                 "",
-                "> **Solution note:** The latest-details run normally uses more tokens because get_order adds a tool result and another model round. Compare your example-run values rather than expecting fixed totals.",
+                "> **Solution note:** The latest-details run normally adds a `get_order` span and another model round. Compare the actual span attributes in this run rather than expecting fixed token totals.",
             )
         )
     return markdown("\n".join(lines))
+
+
+def add_workshop_illustrations(notebook: NotebookNode) -> None:
+    """Embed the small, local workshop illustrations in explanatory cells."""
+    for filename, alt_text, caption, heading in ILLUSTRATION_SPECS:
+        asset_path = ASSET_DIR / filename
+        payload = asset_path.read_bytes()
+        if not payload.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(f"Workshop illustration is not a PNG: {asset_path}")
+
+        matching_cells = [
+            cell
+            for cell in notebook.cells
+            if cell.cell_type == "markdown" and cell.source.startswith(heading)
+        ]
+        if len(matching_cells) != 1:
+            raise ValueError(
+                f"Expected one markdown target for {filename!r}, found "
+                f"{len(matching_cells)}"
+            )
+
+        cell = matching_cells[0]
+        cell.source = (
+            f"{cell.source.rstrip()}\n\n"
+            f"![{alt_text}](attachment:{filename})\n\n"
+            f"*{caption}*"
+        )
+        attachments = dict(cell.get("attachments", {}))
+        attachments[filename] = {
+            "image/png": base64.b64encode(payload).decode("ascii"),
+        }
+        cell.attachments = attachments
 
 
 def workshop_cells(*, solution: bool) -> list[NotebookNode]:
@@ -401,44 +332,77 @@ def workshop_cells(*, solution: bool) -> list[NotebookNode]:
     return [
         markdown(
             """
-            # Build an Orders Agent and Read Its Phoenix Traces
+            # Build an Orders Agent and Read Its Phoenix Traces 🐾📦
 
-            This 45-minute tutorial moves from a complete fake-weather tool to an orders agent that uses one tool and then two. Treat the expected call paths as predictions; Phoenix provides the observations. Use only the synthetic classroom data in these traces.
+            Welcome, Agent Explorer! 🐾
+
+            This 45-minute tutorial starts with a tiny fake-weather tool.
+
+            Then we build an orders agent. First it uses one tool. Then it uses two.
+
+            Pause for a quick question before each run. Use Phoenix—the trace detective 🕵️—to see what really happened.
+
+            The order data is synthetic classroom data.
             """
         ),
         markdown(
             """
             ## Goal
 
-            By the end, you will be able to identify an ADK Agent's instruction, model, and tools; register typed Python functions; run grounded turns; and count model calls, tool calls, and tokens in Phoenix.
+            By the end, you can:
+
+            - name an Agent's instructions, model, and tools 🤖
+            - register normal Python functions as tools
+            - run grounded questions
+            - read Phoenix traces for calls and tokens
+
+            No magic wand required 🪄—just small steps and curious questions.
             """
         ),
         markdown(
             """
             ## Setup
 
-            Run the single collapsed setup cell. It checks the rehearsed environment, loads configuration without showing secrets, asks for your Phoenix project name when needed, warms the orders API, and enables tracing once per kernel.
+            Run the one collapsed setup cell ▶️.
+
+            The workshop environment is already prepared for you.
+
+            It imports the helpers, uses your JupyterHub username for the Phoenix project (or your local OS username outside JupyterHub), and turns tracing on once for this notebook.
             """
         ),
         code(SETUP_SOURCE, name="workshop-setup", hidden=True),
         checkpoint(
-            prediction="Before reading the readiness output, which project name do you expect to see?",
-            observation="Which Phoenix project are your traces entering?",
+            question="1. Which Phoenix project are your traces entering?\n\n2. What project name did you expect before running the cell?",
             solution_note=solution_only(
-                "It is the non-empty name you entered, or the WORKSHOP_PROJECT_NAME override used for unattended verification."
+                "It is your JupyterHub username. When you run locally, the helper uses your current OS username instead. Easy peasy!"
             ),
         ),
         markdown(
             """
             ## Worked Example
 
-            Start with a complete local tool. Its typed parameter and docstring give the model a tool contract, while deterministic Seattle data keeps the example safe and repeatable. The Agent instruction says when to call the tool; the tools field makes it available.
+            We will start with one small, complete weather tool ☔.
+
+            Its type hint and docstring explain the tool to the model.
+
+            The Seattle result is fixed, so everyone sees the same safe example.
+
+            First look at the real Python file. Then see how the Agent instruction and `tools` list make the function available.
+            """
+        ),
+        code(WEATHER_INSPECTION_SOURCE, name="inspect-weather-tool"),
+        markdown(
+            """
+            ### Build the weather Agent
+
+            The function is already written for you.
+
+            The Agent is the little decision-maker 🤖. It adds a model and a simple instruction that says when to use the function.
             """
         ),
         code(WEATHER_SOURCE, name="define-weather-agent"),
         checkpoint(
-            prediction="Which Python details do you think ADK will expose as the tool schema?",
-            observation="Which parts of get_weather become visible in the model's tool contract?",
+            question="1. Which parts of get_weather become visible in the model's tool contract?\n\n2. Why do they matter?",
             solution_note=solution_only(
                 "The function name, docstring, city parameter name, and city type annotation shape the contract."
             ),
@@ -447,13 +411,20 @@ def workshop_cells(*, solution: bool) -> list[NotebookNode]:
             """
             ### Run the weather trace
 
-            Predict one `execute_tool` span and two `call_llm` spans: model → tool → model. Then run the fixed Seattle prompt in a fresh session and inspect the named parent trace in Phoenix.
+            Before you run the cell, ask yourself what the trace should show 🔍:
+
+            - one `execute_tool` span
+            - two `call_llm` spans
+            - the order model → tool → model
+
+            Then run the fixed Seattle question in a fresh session and open the named parent trace in Phoenix.
+
+            If the trace is different, that is a clue—not a catastrophe!
             """
         ),
         code(WEATHER_RUN_SOURCE, name="run-weather-demo"),
         checkpoint(
-            prediction="Will the trace follow one tool execution and two model calls?",
-            observation="How many execute_tool spans, call_llm spans, and total tokens appear?",
+            question="1. How many execute_tool spans, call_llm spans, and total tokens appear?\n\n2. What does that path tell you?",
             solution_note=solution_only(
                 "The expected path is one execute_tool span and two call_llm spans; the total tokens are an example-run value you read from this run."
             ),
@@ -462,13 +433,18 @@ def workshop_cells(*, solution: bool) -> list[NotebookNode]:
             """
             ## Build
 
-            The REST and error-handling details stay in `notebooks/orders_agent_tools.py`. Render the exact two public tool functions below so you can inspect their signatures, types, and docstrings without copying them into the notebook.
+            Next, look at the two order tools in `tools_order.py` 📦.
+
+            The file contains the API details, validation, type hints, and docstrings.
+
+            The notebook renders the file and imports the two public functions.
+
+            You can focus on how an Agent uses the tools instead of copying REST code into a cell. The boring paperwork is already handled!
             """
         ),
-        code(TOOL_INSPECTION_SOURCE, name="inspect-order-tools"),
+        code(ORDER_INSPECTION_SOURCE, name="inspect-order-tools"),
         checkpoint(
-            prediction="Which function can start without an order ID, and which one needs an ID?",
-            observation="Which tool discovers order IDs, and which tool is required for item details?",
+            question="1. Which tool discovers order IDs, and which tool is required for item details?",
             solution_note=solution_only(
                 "list_orders discovers IDs for an inclusive date range; get_order retrieves the item details for one returned ID."
             ),
@@ -477,38 +453,66 @@ def workshop_cells(*, solution: bool) -> list[NotebookNode]:
             """
             ### Configure the orders Agent
 
-            The grounding instruction must require tools for every factual order claim, `list_orders` with explicit inclusive dates when the ID is unknown, `get_order` before item answers, only service-returned IDs, and an honest statement when information is missing. Register both provided functions in the tools field.
+            Now you will configure the orders Agent 🤖.
+
+            Its instruction should say:
+
+            - use a tool for every factual order answer
+            - use `list_orders` with clear, inclusive dates when you do not know an order ID
+            - use `get_order` before answering item questions
+            - use only IDs returned by the service
+            - say when information is missing
+
+            Then register both imported functions in the `tools` list.
             """
         ),
         code(agent_source, name=agent_name),
         checkpoint(
-            prediction="Which Agent field guides tool use, and which field registers callable functions?",
-            observation="Which field explains when to use a capability, and which field makes it available?",
+            question="1. Which field explains when to use a capability, and which field makes it available?",
             solution_note=solution_only(
                 "The instruction explains when and how to use capabilities; the tools field makes the functions available."
             ),
         ),
         markdown(
             """
-            ### Validate the guided build
+            ### Create the runner
 
-            This supplied guard catches either unfinished learner field before a Gemini request is made, then creates the in-memory runner.
+            The runner starts a conversation with your Agent.
+
+            It connects the Agent to ADK's in-memory session service.
+
+            Run this cell once after you finish the instruction and `tools` list.
             """
         ),
-        code(VALIDATE_AGENT_SOURCE, name="validate-orders-agent"),
+        code(RUNNER_SOURCE, name="create-orders-runner"),
         markdown(
             """
             ## Run 1
 
             ### One-tool order list
 
-            Predict one `list_orders` execution and two model calls. The fixed request is: “List my orders from July 1 through July 31, 2026. Show each order's ID, date, status, and total.” Run it in a new session under `02-orders-list`.
+            In this run, the user wants a list of orders 📦.
+
+            Ask yourself:
+
+            - one `list_orders` execution
+            - two model calls
+
+            The question is fixed so we can compare the code with the trace:
+
+            “List my orders from July 1 through July 31, 2026. Show each order's ID, date, status, and total.”
+
+            Run it in a new session named `02-orders-list`.
             """
         ),
         code(LIST_RUN_SOURCE, name="run-orders-list"),
         checkpoint(
-            prediction="Will this trace contain one execute_tool span and two call_llm spans?",
-            observation="How many actual tool calls and model calls appear, which start_date and end_date arguments were passed, and what are the total tokens?",
+            question=(
+                "1. How many actual tool calls appear?\n\n"
+                "2. How many model calls appear?\n\n"
+                "3. Which start_date and end_date arguments were passed?\n\n"
+                "4. What are the total tokens?"
+            ),
             solution_note=solution_only(
                 "The expected path is one list_orders call with 2026-07-01 and 2026-07-31, plus two model calls; record the total tokens as an example-run value."
             ),
@@ -519,40 +523,107 @@ def workshop_cells(*, solution: bool) -> list[NotebookNode]:
 
             ### List, choose, then inspect details
 
-            Predict `list_orders` followed by `get_order`, with a third model round to use the detail result. The fixed request is: “Find my most recent order from July 1 through July 31, 2026. Tell me its status, total, and every item's name and quantity.” Run it in a different fresh session under `03-orders-latest-details`.
+            This time the user wants details about the newest order 🕵️📦.
+
+            Ask yourself:
+
+            - a `list_orders` call
+            - a `get_order` call
+            - a third model round to turn the detail result into an answer
+
+            The question is:
+
+            “Find my most recent order from July 1 through July 31, 2026. Tell me its status, total, and every item's name and quantity.”
+
+            Run it in a different fresh session named `03-orders-latest-details`.
             """
         ),
         code(DETAIL_RUN_SOURCE, name="run-orders-details"),
         checkpoint(
-            prediction="Will the trace show list_orders → get_order and three call_llm spans?",
-            observation="How many actual tool calls and model calls appear, what transferred order ID entered get_order, and what are the total tokens?",
+            question=(
+                "1. How many actual tool calls appear?\n\n"
+                "2. How many model calls appear?\n\n"
+                "3. What transferred order ID entered get_order?\n\n"
+                "4. What are the total tokens?"
+            ),
             solution_note=solution_only(
                 "The current fixtures transfer WM-DEMO-1004 from list_orders into get_order. Expect two tool calls and normally three model calls; the total tokens remain an example-run value."
             ),
         ),
-        scorecard(solution=solution),
+        trace_investigation(solution=solution),
         markdown(
             """
             ## Next Week
 
-            Today's pressure points motivate three patterns. This is a conceptual bridge only—there is no runnable MCP, Skill, or subagent code in this notebook.
+            Today you built one agent and gave it a few Python tools. As a project grows, the four ideas below make the system easier to organize, extend, and keep safe. This is a short preview; there is no extra code to run in this notebook.
 
-            | Pressure in today's design | Next pattern |
-            | --- | --- |
-            | Hand-registering many tools and keeping all procedures in context | Skills package procedures and load context when relevant |
-            | Every client hand-writing REST wrappers | MCP provides a standard, discoverable remote-tool boundary |
-            | One agent accumulating every responsibility | Subagents isolate specialist context and work |
+            ### Skills: package repeatable know-how 🧰
+
+            **What it is:** A Skill is a small bundle of instructions, examples, and procedures for one job.
+
+            Instead of putting every procedure in the Agent's main prompt, you can load the relevant Skill when it is needed.
+
+            **Why it helps:**
+
+            The Agent sees less unrelated context, and a procedure can be updated in one place.
+
+            **Today’s connection:** our order instructions are still written directly in the Agent.
+
+            A Skill could hold the order-support procedure later.
+
+            ### MCP: connect to tools through a shared standard 🔌
+
+            **What it is:** MCP is a common way for an Agent to discover and call tools provided by another service.
+
+            The client does not need a custom REST wrapper for every service.
+
+            **Why it helps:**
+
+            Tools can be shared across many Agents and clients with a consistent interface.
+
+            **Today’s connection:** `tools_order.py` is our small, hand-written wrapper.
+
+            MCP could provide a standard remote version of that boundary.
+
+            ### Subagents: give specialists their own focus 🧑‍🔧
+
+            **What it is:** A subagent is another Agent that handles one focused part of a larger task.
+
+            A main Agent can ask a specialist to do the work and then use the specialist's result.
+
+            **Why it helps:**
+
+            Each Agent has a smaller prompt and a clearer responsibility.
+
+            **Today’s connection:** a future system might use one specialist for order lookup and another for shipping questions.
+
+            ### Guardrails: set safe boundaries 🛡️
+
+            **What it is:** Guardrails are checks around an Agent's inputs, outputs, and tool calls.
+
+            They can reject unsafe requests, stop unsupported claims, or make sure a tool receives valid arguments.
+
+            **Why it helps:**
+
+            The Agent has clear limits instead of relying only on a prompt to do the right thing.
+
+            **Today’s connection:** our instruction says to use service-returned order IDs and not invent details.
+
+            A guardrail could enforce those rules automatically.
             """
         ),
     ]
 
 
 def build_exercise_notebook() -> NotebookNode:
-    return finalize(workshop_cells(solution=False))
+    notebook = finalize(workshop_cells(solution=False))
+    add_workshop_illustrations(notebook)
+    return notebook
 
 
 def build_solution_notebook(include_screenshots: bool = False) -> NotebookNode:
     notebook = finalize(workshop_cells(solution=True))
+    add_workshop_illustrations(notebook)
     if include_screenshots:
         return embed_solution_screenshots(notebook)
     return notebook

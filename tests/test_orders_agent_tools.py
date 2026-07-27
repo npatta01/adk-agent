@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 
-MODULE_PATH = Path(__file__).resolve().parents[1] / "notebooks" / "orders_agent_tools.py"
+MODULE_PATH = Path(__file__).resolve().parents[1] / "notebooks" / "tools_order.py"
 
 
 def _load_module():
