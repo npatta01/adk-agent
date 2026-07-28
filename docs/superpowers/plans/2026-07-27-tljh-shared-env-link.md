@@ -49,4 +49,4 @@
   regular `.env`, services and HTTPS are healthy, and deployed checksums match.
 - [x] Run `pytest -q tests`, shell syntax checks, and `git diff --check`.
 - [x] Obtain an independent review and resolve actionable findings.
-- [ ] Commit only scoped files and push `codex/gcp-tljh-simple` to PR #7.
+- [x] Commit only scoped files and push `codex/gcp-tljh-simple` to PR #7.
