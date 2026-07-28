@@ -119,16 +119,23 @@ over SSH:
 
 ```bash
 sudo nano /srv/search-workshop/.env
-sudo tljh-config reload hub
 ```
 
-The Hub loads these values into each new user-server process. Restart running
-user servers after changing the file. The workshop notebooks use
-`load_dotenv()` followed by `os.getenv()`, so the preloaded values work without
-creating a per-user `.env` file.
+TLJH's `/etc/skel` creates this link in each new user's home directory:
 
-All Hub users can read these shared credentials from their server environment.
-Do not put personal credentials in this file.
+```text
+~/.env -> /srv/search-workshop/.env
+```
+
+The link always reads the shared file; credentials are not copied into user
+homes. The workshop notebooks use `load_dotenv()`, which finds `.env` in the
+parent home directory when they run inside `~/search-agent-study-group`.
+
+Restart running kernels or user servers after changing the shared file so code
+loads the new values.
+
+All Hub users can read these shared credentials through the link. Do not put
+personal credentials in this file.
 
 To install another Python package for everyone, use TLJH's shared user environment:
 
@@ -141,19 +148,35 @@ Restart running user servers afterward so notebooks load the new package. Do not
 ## 5. Apply configuration updates
 
 `workshop.py` is the complete workshop-specific JupyterHub configuration. To
-apply a newer copy to an existing VM, run from this directory:
+apply a newer copy and the shared link to an existing VM, run from this
+directory:
 
 ```bash
 gcloud compute scp workshop.py tljh:/tmp/workshop.py \
   --project np-public-training --zone us-east4-c --tunnel-through-iap
 gcloud compute ssh tljh \
   --project np-public-training --zone us-east4-c --tunnel-through-iap \
-  --command 'sudo /opt/tljh/hub/bin/python -m pip install "python-dotenv>=1,<2" && sudo install -m 0644 /tmp/workshop.py /opt/tljh/config/jupyterhub_config.d/workshop.py && sudo rm -f /opt/tljh/config/jupyterhub_config.d/shared-workshop-env.py && rm -f /tmp/workshop.py && sudo tljh-config reload hub'
+  --command 'sudo ln -sfn /srv/search-workshop/.env /etc/skel/.env && sudo rm -f /usr/local/bin/workshop-singleuser && sudo install -m 0644 /tmp/workshop.py /opt/tljh/config/jupyterhub_config.d/workshop.py && rm -f /tmp/workshop.py && sudo tljh-config reload hub'
 ```
 
-This replaces only the Hub drop-in. It does not delete user homes, notebooks,
-or existing repository checkouts. Restart running user servers to receive any
-changed shared environment values.
+`/etc/skel` affects only accounts created afterward. Create or repair links for
+existing TLJH users with this one-time command. Regular `.env` files are left
+unchanged:
+
+```bash
+sudo bash -c '
+for home_dir in /home/jupyter-*; do
+  [ -d "$home_dir" ] || continue
+  system_user=$(stat -c %U "$home_dir")
+  if [ -L "$home_dir/.env" ]; then
+    runuser -u "$system_user" -- ln -sfn /srv/search-workshop/.env "$home_dir/.env"
+  elif [ ! -e "$home_dir/.env" ]; then
+    runuser -u "$system_user" -- ln -s /srv/search-workshop/.env "$home_dir/.env"
+  fi
+done'
+```
+
+These commands do not delete user homes, notebooks, or repository checkouts.
 
 ## 6. Manage users
 

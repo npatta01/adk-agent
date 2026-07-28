@@ -80,17 +80,6 @@ if ! gcloud compute instances describe "$HUB_NAME" --zone "$GCP_ZONE" --project 
 set -euxo pipefail
 apt-get update
 apt-get install -y curl python3
-curl -fsSL https://tljh.jupyter.org/bootstrap.py -o /tmp/tljh-bootstrap.py
-python3 /tmp/tljh-bootstrap.py --admin "$ADMIN_USER"
-/opt/tljh/hub/bin/python -m pip install "python-dotenv>=1,<2"
-/opt/tljh/user/bin/python -m pip install \
-  "google-adk[extensions]>=2.5.0,<3" \
-  "langfuse>=3.0" \
-  "arize-phoenix-otel>=0.16.0" \
-  openinference-instrumentation-google-adk \
-  openinference-instrumentation-google-genai \
-  openinference-instrumentation-openai \
-  openai google-genai httpx python-dotenv nbformat nbgitpuller
 install -d -m 0755 /srv/search-workshop
 if [[ ! -e /srv/search-workshop/.env ]]; then
   cat >/srv/search-workshop/.env <<'ENV'
@@ -102,6 +91,17 @@ OPENROUTER_MODEL="openai/gpt-4.1-mini"
 ENV
   chmod 0644 /srv/search-workshop/.env
 fi
+ln -sfn /srv/search-workshop/.env /etc/skel/.env
+curl -fsSL https://tljh.jupyter.org/bootstrap.py -o /tmp/tljh-bootstrap.py
+python3 /tmp/tljh-bootstrap.py --admin "$ADMIN_USER"
+/opt/tljh/user/bin/python -m pip install \
+  "google-adk[extensions]>=2.5.0,<3" \
+  "langfuse>=3.0" \
+  "arize-phoenix-otel>=0.16.0" \
+  openinference-instrumentation-google-adk \
+  openinference-instrumentation-google-genai \
+  openinference-instrumentation-openai \
+  openai google-genai httpx python-dotenv nbformat nbgitpuller
 install -d -m 0755 /opt/tljh/config/jupyterhub_config.d
 cat >/opt/tljh/config/jupyterhub_config.d/workshop.py <<'PY'
 EOF
