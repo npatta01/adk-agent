@@ -29,6 +29,15 @@ An accessible 43-slide introduction to language models, context, tools, agent lo
 
 The standalone deck is one self-contained HTML file. Download it and open it directly in a modern browser; no server or dependency installation is required.
 
+### Animal Orders exercise intro
+
+An accessible eight-slide cartoon kickoff for the orders-agent exercise. Animal shoppers ask a weather-only shopping agent about missing orders, one ADK engineer adds `list_orders` and `get_order`, and the upgraded agent resolves the queue.
+
+- [Editable presentation project](presentations/orders-agent-intro/README.md)
+- [Standalone HTML deck](presentations/orders-agent-intro/orders-agent-intro.html)
+
+The standalone deck is self-contained and works offline in a modern browser.
+
 ## Notebooks
 
 ### From a stateless LLM to a grounded ADK agent
