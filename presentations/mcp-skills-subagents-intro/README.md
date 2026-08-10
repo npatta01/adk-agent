@@ -27,6 +27,8 @@ The deck is intentionally gentle: it reuses the Animal Orders storybook language
 
 The standalone [MCP workshop intro deck](mcp-skills-subagents-intro.html) is self-contained and works offline in a modern browser.
 
+The private hosted presentation is available at [mcp-skills-subagents-intro.npatta01.chatgpt.site](https://mcp-skills-subagents-intro.npatta01.chatgpt.site).
+
 ## Edit and verify
 
 - `src/deck-model.js`: exact slide copy and navigation model.
