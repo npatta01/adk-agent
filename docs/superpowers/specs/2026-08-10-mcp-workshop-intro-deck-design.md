@@ -2,7 +2,7 @@
 
 ## Objective
 
-Create a separate thirteen-slide opening deck for the live MCP workshop. The deck carries the conceptual story so essential ideas are not buried in notebook narration. It should feel like a gentle sequel to the Animal Orders intro: friendly, visual, ecommerce-specific, and reassuring to participants who may find agent infrastructure intimidating.
+Create a separate fourteen-slide opening deck for the live MCP workshop. The deck carries the conceptual story so essential ideas are not buried in notebook narration. It should feel like a gentle sequel to the Animal Orders intro: friendly, visual, ecommerce-specific, and reassuring to participants who may find agent infrastructure intimidating.
 
 The deck is presented immediately before `notebooks/05_orders_mcp_skill_subagents_demo_phoenix.ipynb` and is published alongside the existing Animal Orders deck.
 
@@ -17,13 +17,16 @@ By the end of the deck, participants should be able to say:
 - a Skill provides reusable operating instructions for those capabilities;
 - a subagent is an isolated specialist with its own loop;
 - a coordinator can route one request to multiple specialists; and
-- MCP Code can expose one bounded execution tool whose sandboxed program calls prepared tools.
+- MCP Code can expose one bounded execution tool whose sandboxed program calls prepared tools; and
+- a Phoenix trace reveals the agent's model, tool, and subagent spans together with measured token usage.
 
 The deck introduces these distinctions without teaching setup, transport plumbing, tracing configuration, or MCP client implementation.
 
 ## Story approach
 
 Use the playful, approachable visual language of `presentations/orders-agent-intro`: friendly animal customers, generous spacing, short sentences, warm ecommerce scenarios, and progressive reveals. Reuse existing local character artwork where it supports continuity. Use simple editable diagrams for the technical relationships and the existing real MCP Inspector screenshot for the inspection slide.
+
+Use the instructor-supplied Phoenix screenshot for the observability slide. Crop it around the trace tree and token-usage details, then add lightweight callouts. Preserve the measured values shown in the capture; do not invent or estimate missing token or cost data.
 
 Do not use dense code blocks. The deck may show short labels such as `McpToolset`, `SKILL.md`, `order_specialist`, and `store_information_specialist`. The MCP Code slide may include one tiny pseudocode-like Python example that demonstrates `await call_tool(...)`; setup and sandbox implementation remain outside the deck.
 
@@ -67,7 +70,10 @@ Emoji serve as friendly wayfinding markers rather than decoration. Every slide r
 12. **🏪📦 One coordinator, two specialists**
    Show `support_coordinator` routing a mixed customer request to `store_information_specialist` and `order_specialist`, then combining their answers. The coordinator owns no direct tools.
 
-13. **🚀 Now watch the pieces come together**
+13. **🔎 Phoenix shows what happened**
+   Use the instructor-supplied trace screenshot to connect the conceptual architecture to one real run. Identify the parent agent span, tool or subagent child spans, latency, and input/output or total token usage visible in the capture. Explain that a trace answers both “what did the agent do?” and “what did the run consume?”
+
+14. **🚀 Now watch the pieces come together**
    Summarize the three layers—connect, guide, delegate—and transition directly into the completed order demo. End with a small take-home preview: participants will apply MCP plus a scaffolded Skill to product search.
 
 ## Visual system
@@ -75,7 +81,7 @@ Emoji serve as friendly wayfinding markers rather than decoration. Every slide r
 - Match the Animal Orders deck's storybook warmth and accessible density rather than the denser Agent Foundations deck.
 - Use a restrained palette with one consistent color per concept: MCP/connection, Skill/procedure, and subagent/delegation.
 - Prefer one diagram or focal illustration per slide, a few short labels, and one takeaway sentence. The tool-selection slide may show more tool labels when they are grouped as one visual inventory rather than presented as prose.
-- Use progressive visual composition across slides 3–12 so the final coordinator diagram feels assembled rather than introduced all at once.
+- Use progressive visual composition across slides 3–12 so the final coordinator diagram feels assembled rather than introduced all at once. Slide 13 switches from the conceptual visual language to evidence from the real run, then slide 14 returns to the friendly handoff artwork.
 - Reuse local assets only; the published deck must have no runtime dependency on external images or fonts.
 
 ## Artifact and publishing model
@@ -99,7 +105,7 @@ Before publishing:
 
 1. run presentation unit and contract tests;
 2. build the editable and standalone artifacts;
-3. verify all thirteen slides in a browser at presentation and mobile-like sizes;
+3. verify all fourteen slides in a browser at presentation and mobile-like sizes;
 4. verify keyboard navigation, overview focus behavior, useful image descriptions, and reduced motion;
 5. verify the standalone HTML works without external runtime assets;
 6. scan the built artifact for secrets and accidental private paths; and
@@ -111,4 +117,5 @@ Before publishing:
 - Do not add participant setup instructions for MCP Inspector.
 - Do not turn the deck into MCP protocol documentation.
 - Do not duplicate full code from the notebook.
+- Do not publish the revised fourteen-slide artifact until the real Phoenix screenshot has replaced the pending observability visual.
 - Do not alter the existing Animal Orders story or artwork unless a shared publishing index requires a new link.
