@@ -136,24 +136,25 @@ export function App() {
               aria-roledescription="slide"
               aria-label={`Slide ${index + 1} of ${slides.length}`}
               data-slide-index={index + 1}
-              data-slide-visual={slide.visual}
               data-slide-frame
               hidden={index !== state.currentIndex}
               onPointerDown={index === state.currentIndex ? onPointerDown : undefined}
               onPointerUp={index === state.currentIndex ? onPointerUp : undefined}
             >
-              <div className="slide-copy" data-slide-copy>
-                <span className="eyebrow">Agent Workshop · {String(index + 1).padStart(2, "0")}</span>
-                <h1>{slide.title}</h1>
-                <p className="slide-message">{slide.message}</p>
-                {slide.chips.length > 0 && (
-                  <ul className="concept-chips" aria-label="Key concepts">
-                    {slide.chips.map((chip) => <li key={chip}>{chip}</li>)}
-                  </ul>
-                )}
-                <p className="takeaway"><strong>Remember:</strong> {slide.takeaway}</p>
+              <header className="slide-header" data-slide-header>
+                <div>
+                  <span className="section-label">{slide.section}</span>
+                  <h1>{slide.title}</h1>
+                </div>
+                <span className="slide-number">{String(index + 1).padStart(2, "0")}</span>
+              </header>
+              <div className="slide-visual" data-slide-visual={slide.visual}>
+                <SlideVisual visual={slide.visual} />
               </div>
-              <SlideVisual visual={slide.visual} />
+              <footer className="slide-footer" data-slide-footer>
+                <strong>{slide.takeaway}</strong>
+                <span>{slide.next}</span>
+              </footer>
             </section>
           ))}
         </div>
