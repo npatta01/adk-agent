@@ -51,7 +51,7 @@
 - Produces: thirteen unique `Slide` records with fields `{ id, title, message, takeaway, chips, visual }`.
 - Produces: hash navigation accepting `#1` through `#13`, rejecting zero-padded and out-of-range hashes.
 
-- [ ] **Step 1: Replace the fixture with the exact thirteen-slide intermediate story**
+- [x] **Step 1: Replace the fixture with the exact thirteen-slide intermediate story**
 
 Use these records, in order:
 
@@ -80,17 +80,17 @@ export const expectedSlides = [
 }));
 ```
 
-- [ ] **Step 2: Make the contract test derive bounds from `expectedSlides.length`**
+- [x] **Step 2: Make the contract test derive bounds from `expectedSlides.length`**
 
 Assert exact fixture equality, unique ids, unique visual keys, at most three chips, `END` landing on index 12, `NEXT` bounded at index 12, `#13` mapping to index 12, and rejection of `#0`, `#14`, `#01`, and non-numeric hashes.
 
-- [ ] **Step 3: Run the model test and verify RED**
+- [x] **Step 3: Run the model test and verify RED**
 
 Run: `cd presentations/mcp-skills-subagents-intro && npm run test:deck`
 
 Expected: FAIL because the model still contains ten slides and accepts hashes only through `#10`.
 
-- [ ] **Step 4: Update `deck-model.js` to match the fixture and use a dynamic hash parser**
+- [x] **Step 4: Update `deck-model.js` to match the fixture and use a dynamic hash parser**
 
 Replace the fixed regular expression with:
 
@@ -101,13 +101,13 @@ export function getSlideIndexFromHash(hash) {
 }
 ```
 
-- [ ] **Step 5: Run the model test and verify GREEN**
+- [x] **Step 5: Run the model test and verify GREEN**
 
 Run: `cd presentations/mcp-skills-subagents-intro && npm run test:deck`
 
 Expected: all model and navigation tests PASS for thirteen slides.
 
-- [ ] **Step 6: Commit the expanded content model**
+- [x] **Step 6: Commit the expanded content model**
 
 ```bash
 git add presentations/mcp-skills-subagents-intro/src/deck-model.js presentations/mcp-skills-subagents-intro/tests/deck-fixture.mjs presentations/mcp-skills-subagents-intro/tests/deck-contract.test.mjs
@@ -128,7 +128,7 @@ git commit -m "feat: expand MCP workshop story"
 - Consumes: visual keys `wrapper-files`, `mcp-published`, `tool-focus`, and `mcp-code` from Task 1.
 - Produces: accessible diagram labels and one semantic `<pre><code>` example containing `await call_tool(...)`.
 
-- [ ] **Step 1: Extend the source test before adding renderers**
+- [x] **Step 1: Extend the source test before adding renderers**
 
 Assert that every fixture visual key appears in `SlideVisual.jsx`, the source contains both `tools_weather.py` and `tools_order.py`, and the MCP Code renderer contains all of:
 
@@ -140,13 +140,13 @@ assert.match(visuals, /get_walmart_product/);
 assert.doesNotMatch(`${app}\n${visuals}`, /pip install|npm install|BRIGHTDATA_API_KEY/i);
 ```
 
-- [ ] **Step 2: Run the source test and verify RED**
+- [x] **Step 2: Run the source test and verify RED**
 
 Run: `cd presentations/mcp-skills-subagents-intro && node --test tests/ui-source-contract.test.mjs`
 
 Expected: FAIL because the four new visual renderers do not exist.
 
-- [ ] **Step 3: Implement the four accessible visual compositions**
+- [x] **Step 3: Implement the four accessible visual compositions**
 
 Implement these data flows:
 
@@ -185,15 +185,15 @@ return await call_tool(
 
 Label MCP Code as one visible tool and the product functions as prepared tools callable only inside the sandbox.
 
-- [ ] **Step 4: Add responsive styles for the four new visual keys**
+- [x] **Step 4: Add responsive styles for the four new visual keys**
 
 At desktop width, preserve the deck's two-column layout and use compact grouped cards. At `max-width: 760px`, stack wrapper branches, published contracts, filter flow, and code flow vertically; keep the code sample horizontally scrollable and at least `0.72rem`; prevent tool names from overflowing via `overflow-wrap: anywhere`.
 
-- [ ] **Step 5: Extend the browser contract for all thirteen slides**
+- [x] **Step 5: Extend the browser contract for all thirteen slides**
 
 Traverse `expectedSlides.length` rather than a hard-coded ten. At 1600×900, 390×844, and 320×568, assert every active slide's copy, visual, and controls have non-overlapping rectangles. Assert the overview contains thirteen reachable buttons and the MCP Code slide has one visible code sample.
 
-- [ ] **Step 6: Build and run the image-independent verification suite**
+- [x] **Step 6: Build and run the image-independent verification suite**
 
 Run:
 
@@ -207,7 +207,7 @@ npm run verify:browser
 
 Expected: the local standalone artifact is rebuilt with thirteen slides, all tests pass, and the published Sites version remains unchanged.
 
-- [ ] **Step 7: Commit the four new visuals**
+- [x] **Step 7: Commit the four new visuals**
 
 ```bash
 git add presentations/mcp-skills-subagents-intro/src/SlideVisual.jsx presentations/mcp-skills-subagents-intro/src/styles.css presentations/mcp-skills-subagents-intro/tests/ui-source-contract.test.mjs presentations/mcp-skills-subagents-intro/tests/browser-deck-contract.test.mjs presentations/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html
