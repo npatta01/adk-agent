@@ -22,13 +22,19 @@ function Icon({ icon: Glyph }) {
   return <Glyph aria-hidden="true" strokeWidth={2.2} />;
 }
 
+function BreakableLabel({ value }) {
+  return value.split("_").map((part, index, parts) => (
+    <span key={`${part}-${index}`}>{part}{index < parts.length - 1 && <>_<wbr /></>}</span>
+  ));
+}
+
 function NodeCard({ icon, kicker, title, detail, tone = "teal", className = "" }) {
   return (
     <article className={`node-card tone-${tone} ${className}`.trim()}>
       <span className="node-icon"><Icon icon={icon} /></span>
       <div>
         {kicker && <span className="node-kicker">{kicker}</span>}
-        <strong>{title}</strong>
+        <strong><BreakableLabel value={title} /></strong>
         {detail && <small>{detail}</small>}
       </div>
     </article>
