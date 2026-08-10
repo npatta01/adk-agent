@@ -46,7 +46,7 @@
 
 ---
 
-### Task 1: Replace the content model with the thirteen-slide interim story
+### Task 1: Replace the content model with the thirteen-slide interim story ✅
 
 **Files:**
 - Modify: `presentations/mcp-skills-subagents-intro/tests/deck-fixture.mjs`
@@ -57,7 +57,7 @@
 - Produces: `slides: Slide[]`, where `Slide` is `{ id, section, title, takeaway, next, visual }`.
 - Preserves: `getSlideIndexFromHash`, `getSlideHash`, `getCanonicalSlideHash`, `createDeckState`, and `reduceDeckState`.
 
-- [ ] **Step 1: Write the exact interim fixture**
+- [x] **Step 1: Write the exact interim fixture**
 
 Use these records:
 
@@ -86,27 +86,27 @@ export const expectedSlides = [
 }));
 ```
 
-- [ ] **Step 2: Update model contracts before production data**
+- [x] **Step 2: Update model contracts before production data**
 
 Assert exact fixture equality, thirteen unique ids, thirteen unique visual keys, non-empty section/title/takeaway/next fields, `END` landing on index 12, `#13` mapping to index 12, and rejection of `#0`, `#14`, `#01`, and non-numeric hashes.
 
-- [ ] **Step 3: Run the model test and verify RED**
+- [x] **Step 3: Run the model test and verify RED**
 
 Run: `cd presentations/mcp-skills-subagents-intro && npm run test:deck`
 
 Expected: FAIL because the current model still has the old fields and story.
 
-- [ ] **Step 4: Implement the exact fixture and thirteen-slide hash parser**
+- [x] **Step 4: Implement the exact fixture and thirteen-slide hash parser**
 
 Use `/^#([1-9]|1[0-3])$/` for the interim parser. Keep reducer bounds based on `slides.length`.
 
-- [ ] **Step 5: Run the model test and verify GREEN**
+- [x] **Step 5: Run the model test and verify GREEN**
 
 Run: `cd presentations/mcp-skills-subagents-intro && npm run test:deck`
 
 Expected: all content and navigation tests PASS.
 
-- [ ] **Step 6: Commit the interim story**
+- [x] **Step 6: Commit the interim story**
 
 ```bash
 git add presentations/mcp-skills-subagents-intro/src/deck-model.js presentations/mcp-skills-subagents-intro/tests/deck-fixture.mjs presentations/mcp-skills-subagents-intro/tests/deck-contract.test.mjs
@@ -115,7 +115,7 @@ git commit -m "feat: define full-canvas MCP workshop story"
 
 ---
 
-### Task 2: Replace the slide shell with the full-canvas teaching board
+### Task 2: Replace the slide shell with the full-canvas teaching board ✅
 
 **Files:**
 - Modify: `presentations/mcp-skills-subagents-intro/tests/ui-source-contract.test.mjs`
@@ -126,17 +126,17 @@ git commit -m "feat: define full-canvas MCP workshop story"
 - Consumes: the new `Slide` fields from Task 1.
 - Produces: stable selectors `[data-slide-header]`, `[data-slide-visual]`, `[data-slide-footer]`, `[data-deck-action]`, and `[data-deck-overview]`.
 
-- [ ] **Step 1: Write the failing shell contract**
+- [x] **Step 1: Write the failing shell contract**
 
 Assert that `App.jsx` renders `slide.section`, `slide.title`, `slide.takeaway`, and `slide.next`; contains header/visual/footer selectors; and no longer renders `slide.message`, `slide.chips`, or `concept-chips`. Assert that source and CSS contain none of `animal-tools.png`, `animal-success.png`, `Georgia`, or `--plum`.
 
-- [ ] **Step 2: Run the source contract and verify RED**
+- [x] **Step 2: Run the source contract and verify RED**
 
 Run: `cd presentations/mcp-skills-subagents-intro && node --test tests/ui-source-contract.test.mjs`
 
 Expected: FAIL because the old two-column shell and editorial visual system remain.
 
-- [ ] **Step 3: Implement the new semantic slide composition**
+- [x] **Step 3: Implement the new semantic slide composition**
 
 Render each slide as:
 
@@ -155,17 +155,17 @@ Render each slide as:
 
 Preserve the existing keyboard, tap, swipe, hash, overview focus trap, progress, capture, and reduced-motion behavior.
 
-- [ ] **Step 4: Replace the visual system CSS**
+- [x] **Step 4: Replace the visual system CSS**
 
 Use a slide grid of `minmax(96px, 13vh) 1fr minmax(64px, 10vh)`, near-white background, navy headers, and `padding: clamp(16px, 2.2vw, 34px)`. Set the visual region to at least `min-height: 0`, `width: 100%`, and internal panels to stretch. Keep controls compact in the lower-right corner above the footer edge. At `max-width: 760px`, allow vertical scrolling while preserving readable code and stacked panels.
 
-- [ ] **Step 5: Run the source contract and verify GREEN**
+- [x] **Step 5: Run the source contract and verify GREEN**
 
 Run: `cd presentations/mcp-skills-subagents-intro && node --test tests/ui-source-contract.test.mjs`
 
 Expected: shell and style contracts PASS.
 
-- [ ] **Step 6: Commit the teaching-board shell**
+- [x] **Step 6: Commit the teaching-board shell**
 
 ```bash
 git add presentations/mcp-skills-subagents-intro/src/App.jsx presentations/mcp-skills-subagents-intro/src/styles.css presentations/mcp-skills-subagents-intro/tests/ui-source-contract.test.mjs
@@ -174,7 +174,7 @@ git commit -m "feat: add full-canvas deck shell"
 
 ---
 
-### Task 3: Build the thirteen image-independent teaching visuals
+### Task 3: Build the thirteen image-independent teaching visuals ✅
 
 **Files:**
 - Create: `presentations/mcp-skills-subagents-intro/src/diagram-primitives.jsx`
@@ -191,7 +191,7 @@ git commit -m "feat: add full-canvas deck shell"
 - Produces: `ToolPill({ domain, children, muted })`, `AgentCard({ title, detail, tone })`, `FlowArrow()`, `TeachingPanel({ title, meta, children })`, and `CodeSample({ children, className })`.
 - Produces: one registered renderer for every interim visual key.
 
-- [ ] **Step 1: Write failing renderer and browser contracts**
+- [x] **Step 1: Write failing renderer and browser contracts**
 
 The source contract must require every fixture visual key in `SlideVisual.jsx`, the exact ADK declaration strings `order_agent = Agent(` and `tools=[list_orders, get_order]`, the exact distinction phrases `same agent` and `separate agent`, and absence of `<img` in the interim renderer.
 
@@ -213,7 +213,7 @@ no interim slide contains an img element
 overview contains 13 reachable entries
 ```
 
-- [ ] **Step 2: Run source and browser checks and verify RED**
+- [x] **Step 2: Run source and browser checks and verify RED**
 
 Run:
 
@@ -227,11 +227,11 @@ npm run verify:browser
 
 Expected: source and browser checks FAIL because the new renderers and density rules are not implemented.
 
-- [ ] **Step 3: Implement shared diagram primitives**
+- [x] **Step 3: Implement shared diagram primitives**
 
 Use semantic `<article>`, `<section>`, `<strong>`, and `<code>` elements. `ToolPill` maps domains to `tool-order`, `tool-product`, `tool-store`, and `tool-other`; muted pills add `is-muted`. `CodeSample` renders `<pre><code>` and accepts only display content.
 
-- [ ] **Step 4: Implement slides 1–7**
+- [x] **Step 4: Implement slides 1–7**
 
 Build these exact compositions:
 
@@ -247,7 +247,7 @@ mcp-code: 60% large program + agent → execute(code) → bounded sandbox → pr
 
 Use the exact ADK code from the specification and the exact MCP Code program from the specification. On the scaling slide, show two copies of `tools_order.py`, `+ 92 more`, and only the two order tools at full opacity.
 
-- [ ] **Step 5: Implement slides 8–13**
+- [x] **Step 5: Implement slides 8–13**
 
 Build these exact compositions:
 
@@ -262,13 +262,13 @@ invitation: Skill path and subagent path ending at focused MCP tools, plus “Ho
 
 Do not describe a Skill as a tool or claim that a Skill enforces tool exposure.
 
-- [ ] **Step 6: Add dense responsive styling**
+- [x] **Step 6: Add dense responsive styling**
 
 Use full-height grid panels, internal legends, and domain color classes. At 1333×1053, preserve the full-canvas density and minimum code size. At phone widths, stack lanes and panels, allow slide scrolling, and keep footer controls reachable.
 
 Remove the old illustration embedding list from `standalone-helpers.mjs`. The interim artifact must be entirely image-independent, so its finalizer and artifact tests require zero embedded image data URLs.
 
-- [ ] **Step 7: Build and verify GREEN**
+- [x] **Step 7: Build and verify GREEN**
 
 Run:
 
@@ -282,7 +282,7 @@ npm run verify:browser
 
 Expected: all thirteen-slide unit, standalone, Sites, desktop, review-viewport, mobile, navigation, accessibility, and offline checks PASS.
 
-- [ ] **Step 8: Commit the complete interim deck**
+- [x] **Step 8: Commit the complete interim deck**
 
 ```bash
 git add presentations/mcp-skills-subagents-intro/src presentations/mcp-skills-subagents-intro/tests presentations/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html
@@ -291,7 +291,7 @@ git commit -m "feat: build full-canvas MCP workshop deck"
 
 ---
 
-### Task 4: Publish and verify the private thirteen-slide Tailscale preview
+### Task 4: Publish and verify the private thirteen-slide Tailscale preview ✅
 
 **Files:**
 - Copy mechanically: `presentations/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html` → `/home/npatta01/codex-rendered/plans/mcp-skills-subagents-intro.html`
@@ -301,7 +301,7 @@ git commit -m "feat: build full-canvas MCP workshop deck"
 **Interfaces:**
 - Produces: `https://npatta01-framework.tail481212.ts.net/plans/mcp-skills-subagents-intro.html` as a sanitized, tailnet-only preview.
 
-- [ ] **Step 1: Run the pre-copy privacy scan**
+- [x] **Step 1: Run the pre-copy privacy scan**
 
 Run:
 
@@ -311,15 +311,15 @@ rg -n "AIza|sk-[A-Za-z0-9]|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|/home/npatta01|
 
 Expected: no matches.
 
-- [ ] **Step 2: Replace the private rendered copy and update its portal description**
+- [x] **Step 2: Replace the private rendered copy and update its portal description**
 
 Copy the verified standalone artifact with mode `0644`. Describe it as the thirteen-slide full-canvas preview and state that Inspector and Phoenix slides will be inserted after their captures are supplied.
 
-- [ ] **Step 3: Verify the private HTTPS artifact and access boundary**
+- [x] **Step 3: Verify the private HTTPS artifact and access boundary**
 
 Run `tailscale serve status --json` and confirm HTTPS port 443 maps `/` to `/home/npatta01/codex-rendered`. Fetch the deck and portal over HTTPS, verify the new title `Agent = LLM + prompt + tools`, the ADK implementation, the Skill/subagent comparison, and the portal link. Confirm no Funnel or public listener exists.
 
-- [ ] **Step 4: Record the checkpoint and commit the plan status**
+- [x] **Step 4: Record the checkpoint and commit the plan status**
 
 Mark Tasks 1–4 complete in this plan and commit only the plan file:
 
