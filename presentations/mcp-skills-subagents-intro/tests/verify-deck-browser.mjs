@@ -82,6 +82,15 @@ async function assertViewportLayout(page, label) {
   assert.ok(result.visualHeight >= 1, `${label}: visual needs visible height`);
 }
 
+async function assertReadableNodeLabels(page, label) {
+  const lineCounts = await page.$$eval('section[aria-roledescription="slide"]:not([hidden]) .node-card strong', (labels) => labels.map((node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+  }));
+  assert.ok(lineCounts.every((count) => count <= 2), `${label}: node labels must use at most two lines; got ${lineCounts.join(", ")}`);
+}
+
 async function dispatchSwipe(page, startX, endX) {
   await page.$eval('section[aria-roledescription="slide"]:not([hidden])', (slide, points) => {
     const [from, to] = points;
@@ -122,10 +131,13 @@ try {
   for (let index = 0; index < expectedSlides.length; index += 1) {
     await expectSlide(page, index);
     await assertViewportLayout(page, `desktop slide ${index + 1}`);
+    if (["mcp-published", "tool-focus", "mcp-code"].includes(expectedSlides[index].visual)) {
+      await assertReadableNodeLabels(page, `desktop slide ${index + 1}`);
+    }
     if (index < expectedSlides.length - 1) await page.keyboard.press("ArrowRight");
   }
   await page.keyboard.press("ArrowRight");
-  await expectSlide(page, 9);
+  await expectSlide(page, expectedSlides.length - 1);
   await page.keyboard.press("Home");
   await expectSlide(page, 0);
   await page.keyboard.press("ArrowLeft");
@@ -145,11 +157,11 @@ try {
   await page.keyboard.press("Space");
   await page.waitForSelector("[data-deck-overview]");
   assert.equal(await page.$eval(".deck-stage", (stage) => stage.hasAttribute("inert") && stage.getAttribute("aria-hidden") === "true"), true);
-  assert.equal(await page.$$eval('[data-deck-overview] button[data-slide-index]', (entries) => entries.length), 10);
+  assert.equal(await page.$$eval('[data-deck-overview] button[data-slide-index]', (entries) => entries.length), expectedSlides.length);
   await page.keyboard.down("Shift");
   await page.keyboard.press("Tab");
   await page.keyboard.up("Shift");
-  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-slide-index")), "9");
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-slide-index")), String(expectedSlides.length - 1));
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-slide-index")), "0");
   await page.keyboard.press("Escape");
@@ -158,30 +170,34 @@ try {
 
   const directPage = await browser.newPage();
   const directUrl = new URL(artifactUrl);
-  directUrl.hash = "#10";
+  directUrl.hash = `#${expectedSlides.length}`;
   await directPage.goto(directUrl.href, { waitUntil: "networkidle0" });
-  await expectSlide(directPage, 9);
+  await expectSlide(directPage, expectedSlides.length - 1);
   await directPage.close();
 
   const capturePage = await browser.newPage();
   const captureUrl = new URL(artifactUrl);
   captureUrl.search = "?capture=1";
-  captureUrl.hash = "#4";
+  captureUrl.hash = "#5";
   await capturePage.goto(captureUrl.href, { waitUntil: "networkidle0" });
-  await expectSlide(capturePage, 3);
+  await expectSlide(capturePage, 4);
   assert.equal(await capturePage.$eval(".deck", (deck) => deck.getAttribute("data-capture-mode")), "true");
   assert.equal(await capturePage.$eval(".deck-controls", (controls) => getComputedStyle(controls).display), "none");
   await capturePage.close();
 
   const mobilePage = await browser.newPage();
   await mobilePage.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
-  for (const slideNumber of [1, 4, 6, 9, 10]) {
+  for (const slideNumber of [1, 3, 4, 5, 7, 8, 9, 12, 13]) {
     const mobileUrl = new URL(artifactUrl);
     mobileUrl.hash = `#${slideNumber}`;
     await mobilePage.goto(mobileUrl.href, { waitUntil: "networkidle0" });
     await expectSlide(mobilePage, slideNumber - 1);
     await assertViewportLayout(mobilePage, `mobile slide ${slideNumber}`);
   }
+  const codeUrl = new URL(artifactUrl);
+  codeUrl.hash = "#8";
+  await mobilePage.goto(codeUrl.href, { waitUntil: "networkidle0" });
+  assert.equal(await mobilePage.$eval(".mcp-code-sample", (sample) => sample.textContent.includes("await call_tool")), true);
   await mobilePage.close();
 
   const shortPage = await browser.newPage();
@@ -197,9 +213,10 @@ try {
   assert.ok(overviewGeometry.top >= 0 && overviewGeometry.bottom <= overviewGeometry.viewportHeight);
   assert.ok(overviewGeometry.scrollHeight > overviewGeometry.clientHeight);
   assert.match(overviewGeometry.overflowY, /auto|scroll/);
-  const finalEntry = await shortPage.$('[data-deck-overview] button[data-slide-index="9"]');
+  const finalIndex = expectedSlides.length - 1;
+  const finalEntry = await shortPage.$(`[data-deck-overview] button[data-slide-index="${finalIndex}"]`);
   await finalEntry.evaluate((entry) => { entry.scrollIntoView({ block: "nearest" }); entry.focus(); });
-  assert.equal(await shortPage.evaluate(() => document.activeElement?.getAttribute("data-slide-index")), "9");
+  assert.equal(await shortPage.evaluate(() => document.activeElement?.getAttribute("data-slide-index")), String(finalIndex));
   await shortPage.close();
 
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
@@ -213,7 +230,7 @@ try {
   const runtimeRequests = observedRequests.filter((url) => !url.startsWith("file:"));
   assert.deepEqual(runtimeRequests, [], `standalone deck made external requests: ${runtimeRequests.join(", ")}`);
 
-  console.log("Browser deck verification passed: 10 slides, desktop/mobile layouts, controls, overview, reduced motion, and offline assets.");
+  console.log(`Browser deck verification passed: ${expectedSlides.length} slides, desktop/mobile layouts, controls, overview, reduced motion, and offline assets.`);
 } finally {
   await browser?.close();
 }

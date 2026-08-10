@@ -55,17 +55,42 @@ const visualRenderers = {
     </div>
   ),
   "roadmap": () => (
-    <div className="roadmap" aria-label="Today's path from MCP to Skill to subagents">
+    <div className="roadmap" aria-label="Today's path from MCP through focused tools and a Skill to subagents">
       <NodeCard icon={Plug} kicker="Step 1" title="MCP" detail="Connect capabilities" tone="teal" />
       <FlowArrow />
-      <NodeCard icon={BookOpen} kicker="Step 2" title="Skill" detail="Guide the work" tone="mustard" />
+      <NodeCard icon={ListChecks} kicker="Step 2" title="Focus" detail="Choose the tools" tone="cream" />
       <FlowArrow />
-      <NodeCard icon={GitBranch} kicker="Step 3" title="Subagents" detail="Delegate clearly" tone="coral" />
+      <NodeCard icon={BookOpen} kicker="Step 3" title="Skill" detail="Guide the work" tone="mustard" />
+      <FlowArrow />
+      <NodeCard icon={GitBranch} kicker="Step 4" title="Subagents" detail="Delegate clearly" tone="coral" />
     </div>
   ),
-  "mcp-doorway": () => (
-    <div className="doorway-flow" aria-label="Agent connects through MCP to remote order tools">
-      <NodeCard icon={Bot} kicker="Client" title="Agent" detail="Needs order help" tone="cream" />
+  "wrapper-files": () => (
+    <div className="wrapper-comparison" aria-label="The agent notebook imports separate weather and order tool files; the order wrapper calls the hosted Orders API">
+      <NodeCard icon={Bot} kicker="Your client" title="Agent notebook" detail="Imports Python functions" tone="cream" />
+      <div className="wrapper-paths">
+        <section className="wrapper-path wrapper-path--local">
+          <div className="wrapper-file">
+            <Icon icon={FileText} />
+            <span><strong>tools_weather.py</strong><small>Simple local logic</small></span>
+          </div>
+          <FlowArrow />
+          <span className="wrapper-destination">simulated data</span>
+        </section>
+        <section className="wrapper-path wrapper-path--remote">
+          <div className="wrapper-file">
+            <Icon icon={FileText} />
+            <span><strong>tools_order.py</strong><small>HTTP · validation · timeouts</small></span>
+          </div>
+          <FlowArrow />
+          <div className="wrapper-api"><Icon icon={Server} /><span><strong>Hosted Orders API</strong><small>external service</small></span></div>
+        </section>
+      </div>
+    </div>
+  ),
+  "mcp-published": () => (
+    <div className="published-flow" aria-label="An ADK client connects through MCP to server-published tool contracts">
+      <NodeCard icon={Bot} kicker="Client" title="ADK agent" detail="Connect once" tone="cream" />
       <FlowArrow />
       <div className="mcp-door">
         <Icon icon={Plug} />
@@ -73,10 +98,11 @@ const visualRenderers = {
         <small>standard connection</small>
       </div>
       <FlowArrow />
-      <div className="tool-stack">
-        <NodeCard icon={ListChecks} kicker="Remote tool" title="list_orders" tone="teal" />
-        <NodeCard icon={PackageSearch} kicker="Remote tool" title="get_order" tone="teal" />
-      </div>
+      <section className="published-catalog">
+        <span className="published-heading"><Icon icon={Server} /> Server publishes</span>
+        <div className="contract-fields"><b>name</b><b>description</b><b>input schema</b></div>
+        <div className="tool-pills"><b>list_orders</b><b>get_order</b></div>
+      </section>
     </div>
   ),
   "inspector": () => (
@@ -100,6 +126,60 @@ const visualRenderers = {
         <strong>Remote MCP server</strong>
         <div className="tool-pills"><b>list_orders</b><b>get_order</b></div>
       </div>
+    </div>
+  ),
+  "tool-focus": () => (
+    <div className="tool-focus" aria-label="The MCP server offers five tools, while a filter gives the order agent only list_orders and get_order">
+      <div className="focus-flow">
+        <section className="tool-catalog">
+          <span className="published-heading"><Icon icon={Server} /> MCP server offers</span>
+          <div className="catalog-tools">
+            <b>search_walmart_products</b>
+            <b>get_walmart_product</b>
+            <b>list_orders</b>
+            <b>get_order</b>
+            <b>get_random_animal_fact</b>
+          </div>
+        </section>
+        <FlowArrow />
+        <NodeCard icon={ListChecks} kicker="Tool filter" title="McpToolset" detail="Keep order tools" tone="mustard" />
+        <FlowArrow />
+        <section className="focused-agent">
+          <span><Icon icon={Bot} /></span>
+          <strong>Order agent</strong>
+          <div className="tool-pills"><b>list_orders</b><b>get_order</b></div>
+        </section>
+      </div>
+      <div className="responsibility-strip" aria-label="Filter chooses which tools, Skill explains how to work, and subagent owns the focused job">
+        <span><b>which</b> filter</span>
+        <span><b>how</b> Skill</span>
+        <span><b>who</b> subagent</span>
+      </div>
+    </div>
+  ),
+  "mcp-code": () => (
+    <div className="mcp-code-flow" aria-label="The agent calls one execute code tool, which runs a bounded program that can call prepared product tools">
+      <div className="code-mode-path">
+        <NodeCard icon={Bot} kicker="Agent" title="Product helper" detail="Sees one MCP tool" tone="cream" />
+        <FlowArrow />
+        <NodeCard icon={Wrench} kicker="Visible MCP tool" title="execute(code)" detail="One bounded program" tone="mustard" />
+        <FlowArrow />
+        <section className="sandbox-card">
+          <span className="sandbox-heading"><Icon icon={Box} /> bounded sandbox</span>
+          <pre className="mcp-code-sample"><code>{`results = await call_tool(
+  "search_walmart_products",
+  {"query": "tablet"},
+)
+first = results["products"][0]
+product_id = first["product_id"]
+return await call_tool(
+  "get_walmart_product",
+  {"product_id": product_id},
+)`}</code></pre>
+          <div className="prepared-tools"><span>prepared tools</span><b>search</b><b>details</b></div>
+        </section>
+      </div>
+      <p className="sandbox-guardrail">No arbitrary network · filesystem · environment · subprocess</p>
     </div>
   ),
   "skill-playbook": () => (

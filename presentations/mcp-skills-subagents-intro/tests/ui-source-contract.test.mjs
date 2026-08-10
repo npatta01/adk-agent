@@ -14,11 +14,22 @@ test("keeps the deck semantic, approachable, and free of setup code", async () =
   assert.match(app, /data-slide-visual/);
   assert.match(app, /prefers-reduced-motion/);
   assert.match(app, /data-deck-overview/);
-  assert.doesNotMatch(`${app}\n${visuals}`, /<pre|<code|pip install|npm install/i);
+  assert.doesNotMatch(`${app}\n${visuals}`, /pip install|npm install|BRIGHTDATA_API_KEY/i);
 
   for (const key of expectedSlides.map((slide) => slide.visual)) {
     assert.ok(visuals.includes(`"${key}"`), `SlideVisual must implement ${key}`);
   }
+});
+
+test("renders the wrapper, focused-tool, and bounded MCP Code concepts", async () => {
+  const visuals = await readFile(new URL("../src/SlideVisual.jsx", import.meta.url), "utf8");
+
+  assert.match(visuals, /tools_weather\.py/);
+  assert.match(visuals, /tools_order\.py/);
+  assert.match(visuals, /execute\(code\)/);
+  assert.match(visuals, /await call_tool/);
+  assert.match(visuals, /search_walmart_products/);
+  assert.match(visuals, /get_walmart_product/);
 });
 
 test("labels Inspector as instructor-only and preserves the two-specialist boundary", async () => {
