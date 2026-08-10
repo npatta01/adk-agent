@@ -2,34 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assetPaths, embedStandaloneAssets, validateStandaloneHtml } from "../scripts/standalone-helpers.mjs";
 
-const dataUrls = assetPaths.map((_, index) => `data:image/png;base64,${Buffer.from(`asset-${index + 1}`).toString("base64")}`);
+const input = "<!doctype html><html><head><style>body{margin:0}</style></head><body><main>deck</main><script>globalThis.deckReady=true</script></body></html>";
 
-function buildInput() {
-  return `<!doctype html><html><head><style>body{margin:0}</style></head><body>${assetPaths
-    .map((assetPath) => `<img src="${assetPath}" alt="visual">`)
-    .join("")}<script>globalThis.deckReady=true</script></body></html>`;
-}
-
-test("embeds each approved asset exactly once", () => {
-  const result = embedStandaloneAssets(buildInput(), dataUrls);
-  assert.equal(result.match(/data:image\/png;base64,[A-Za-z0-9+/=]+/g)?.length, 3);
-  for (const [index, assetPath] of assetPaths.entries()) {
-    assert.equal(result.includes(assetPath), false);
-    assert.equal(result.includes(dataUrls[index]), true);
-  }
+test("keeps the interim standalone deck image-independent", () => {
+  assert.deepEqual(assetPaths, []);
+  const result = embedStandaloneAssets(input, []);
+  assert.equal(result.match(/data:image\/png;base64,/g)?.length ?? 0, 0);
+  assert.doesNotMatch(result, /<img\b/i);
   assert.doesNotThrow(() => validateStandaloneHtml(result));
 });
 
-test("rejects missing and duplicate approved asset paths", () => {
-  assert.throws(() => embedStandaloneAssets(buildInput().replace(assetPaths[2], ""), dataUrls), /animal-success\.png.*exactly once.*found 0/i);
-  assert.throws(() => embedStandaloneAssets(buildInput().replace("</body>", `<img src="${assetPaths[1]}"></body>`), dataUrls), /mcp-inspector-orders\.png.*exactly once.*found 2/i);
-});
-
-test("rejects malformed PNG data and runtime sidecars", () => {
-  const malformed = [...dataUrls];
-  malformed[0] = "data:image/jpeg;base64,bm90LXBuZw==";
-  assert.throws(() => embedStandaloneAssets(buildInput(), malformed), /valid PNG data URL/i);
-
-  const sidecarInput = buildInput().replace("</head>", '<script src="deck.js"></script></head>');
-  assert.throws(() => embedStandaloneAssets(sidecarInput, dataUrls), /sidecar script or stylesheet/i);
+test("rejects unexpected data URLs and runtime sidecars", () => {
+  assert.throws(() => validateStandaloneHtml(input.replace("deck", '<img src="data:image/png;base64,YQ==">')), /exactly 0 embedded PNGs/i);
+  assert.throws(() => embedStandaloneAssets(input, ["data:image/png;base64,YQ=="]), /exactly 0 asset data URLs/i);
+  assert.throws(() => validateStandaloneHtml(input.replace("</head>", '<script src="deck.js"></script></head>')), /sidecar script or stylesheet/i);
 });

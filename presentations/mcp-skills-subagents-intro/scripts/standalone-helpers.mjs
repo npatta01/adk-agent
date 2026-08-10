@@ -1,8 +1,4 @@
-export const assetPaths = [
-  "/images/animal-tools.png",
-  "/images/mcp-inspector-orders.png",
-  "/images/animal-success.png",
-];
+export const assetPaths = [];
 
 const dataPngPattern = /data:image\/png;base64,[A-Za-z0-9+/=]+/g;
 const validDataPngPattern = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -18,9 +14,7 @@ export function validateStandaloneHtml(html) {
   if (embeddedPngs.length !== assetPaths.length) {
     throw new Error(`Standalone HTML must contain exactly ${assetPaths.length} embedded PNGs; found ${embeddedPngs.length}`);
   }
-  if (/\/images\/(?:animal-tools|mcp-inspector-orders|animal-success)\.png/.test(html)) {
-    throw new Error("Standalone HTML contains an unresolved approved image path");
-  }
+  if (/<img\b/i.test(html)) throw new Error("Standalone HTML contains an image element");
   if (/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\bhref\s*=/i.test(html)) {
     throw new Error("Standalone HTML contains a sidecar script or stylesheet");
   }

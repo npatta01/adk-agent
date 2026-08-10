@@ -1,260 +1,186 @@
-import {
-  ArrowDown,
-  ArrowRight,
-  Bot,
-  BookOpen,
-  Box,
-  Building2,
-  CircleCheck,
-  FileText,
-  GitBranch,
-  ListChecks,
-  PackageSearch,
-  Plug,
-  Search,
-  Server,
-  Sparkles,
-  Store,
-  Wrench,
-} from "lucide-react";
+import { BookOpen, Bot, Boxes, Braces, CheckCircle2, FileText, Filter, FolderOpen, MessageSquare, Network, PackageCheck, Server, Store, Wrench } from "lucide-react";
+import { AgentCard, CodeSample, FlowArrow, TeachingPanel, ToolPill } from "./diagram-primitives.jsx";
 
-function Icon({ icon: Glyph }) {
-  return <Glyph aria-hidden="true" strokeWidth={2.2} />;
+const adkCode = [
+  "order_agent = Agent(",
+  "    model=MODEL,",
+  "    name=\"order_agent\",",
+  "    instruction=\"Help customers check orders.\",",
+  "    tools=[list_orders, get_order],",
+  ")",
+].join("\n");
+
+const mcpCode = [
+  "results = await call_tool(",
+  "    \"search_walmart_products\",",
+  "    {\"query\": \"tablet\"},",
+  ")",
+  "product_id = results[\"products\"][0][\"product_id\"]",
+  "return await call_tool(",
+  "    \"get_walmart_product\",",
+  "    {\"product_id\": product_id},",
+  ")",
+].join("\n");
+
+function AgentParts() {
+  return <div className="board board-agent-parts" aria-label="An agent combines an LLM, a prompt, and tools">
+    <TeachingPanel title="LLM" meta="reasons" tone="product"><Bot /><p>Understands the request and decides what to do.</p></TeachingPanel>
+    <span className="board-operator">+</span>
+    <TeachingPanel title="Prompt" meta="defines the job" tone="skill"><MessageSquare /><p>Sets the role, rules, and expected behavior.</p></TeachingPanel>
+    <span className="board-operator">+</span>
+    <TeachingPanel title="Tools" meta="connect to the world" tone="order"><Wrench /><div className="tool-row"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill></div></TeachingPanel>
+    <span className="board-operator">=</span>
+    <AgentCard title="Order agent" detail="reasons + follows instructions + acts" tone="product" large />
+  </div>;
 }
 
-function BreakableLabel({ value }) {
-  return value.split("_").map((part, index, parts) => (
-    <span key={`${part}-${index}`}>{part}{index < parts.length - 1 && <>_<wbr /></>}</span>
-  ));
+function SimpleAdk() {
+  return <div className="board board-simple-adk">
+    <TeachingPanel title="The complete agent declaration" meta="the setup stays outside this slide" tone="product" className="code-panel"><CodeSample>{adkCode}</CodeSample></TeachingPanel>
+    <div className="execution-strip" aria-label="Question flows through the order agent and get_order tool to a grounded status">
+      <span className="question-card">“Where is <code>WM-DEMO-1004</code>?”</span><FlowArrow />
+      <AgentCard title="order_agent" detail="chooses the right action" tone="product" /><FlowArrow />
+      <ToolPill domain="order">get_order</ToolPill><FlowArrow />
+      <span className="answer-card"><PackageCheck />Grounded order status</span>
+    </div>
+  </div>;
 }
 
-function NodeCard({ icon, kicker, title, detail, tone = "teal", className = "" }) {
-  return (
-    <article className={`node-card tone-${tone} ${className}`.trim()}>
-      <span className="node-icon"><Icon icon={icon} /></span>
-      <div>
-        {kicker && <span className="node-kicker">{kicker}</span>}
-        <strong><BreakableLabel value={title} /></strong>
-        {detail && <small>{detail}</small>}
+function ScalingProblems() {
+  return <div className="board board-scaling">
+    <TeachingPanel title="Problem 1 · duplicate wrappers" meta="every client owns service plumbing" tone="subagent">
+      <div className="duplicate-clients">
+        <AgentCard title="Order agent" detail="client A" tone="product"><code className="wrapper-file">tools_order.py</code></AgentCard>
+        <AgentCard title="Support agent" detail="client B" tone="store"><code className="wrapper-file">tools_order.py</code></AgentCard>
       </div>
-    </article>
-  );
+      <div className="shared-service"><FlowArrow label="HTTP + validation + timeouts" /><span><Server />Hosted Orders API</span></div>
+      <p className="panel-conclusion">A third agent means a third wrapper to maintain.</p>
+    </TeachingPanel>
+    <TeachingPanel title="Problem 2 · too much tool context" meta="the user asks one order question" tone="other">
+      <div className="overwhelmed-agent"><MessageSquare /><span>“Where is my order?”</span><FlowArrow /><AgentCard title="Agent" detail="must inspect every loaded schema" tone="other" /></div>
+      <div className="tool-cloud">
+        <ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill>
+        <ToolPill domain="product" muted>search_products</ToolPill><ToolPill domain="product" muted>get_product</ToolPill>
+        <ToolPill domain="store" muted>get_store_hours</ToolPill><ToolPill domain="other" muted>animal_fact</ToolPill>
+        <span className="more-tools">+ 92 more</span>
+      </div>
+      <p className="panel-conclusion">Irrelevant schemas consume context and complicate selection.</p>
+    </TeachingPanel>
+  </div>;
 }
 
-function FlowArrow({ down = false }) {
-  return <span className={`flow-arrow${down ? " flow-arrow--down" : ""}`} aria-hidden="true"><Icon icon={down ? ArrowDown : ArrowRight} /></span>;
+function McpReuse() {
+  return <div className="board board-mcp-reuse">
+    <div className="client-stack"><AgentCard title="Order agent" detail="ADK" tone="product" /><AgentCard title="Support agent" detail="ADK" tone="store" /><AgentCard title="Product agent" detail="another client" tone="other" /></div>
+    <FlowArrow label="discover + call" />
+    <TeachingPanel title="One MCP contract" meta="publish once" tone="order" className="contract-panel"><Network /><div className="contract-rows"><span>name</span><span>description</span><span>input schema</span><span>call</span></div></TeachingPanel>
+    <FlowArrow label="service logic lives here" />
+    <TeachingPanel title="Hosted service" meta="one implementation" tone="neutral"><Server /><div className="tool-row"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill></div></TeachingPanel>
+  </div>;
+}
+
+function AdkMcp() {
+  const connection = ["url=\"…/mcp\"", "tool_filter=[", "  \"list_orders\",", "  \"get_order\",", "]"].join("\n");
+  return <div className="board board-adk-mcp" aria-label="ADK order agent connects through McpToolset to the MCP server">
+    <AgentCard title="ADK order agent" detail="familiar agent interface" tone="product" large /><FlowArrow />
+    <TeachingPanel title="McpToolset" meta="thin adapter" tone="skill"><CodeSample>{connection}</CodeSample></TeachingPanel><FlowArrow />
+    <TeachingPanel title="MCP server" meta="remote capability" tone="order"><Server /><div className="tool-row"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill></div></TeachingPanel>
+  </div>;
+}
+
+function ToolFocus() {
+  return <div className="board board-tool-focus">
+    <TeachingPanel title="MCP server catalog" meta="five direct tools" tone="neutral" className="catalog-panel"><div className="catalog-grid">
+      <ToolPill domain="product">search_walmart_products</ToolPill><ToolPill domain="product">get_walmart_product</ToolPill>
+      <ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill><ToolPill domain="other">get_random_animal_fact</ToolPill>
+    </div></TeachingPanel>
+    <div className="filter-stage"><Filter /><strong>tool_filter</strong><span>which tools enter this agent</span></div>
+    <AgentCard title="Order agent" detail="small, relevant working set" tone="order" large><div className="tool-row"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill></div></AgentCard>
+  </div>;
+}
+
+function McpCode() {
+  return <div className="board board-mcp-code">
+    <TeachingPanel title="The agent writes one bounded program" meta="large enough to inspect live" tone="product" className="code-panel mcp-code-panel"><CodeSample className="mcp-code-sample">{mcpCode}</CodeSample></TeachingPanel>
+    <div className="mcp-code-path"><AgentCard title="Product agent" detail="sees one MCP tool" tone="product" /><FlowArrow /><ToolPill domain="other">execute(code)</ToolPill><FlowArrow />
+      <TeachingPanel title="Bounded sandbox" meta="prepared calls only" tone="skill"><Braces /><div className="tool-row"><ToolPill domain="product">search</ToolPill><ToolPill domain="product">details</ToolPill></div><small>No arbitrary network, filesystem, environment, or subprocess.</small></TeachingPanel>
+    </div>
+  </div>;
+}
+
+function SkillDefinition() {
+  return <div className="board board-skill-definition">
+    <TeachingPanel title="order-support/" meta="a reusable package of guidance" tone="skill" className="skill-folder"><FolderOpen /><div className="folder-layers">
+      <span><FileText /><strong>SKILL.md</strong><small>instructions: how to do the job</small></span>
+      <span><BookOpen /><strong>references/</strong><small>optional supporting context</small></span>
+      <span><Boxes /><strong>resources/</strong><small>optional reusable material</small></span>
+    </div></TeachingPanel>
+    <FlowArrow label="guides the same agent" />
+    <AgentCard title="Order agent" detail="tools still perform the actions" tone="product" large><ol className="workflow-list"><li>List matching orders</li><li>Inspect one order</li><li>Answer from returned fields</li></ol><div className="tool-row"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill></div></AgentCard>
+  </div>;
+}
+
+function SkillPath() {
+  return <div className="board board-skill-path">
+    <div className="boundary-banner boundary-same">SAME AGENT BOUNDARY</div>
+    <AgentCard title="Order agent" detail="broad instructions" tone="product" large><span className="context-meter is-wide">large working context</span></AgentCard>
+    <FlowArrow label="loads order-support Skill" />
+    <AgentCard title="Order agent" detail="same identity, focused procedure" tone="product" large><div className="loaded-skill"><BookOpen />order-support Skill</div><div className="tool-row"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill></div></AgentCard>
+  </div>;
+}
+
+function FocusChoices() {
+  return <div className="board board-focus-choices">
+    <TeachingPanel title="Skill path" meta="same agent" tone="skill" className="choice-lane"><div className="boundary-banner boundary-same">SAME AGENT</div><AgentCard title="Order agent" detail="loads instructions + resources" tone="product" /><FlowArrow /><div className="tool-row"><ToolPill domain="order">focused MCP tools</ToolPill></div><p>Organizes work inside the current agent.</p></TeachingPanel>
+    <TeachingPanel title="Subagent path" meta="separate agent" tone="subagent" className="choice-lane"><div className="boundary-banner boundary-separate">SEPARATE AGENT</div><div className="mini-delegation"><AgentCard title="Coordinator" tone="product" /><FlowArrow label="bounded job" /><AgentCard title="Specialist" detail="own prompt + tools + context" tone="subagent" /></div><p>Isolates the work in another agent.</p></TeachingPanel>
+  </div>;
+}
+
+function SubagentDefinition() {
+  return <div className="board board-subagent-definition">
+    <AgentCard title="Coordinator" detail="owns the user conversation" tone="product" large><MessageSquare /><span>“Check my order and tell me what to do next.”</span></AgentCard>
+    <FlowArrow label="delegates one bounded order job" />
+    <TeachingPanel title="Order specialist" meta="another agent" tone="subagent" className="specialist-panel"><Bot /><div className="specialist-regions"><span><strong>focused prompt</strong>order support only</span><span><strong>focused tools</strong>list + get order</span><span><strong>own context</strong>reason → act → return</span></div></TeachingPanel>
+    <FlowArrow label="returns a result" /><span className="answer-card"><CheckCircle2 />Coordinator continues the conversation</span>
+  </div>;
+}
+
+function CoordinatorDelegation() {
+  return <div className="board board-coordinator">
+    <span className="question-card mixed-request">“Is the downtown store open, and where is order WM-DEMO-1004?”</span><FlowArrow />
+    <AgentCard title="Support coordinator" detail="routes, waits, combines" tone="product" large />
+    <div className="delegation-branches">
+      <TeachingPanel title="Store specialist" meta="smaller subagent" tone="store"><Store /><ToolPill domain="store">get_store_hours</ToolPill></TeachingPanel>
+      <TeachingPanel title="Order specialist" meta="smaller subagent" tone="subagent"><PackageCheck /><div className="tool-row"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill></div></TeachingPanel>
+    </div><FlowArrow label="combines both returned results" /><span className="answer-card combined-answer"><CheckCircle2 />One clear answer to the customer</span>
+  </div>;
+}
+
+function Invitation() {
+  return <div className="board board-invitation">
+    <TeachingPanel title="Path A · Skill" meta="same agent" tone="skill" className="invitation-path"><AgentCard title="Product agent" detail="load product-shopping Skill" tone="product" /><FlowArrow /><ToolPill domain="product">focused product MCP tools</ToolPill></TeachingPanel>
+    <div className="invitation-question"><Network /><strong>How would you build our agent?</strong><span>Which capability? Which context? Which boundary?</span></div>
+    <TeachingPanel title="Path B · subagent" meta="separate specialist" tone="subagent" className="invitation-path"><AgentCard title="Coordinator" tone="product" /><FlowArrow /><AgentCard title="Product specialist" detail="own prompt + tools + context" tone="subagent" /></TeachingPanel>
+  </div>;
 }
 
 const visualRenderers = {
-  "recap": () => (
-    <div className="scene-card recap-scene">
-      <img src="/images/animal-tools.png" alt="An ADK engineer gives an order agent new tool cards while the animal customers watch." />
-      <div className="floating-equation" aria-label="Model plus instructions plus tools creates an agent">
-        <span>model</span><b>+</b><span>instructions</span><b>+</b><span>tools</span>
-      </div>
-    </div>
-  ),
-  "roadmap": () => (
-    <div className="roadmap" aria-label="Today's path from MCP through focused tools and a Skill to subagents">
-      <NodeCard icon={Plug} kicker="Step 1" title="MCP" detail="Connect capabilities" tone="teal" />
-      <FlowArrow />
-      <NodeCard icon={ListChecks} kicker="Step 2" title="Focus" detail="Choose the tools" tone="cream" />
-      <FlowArrow />
-      <NodeCard icon={BookOpen} kicker="Step 3" title="Skill" detail="Guide the work" tone="mustard" />
-      <FlowArrow />
-      <NodeCard icon={GitBranch} kicker="Step 4" title="Subagents" detail="Delegate clearly" tone="coral" />
-    </div>
-  ),
-  "wrapper-files": () => (
-    <div className="wrapper-comparison" aria-label="The agent notebook imports separate weather and order tool files; the order wrapper calls the hosted Orders API">
-      <NodeCard icon={Bot} kicker="Your client" title="Agent notebook" detail="Imports Python functions" tone="cream" />
-      <div className="wrapper-paths">
-        <section className="wrapper-path wrapper-path--local">
-          <div className="wrapper-file">
-            <Icon icon={FileText} />
-            <span><strong>tools_weather.py</strong><small>Simple local logic</small></span>
-          </div>
-          <FlowArrow />
-          <span className="wrapper-destination">simulated data</span>
-        </section>
-        <section className="wrapper-path wrapper-path--remote">
-          <div className="wrapper-file">
-            <Icon icon={FileText} />
-            <span><strong>tools_order.py</strong><small>HTTP · validation · timeouts</small></span>
-          </div>
-          <FlowArrow />
-          <div className="wrapper-api"><Icon icon={Server} /><span><strong>Hosted Orders API</strong><small>external service</small></span></div>
-        </section>
-      </div>
-    </div>
-  ),
-  "mcp-published": () => (
-    <div className="published-flow" aria-label="An ADK client connects through MCP to server-published tool contracts">
-      <NodeCard icon={Bot} kicker="Client" title="ADK agent" detail="Connect once" tone="cream" />
-      <FlowArrow />
-      <div className="mcp-door">
-        <Icon icon={Plug} />
-        <strong>MCP</strong>
-        <small>standard connection</small>
-      </div>
-      <FlowArrow />
-      <section className="published-catalog">
-        <span className="published-heading"><Icon icon={Server} /> Server publishes</span>
-        <div className="contract-fields"><b>name</b><b>description</b><b>input schema</b></div>
-        <div className="tool-pills"><b>list_orders</b><b>get_order</b></div>
-      </section>
-    </div>
-  ),
-  "inspector": () => (
-    <figure className="inspector-frame">
-      <div className="browser-chrome" aria-hidden="true"><i /><i /><i /><span>MCP Inspector</span></div>
-      <img src="/images/mcp-inspector-orders.png" alt="MCP Inspector showing the live order tools and their descriptions." />
-      <figcaption><Search aria-hidden="true" /> Instructor view: inspect names, descriptions, and inputs.</figcaption>
-      <div className="inspector-callouts" aria-label="Inspector reveals tool name, description, and input shape">
-        <span>tool name</span><span>description</span><span>input shape</span>
-      </div>
-    </figure>
-  ),
-  "adk-bridge": () => (
-    <div className="bridge-flow" aria-label="ADK agent connects through a filtered McpToolset to remote order tools">
-      <NodeCard icon={Bot} kicker="Google ADK" title="Order agent" tone="cream" />
-      <FlowArrow />
-      <NodeCard icon={Plug} kicker="Adapter" title="McpToolset" detail="Only approved tools" tone="mustard" className="bridge-card" />
-      <FlowArrow />
-      <div className="server-card">
-        <span><Icon icon={Server} /></span>
-        <strong>Remote MCP server</strong>
-        <div className="tool-pills"><b>list_orders</b><b>get_order</b></div>
-      </div>
-    </div>
-  ),
-  "tool-focus": () => (
-    <div className="tool-focus" aria-label="The MCP server offers five tools, while a filter gives the order agent only list_orders and get_order">
-      <div className="focus-flow">
-        <section className="tool-catalog">
-          <span className="published-heading"><Icon icon={Server} /> MCP server offers</span>
-          <div className="catalog-tools">
-            <b>search_walmart_products</b>
-            <b>get_walmart_product</b>
-            <b>list_orders</b>
-            <b>get_order</b>
-            <b>get_random_animal_fact</b>
-          </div>
-        </section>
-        <FlowArrow />
-        <NodeCard icon={ListChecks} kicker="Tool filter" title="McpToolset" detail="Keep order tools" tone="mustard" />
-        <FlowArrow />
-        <section className="focused-agent">
-          <span><Icon icon={Bot} /></span>
-          <strong>Order agent</strong>
-          <div className="tool-pills"><b>list_orders</b><b>get_order</b></div>
-        </section>
-      </div>
-      <div className="responsibility-strip" aria-label="Filter chooses which tools, Skill explains how to work, and subagent owns the focused job">
-        <span><b>which</b> filter</span>
-        <span><b>how</b> Skill</span>
-        <span><b>who</b> subagent</span>
-      </div>
-    </div>
-  ),
-  "mcp-code": () => (
-    <div className="mcp-code-flow" aria-label="The agent calls one execute code tool, which runs a bounded program that can call prepared product tools">
-      <div className="code-mode-path">
-        <NodeCard icon={Bot} kicker="Agent" title="Product helper" detail="Sees one MCP tool" tone="cream" />
-        <FlowArrow />
-        <NodeCard icon={Wrench} kicker="Visible MCP tool" title="execute(code)" detail="One bounded program" tone="mustard" />
-        <FlowArrow />
-        <section className="sandbox-card">
-          <span className="sandbox-heading"><Icon icon={Box} /> bounded sandbox</span>
-          <pre className="mcp-code-sample"><code>{`results = await call_tool(
-  "search_walmart_products",
-  {"query": "tablet"},
-)
-first = results["products"][0]
-product_id = first["product_id"]
-return await call_tool(
-  "get_walmart_product",
-  {"product_id": product_id},
-)`}</code></pre>
-          <div className="prepared-tools"><span>prepared tools</span><b>search</b><b>details</b></div>
-        </section>
-      </div>
-      <p className="sandbox-guardrail">No arbitrary network · filesystem · environment · subprocess</p>
-    </div>
-  ),
-  "skill-playbook": () => (
-    <div className="playbook-grid" aria-label="Tools provide actions while a Skill provides the operating procedure">
-      <section className="playbook-side actions-side">
-        <span className="side-icon"><Icon icon={Wrench} /></span>
-        <p>Tools provide</p>
-        <strong>Actions</strong>
-        <div className="tool-pills"><b>list_orders</b><b>get_order</b></div>
-      </section>
-      <span className="gentle-plus" aria-hidden="true">+</span>
-      <section className="playbook-side procedure-side">
-        <span className="side-icon"><Icon icon={FileText} /></span>
-        <p>SKILL.md provides</p>
-        <strong>Procedure</strong>
-        <ol><li>List first</li><li>Inspect details</li><li>Stay grounded</li></ol>
-      </section>
-    </div>
-  ),
-  "capability-procedure": () => (
-    <div className="equation-flow" aria-label="MCP capability plus Skill procedure creates a grounded workflow">
-      <NodeCard icon={Plug} kicker="MCP" title="Can call" detail="Remote capabilities" tone="teal" />
-      <span className="gentle-plus" aria-hidden="true">+</span>
-      <NodeCard icon={BookOpen} kicker="Skill" title="How to work" detail="Reusable procedure" tone="mustard" />
-      <span className="gentle-plus" aria-hidden="true">=</span>
-      <div className="grounded-result">
-        <span><Icon icon={CircleCheck} /></span>
-        <strong>Grounded workflow</strong>
-        <small>list → inspect → answer</small>
-      </div>
-    </div>
-  ),
-  "specialist": () => (
-    <div className="specialist-flow" aria-label="A main agent delegates a focused task to an isolated specialist loop">
-      <NodeCard icon={Bot} kicker="Main conversation" title="Coordinator" detail="Routes a bounded job" tone="cream" />
-      <FlowArrow />
-      <section className="specialist-loop">
-        <span className="loop-label">own short loop</span>
-        <NodeCard icon={Building2} kicker="Subagent" title="Order specialist" detail="Focused instructions + focused tools" tone="coral" />
-        <div className="loop-steps"><span>reason</span><ArrowRight aria-hidden="true" /><span>act</span><ArrowRight aria-hidden="true" /><span>return</span></div>
-      </section>
-    </div>
-  ),
-  "coordinator": () => (
-    <div className="coordinator-map" aria-label="Support coordinator routes to store information and order specialists">
-      <NodeCard icon={GitBranch} kicker="No direct tools" title="support_coordinator" detail="Routes and combines" tone="cream" className="coordinator-root" />
-      <div className="branch-line" aria-hidden="true" />
-      <div className="specialist-branches">
-        <section className="branch-card branch-store">
-          <NodeCard icon={Store} kicker="Subagent" title="store_information_specialist" tone="mustard" />
-          <FlowArrow />
-          <span className="branch-tool">get_store_hours</span>
-        </section>
-        <section className="branch-card branch-order">
-          <NodeCard icon={Box} kicker="Subagent" title="order_specialist" tone="coral" />
-          <FlowArrow />
-          <span className="branch-tool">Skill → MCP order tools</span>
-        </section>
-      </div>
-    </div>
-  ),
-  "handoff": () => (
-    <div className="scene-card handoff-scene">
-      <img src="/images/animal-success.png" alt="The upgraded order agent returns the correct parcels to the celebrating animal customers." />
-      <div className="handoff-badges" aria-label="Connect, guide, and delegate">
-        <span><Plug aria-hidden="true" />connect</span>
-        <span><BookOpen aria-hidden="true" />guide</span>
-        <span><Sparkles aria-hidden="true" />delegate</span>
-      </div>
-    </div>
-  ),
+  "agent-parts": AgentParts,
+  "simple-adk": SimpleAdk,
+  "scaling-problems": ScalingProblems,
+  "mcp-reuse": McpReuse,
+  "adk-mcp": AdkMcp,
+  "tool-focus": ToolFocus,
+  "mcp-code": McpCode,
+  "skill-definition": SkillDefinition,
+  "skill-path": SkillPath,
+  "focus-choices": FocusChoices,
+  "subagent-definition": SubagentDefinition,
+  "coordinator-delegation": CoordinatorDelegation,
+  "invitation": Invitation,
 };
 
 export function SlideVisual({ visual }) {
-  const render = visualRenderers[visual];
-  if (!render) return null;
-  return <div className={`slide-visual slide-visual--${visual}`} data-slide-visual={visual}>{render()}</div>;
+  const Visual = visualRenderers[visual];
+  return Visual ? <Visual /> : null;
 }
