@@ -38,6 +38,13 @@ An accessible eight-slide cartoon kickoff for the orders-agent exercise. Animal 
 
 The standalone deck is self-contained and works offline in a modern browser.
 
+### MCP, Skills, and subagents intro
+
+A gentle ten-slide bridge from the familiar agent-with-tools pattern into MCP, Skills, and two-specialist coordination. Present it before the completed Notebook 05 demonstration so the conceptual story stays visible outside the notebook.
+
+- [Editable presentation project](presentations/mcp-skills-subagents-intro/README.md)
+- [Standalone HTML deck](presentations/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html)
+
 ## Notebooks
 
 ### From a stateless LLM to a grounded ADK agent
