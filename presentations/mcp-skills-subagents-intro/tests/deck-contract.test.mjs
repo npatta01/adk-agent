@@ -21,7 +21,11 @@ test("publishes the exact thirteen-slide beginner story", () => {
   assert.deepEqual(slides, expectedSlides);
   assert.equal(new Set(slides.map(({ id }) => id)).size, expectedSlides.length);
   assert.equal(new Set(slides.map(({ visual }) => visual)).size, expectedSlides.length);
-  assert.ok(slides.every(({ chips }) => chips.length <= 3));
+  assert.ok(
+    slides.every(({ section, title, takeaway, next }) =>
+      [section, title, takeaway, next].every((value) => typeof value === "string" && value.trim().length > 0),
+    ),
+  );
 });
 
 test("keeps next, previous, Home, and End navigation within bounds", () => {
