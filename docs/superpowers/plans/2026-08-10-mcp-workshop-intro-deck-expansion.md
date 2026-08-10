@@ -20,7 +20,7 @@
 - The Phoenix slide uses only the real instructor-supplied screenshot and values visible in it; do not invent token, latency, or cost measurements.
 - Use local assets only; the standalone deck makes no external runtime requests.
 - Preserve unrelated worktree changes and stage only files under `presentations/mcp-skills-subagents-intro/` plus this plan.
-- Do not rebuild, publish, or change the live Sites version until the Phoenix screenshot has been integrated and all fourteen slides pass verification.
+- Build and verify the thirteen-slide intermediate artifact locally, but do not publish or change the live Sites version until the Phoenix screenshot has been integrated and all fourteen slides pass verification.
 
 ---
 
@@ -193,23 +193,24 @@ At desktop width, preserve the deck's two-column layout and use compact grouped 
 
 Traverse `expectedSlides.length` rather than a hard-coded ten. At 1600×900, 390×844, and 320×568, assert every active slide's copy, visual, and controls have non-overlapping rectangles. Assert the overview contains thirteen reachable buttons and the MCP Code slide has one visible code sample.
 
-- [ ] **Step 6: Run the image-independent verification suite**
+- [ ] **Step 6: Build and run the image-independent verification suite**
 
 Run:
 
 ```bash
 cd presentations/mcp-skills-subagents-intro
+npm run build
 npm test
 npm run test:sites
 npm run verify:browser
 ```
 
-Expected: all thirteen-slide tests pass without rebuilding or modifying the published artifact.
+Expected: the local standalone artifact is rebuilt with thirteen slides, all tests pass, and the published Sites version remains unchanged.
 
 - [ ] **Step 7: Commit the four new visuals**
 
 ```bash
-git add presentations/mcp-skills-subagents-intro/src/SlideVisual.jsx presentations/mcp-skills-subagents-intro/src/styles.css presentations/mcp-skills-subagents-intro/tests/ui-source-contract.test.mjs presentations/mcp-skills-subagents-intro/tests/browser-deck-contract.test.mjs
+git add presentations/mcp-skills-subagents-intro/src/SlideVisual.jsx presentations/mcp-skills-subagents-intro/src/styles.css presentations/mcp-skills-subagents-intro/tests/ui-source-contract.test.mjs presentations/mcp-skills-subagents-intro/tests/browser-deck-contract.test.mjs presentations/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html
 git commit -m "feat: teach focused MCP tools and code mode"
 ```
 
@@ -325,4 +326,3 @@ Split `presentations/mcp-skills-subagents-intro/` into a temporary subtree commi
 - [ ] **Step 5: Verify the live HTTPS deck**
 
 Open `https://mcp-skills-subagents-intro.npatta01.chatgpt.site`, traverse slides 1–14, confirm the Phoenix screenshot and token panel are legible, and confirm the site remains private.
-
