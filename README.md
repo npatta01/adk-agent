@@ -91,3 +91,13 @@ The hidden setup cell imports the prepared [`orders_workshop` package](notebooks
 The lesson progresses from a complete fake-weather example to a one-tool order list and then a multi-tool order-details request. After each run, answer the numbered concept-check questions while using Phoenix to inspect the actual model calls, tool calls, arguments, and token totals. Prompts, responses, tool arguments, and tool results are traced, so use only synthetic classroom data—never personal or customer data.
 
 The closing preview connects this lesson to Skills, MCP, and subagents. Those patterns are introduced conceptually; this notebook does not run them.
+
+### MCP, Skills, and subagents workshop sequel
+
+[Notebook 05 — Instructor](notebooks/05_orders_mcp_skill_subagents_demo_phoenix.ipynb) is the complete live lesson. It consolidates the small Python MCP discovery, then runs one synthetic Order request through direct MCP tools, Order MCP Code, the script-free [`order-support` Skill](skills/order-support/SKILL.md), and two single-turn ecommerce specialists. The store-hours specialist is intentionally pedagogical. The one collapsed setup cell uses the prepared [`mcp_workshop` helper package](notebooks/mcp_workshop/) so participants see the agent code without transport and tracing plumbing.
+
+[Notebook 06 — Learner](notebooks/06_product_mcp_skill_takehome_exercise_phoenix.ipynb) provides one fixed prompt and the two direct Product MCP tools. Learners write system instructions and Agent wiring for a direct Product agent, then complete the five procedure lines in the [`product-shopping-code` Skill scaffold](notebooks/product_takehome/product-shopping-code/SKILL.md) and build the Skill-backed version with the same prompt.
+
+Notebook 07 — After-session asks learners to combine the provided Order capability with their Product work twice: one ecommerce agent with specialist subagents, and one ecommerce agent with multiple Skills. Both paths are compared in Phoenix. It is generated in the next workshop build step.
+
+Hosted JupyterLab installs the complete dependency set from [`notebooks/requirements.txt`](notebooks/requirements.txt); distributed notebooks do not install packages into their kernels. These materials pin **ADK 2.6.3** with **MCP 1.29.0**. ADK 2.6.3 requires MCP below 2.0, so do not upgrade this workshop environment to MCP 2.0 independently. All lesson data is synthetic, but Phoenix records prompts, tool arguments, tool results, and model output; never enter personal or real customer data.
