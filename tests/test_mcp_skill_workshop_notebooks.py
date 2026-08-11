@@ -257,11 +257,15 @@ def test_instructor_notebooks_embed_trace_review_screenshots() -> None:
     for notebook_name, filenames in expected.items():
         notebook = _read(notebook_name)
         attachment_cells = [cell for cell in notebook.cells if cell.get("attachments")]
-        embedded = [
-            filename
+        image_urls = [
+            url
             for cell in attachment_cells
-            for filename in cell.attachments
-            if filename != "mcp-inspector-orders.png"
+            for url in re.findall(r"!\[[^]]*\]\(([^)]+)\)", cell.source)
+        ]
+        embedded = [
+            url.removeprefix("attachment:")
+            for url in image_urls
+            if url != "attachment:mcp-inspector-orders.png"
         ]
         assert embedded == filenames
         assert all(
@@ -275,25 +279,50 @@ def test_instructor_notebooks_embed_trace_review_screenshots() -> None:
 
 
 def test_trace_review_copy_teaches_architecture_tradeoffs() -> None:
-    orders = _source(_read("orders_demo"))
-    architecture = _source(_read("architecture_demo"))
+    orders_notebook = _read("orders_demo")
+    architecture_notebook = _read("architecture_demo")
+    orders = _source(orders_notebook)
+    architecture = _source(architecture_notebook)
     for phrase in (
         "intermediate results return through agent context",
         "fewer calls do not guarantee correctness",
-        "`product_name`",
         "loads on demand",
     ):
         assert phrase in orders
+    code_review_cells = [
+        cell
+        for cell in orders_notebook.cells
+        if cell.cell_type == "markdown"
+        and "Trace review" in cell.source
+        and "MCP Code" in cell.source
+    ]
+    assert len(code_review_cells) == 1
+    code_review = code_review_cells[0].source
+    assert "`product_name`" in code_review
+    assert "field mismatch" in code_review
+    assert "correctness" in code_review
     for phrase in (
         "shared running context",
         "separate agent boundaries",
         "additional model boundaries",
     ):
         assert phrase in architecture
-    combined = orders + architecture
-    assert "/home/npatta01/.codex/attachments" not in combined
-    assert "https://" not in "\n".join(
-        line for line in combined.splitlines() if "attachment:" in line
+    attachment_cells = [
+        cell
+        for notebook in (orders_notebook, architecture_notebook)
+        for cell in notebook.cells
+        if cell.cell_type == "markdown" and cell.get("attachments")
+    ]
+    image_urls = [
+        url
+        for cell in attachment_cells
+        for url in re.findall(r"!\[[^]]*\]\(([^)]+)\)", cell.source)
+    ]
+    assert image_urls
+    assert all(url.startswith("attachment:") for url in image_urls)
+    assert not any(url.startswith(("http://", "https://")) for url in image_urls)
+    assert not any(
+        not url.startswith("attachment:") for url in image_urls
     )
 
 
