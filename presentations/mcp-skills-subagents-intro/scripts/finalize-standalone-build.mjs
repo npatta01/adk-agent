@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { deckSourcePaths } from "./deck-source-manifest.mjs";
 import { assetPaths, embedStandaloneAssets } from "./standalone-helpers.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -10,11 +11,6 @@ const temporaryBuild = path.join(root, ".standalone-build");
 const source = path.join(temporaryBuild, "index.html");
 const destination = path.join(root, "mcp-skills-subagents-intro.html");
 const temporaryDestination = `${destination}.tmp-${process.pid}`;
-const fingerprintPaths = [
-  "src/deck-model.js",
-  "src/SlideVisual.jsx",
-  "src/styles.css",
-];
 
 try {
   const html = await readFile(source, "utf8");
@@ -24,7 +20,7 @@ try {
   }));
   const embedded = embedStandaloneAssets(html, dataUrls);
   const fingerprint = createHash("sha256");
-  for (const sourcePath of fingerprintPaths) {
+  for (const sourcePath of deckSourcePaths) {
     fingerprint.update(sourcePath);
     fingerprint.update("\0");
     fingerprint.update(await readFile(path.join(root, sourcePath)));

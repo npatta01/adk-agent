@@ -2,13 +2,9 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { deckSourcePaths } from "../scripts/deck-source-manifest.mjs";
 
 const artifactUrl = new URL("../mcp-skills-subagents-intro.html", import.meta.url);
-const fingerprintPaths = [
-  "../src/deck-model.js",
-  "../src/SlideVisual.jsx",
-  "../src/styles.css",
-];
 
 test("builds one image-independent offline artifact", async () => {
   const html = await readFile(artifactUrl, "utf8");
@@ -23,10 +19,10 @@ test("builds one image-independent offline artifact", async () => {
 test("standalone artifact matches the current deck sources", async () => {
   const html = await readFile(artifactUrl, "utf8");
   const fingerprint = createHash("sha256");
-  for (const sourcePath of fingerprintPaths) {
-    fingerprint.update(sourcePath.replace(/^\.\.\//, ""));
+  for (const sourcePath of deckSourcePaths) {
+    fingerprint.update(sourcePath);
     fingerprint.update("\0");
-    fingerprint.update(await readFile(new URL(sourcePath, import.meta.url)));
+    fingerprint.update(await readFile(new URL(`../${sourcePath}`, import.meta.url)));
     fingerprint.update("\0");
   }
   assert.match(html, new RegExp(`<meta name="deck-source-sha256" content="${fingerprint.digest("hex")}">`));

@@ -106,7 +106,7 @@ async function expectSlide(page, index, viewportLabel) {
     const minimum = viewportLabel.includes("1600×900") ? 22 : 16;
     assert.ok(result.codeFont >= minimum, `${viewportLabel}: MCP Code font ${result.codeFont}px must be at least ${minimum}px`);
     assert.equal(result.codeFits, true, `${viewportLabel}: MCP Code must not scroll horizontally`);
-    assert.match(result.mcpCodeText, /list_orders[\s\S]*order_id\s*=\s*orders[\s\S]*get_order[\s\S]*order_id/, `${viewportLabel}: slide 8 must list, preserve the returned ID, then get details`);
+    assert.match(result.mcpCodeText, /list_orders[\s\S]*order_id\s*=\s*orders[\s\S]*get_order"\s*,\s*\{\s*"order_id"\s*:\s*order_id\s*\}/, `${viewportLabel}: slide 8 must pass the derived ID into get_order`);
   }
   if (index === 0) assert.equal(result.hasAgentPartsShell, true, `${viewportLabel}: slide 1 must include .agent-parts-box .agent-shell`);
   if (index === 3) {

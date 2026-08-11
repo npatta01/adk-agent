@@ -75,7 +75,7 @@ test("registers every teaching visual and keeps the interim deck image-independe
   assert.match(visuals, /list_orders/);
   assert.match(visuals, /get_order/);
   const orderCode = visuals.match(/const orderCodeLines = \[[\s\S]*?\n\];/)?.[0] ?? "";
-  assert.match(orderCode, /list_orders[\s\S]*order_id[\s\S]*orders[\s\S]*get_order[\s\S]*order_id/);
+  assert.match(orderCode, /list_orders[\s\S]*t\("name", "order_id"\)[\s\S]*t\("name", "orders"\)[\s\S]*get_order[\s\S]*t\("string", '"order_id"'\)[\s\S]*t\("name", "order_id"\)/);
   assert.match(visuals, /same agent/i);
   assert.match(visuals, /separate agent/i);
   assert.match(visuals, /tools_order\.py/);
