@@ -199,7 +199,7 @@ def test_instructor_notebook_exclusively_owns_the_inspector_fallback() -> None:
         assert "MCP Inspector" not in _source(_read(name))
 
 
-def test_adk_notebook_setup_is_one_collapsed_helper_import() -> None:
+def test_adk_notebook_setup_is_one_collapsed_setup_import() -> None:
     for name in ADK_NOTEBOOKS:
         notebook = _read(name)
         steps_index = next(
