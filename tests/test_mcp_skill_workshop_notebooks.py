@@ -879,19 +879,20 @@ def test_ecommerce_exercise_contains_both_composition_workspaces() -> None:
     assert "ECOMMERCE_SUBAGENT_INSTRUCTIONS = \"\"  # YOUR TURN" in source
     assert "ECOMMERCE_SKILL_INSTRUCTIONS = \"\"  # YOUR TURN" in source
 
-    assert 'name="product_agent"' in code_source
+    assert 'name="",  # YOUR TURN: product_agent' in code_source
     assert 'name="order_agent"' not in code_source
     assert code_source.count('mode="single_turn"') >= 1
-    assert "sub_agents=[order_agent, product_agent]" in code_source
+    assert "sub_agents=[],  # YOUR TURN: add order_agent and product_agent" in code_source
+    assert "sub_agents == [order_agent, product_agent]" in code_source
     assert "ecommerce_subagent_agent" in code_source
-    assert "tools=[]" not in code_source
+    assert "product_agent.tools == [product_mcp_tools]" in code_source
 
     assert "order_skill_tools = load_order_skill_tools()" in source
-    assert "skills=[order_skill, product_skill]" in code_source
-    assert "additional_tools=[order_mcp_tools, product_mcp_tools]" in code_source
+    assert "skills=[],  # YOUR TURN: add order_skill and product_skill" in code_source
+    assert "additional_tools=[],  # YOUR TURN: add both MCP toolsets" in code_source
     assert "ecommerce_skill_toolset = SkillToolset" in code_source
-    assert 'name="ecommerce_agent"' in code_source
-    assert code_source.count('name="ecommerce_agent"') == 2
+    assert code_source.count('name="",  # YOUR TURN: ecommerce_agent') == 2
+    assert "ecommerce_skill_agent.tools == [ecommerce_skill_toolset]" in code_source
 
     assert "ECOMMERCE_PROMPT" in code_source
     assert code_source.count("prompt=ECOMMERCE_PROMPT") == 2

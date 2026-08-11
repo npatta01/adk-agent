@@ -1552,12 +1552,14 @@ def build_ecommerce_notebook() -> nbformat.NotebookNode:
             """
             product_mcp_tools = load_product_mcp_tools()
             product_agent = Agent(
-                name="product_agent",
+                name="",  # YOUR TURN: product_agent
                 model=GOOGLE_MODEL,
                 mode="single_turn",
                 instruction=PRODUCT_INSTRUCTIONS,
-                tools=[product_mcp_tools],
+                tools=[],  # YOUR TURN: add product_mcp_tools
             )
+            assert product_agent.name == "product_agent"
+            assert product_agent.tools == [product_mcp_tools]
             """,
             exercise_id="product-agent",
             exercise_role="workspace",
@@ -1588,11 +1590,13 @@ def build_ecommerce_notebook() -> nbformat.NotebookNode:
         code(
             """
             ecommerce_subagent_agent = Agent(
-                name="ecommerce_agent",
+                name="",  # YOUR TURN: ecommerce_agent
                 model=GOOGLE_MODEL,
                 instruction=ECOMMERCE_SUBAGENT_INSTRUCTIONS,
-                sub_agents=[order_agent, product_agent],
+                sub_agents=[],  # YOUR TURN: add order_agent and product_agent
             )
+            assert ecommerce_subagent_agent.name == "ecommerce_agent"
+            assert ecommerce_subagent_agent.sub_agents == [order_agent, product_agent]
             ecommerce_subagent_runner = make_workshop_runner(
                 ecommerce_subagent_agent,
                 "07-ecommerce-subagents",
@@ -1685,15 +1689,18 @@ def build_ecommerce_notebook() -> nbformat.NotebookNode:
         code(
             """
             ecommerce_skill_toolset = SkillToolset(
-                skills=[order_skill, product_skill],
-                additional_tools=[order_mcp_tools, product_mcp_tools],
+                skills=[],  # YOUR TURN: add order_skill and product_skill
+                additional_tools=[],  # YOUR TURN: add both MCP toolsets
             )
             ecommerce_skill_agent = Agent(
-                name="ecommerce_agent",
+                name="",  # YOUR TURN: ecommerce_agent
                 model=GOOGLE_MODEL,
                 instruction=ECOMMERCE_SKILL_INSTRUCTIONS,
-                tools=[ecommerce_skill_toolset],
+                tools=[],  # YOUR TURN: add ecommerce_skill_toolset
             )
+            assert ecommerce_skill_toolset.skills == [order_skill, product_skill]
+            assert ecommerce_skill_agent.name == "ecommerce_agent"
+            assert ecommerce_skill_agent.tools == [ecommerce_skill_toolset]
             ecommerce_skill_runner = make_workshop_runner(
                 ecommerce_skill_agent,
                 "07-ecommerce-skills",
