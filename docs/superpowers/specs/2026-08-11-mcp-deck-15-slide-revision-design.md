@@ -1,12 +1,71 @@
-# MCP Workshop Deck: 15-Slide Revision Design
+# MCP Workshop Final Polish: Service, Notebooks, and 15-Slide Deck
 
 **Date:** 2026-08-11  
 **Status:** Approved concept; awaiting written-spec review  
-**Artifact:** `presentations/mcp-skills-subagents-intro/`
+**Artifacts:** `services/walmart-demo-api/`, `notebooks/`, and `presentations/mcp-skills-subagents-intro/`
 
 ## Objective
 
-Revise the workshop deck so participants can follow one coherent ecommerce-agent story from basic agent anatomy through MCP, Skills, and subagents. Use the available slide area efficiently, keep code readable from a classroom screen, and make context boundaries visible rather than relying on narration.
+Finish the workshop as one coherent generic ecommerce story across the deployed MCP service, instructor and learner notebooks, and slides. Remove learner-facing Walmart branding, correct the Order MCP Code failure exposed by the executed notebook, separate architecture composition from the Order progression, render Skills cleanly, and revise the deck so participants can follow agent anatomy through MCP, Skills, and subagents.
+
+## Generic Ecommerce MCP Contract
+
+- The FastMCP server title is **Ecommerce Teaching Demo**.
+- Rename the two public Product tools everywhere in active code, tests, Skills, notebooks, slides, and documentation:
+  - `search_walmart_products` → `search_products`
+  - `get_walmart_product` → `product_details`
+- Tool descriptions use generic language such as “catalog product ID”; they do not refer to a Walmart item ID.
+- `/mcp` exposes exactly `search_products`, `product_details`, `list_orders`, `get_order`, and `get_random_animal_fact`.
+- `/mcp-code` continues to expose only `execute`; its prepared internal tools use the same generic Product names plus the two Order names.
+- Keep the existing Cloud Run service and route contract so this remains a redeploy rather than a parallel public service. The legacy infrastructure slug may remain internal; learner-facing titles, tools, instructions, and rendered artifacts are generic.
+
+## Notebook Structure
+
+### Notebook 05 — completed Order progression
+
+The instructor Order notebook contains only:
+
+1. MCP discovery;
+2. direct Order MCP;
+3. Order MCP Code; and
+4. Order Skill.
+
+Remove the existing mixed Store/Order subagent section. The notebook must execute top-to-bottom and export named Phoenix traces for the three agent paths.
+
+### Notebook 06 — instructor architecture comparison
+
+Create `06_ecommerce_skills_vs_subagents_instructor_phoenix.ipynb`, a separate completed notebook that runs the same mixed Order + Store request through two architectures:
+
+1. one ecommerce agent with Order and Store Skills; and
+2. one ecommerce parent with Order and Store specialist subagents.
+
+The notebook provides every Skill, instruction, agent definition, runner, prompt, and cleanup cell. It sends both runs to distinct Phoenix traces and asks the instructor to compare model calls, tool visibility, context boundaries, delegation, and token usage. This notebook is the live bridge into slides 11–15.
+
+### Learner notebooks
+
+- Rename the Product direct-MCP versus Product Skill learner exercise to `07_product_mcp_skill_takehome_exercise_phoenix.ipynb` and update it to `search_products` and `product_details`.
+- Rename the after-session Order + Product architecture exercise to `08_ecommerce_composition_takehome_exercise_phoenix.ipynb` and update it to the generic Product tool names.
+- Update the deferred, unlisted Product solution only as required to keep the generic tool contract functional; do not add it to the learner journey or private portal.
+- Keep learner source notebooks output-free. Filled copies remain disposable verification artifacts only.
+
+## Order MCP Code Correction
+
+The current executed preview is a real functional failure: the model-generated program called `print(...)`, so `execute` returned no final value even though the tool itself reported `isError=False`. Correct it at both teaching and contract boundaries:
+
+- Use a natural system instruction that explains the customer-support job first.
+- Explicitly require the generated program to end with a JSON-serializable `return` value and never use `print` as its result.
+- Update the `execute` tool description with the same return-value contract.
+- Add a regression test proving an Order Code Mode program returns a non-empty structured result.
+- Execute the notebook and verify the final answer contains the selected order's status, total, item names, and quantities.
+- Assign notebook calls such as `_ = await run_traced_turn(...)` so Jupyter does not render the raw ADK `Event(...)` list. Keep the readable verbose transcript and final answer.
+
+## Skill Loading and Rendering
+
+- Do not render the full `SKILL.md` file as Markdown because YAML frontmatter becomes a malformed heading.
+- Parse the Skill once and display a compact metadata summary followed by the instruction body without frontmatter.
+- Keep the prepared Order Skill concise and natural: job, procedure, and grounding rules.
+- In the Order notebook, remove the redundant `order_skill = load_order_skill()` assignment when only `load_order_skill_tools()` is consumed. The toolset helper remains the single loading boundary for the agent.
+- The architecture-comparison notebook may load Skill objects explicitly only when it needs to compose multiple Skills into one `SkillToolset`.
 
 ## Visual Direction
 
@@ -143,7 +202,7 @@ End with the question: **Should this work share one agent context, or deserve a 
 
 ## Content Accuracy Rules
 
-- Use the real workshop tool names: `list_orders`, `get_order`, `search_walmart_products`, `get_walmart_product`, and store examples where needed.
+- Use the real workshop tool names: `list_orders`, `get_order`, `search_products`, `product_details`, and store examples where needed.
 - Do not claim measured token counts unless a supplied trace supports them.
 - Describe Skill discovery as lightweight and full Skill loading as on demand.
 - Describe direct tool results as entering the agent's conversation/working context.
@@ -161,6 +220,13 @@ End with the question: **Should this work share one agent context, or deserve a 
 
 ## Verification
 
+- Update service, Skill, notebook-builder, notebook-contract, deck-model, visual-registry, README, and standalone-manifest tests for the generic names and revised notebook sequence.
+- Run a repository-wide check that the exact active identifiers `search_walmart_products` and `get_walmart_product` no longer occur outside historical design records or explicitly documented migration notes.
+- Run the complete service suite, deploy the existing Cloud Run service, then verify both MCP endpoints and one generic Product Code Mode program live.
+- Execute the revised Order and architecture-comparison instructor notebooks, plus filled disposable learner copies, against the live service and verify Phoenix flushes.
+- Render only successful, sanitized instructor outputs; learner previews remain output-free.
+- Verify Skill preview HTML contains a clean title and body without raw YAML frontmatter.
+- Verify rendered notebook HTML contains no raw `Event(...)` object dump and no “No orders found” response for the fixed Order request.
 - Update the deck model, visual registry, tests, README metadata, and standalone source manifest for exactly 15 slides.
 - Add rendered-contract assertions for the new transition, Skill-benefit, Skill-activation, subagent-benefit, and subagent-code visuals.
 - Verify the revised Order prompt and context layers on slide 8.
@@ -170,4 +236,4 @@ End with the question: **Should this work share one agent context, or deserve a 
 
 ## Out of Scope
 
-- Notebook changes, MCP service changes, Cloud Run deployment, new illustrations, exact token benchmarking, public hosting, and a second deck are excluded.
+- Renaming or replacing the existing Cloud Run service resource, changing the upstream catalog provider, deleting the existing service, new illustrations, exact token benchmarking, public hosting, and a second slide deck are excluded.
