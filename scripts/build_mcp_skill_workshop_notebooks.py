@@ -17,14 +17,17 @@ INSTRUCTOR_OUTPUT = NOTEBOOK_DIR / "05_mcp_under_the_hood_instructor.ipynb"
 ORDERS_DEMO_OUTPUT = (
     NOTEBOOK_DIR / "05_orders_mcp_skill_subagents_demo_phoenix.ipynb"
 )
+ARCHITECTURE_DEMO_OUTPUT = (
+    NOTEBOOK_DIR / "06_ecommerce_skills_vs_subagents_instructor_phoenix.ipynb"
+)
 PRODUCT_EXERCISE_OUTPUT = (
-    NOTEBOOK_DIR / "06_product_mcp_skill_takehome_exercise_phoenix.ipynb"
+    NOTEBOOK_DIR / "07_product_mcp_skill_takehome_exercise_phoenix.ipynb"
 )
 ECOMMERCE_EXERCISE_OUTPUT = (
-    NOTEBOOK_DIR / "07_ecommerce_composition_takehome_exercise_phoenix.ipynb"
+    NOTEBOOK_DIR / "08_ecommerce_composition_takehome_exercise_phoenix.ipynb"
 )
 PRODUCT_SOLUTION_OUTPUT = (
-    NOTEBOOK_DIR / "06_product_mcp_skill_takehome_solution_phoenix.ipynb"
+    NOTEBOOK_DIR / "07_product_mcp_skill_takehome_solution_phoenix.ipynb"
 )
 
 MCP_ENDPOINT = "https://walmart-demo-api-k2yx3oubha-ue.a.run.app/mcp"
@@ -143,8 +146,50 @@ def _orders_setup_cells() -> list[nbformat.NotebookNode]:
                 make_workshop_runner,
                 repository_root,
                 run_traced_turn,
+                skill_preview_markdown,
                 tracer_provider,
             )
+            """,
+            hidden=True,
+            hidden_tag="workshop-setup",
+        ),
+    ]
+
+
+def _architecture_demo_setup_cells() -> list[nbformat.NotebookNode]:
+    return [
+        markdown(
+            """
+            ## Setup
+
+            ### Connect the model and Phoenix
+
+            Hosted JupyterLab already contains the dependencies from
+            notebooks/requirements.txt. Run the collapsed helper cell ▶️.
+            It prepares the model, MCP connections, Skills, and Phoenix tracing.
+            Use only synthetic classroom examples.
+            """
+        ),
+        code(
+            f"""
+            from google.adk.tools.skill_toolset import SkillToolset
+            from orders_workshop.tools_store import get_store_hours
+
+            from mcp_workshop.workshop_helpers import (
+                Agent,
+                GOOGLE_MODEL,
+                PROJECT_NAME,
+                close_workshop_tools,
+                load_order_mcp_tools,
+                load_order_skill,
+                load_order_skill_tools,
+                load_store_skill,
+                make_workshop_runner,
+                run_traced_turn,
+                tracer_provider,
+            )
+
+            MIXED_PROMPT = {MIXED_PROMPT!r}
             """,
             hidden=True,
             hidden_tag="workshop-setup",
@@ -470,10 +515,11 @@ def _orders_code_workspace() -> nbformat.NotebookNode:
             name="order_code_agent",
             model=GOOGLE_MODEL,
             instruction=(
-                "Use execute exactly once for each order request. Write one bounded "
-                "Python program that calls list_orders first, selects an order ID "
-                "only from those summaries, then calls get_order. Return only the "
-                "program's final grounded result and state missing data plainly."
+                "Help customers answer questions about their orders. Use execute "
+                "once with a short Python program. Inside the program, call "
+                "list_orders first, select an ID only from those results, and call "
+                "get_order for full details. End the program with return; never print. "
+                "Report missing information plainly."
             ),
             tools=[order_code_toolset],
         )
@@ -488,7 +534,6 @@ def _orders_code_workspace() -> nbformat.NotebookNode:
 def _orders_skill_workspace() -> nbformat.NotebookNode:
     return code(
         """
-        order_skill = load_order_skill()
         order_skill_toolset = load_order_skill_tools()
         order_skill_agent = Agent(
             name="order_skill_agent",
@@ -502,6 +547,75 @@ def _orders_skill_workspace() -> nbformat.NotebookNode:
         order_skill_runner = make_workshop_runner(
             order_skill_agent,
             "orders_skill_mcp_workshop",
+        )
+        """
+    )
+
+
+def _architecture_skills_workspace() -> nbformat.NotebookNode:
+    return code(
+        """
+        order_skill = load_order_skill()
+        store_skill = load_store_skill()
+        order_mcp_tools = load_order_mcp_tools()
+        ecommerce_skill_toolset = SkillToolset(
+            skills=[order_skill, store_skill],
+            additional_tools=[order_mcp_tools, get_store_hours],
+        )
+        ecommerce_skill_agent = Agent(
+            name="ecommerce_agent",
+            model=GOOGLE_MODEL,
+            instruction=(
+                "Help with order and store-hours questions. Load the relevant "
+                "Skill for each part, follow its procedure, and combine only "
+                "facts returned by the activated tools."
+            ),
+            tools=[ecommerce_skill_toolset],
+        )
+        ecommerce_skill_runner = make_workshop_runner(
+            ecommerce_skill_agent,
+            "ecommerce_skills_instructor",
+        )
+        """
+    )
+
+
+def _architecture_subagents_workspace() -> nbformat.NotebookNode:
+    return code(
+        """
+        order_skill_toolset = load_order_skill_tools()
+        store_information_specialist = Agent(
+            name="store_information_specialist",
+            model=GOOGLE_MODEL,
+            mode="single_turn",
+            instruction=(
+                "Answer the delegated store-hours question with get_store_hours. "
+                "Return only grounded store, day, hours, and time-zone facts."
+            ),
+            tools=[get_store_hours],
+        )
+        order_specialist = Agent(
+            name="order_specialist",
+            model=GOOGLE_MODEL,
+            mode="single_turn",
+            instruction=(
+                "Complete the delegated order question with the order-support "
+                "Skill and return one concise grounded result to the parent."
+            ),
+            tools=[order_skill_toolset],
+        )
+        ecommerce_subagent_agent = Agent(
+            name="ecommerce_agent",
+            model=GOOGLE_MODEL,
+            instruction=(
+                "Delegate store-hours work to store_information_specialist and "
+                "order work to order_specialist, then combine their returned facts."
+            ),
+            sub_agents=[store_information_specialist, order_specialist],
+        )
+        ecommerce_subagent_runner = make_workshop_runner(
+            ecommerce_subagent_agent,
+            "ecommerce_subagents_instructor",
         )
         """
     )
@@ -601,7 +715,7 @@ def _build_orders_demo_notebook_legacy() -> nbformat.NotebookNode:
         code(
             f"""
             ORDER_PROMPT = {ORDER_PROMPT!r}
-            await run_traced_turn(
+            _ = await run_traced_turn(
                 trace_name="05-01-order-mcp-agent",
                 runner=order_mcp_runner,
                 prompt=ORDER_PROMPT,
@@ -650,7 +764,7 @@ def _build_orders_demo_notebook_legacy() -> nbformat.NotebookNode:
         ),
         code(
             f"""
-            await run_traced_turn(
+            _ = await run_traced_turn(
                 trace_name="05-02-order-skill-agent",
                 runner=order_skill_runner,
                 prompt=ORDER_PROMPT,
@@ -687,7 +801,7 @@ def _build_orders_demo_notebook_legacy() -> nbformat.NotebookNode:
         code(
             f"""
             MIXED_PROMPT = {MIXED_PROMPT!r}
-            await run_traced_turn(
+            _ = await run_traced_turn(
                 trace_name="05-03-two-specialist-coordinator",
                 runner=support_runner,
                 prompt=MIXED_PROMPT,
@@ -746,7 +860,7 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
     cells = [
         markdown(
             """
-            # 📦 Orders: MCP → MCP Code → Skill → Subagents
+            # 📦 Orders: MCP → MCP Code → Skill
 
             **Instructor demo.** Everything here is complete and ready to run.
             We begin with one small protocol peek, then use ADK for the rest.
@@ -760,7 +874,6 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
             1. Discover what the remote MCP server offers.
             2. Compare direct tools with one MCP Code execution.
             3. Move the Order procedure into a Skill.
-            4. Delegate mixed work to small specialists.
             """
         ),
         *_orders_setup_cells(),
@@ -794,7 +907,7 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
         code(
             f"""
             ORDER_PROMPT = {ORDER_PROMPT!r}
-            await run_traced_turn(
+            _ = await run_traced_turn(
                 trace_name="05-01-order-mcp-agent",
                 runner=order_mcp_runner,
                 prompt=ORDER_PROMPT,
@@ -823,7 +936,7 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
         ),
         code(
             """
-            await run_traced_turn(
+            _ = await run_traced_turn(
                 trace_name="05-02-order-code-agent",
                 runner=order_code_runner,
                 prompt=ORDER_PROMPT,
@@ -845,10 +958,9 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
             from IPython.display import Markdown, display
 
             display(
-                Markdown(
-                    (repository_root / "skills" / "order-support" / "SKILL.md")
-                    .read_text(encoding="utf-8")
-                )
+                Markdown(skill_preview_markdown(
+                    repository_root / "skills" / "order-support"
+                ))
             )
             """
         ),
@@ -869,7 +981,7 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
         ),
         code(
             """
-            await run_traced_turn(
+            _ = await run_traced_turn(
                 trace_name="05-03-order-skill-agent",
                 runner=order_skill_runner,
                 prompt=ORDER_PROMPT,
@@ -880,35 +992,6 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
         *_flush_cells("Order Skill"),
         markdown(
             """
-            ### 🧑‍🤝‍🧑 Step 4 — two single-turn ecommerce specialists
-
-            The store specialist owns one local tool. The order specialist owns
-            the Skill-backed MCP path. This is intentionally pedagogical: in
-            production, a tiny deterministic lookup might remain a direct tool.
-            """
-        ),
-        _orders_subagents_workspace(),
-        markdown(
-            """
-            #### ▶️ Run one mixed request
-
-            The parent should delegate store and order work to different specialists.
-            """
-        ),
-        code(
-            f"""
-            MIXED_PROMPT = {MIXED_PROMPT!r}
-            await run_traced_turn(
-                trace_name="05-04-two-specialist-coordinator",
-                runner=support_runner,
-                prompt=MIXED_PROMPT,
-                session_id="05-04-two-specialist-coordinator",
-            )
-            """
-        ),
-        *_flush_cells("two-specialist coordinator"),
-        markdown(
-            """
             ## Checks
 
             | Trace | What to notice |
@@ -916,7 +999,6 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
             | `05-01-order-mcp-agent` | Two direct MCP tool schemas and calls. |
             | `05-02-order-code-agent` | One execute call and one returned result. |
             | `05-03-order-skill-agent` | Skill procedure plus activated Order tools. |
-            | `05-04-two-specialist-coordinator` | Parent delegation and specialist loops. |
 
             Compare model calls, tool arguments, context growth, and token usage.
             """
@@ -931,8 +1013,128 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
             """
             ## Next Steps
 
-            Notebook 06 asks learners to build Product search twice: once with
-            direct MCP tools and once with a scaffolded Skill.
+            Notebook 06 compares two ways to compose ecommerce capabilities:
+            one agent with Skills and one parent with specialist subagents.
+            """
+        ),
+    ]
+    return _finalize(cells)
+
+
+def build_architecture_demo_notebook() -> nbformat.NotebookNode:
+    cells = [
+        markdown(
+            f"""
+            # 🏪 One Ecommerce Request, Two Architectures
+
+            **Instructor comparison.** Run the same Order + Store request through
+            one agent with Skills, then through a parent with two subagents.
+
+            > **Tracing notice:** Phoenix receives prompts, model activity, tool
+            arguments, and synthetic results. Never enter real customer data.
+
+            ## Goal
+
+            See where prompt, tools, context, and model loops live in each design.
+            The fixed request is:
+
+            > {MIXED_PROMPT}
+            """
+        ),
+        *_architecture_demo_setup_cells(),
+        markdown(
+            """
+            ## Steps
+
+            ### 📚 Part A — one ecommerce agent with two Skills
+
+            The agent discovers lightweight Skill summaries. For this mixed
+            request it loads the Order and Store procedures and activates only
+            their declared tools inside one agent context and one model loop.
+            """
+        ),
+        _architecture_skills_workspace(),
+        markdown(
+            """
+            #### ▶️ Run the Skill architecture
+
+            In Phoenix, find Skill discovery, Skill loading, activated tools, and
+            the single agent conversation that combines both results.
+            """
+        ),
+        code(
+            """
+            _ = await run_traced_turn(
+                trace_name="06-A-ecommerce-skills",
+                runner=ecommerce_skill_runner,
+                prompt=MIXED_PROMPT,
+                session_id="06-A-ecommerce-skills",
+            )
+            """
+        ),
+        *_flush_cells("ecommerce Skills"),
+        markdown(
+            """
+            ### 🧑‍🤝‍🧑 Part B — one parent with two specialist subagents
+
+            The parent owns the user conversation. It delegates bounded work to
+            an Order specialist and a Store specialist. Each specialist has its
+            own prompt, tools, context, and model loop, then returns a result.
+            """
+        ),
+        _architecture_subagents_workspace(),
+        markdown(
+            """
+            #### ▶️ Run the subagent architecture
+
+            In Phoenix, find the parent delegation calls, both specialist loops,
+            and the final parent synthesis.
+            """
+        ),
+        code(
+            """
+            _ = await run_traced_turn(
+                trace_name="06-B-ecommerce-subagents",
+                runner=ecommerce_subagent_runner,
+                prompt=MIXED_PROMPT,
+                session_id="06-B-ecommerce-subagents",
+            )
+            """
+        ),
+        *_flush_cells("ecommerce subagents"),
+        markdown(
+            """
+            ## Checks
+
+            Compare the two Phoenix traces:
+
+            1. **How many model calls occurred in each architecture?**
+            2. **Which architecture used more input and output tokens?**
+            3. **Where did both domains share context?**
+            4. **Where did delegation create separate specialist contexts?**
+            5. **Which boundary is easier to explain for this small example?**
+            """
+        ),
+        markdown(
+            """
+            ### 🧹 Clean up
+
+            Close the shared MCP connections after both traces are flushed.
+            """
+        ),
+        code(
+            """
+            await close_workshop_tools()
+            print("🧹 Ecommerce instructor connections closed.")
+            """
+        ),
+        markdown(
+            """
+            ## Next Steps
+
+            Notebook 07 asks learners to build Product search with direct MCP
+            tools and then with a Skill. Notebook 08 asks them to implement and
+            compare both ecommerce composition patterns after the session.
             """
         ),
     ]
@@ -1216,8 +1418,8 @@ def _build_product_notebook_legacy(*, solution: bool) -> nbformat.NotebookNode:
         ),
         code(
             """
-            await run_traced_turn(
-                trace_name="06-product-code-mode",
+            _ = await run_traced_turn(
+                trace_name="07-product-code-mode",
                 runner=product_runner,
                 prompt=PRODUCT_PROMPT,
                 session_id="product-code-mode-takehome",
@@ -1334,7 +1536,7 @@ def build_product_notebook(*, solution: bool) -> nbformat.NotebookNode:
             )
             product_runner = make_workshop_runner(
                 product_agent,
-                "06-product-direct-mcp",
+                "07-product-direct-mcp",
             )
             """,
             exercise_id="product-direct-agent",
@@ -1350,11 +1552,11 @@ def build_product_notebook(*, solution: bool) -> nbformat.NotebookNode:
         ),
         code(
             """
-            await run_traced_turn(
-                trace_name="06-01-product-direct-mcp-agent",
+            _ = await run_traced_turn(
+                trace_name="07-01-product-direct-mcp-agent",
                 runner=product_runner,
                 prompt=PRODUCT_PROMPT,
-                session_id="06-01-product-direct-mcp-agent",
+                session_id="07-01-product-direct-mcp-agent",
             )
             """
         ),
@@ -1364,7 +1566,7 @@ def build_product_notebook(*, solution: bool) -> nbformat.NotebookNode:
 
             Open `PRODUCT_SKILL_DIR / "SKILL.md"` in JupyterLab. Replace its five
             friendly `YOUR TURN` procedure lines. The metadata already declares
-            `search_walmart_products` and `get_walmart_product`.
+            `search_products` and `product_details`.
 
             Then write short system instructions that tell the agent when to use
             the Product Skill and to follow its grounded procedure.
@@ -1417,7 +1619,7 @@ def build_product_notebook(*, solution: bool) -> nbformat.NotebookNode:
             )
             product_skill_runner = make_workshop_runner(
                 product_skill_agent,
-                "06-product-skill",
+                "07-product-skill",
             )
             """,
             exercise_id="product-skill-agent",
@@ -1432,11 +1634,11 @@ def build_product_notebook(*, solution: bool) -> nbformat.NotebookNode:
         ),
         code(
             """
-            await run_traced_turn(
-                trace_name="06-02-product-skill-agent",
+            _ = await run_traced_turn(
+                trace_name="07-02-product-skill-agent",
                 runner=product_skill_runner,
                 prompt=PRODUCT_PROMPT,
-                session_id="06-02-product-skill-agent",
+                session_id="07-02-product-skill-agent",
             )
             """
         ),
@@ -1477,7 +1679,7 @@ def build_product_notebook(*, solution: bool) -> nbformat.NotebookNode:
             """
             ## Next Steps
 
-            After the session, use Notebook 07 to combine the completed Order
+            After the session, use Notebook 08 to combine the completed Order
             capability with your Product implementation in two architectures.
             """
         ),
@@ -1515,7 +1717,7 @@ def build_ecommerce_notebook() -> nbformat.NotebookNode:
 
             The Order specialist is provided and already uses `mode="single_turn"`
             with the two direct Order MCP tools. Confirm it, then build the matching
-            Product specialist from your Notebook 06 work.
+            Product specialist from your Notebook 07 work.
             """
         ),
         code(
@@ -1530,7 +1732,7 @@ def build_ecommerce_notebook() -> nbformat.NotebookNode:
             """
             #### ✍️ Product specialist instructions
 
-            Copy or adapt your grounded direct-MCP instructions from Notebook 06.
+            Copy or adapt your grounded direct-MCP instructions from Notebook 07.
             """
         ),
         code(
@@ -1599,7 +1801,7 @@ def build_ecommerce_notebook() -> nbformat.NotebookNode:
             assert ecommerce_subagent_agent.sub_agents == [order_agent, product_agent]
             ecommerce_subagent_runner = make_workshop_runner(
                 ecommerce_subagent_agent,
-                "07-ecommerce-subagents",
+                "08-ecommerce-subagents",
             )
             """,
             exercise_id="ecommerce-subagents-agent",
@@ -1614,11 +1816,11 @@ def build_ecommerce_notebook() -> nbformat.NotebookNode:
         ),
         code(
             """
-            await run_traced_turn(
-                trace_name="07-A-ecommerce-subagent-agent",
+            _ = await run_traced_turn(
+                trace_name="08-A-ecommerce-subagent-agent",
                 runner=ecommerce_subagent_runner,
                 prompt=ECOMMERCE_PROMPT,
-                session_id="07-A-ecommerce-subagent-agent",
+                session_id="08-A-ecommerce-subagent-agent",
             )
             """
         ),
@@ -1706,7 +1908,7 @@ def build_ecommerce_notebook() -> nbformat.NotebookNode:
             assert ecommerce_skill_agent.tools == [ecommerce_skill_toolset]
             ecommerce_skill_runner = make_workshop_runner(
                 ecommerce_skill_agent,
-                "07-ecommerce-skills",
+                "08-ecommerce-skills",
             )
             """,
             exercise_id="ecommerce-skills-agent",
@@ -1721,11 +1923,11 @@ def build_ecommerce_notebook() -> nbformat.NotebookNode:
         ),
         code(
             """
-            await run_traced_turn(
-                trace_name="07-B-ecommerce-skill-agent",
+            _ = await run_traced_turn(
+                trace_name="08-B-ecommerce-skill-agent",
                 runner=ecommerce_skill_runner,
                 prompt=ECOMMERCE_PROMPT,
-                session_id="07-B-ecommerce-skill-agent",
+                session_id="08-B-ecommerce-skill-agent",
             )
             """
         ),
@@ -1785,6 +1987,7 @@ def write_notebooks() -> None:
     NOTEBOOK_DIR.mkdir(parents=True, exist_ok=True)
     notebooks = (
         (ORDERS_DEMO_OUTPUT, build_orders_demo_notebook()),
+        (ARCHITECTURE_DEMO_OUTPUT, build_architecture_demo_notebook()),
         (PRODUCT_EXERCISE_OUTPUT, build_product_notebook(solution=False)),
         (ECOMMERCE_EXERCISE_OUTPUT, build_ecommerce_notebook()),
     )
