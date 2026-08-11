@@ -77,6 +77,19 @@ def _source(notebook: nbformat.NotebookNode) -> str:
     return "\n".join(cell.source for cell in notebook.cells)
 
 
+def test_trace_review_builder_embeds_ordered_png_attachments() -> None:
+    builder = _load_builder()
+    cell = builder._trace_review_cell(
+        "Example",
+        "One concise note.",
+        (("05-order-mcp-tools.png", "Direct Order MCP trace"),),
+    )
+    assert "#### 🔎 Trace review — Example" in cell.source
+    assert "**What to notice**" in cell.source
+    assert "attachment:05-order-mcp-tools.png" in cell.source
+    assert set(cell.attachments) == {"05-order-mcp-tools.png"}
+
+
 def _exercise_ids(notebook: nbformat.NotebookNode) -> list[str]:
     return [
         cell.metadata["exercise_id"]

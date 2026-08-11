@@ -116,6 +116,37 @@ def _inspector_screenshot_cell() -> nbformat.NotebookNode:
     return cell
 
 
+def _trace_review_cell(
+    title: str,
+    notes: str,
+    images: tuple[tuple[str, str], ...],
+) -> nbformat.NotebookNode:
+    image_markdown = "\n\n".join(
+        f"![{alt_text}](attachment:{filename})"
+        for filename, alt_text in images
+    )
+    cell = markdown(
+        f"""
+        #### 🔎 Trace review — {title}
+
+        **What to notice**
+
+        {notes}
+
+        {image_markdown}
+        """
+    )
+    cell.attachments = {
+        filename: {
+            "image/png": base64.b64encode(
+                (ASSET_DIR / filename).read_bytes()
+            ).decode()
+        }
+        for filename, _ in images
+    }
+    return cell
+
+
 def _orders_setup_cells() -> list[nbformat.NotebookNode]:
     return [
         markdown(
