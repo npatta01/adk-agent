@@ -19,7 +19,10 @@ async function expectSlide(page, index, viewportLabel) {
     const header = slide.querySelector("[data-slide-header]");
     const visual = slide.querySelector("[data-slide-visual]");
     const footer = slide.querySelector("[data-slide-footer]");
+    const controls = document.querySelector(".deck-controls");
     const title = header.querySelector("h1");
+    const titleBounds = title.getBoundingClientRect();
+    const headerBounds = header.getBoundingClientRect();
     const cards = [...visual.querySelectorAll(".agent-card > strong, .teaching-panel > header > strong")];
     const countLines = (element) => {
       const range = document.createRange();
@@ -27,6 +30,8 @@ async function expectSlide(page, index, viewportLabel) {
       return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
     };
     const bounds = [header, visual, footer].map((node) => node.getBoundingClientRect());
+    const controlsBounds = controls.getBoundingClientRect();
+    const footerContentBounds = [...footer.children].map((node) => node.getBoundingClientRect());
     const overlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     const code = visual.querySelector(".mcp-code-sample");
     const visualBounds = visual.getBoundingClientRect();
@@ -51,9 +56,17 @@ async function expectSlide(page, index, viewportLabel) {
     });
     const pythonTokens = visual.querySelectorAll(".python-code [class^='token-']").length;
     const compactHeights = [...visual.querySelectorAll(".is-compact:not(.code-panel)")].map((node) => node.getBoundingClientRect().height / bounds[1].height);
+    const contextStages = [...visual.querySelectorAll(".context-stage")].map((node) => ({
+      height: node.getBoundingClientRect().height,
+      layers: node.querySelectorAll(".context-layer").length,
+    }));
+    const delegationLabel = visual.querySelector(".delegation-arrow-label");
+    const specialistBoundary = visual.querySelector(".specialist-boundary");
+    const specialistContext = visual.querySelector(".specialist-context-grid");
     const visualText = visual.textContent.replace(/\s+/g, " ").trim();
     return {
       id: slide.id,
+      viewportWidth: window.innerWidth,
       label: slide.getAttribute("aria-label"),
       section: header.querySelector(".section-label")?.textContent.trim(),
       title: title.textContent.trim(),
@@ -63,7 +76,10 @@ async function expectSlide(page, index, viewportLabel) {
       widthRatio: bounds[1].width / slide.getBoundingClientRect().width,
       heightRatio: bounds[1].height / slide.getBoundingClientRect().height,
       overlaps: overlap(bounds[0], bounds[1]) || overlap(bounds[1], bounds[2]) || overlap(bounds[0], bounds[2]),
+      controlsStayInFooter: controlsBounds.top >= bounds[2].top - 1 && controlsBounds.bottom <= bounds[2].bottom + 1,
+      controlsCoverFooterCopy: footerContentBounds.some((rect) => overlap(controlsBounds, rect)),
       titleLines: countLines(title),
+      titleRuleClear: titleBounds.bottom <= headerBounds.bottom - Number.parseFloat(getComputedStyle(header).borderBottomWidth) - 2,
       cardLines: cards.map(countLines),
       images: visual.querySelectorAll("img").length,
       visualMatches: visual.getAttribute("data-slide-visual") === expectedVisual,
@@ -77,6 +93,15 @@ async function expectSlide(page, index, viewportLabel) {
       hasAgentPartsShell: Boolean(visual.querySelector(".agent-anatomy-board .agent-boundary")),
       hasCompanyToolCatalog: Boolean(visual.querySelector(".company-tool-catalog")),
       hasContextGrowthBoard: Boolean(visual.querySelector(".context-growth-board")),
+      hasAgentContextFlow: Boolean(visual.querySelector(".agent-context-flow")),
+      contextStages,
+      delegationLabel: delegationLabel ? {
+        fontSize: Number.parseFloat(getComputedStyle(delegationLabel).fontSize),
+        writingMode: getComputedStyle(delegationLabel).writingMode,
+      } : null,
+      specialistContextCoverage: specialistBoundary && specialistContext
+        ? specialistContext.getBoundingClientRect().height / specialistBoundary.getBoundingClientRect().height
+        : null,
       hasChoiceDivider: Boolean(visual.querySelector(".choice-divider")),
       contentFits: visual.scrollWidth <= visual.clientWidth + 1 && visual.scrollHeight <= visual.clientHeight + 1 && clippedDescendants.length === 0,
       clippedDescendants,
@@ -92,15 +117,18 @@ async function expectSlide(page, index, viewportLabel) {
   assert.equal(result.next, expected.next, `${viewportLabel}: next cue`);
   assert.equal(result.visualMatches, true, `${viewportLabel}: visual key`);
   assert.equal(result.overlaps, false, `${viewportLabel}: header, visual, and footer must not overlap`);
+  assert.equal(result.controlsStayInFooter, true, `${viewportLabel}: controls must stay inside reserved footer space`);
+  assert.equal(result.controlsCoverFooterCopy, false, `${viewportLabel}: controls must not cover footer copy`);
   assert.equal(result.contentFits, true, `${viewportLabel}: visual clips ${result.clippedDescendants.join(", ")}`);
   assert.ok(result.mutedContrasts.every((ratio) => ratio >= 4.5), `${viewportLabel}: muted tool contrast ${result.mutedContrasts.join(",")}`);
   assert.ok(result.widthRatio >= .8, `${viewportLabel}: visual width ratio ${result.widthRatio}`);
   assert.ok(result.heightRatio >= .58, `${viewportLabel}: visual height ratio ${result.heightRatio}`);
   assert.ok(result.titleLines <= 2, `${viewportLabel}: title uses ${result.titleLines} lines`);
+  assert.equal(result.titleRuleClear, true, `${viewportLabel}: title must stay above the header rule`);
   assert.ok(result.cardLines.every((count) => count <= 2), `${viewportLabel}: card labels use ${result.cardLines.join(",")} lines`);
   assert.equal(result.images, 0, `${viewportLabel}: interim slides must not contain images`);
   assert.equal(result.slideTwoCode, true, `${viewportLabel}: slide 2 must show the complete Agent declaration`);
-  if (index === 1 || index === 8 || index === 13) assert.ok(result.pythonTokens >= 8, `${viewportLabel}: slide ${index + 1} needs syntax-highlighted Python tokens`);
+  if (index === 1 || index === 8 || index === 14) assert.ok(result.pythonTokens >= 8, `${viewportLabel}: slide ${index + 1} needs syntax-highlighted Python tokens`);
   assert.ok(result.compactHeights.every((ratio) => ratio <= .46), `${viewportLabel}: compact nodes must not stretch vertically; got ${result.compactHeights.join(",")}`);
   if (index === 8) {
     const minimum = viewportLabel.includes("1600×900") ? 22 : 16;
@@ -111,6 +139,7 @@ async function expectSlide(page, index, viewportLabel) {
   if (index === 0) assert.equal(result.hasAgentPartsShell, true, `${viewportLabel}: slide 1 must include the Agent runtime boundary`);
   if (index === 4) {
     assert.equal(result.hasCompanyToolCatalog, true, `${viewportLabel}: slide 5 must include .company-tool-catalog`);
+    assert.equal(result.hasAgentContextFlow, true, `${viewportLabel}: slide 5 must connect the agent to its active context`);
     assert.match(result.visualText, /\bProduct Search\b/, `${viewportLabel}: slide 5 should label Product Search tools`);
     assert.match(result.visualText, /\bStore\b/, `${viewportLabel}: slide 5 should label Store tools`);
     assert.match(result.visualText, /\bRecipe\b/, `${viewportLabel}: slide 5 should label Recipe tools`);
@@ -119,6 +148,10 @@ async function expectSlide(page, index, viewportLabel) {
   if (index === 7) {
     assert.equal(result.hasContextGrowthBoard, true, `${viewportLabel}: slide 8 must include .context-growth-board`);
     assert.match(result.visualText, /Intermediate results enter agent context/i, `${viewportLabel}: slide 8 should explain context growth`);
+    assert.deepEqual(result.contextStages.map(({ layers }) => layers), [2, 3, 4], `${viewportLabel}: slide 8 context layers must compound`);
+    if (result.viewportWidth >= 900) {
+      assert.ok(result.contextStages[0].height < result.contextStages[1].height && result.contextStages[1].height < result.contextStages[2].height, `${viewportLabel}: slide 8 context boxes must grow with history; got ${result.contextStages.map(({ height }) => height).join(" < ")}`);
+    }
   }
   if (index === 8) {
     assert.match(result.visualText, /Intermediate payloads stay inside execution/i, `${viewportLabel}: slide 9 should keep intermediate work inside execution`);
@@ -129,7 +162,13 @@ async function expectSlide(page, index, viewportLabel) {
     assert.match(result.visualText, /Loaded for this order question/i, `${viewportLabel}: slide 12 should show the active skill state`);
     assert.match(result.visualText, /Not loaded/i, `${viewportLabel}: slide 12 should show unloaded skills`);
   }
-  if (index === 14) assert.equal(result.hasChoiceDivider, true, `${viewportLabel}: slide 15 must include .choice-divider`);
+  if (index === 13) {
+    assert.ok(result.delegationLabel, `${viewportLabel}: slide 14 must label the delegation arrow`);
+    assert.ok(result.delegationLabel.fontSize >= 16, `${viewportLabel}: delegation label must be at least 16px`);
+    assert.match(result.delegationLabel.writingMode, /horizontal/, `${viewportLabel}: delegation label must remain horizontal`);
+    if (result.viewportWidth >= 900) assert.ok(result.specialistContextCoverage >= .5, `${viewportLabel}: specialist regions should fill the separate boundary; got ${result.specialistContextCoverage}`);
+  }
+  if (index === 15) assert.equal(result.hasChoiceDivider, true, `${viewportLabel}: slide 16 must include .choice-divider`);
 
   const visible = await page.$$eval('section[aria-roledescription="slide"]', (slides) => slides.filter((slide) => getComputedStyle(slide).display !== "none").map((slide) => slide.id));
   assert.deepEqual(visible, [expected.id], `${viewportLabel}: only one slide is visible`);
@@ -147,7 +186,7 @@ try {
   browser = await puppeteer.launch({ executablePath: process.env.CHROME_BIN ?? "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
   const observedRequests = [];
 
-  for (const viewport of [{ width: 1600, height: 900 }, { width: 1333, height: 1053 }, { width: 920, height: 1000 }]) {
+  for (const viewport of [{ width: 2048, height: 835 }, { width: 1600, height: 900 }, { width: 1333, height: 1053 }, { width: 920, height: 1000 }]) {
     const page = await browser.newPage();
     page.on("request", (request) => { if (!request.url().startsWith("data:")) observedRequests.push(request.url()); });
     await page.setViewport({ ...viewport, hasTouch: true, isMobile: false });
@@ -173,7 +212,7 @@ try {
     await overview.focus();
     await page.keyboard.press("Space");
     await page.waitForSelector("[data-deck-overview]");
-    assert.equal(await page.$$eval('[data-deck-overview] button[data-slide-index]', (entries) => entries.length), 15);
+    assert.equal(await page.$$eval('[data-deck-overview] button[data-slide-index]', (entries) => entries.length), 16);
     assert.equal(await page.$eval(".deck-stage", (stage) => stage.hasAttribute("inert")), true);
     await page.keyboard.press("Escape");
     await page.waitForSelector("[data-deck-overview]", { hidden: true });
@@ -183,7 +222,7 @@ try {
   for (const viewport of [{ width: 820, height: 1000, isMobile: false }, { width: 390, height: 844, isMobile: true }]) {
     const mobile = await browser.newPage();
     await mobile.setViewport({ ...viewport, hasTouch: true });
-    for (const number of [1, 2, 3, 4, 5, 8, 9, 11, 12, 14, 15]) {
+    for (const number of [1, 2, 3, 4, 5, 8, 9, 11, 12, 13, 14, 15, 16]) {
       const url = new URL(artifactUrl);
       url.hash = `#${number}`;
       await mobile.goto(url.href, { waitUntil: "networkidle0" });
@@ -215,7 +254,7 @@ try {
 
   const runtimeRequests = observedRequests.filter((url) => !url.startsWith("file:"));
   assert.deepEqual(runtimeRequests, [], `standalone deck made external requests: ${runtimeRequests.join(", ")}`);
-  console.log("Browser deck verification passed: 15 compact slides, three desktop review viewports, two stacked viewports, navigation, overview, reduced motion, and offline runtime.");
+  console.log("Browser deck verification passed: 16 compact slides, four desktop review viewports, two stacked viewports, navigation, overview, reduced motion, and offline runtime.");
 } finally {
   await browser?.close();
 }

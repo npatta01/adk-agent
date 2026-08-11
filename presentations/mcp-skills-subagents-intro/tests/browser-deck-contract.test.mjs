@@ -8,7 +8,7 @@ const execFileAsync = promisify(execFile);
 const verifierUrl = new URL("./verify-deck-browser.mjs", import.meta.url);
 const artifactUrl = new URL("../mcp-skills-subagents-intro.html", import.meta.url);
 
-test("browser verifier confirms the fifteen-slide deck and accessibility behavior", { timeout: 60_000 }, async () => {
+test("browser verifier confirms the sixteen-slide deck and accessibility behavior", { timeout: 60_000 }, async () => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 55_000);
   try {

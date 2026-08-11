@@ -1,6 +1,6 @@
 # MCP, Skills, and Subagents — Intro Deck
 
-Present this fifteen-slide deck immediately before [Notebook 05 — complete instructor demo](../../notebooks/05_orders_mcp_skill_subagents_demo_phoenix.ipynb). It carries the workshop's conceptual story so MCP, Skills, MCP Code, and subagents do not get lost inside notebook cells.
+Present this sixteen-slide deck immediately before [Notebook 05 — complete instructor demo](../../notebooks/05_orders_mcp_skill_subagents_demo_phoenix.ipynb). It carries the workshop's conceptual story so MCP, Skills, MCP Code, and subagents do not get lost inside notebook cells.
 
 The deck is intentionally gentle and ecommerce-focused. It explains one new layer at a time, uses compact technical diagrams, and keeps setup code out of sight. MCP discovery is demonstrated by the instructor; participants do not install or run Inspector.
 
@@ -18,17 +18,18 @@ The deck is intentionally gentle and ecommerce-focused. It explains one new laye
 10. Define a Skill as reusable procedure for the same agent.
 11. Explain lightweight Skill discovery and on-demand full instructions.
 12. Show one Order question activating only the Order Skill and tools.
-13. Explain a subagent's separate prompt, tools, context, loop, and tradeoff.
-14. Show an ecommerce parent with specialist subagents and its ADK definition.
-15. Compare one agent with multiple Skills against one parent with multiple subagents.
+13. Contrast a Skill's same-agent boundary with a subagent's separate boundary.
+14. Explain a subagent's separate prompt, tools, context, loop, and tradeoff.
+15. Show an ecommerce parent with specialist subagents and its ADK definition.
+16. Compare one agent with multiple Skills against one parent with multiple subagents.
 
 ## Presenting
 
 - Right/Left Arrow, Page Down/Page Up, or Space: move through slides.
 - Home/End: jump to the first or final slide.
-- O or the Overview control: open the fifteen-slide chooser.
+- O or the Overview control: open the sixteen-slide chooser.
 - Swipe or tap the left/right sides on a touch device.
-- Direct links use `#1` through `#15`.
+- Direct links use `#1` through `#16`.
 
 The standalone [MCP workshop intro deck](mcp-skills-subagents-intro.html) is self-contained and works offline in a modern browser.
 

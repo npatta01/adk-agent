@@ -64,6 +64,10 @@ test("registers every teaching visual and keeps the interim deck image-independe
   assert.match(visuals, /Store/);
   assert.match(visuals, /Recipe/);
   assert.match(visuals, /context-growth-board/);
+  assert.match(visuals, /agent-context-flow/);
+  assert.match(visuals, /context-progression-arrow/);
+  assert.match(visuals, /skill-subagent-transition/);
+  assert.match(visuals, /delegation-arrow-label/);
   assert.match(visuals, /Intermediate results enter agent context/);
   assert.match(visuals, /Intermediate payloads stay inside execution/);
   assert.match(visuals, /One final result returns/);
@@ -95,13 +99,13 @@ test("registers every teaching visual and keeps the interim deck image-independe
   assert.doesNotMatch(visuals, /pip install|npm install|BRIGHTDATA_API_KEY/i);
 });
 
-test("documents the fifteen-slide ecommerce artifact without retired metadata", async () => {
+test("documents the sixteen-slide ecommerce artifact without retired metadata", async () => {
   const [index, readme] = await Promise.all([
     readFile(new URL("../index.html", import.meta.url), "utf8"),
     readFile(new URL("../README.md", import.meta.url), "utf8"),
   ]);
   const copy = `${index}\n${readme}`;
-  assert.match(copy, /fifteen-slide/i);
-  assert.match(readme, /#1` through `#15/);
+  assert.match(copy, /sixteen-slide/i);
+  assert.match(readme, /#1` through `#16/);
   assert.doesNotMatch(copy, /ten-slide|twelve-slide|Animal Orders|three local teaching images/i);
 });

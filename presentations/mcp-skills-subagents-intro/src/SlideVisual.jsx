@@ -1,4 +1,4 @@
-import { ArrowDown, BookOpen, Bot, Box, Braces, CheckCircle2, FileText, Filter, FolderOpen, Gauge, MessageSquare, Network, PackageCheck, Server, Store, Wrench } from "lucide-react";
+import { ArrowDown, ArrowRight, BookOpen, Bot, Box, Braces, CheckCircle2, FileText, Filter, FolderOpen, Gauge, MessageSquare, Network, PackageCheck, Server, Store, Wrench } from "lucide-react";
 import { AgentCard, FlowArrow, TeachingPanel, ToolPill } from "./diagram-primitives.jsx";
 import { PythonCode } from "./python-code.jsx";
 
@@ -89,8 +89,6 @@ function DuplicateWrappers() {
 
 function ToolOverload() {
   return <div className="compact-board overload-board">
-    <div className="question-to-agent"><span className="question-chip">“Where is my order?”</span><FlowArrow /><CompactAgent title="Agent" detail="reads every loaded schema" tone="other" /></div>
-    <article className="context-meter"><header><span>Prompt + conversation</span><strong>100 tool schemas</strong></header><div><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div><small>Most of this context is irrelevant to the question.</small></article>
     <section className="company-tool-catalog">
       <header><strong>Company tool catalog</strong><span>one connection, many published domains</span></header>
       <div className="company-tool-groups">
@@ -100,6 +98,11 @@ function ToolOverload() {
         <article className="catalog-group catalog-group-recipe"><header><FileText /><strong>Recipe:</strong></header><div className="tool-row"><ToolPill domain="other" muted>search_recipes</ToolPill><ToolPill domain="other" muted>get_recipe</ToolPill></div><small>Another group competing for attention in the same context.</small></article>
       </div>
       <footer><strong>+ 92 more</strong><span>Most of these schemas are noise for an order-status question.</span></footer>
+    </section>
+    <section className="agent-context-flow">
+      <div className="question-to-agent"><span className="question-chip">“Where is my order?”</span><FlowArrow /><CompactAgent title="Agent" detail="reads every loaded schema" tone="other" /></div>
+      <span className="context-link" aria-hidden="true"><ArrowDown /><strong>all loaded schemas enter active context</strong></span>
+      <article className="context-meter"><header><span>Prompt + conversation</span><strong>100 tool schemas</strong></header><div><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div><small>Most of this context is irrelevant to the question.</small></article>
     </section>
   </div>;
 }
@@ -127,14 +130,15 @@ function DirectCallContext() {
   return <div className="compact-board context-growth-board">
     <div className="context-growth-strip"><span className="question-chip long-question">“Find my most recent order from July 1–31, 2026. Tell me its status, total, and every item's name and quantity.”</span><FlowArrow /><CompactAgent title="Order agent" detail="needs summaries, then details" /></div>
     <div className="context-stage-grid">
-      <article className="context-stage">
+      <article className="context-stage stage-start">
         <header><strong>Before tools</strong><small>starting context</small></header>
         <div className="context-stack">
           <span className="context-layer layer-system">Order-support instructions</span>
           <span className="context-layer layer-user">Full customer request enters conversation history</span>
         </div>
       </article>
-      <article className="context-stage">
+      <span className="context-progression-arrow" aria-hidden="true"><ArrowRight /></span>
+      <article className="context-stage stage-list">
         <header><ToolPill domain="order">list_orders</ToolPill><small>tool result added</small></header>
         <div className="context-stack">
           <span className="context-layer layer-system">Order-support instructions</span>
@@ -142,7 +146,8 @@ function DirectCallContext() {
           <span className="context-layer layer-tool">All July order summaries enter conversation history</span>
         </div>
       </article>
-      <article className="context-stage">
+      <span className="context-progression-arrow" aria-hidden="true"><ArrowRight /></span>
+      <article className="context-stage stage-detail">
         <header><ToolPill domain="order">get_order</ToolPill><small>another result added</small></header>
         <div className="context-stack">
           <span className="context-layer layer-system">Order-support instructions</span>
@@ -191,9 +196,24 @@ function EcommerceSkills() {
   </div>;
 }
 
+function SkillSubagentTransition() {
+  return <div className="compact-board skill-subagent-transition-board">
+    <section className="boundary-lane boundary-skill">
+      <header><BookOpen /><div><span>SAME AGENT BOUNDARY</span><strong>Use a Skill when a procedure is enough</strong></div></header>
+      <div className="boundary-flow"><CompactAgent title="ecommerce_agent" detail="one prompt · one context · one loop" /><FlowArrow label="loads on demand" /><SkillBadge title="Order Skill" tone="order" detail="procedure + matching tools" /></div>
+    </section>
+    <p className="boundary-decision">Does this job need guidance inside the current agent—or isolation inside another agent?</p>
+    <section className="boundary-lane boundary-subagent">
+      <header><Bot /><div><span>SEPARATE AGENT BOUNDARY</span><strong>Use a subagent when a domain needs isolation</strong></div></header>
+      <div className="boundary-flow"><CompactAgent title="ecommerce_agent" detail="parent owns the conversation" /><FlowArrow label="delegates a bounded job" /><CompactAgent title="Product specialist" detail="own prompt · tools · context · loop" tone="subagent" /></div>
+    </section>
+  </div>;
+}
+
 function SubagentBenefits() {
   return <div className="compact-board subagent-benefits-board">
-    <section className="parent-job"><CompactAgent title="ecommerce_agent" detail="owns the customer conversation" /><FlowArrow label="delegate one bounded job" /><span className="question-chip">“Find products under $400.”</span></section>
+    <section className="parent-job"><span className="question-chip">“Find products under $400.”</span><CompactAgent title="ecommerce_agent" detail="owns the customer conversation" /></section>
+    <span className="delegation-arrow" aria-hidden="true"><strong className="delegation-arrow-label">delegate one bounded job</strong><ArrowRight /></span>
     <section className="specialist-boundary"><header><Bot /><div><span>SEPARATE AGENT BOUNDARY</span><strong>Product-search specialist</strong></div></header><div className="specialist-context-grid"><span><MessageSquare /><strong>Focused prompt</strong><small>product policy only</small></span><span><Wrench /><strong>Focused tools</strong><small>search + details</small></span><span><FolderOpen /><strong>Own context</strong><small>no order history</small></span><span><Network /><strong>Own loop</strong><small>reason → act → return</small></span></div></section>
     <div className="tradeoff-strip"><strong>Benefit: isolation and ownership</strong><span>Tradeoff: another model call, latency, and handoff</span></div>
   </div>;
@@ -228,6 +248,7 @@ const visualRenderers = {
   "skill-definition": SkillDefinition,
   "skill-benefits": SkillBenefits,
   "ecommerce-skills": EcommerceSkills,
+  "skill-subagent-transition": SkillSubagentTransition,
   "subagent-benefits": SubagentBenefits,
   "ecommerce-subagents": EcommerceSubagents,
   "architecture-choice": ArchitectureChoice,
