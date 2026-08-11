@@ -75,10 +75,9 @@ MCP_ENDPOINT = "https://walmart-demo-api-k2yx3oubha-ue.a.run.app/mcp"
 PRODUCT_CODE_MCP_ENDPOINT = MCP_ENDPOINT.removesuffix("/mcp") + "/mcp-code"
 PRODUCT_SYSTEM_INSTRUCTIONS = (
     "Use the supplied product shopping skill for every product request. "
-    "Use Code Mode execute once: write one sandboxed Python program that calls "
-    "search_walmart_products first, chooses two returned product IDs, and calls "
-    "get_walmart_product for both. Compare only returned fields, identify "
-    "missing data, and never invent product facts."
+    "Call search_walmart_products first, preserve returned product IDs exactly, "
+    "then call get_walmart_product to retrieve full details before comparing "
+    "products. Identify missing data and never invent facts."
 )
 ORDER_SYSTEM_INSTRUCTIONS = (
     "Answer only from the supplied synthetic order tools. Convert the user's "
@@ -303,11 +302,18 @@ async def close_workshop_tools() -> None:
     _product_code_mcp_toolset = None
 
     closed_ids: set[int] = set()
+    close_errors: list[BaseException] = []
     for toolset in toolsets:
         if toolset is None or id(toolset) in closed_ids:
             continue
         closed_ids.add(id(toolset))
-        await toolset.close()
+        try:
+            await toolset.close()
+        except BaseException as error:
+            close_errors.append(error)
+
+    if close_errors:
+        raise close_errors[0]
 
 
 async def close_product_skill_tools() -> None:

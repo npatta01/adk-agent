@@ -371,6 +371,7 @@ class FakeMcpToolset(BaseToolset):
         self.url = connection_params.url
         self.requested_filter = tool_filter
         self.close_count = 0
+        self.fail_on_close = False
         type(self).instances.append(self)
 
     async def get_tools(self, readonly_context=None):
@@ -392,6 +393,8 @@ class FakeMcpToolset(BaseToolset):
 
     async def close(self):
         self.close_count += 1
+        if self.fail_on_close:
+            raise RuntimeError("synthetic close failure")
 
 
 class FakeAgent:
@@ -532,6 +535,30 @@ async def main():
     assert helpers._order_code_mcp_toolset is None
     assert helpers._product_mcp_toolset is None
     assert helpers._product_code_mcp_toolset is None
+
+    failing = FakeMcpToolset(
+        connection_params=FakeConnectionParams(url=helpers.MCP_ENDPOINT),
+        tool_filter=["list_orders"],
+    )
+    remaining = FakeMcpToolset(
+        connection_params=FakeConnectionParams(url=helpers.MCP_ENDPOINT),
+        tool_filter=["get_order"],
+    )
+    failing.fail_on_close = True
+    helpers._order_mcp_toolset = failing
+    helpers._product_mcp_toolset = remaining
+    helpers._code_mcp_toolset = remaining
+    try:
+        await helpers.close_workshop_tools()
+    except RuntimeError as error:
+        assert str(error) == "synthetic close failure"
+    else:
+        raise AssertionError("cleanup should re-raise after all closes")
+    assert failing.close_count == 1
+    assert remaining.close_count == 1
+    assert helpers._order_mcp_toolset is None
+    assert helpers._product_mcp_toolset is None
+    assert helpers._code_mcp_toolset is None
 
 
 asyncio.run(main())
