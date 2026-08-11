@@ -1,6 +1,6 @@
 # MCP Workshop Final Delivery Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Deliver the verified ecommerce Code Mode service, instructor Orders progression, two-task Product exercise, after-session Ecommerce exercise, and aligned twelve-slide workshop deck for tomorrow.
 
@@ -39,7 +39,7 @@
 - Produces: `create_ecommerce_code_mode_server(products, orders) -> FastMCP`.
 - Produces: `/mcp-code` with visible tool set `{"execute"}` and four prepared internal tools.
 
-- [ ] **Step 1: Write failing ecommerce Code Mode tests**
+- [x] **Step 1: Write failing ecommerce Code Mode tests**
 
 Replace the product-only fixture with deterministic Product and Order services. Add a test whose program calls both Order tools:
 
@@ -67,13 +67,13 @@ return await call_tool("get_order", {"order_id": order_id})
 
 Retain the existing Product chaining, call-limit, timeout, invalid-code, and sanitized-error assertions. Add parameter validation cases for missing order IDs and malformed ISO dates.
 
-- [ ] **Step 2: Run the focused service tests and verify RED**
+- [x] **Step 2: Run the focused service tests and verify RED**
 
 Run: `pytest -q services/walmart-demo-api/test_app.py -k 'code_mode or mcp_routes'`
 
 Expected: FAIL because `create_ecommerce_code_mode_server` and Order dispatch do not exist.
 
-- [ ] **Step 3: Implement the ecommerce Code Mode dispatcher**
+- [x] **Step 3: Implement the ecommerce Code Mode dispatcher**
 
 Rename `ProductCodeMode` to `EcommerceCodeMode`. Inject both services and dispatch exactly four names:
 
@@ -89,7 +89,7 @@ if tool_name == "get_order":
 
 Keep Product dispatch unchanged, update the execute description, and preserve the sandbox and error limits.
 
-- [ ] **Step 4: Wire the generalized server into FastAPI**
+- [x] **Step 4: Wire the generalized server into FastAPI**
 
 In `app.py`, construct:
 
@@ -99,13 +99,13 @@ ecommerce_code_mcp = create_ecommerce_code_mode_server(products, orders)
 
 Mount its stateless HTTP app at the existing `/mcp-code` route and include it in the application lifespan.
 
-- [ ] **Step 5: Run the complete service suite and verify GREEN**
+- [x] **Step 5: Run the complete service suite and verify GREEN**
 
 Run: `pytest -q services/walmart-demo-api/test_app.py`
 
 Expected: all service tests pass, including unchanged direct `/mcp` contracts.
 
-- [ ] **Step 6: Update service documentation and commit**
+- [x] **Step 6: Update service documentation and commit**
 
 Document all four prepared tools and existing limits in the README, then commit only the service files:
 
@@ -130,7 +130,7 @@ git commit -m "feat: support ecommerce tools in MCP Code Mode"
 - Produces: `make_workshop_runner(agent: Agent, app_name: str) -> InMemoryRunner`.
 - Produces: `close_workshop_tools() -> None`.
 
-- [ ] **Step 1: Write failing helper contract tests**
+- [x] **Step 1: Write failing helper contract tests**
 
 Add a subprocess contract that imports the helper and asserts exact tool visibility without making a model call:
 
@@ -147,13 +147,13 @@ assert {tool.name for tool in product_direct} == {
 
 Add a local Skill fixture declaring the two direct Product tools and assert they appear only after `load_skill`. Add a backward-compatibility fixture declaring `execute` so the deferred solution can still resolve the Code Mode tool without changing its notebook today.
 
-- [ ] **Step 2: Run the helper tests and verify RED**
+- [x] **Step 2: Run the helper tests and verify RED**
 
 Run: `pytest -q tests/test_mcp_skill_workshop_notebooks.py -k 'helper or prepared'`
 
 Expected: FAIL because the new loaders and close function do not exist.
 
-- [ ] **Step 3: Implement cached toolset loaders**
+- [x] **Step 3: Implement cached toolset loaders**
 
 Store one shared instance per connection. Direct loaders connect to `/mcp` with exact filters; `load_order_code_tools()` connects to `/mcp-code` filtered to `execute`.
 
@@ -164,11 +164,11 @@ Implement `load_product_skill_tools(skill_dir)` by reading the Skill metadata:
 
 Do not infer any other tool names.
 
-- [ ] **Step 4: Provide completed Order components**
+- [x] **Step 4: Provide completed Order components**
 
 `load_order_skill()` loads `skills/order-support`. `make_order_agent()` returns `order_agent` with `mode="single_turn"`, fixed grounded Order instructions, and the direct Order MCP toolset. `load_order_skill_tools()` supplies that Skill with the direct Order toolset for the completed instructor path.
 
-- [ ] **Step 5: Replace the Product Skill scaffold metadata and procedure blanks**
+- [x] **Step 5: Replace the Product Skill scaffold metadata and procedure blanks**
 
 The scaffold metadata declares:
 
@@ -181,7 +181,7 @@ metadata:
 
 Keep five concise `YOUR TURN` procedure lines matching the approved search, ID preservation, detail retrieval, grounded comparison, and missing/error handling checklist.
 
-- [ ] **Step 6: Implement one cleanup boundary and verify GREEN**
+- [x] **Step 6: Implement one cleanup boundary and verify GREEN**
 
 `close_workshop_tools()` closes every non-null shared toolset once and resets all globals. Run:
 
@@ -189,7 +189,7 @@ Keep five concise `YOUR TURN` procedure lines matching the approved search, ID p
 
 Expected: all focused helper tests pass.
 
-- [ ] **Step 7: Commit the helper boundary**
+- [x] **Step 7: Commit the helper boundary**
 
 ```bash
 git add notebooks/mcp_workshop/workshop_helpers.py notebooks/product_takehome/product-shopping-code/SKILL.md tests/test_mcp_skill_workshop_notebooks.py
@@ -209,7 +209,7 @@ git commit -m "feat: prepare direct MCP and Skill workshop helpers"
 - Consumes: Task 2 helper functions and fixed endpoint constants.
 - Produces: deterministic output-free source notebooks generated by the builder.
 
-- [ ] **Step 1: Replace outdated notebook tests with the approved learner ownership**
+- [x] **Step 1: Replace outdated notebook tests with the approved learner ownership**
 
 Write contracts that assert:
 
@@ -221,21 +221,21 @@ Write contracts that assert:
 - Task 2 uses a scaffolded Skill declaring those same two tools; and
 - the solution notebook is neither regenerated nor required by today's builder contract.
 
-- [ ] **Step 2: Run the notebook contracts and verify RED**
+- [x] **Step 2: Run the notebook contracts and verify RED**
 
 Run: `pytest -q tests/test_mcp_skill_workshop_notebooks.py -k 'orders_demo or product_exercise or deterministic or tutorial'`
 
 Expected: FAIL on missing Order Code Mode and the old Product prompt/Code Mode exercise.
 
-- [ ] **Step 3: Consolidate discovery into Notebook 05**
+- [x] **Step 3: Consolidate discovery into Notebook 05**
 
 Move the direct Python MCP discovery cells from `build_mcp_under_the_hood_notebook()` into the opening of `build_orders_demo_notebook()`. Keep the Inspector fallback instructor-only and stop listing the standalone under-the-hood notebook as a learner artifact.
 
-- [ ] **Step 4: Add the completed Order Code Mode stage**
+- [x] **Step 4: Add the completed Order Code Mode stage**
 
 Build `order_code_agent` with `load_order_code_tools()` and fixed instructions requiring one generated program. Run the unchanged Order prompt under trace name `05-02-order-code-agent`; renumber the Skill and subagent traces to `05-03` and `05-04`.
 
-- [ ] **Step 5: Rebuild Product Task 1**
+- [x] **Step 5: Rebuild Product Task 1**
 
 Provide `PRODUCT_PROMPT` as a fixed constant. Add a Markdown checklist, then learner cells:
 
@@ -252,7 +252,7 @@ product_agent = Agent(
 
 The validation checks non-empty instructions and complete Agent wiring without comparing exact prose.
 
-- [ ] **Step 6: Rebuild Product Task 2**
+- [x] **Step 6: Rebuild Product Task 2**
 
 Keep the external scaffold edit, then add:
 
@@ -269,7 +269,7 @@ product_skill_agent = Agent(
 
 Run the same fixed prompt and add Markdown trace-answer cells. Do not add reveal buttons.
 
-- [ ] **Step 7: Regenerate and verify GREEN**
+- [x] **Step 7: Regenerate and verify GREEN**
 
 Run:
 
@@ -280,7 +280,7 @@ pytest -q tests/test_mcp_skill_workshop_notebooks.py
 
 Expected: deterministic generation and all notebook contracts pass; the deferred solution file remains byte-for-byte unchanged.
 
-- [ ] **Step 8: Update README roles and commit**
+- [x] **Step 8: Update README roles and commit**
 
 Label Notebook 05 Instructor, Notebook 06 Learner, and Notebook 07 After-session. Do not list the standalone under-the-hood or deferred solution as learner work.
 
@@ -301,7 +301,7 @@ git commit -m "feat: rebuild Orders and Product workshop notebooks"
 - Consumes: provided `make_order_agent()`, `load_order_skill_tools()`, direct Product helpers, and the learner's Product Skill path.
 - Produces: one output-free learner notebook with two runnable architecture workspaces and trace questions.
 
-- [ ] **Step 1: Write the failing Ecommerce notebook contract**
+- [x] **Step 1: Write the failing Ecommerce notebook contract**
 
 Assert the generated notebook:
 
@@ -312,13 +312,13 @@ Assert the generated notebook:
 - runs the same fixed mixed prompt twice under distinct Phoenix trace names; and
 - includes all eight trace questions from the specification as Markdown answer prompts.
 
-- [ ] **Step 2: Run the Ecommerce contract and verify RED**
+- [x] **Step 2: Run the Ecommerce contract and verify RED**
 
 Run: `pytest -q tests/test_mcp_skill_workshop_notebooks.py -k ecommerce`
 
 Expected: FAIL because Notebook 07 and its builder do not exist.
 
-- [ ] **Step 3: Build Part A with provided Order ownership**
+- [x] **Step 3: Build Part A with provided Order ownership**
 
 The setup calls `order_agent = make_order_agent()`. Students provide Product instructions/agent, then wire:
 
@@ -333,15 +333,15 @@ ecommerce_subagent_agent = Agent(
 
 Both specialists use `mode="single_turn"`; the parent owns no direct domain tools.
 
-- [ ] **Step 4: Build Part B with provided Order Skill ownership**
+- [x] **Step 4: Build Part B with provided Order Skill ownership**
 
 The setup calls `order_skill = load_order_skill()` and provides the direct Order toolset. Students load their Product Skill, write parent instructions, and construct one `SkillToolset` with `skills=[order_skill, product_skill]` and `additional_tools=[order_mcp_tools, product_mcp_tools]` so only activated domain tools appear.
 
-- [ ] **Step 5: Add execution and trace-analysis cells**
+- [x] **Step 5: Add execution and trace-analysis cells**
 
 Use one fixed mixed Product+Order request for both traces. Add Markdown response areas for model calls, delegation, context/tool visibility, tokens, context leakage, grounding, small-agent choice, and scaled-domain choice.
 
-- [ ] **Step 6: Regenerate, verify GREEN, and commit**
+- [x] **Step 6: Regenerate, verify GREEN, and commit**
 
 Run:
 
@@ -371,7 +371,7 @@ git commit -m "feat: add ecommerce composition take-home"
 - Consumes: the already-committed twelve-slide model and fixture.
 - Produces: reviewed DOM semantics and responsive visuals for slides 1, 4, 7, 8, 10, and 12.
 
-- [ ] **Step 1: Write failing rendered-behavior assertions**
+- [x] **Step 1: Write failing rendered-behavior assertions**
 
 Extend the Puppeteer verifier to assert:
 
@@ -384,7 +384,7 @@ Extend the Puppeteer verifier to assert:
 
 Update overview/mobile/code indices and text from eleven to twelve.
 
-- [ ] **Step 2: Build the stale artifact and verify RED**
+- [x] **Step 2: Build the stale artifact and verify RED**
 
 Run:
 
@@ -395,15 +395,15 @@ npm test
 
 Expected: browser contract fails on the missing reviewed DOM semantics.
 
-- [ ] **Step 3: Implement the six reviewed visuals**
+- [x] **Step 3: Implement the six reviewed visuals**
 
 Use compact semantic markup and existing domain colors. Slide 8's code must use Order `list_orders` then `get_order`. Slide 10 must show discovery as lightweight and only the selected Skill's full context/tools active. Slide 12 uses a three-column layout: equal Skill path, visible divider, equal subagent path.
 
-- [ ] **Step 4: Implement responsive behavior**
+- [x] **Step 4: Implement responsive behavior**
 
 At the mobile breakpoint, stack Agent rows and grouped tools, convert context growth to a vertical sequence, and turn `.choice-divider` into a horizontal rule. Preserve readable code without horizontal scrolling.
 
-- [ ] **Step 5: Run deck verification and commit**
+- [x] **Step 5: Run deck verification and commit**
 
 Run:
 
@@ -431,7 +431,7 @@ git commit -m "feat: align MCP deck with final workshop"
 - Consumes: Tasks 1–5.
 - Produces: verified Cloud Run MCP surfaces, executed instructor/reference evidence, output-free learner notebooks, and private tailnet previews.
 
-- [ ] **Step 1: Run the complete local verification gate**
+- [x] **Step 1: Run the complete local verification gate**
 
 Run:
 
@@ -443,11 +443,11 @@ cd presentations/mcp-skills-subagents-intro && npm run build && npm test && npm 
 
 Expected: all commands exit 0.
 
-- [ ] **Step 2: Redeploy the existing teaching service**
+- [x] **Step 2: Redeploy the existing teaching service**
 
 Use the repository's existing digest-pinned deployment script/workflow. Do not create a new service or public endpoint. Record the deployed revision and image digest without printing credentials.
 
-- [ ] **Step 3: Verify the live MCP contracts**
+- [x] **Step 3: Verify the live MCP contracts**
 
 Against the configured Cloud Run URL:
 
@@ -456,22 +456,37 @@ Against the configured Cloud Run URL:
 - one Order Code Mode program succeeds; and
 - one Product Code Mode program succeeds.
 
-- [ ] **Step 4: Execute notebook verification copies**
+- [x] **Step 4: Execute notebook verification copies**
 
 Load the main project `.env` into the disposable execution process only. Execute Notebook 05 top-to-bottom. Create filled copies of Notebooks 06 and 07 under `/tmp/mcp-workshop-verification/`, execute every code cell, and confirm each named Phoenix flush succeeds. Never write outputs back to learner source notebooks.
 
-- [ ] **Step 5: Validate learner distribution safety**
+- [x] **Step 5: Validate learner distribution safety**
 
 Assert Notebooks 06 and 07 have zero execution counts/outputs, compile all code cells, contain no secret-shaped values, and retain obvious learner workspaces with accessible instructions.
 
-- [ ] **Step 6: Refresh private previews**
+- [x] **Step 6: Refresh private previews**
 
 Render executed Notebook 05 and clearly labeled output-free learner Notebooks 06 and 07. Do not list the standalone under-the-hood notebook or Product solution. Refresh the twelve-slide deck. Scan rendered HTML for credentials and local paths.
 
-- [ ] **Step 7: Verify private delivery**
+- [x] **Step 7: Verify private delivery**
 
 Confirm all intended HTTPS URLs return 200, live files match local derived copies, and `tailscale serve status` remains tailnet-only with no Funnel.
 
-- [ ] **Step 8: Record final evidence**
+- [x] **Step 8: Record final evidence**
 
 Update this plan's checkboxes and add a short verification appendix with test counts, deployed revision, notebook execution counts, and preview URLs. Commit only canonical repository documentation; derived HTML and disposable executed notebooks remain uncommitted.
+
+## Verification Appendix — 2026-08-11
+
+- Service: 26 tests passed with the memory store. A live-run regression exposed a recursive Product response schema that ADK 2.6.3 forwarded to Gemini; commit `f59a783` replaces only the recursive schema types with shallow object schemas while retaining nested runtime data.
+- Workshop contracts: 29 tests passed across notebook structure, MCP Skills, and pinned ADK versions.
+- Deck: 14 deck tests and 4 Sites-worker tests passed; browser verification passed all 12 slides at three desktop and two stacked viewports.
+- Deployment: Cloud Run revision `walmart-demo-api-00020-gkm`, immutable image `sha256:8ee9fb6590987f2bce0a45ba05709262fb897205bd213d34bd786158da920d68`.
+- Live MCP: `/mcp` exposed the five expected direct tools; `/mcp-code` exposed only `execute`; Order and Product Code Mode programs both succeeded. A focused Gemini probe accepted the simplified `get_walmart_product` schema.
+- Notebook execution: Notebook 05 ran 16/16 code cells; a filled disposable Notebook 06 ran 9/9; a filled disposable Notebook 07 ran 13/13. No execution outputs were written back to learner sources.
+- Private previews:
+  - `https://npatta01-framework.tail481212.ts.net/plans/mcp-skills-subagents-intro.html`
+  - `https://npatta01-framework.tail481212.ts.net/plans/05-orders-mcp-skill-subagents-demo-executed.html`
+  - `https://npatta01-framework.tail481212.ts.net/plans/06-product-mcp-skill-learner.html`
+  - `https://npatta01-framework.tail481212.ts.net/plans/07-ecommerce-composition-after-session.html`
+- Delivery safety: all preview URLs and the portal returned HTTP 200; HTML scans found no credential-shaped values or local paths; Tailscale Serve remained tailnet-only with no Funnel.
