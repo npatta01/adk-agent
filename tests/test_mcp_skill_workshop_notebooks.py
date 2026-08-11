@@ -1,0 +1,881 @@
+from __future__ import annotations
+
+import ast
+import base64
+import importlib.util
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import nbformat
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILDER = ROOT / "scripts" / "build_mcp_skill_workshop_notebooks.py"
+NOTEBOOKS = {
+    "instructor": ROOT / "notebooks" / "05_mcp_under_the_hood_instructor.ipynb",
+    "orders_demo": ROOT
+    / "notebooks"
+    / "05_orders_mcp_skill_subagents_demo_phoenix.ipynb",
+    "product_exercise": ROOT
+    / "notebooks"
+    / "06_product_mcp_skill_takehome_exercise_phoenix.ipynb",
+    "product_solution": ROOT
+    / "notebooks"
+    / "06_product_mcp_skill_takehome_solution_phoenix.ipynb",
+}
+OBSOLETE_ORDER_NOTEBOOKS = (
+    ROOT / "notebooks" / "05_orders_mcp_skill_subagent_exercise_phoenix.ipynb",
+    ROOT / "notebooks" / "05_orders_mcp_skill_subagent_solution_phoenix.ipynb",
+)
+ADK_NOTEBOOKS = ("orders_demo", "product_exercise", "product_solution")
+
+ORDER_PROMPT = (
+    "Find my most recent order from July 1 through July 31, 2026. "
+    "Tell me its status, total, and every item's name and quantity."
+)
+MIXED_PROMPT = (
+    "When does Seattle Downtown close on Saturday? Also, find my most recent "
+    "order from July 1 through July 31, 2026. Tell me its status, total, and "
+    "every item's name and quantity."
+)
+PRODUCT_SOLUTION_PROMPT = (
+    "Find two highly rated 55-inch 4K TVs under $400. Retrieve the full product "
+    "details for both. Compare availability, seller, brand, and key "
+    "specifications, then recommend one. Clearly identify any missing information."
+)
+REVEAL_LABEL = "I will sign up for 5K steps"
+
+
+def _load_builder():
+    assert BUILDER.is_file(), f"missing builder: {BUILDER}"
+    spec = importlib.util.spec_from_file_location("mcp_workshop_builder", BUILDER)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _read(name: str) -> nbformat.NotebookNode:
+    path = NOTEBOOKS[name]
+    assert path.is_file(), f"missing notebook: {path}"
+    return nbformat.read(path, as_version=4)
+
+
+def _source(notebook: nbformat.NotebookNode) -> str:
+    return "\n".join(cell.source for cell in notebook.cells)
+
+
+def _exercise_ids(notebook: nbformat.NotebookNode) -> list[str]:
+    return [
+        cell.metadata["exercise_id"]
+        for cell in notebook.cells
+        if cell.metadata.get("exercise_id")
+        and cell.metadata.get("exercise_role") == "workspace"
+    ]
+
+
+def _agent_keywords(source: str, variable_name: str) -> set[str]:
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign):
+            continue
+        if not any(
+            isinstance(target, ast.Name) and target.id == variable_name
+            for target in node.targets
+        ):
+            continue
+        assert isinstance(node.value, ast.Call)
+        return {keyword.arg for keyword in node.value.keywords if keyword.arg}
+    raise AssertionError(f"missing assignment for {variable_name}")
+
+
+def test_builder_and_all_four_notebooks_are_valid_and_deterministic() -> None:
+    builder = _load_builder()
+    expected_builds = {
+        "instructor": builder.build_mcp_under_the_hood_notebook(),
+        "orders_demo": builder.build_orders_demo_notebook(),
+        "product_exercise": builder.build_product_notebook(solution=False),
+        "product_solution": builder.build_product_notebook(solution=True),
+    }
+
+    for name, built in expected_builds.items():
+        saved = _read(name)
+        nbformat.validate(built)
+        nbformat.validate(saved)
+        assert nbformat.writes(built) == nbformat.writes(saved)
+
+        rebuilt = (
+            builder.build_mcp_under_the_hood_notebook()
+            if name == "instructor"
+            else (
+                builder.build_orders_demo_notebook()
+                if name == "orders_demo"
+                else builder.build_product_notebook(solution=name.endswith("solution"))
+            )
+        )
+        assert nbformat.writes(built) == nbformat.writes(rebuilt)
+
+    assert all(not path.exists() for path in OBSOLETE_ORDER_NOTEBOOKS)
+
+
+def test_notebooks_follow_the_tutorial_section_order_and_use_hosted_setup() -> None:
+    for name in NOTEBOOKS:
+        source = _source(_read(name))
+        positions = [
+            source.index("## Goal"),
+            source.index("## Setup"),
+            source.index("## Steps"),
+            source.index("## Checks"),
+            source.index("## Next Steps"),
+        ]
+        assert positions == sorted(positions), name
+        assert "%pip install" not in source
+        assert "!pip install" not in source
+        assert "Hosted JupyterLab" in source
+        if name in ADK_NOTEBOOKS:
+            assert "Tracing notice" in source
+
+
+def test_every_code_cell_has_an_explanation_and_compiles() -> None:
+    for name, path in NOTEBOOKS.items():
+        notebook = _read(name)
+        for index, cell in enumerate(notebook.cells):
+            if cell.cell_type != "code":
+                continue
+            assert index > 0
+            assert notebook.cells[index - 1].cell_type == "markdown", (
+                f"{name} code cell {index} lacks preceding explanation"
+            )
+            if not cell.source.strip() or cell.source.lstrip().startswith(("%", "!")):
+                continue
+            compile(
+                cell.source,
+                f"{path.name}-cell-{index}",
+                "exec",
+                flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT,
+            )
+
+
+def test_direct_python_mcp_demo_is_instructor_only_and_stops_after_discovery() -> None:
+    instructor_source = _source(_read("instructor"))
+
+    assert "from mcp import ClientSession" in instructor_source
+    assert "streamable_http_client" in instructor_source
+    assert "await session.initialize()" in instructor_source
+    assert "await session.list_tools()" in instructor_source
+    assert ".call_tool(" not in instructor_source
+    assert "This lesson focuses on MCP tools" in instructor_source
+    assert "McpToolset" not in instructor_source
+    assert "SkillToolset" not in instructor_source
+    assert "sub_agents" not in instructor_source
+    assert "Phoenix" not in instructor_source
+
+    for name in ADK_NOTEBOOKS:
+        source = _source(_read(name))
+        assert "from mcp import ClientSession" not in source
+        assert "streamable_http_client" not in source
+        assert "await session.initialize()" not in source
+
+
+def test_instructor_notebook_exclusively_owns_the_inspector_fallback() -> None:
+    cells = [
+        cell
+        for cell in _read("instructor").cells
+        if cell.cell_type == "markdown"
+        and "### Instructor MCP Inspector fallback" in cell.source
+    ]
+    assert len(cells) == 1
+    cell = cells[0]
+    filename = "mcp-inspector-orders.png"
+    assert set(cell.attachments) == {filename}
+    assert f"attachment:{filename}" in cell.source
+    image = base64.b64decode(cell.attachments[filename]["image/png"])
+    assert image.startswith(b"\x89PNG\r\n\x1a\n")
+
+    for name in ADK_NOTEBOOKS:
+        assert "MCP Inspector" not in _source(_read(name))
+
+
+def test_adk_notebook_setup_is_one_collapsed_helper_import() -> None:
+    for name in ADK_NOTEBOOKS:
+        notebook = _read(name)
+        steps_index = next(
+            index
+            for index, cell in enumerate(notebook.cells)
+            if cell.cell_type == "markdown" and cell.source.startswith("## Steps")
+        )
+        setup_code = [
+            cell for cell in notebook.cells[:steps_index] if cell.cell_type == "code"
+        ]
+        assert len(setup_code) == 1, name
+        assert setup_code[0].metadata.get("jupyter", {}).get("source_hidden") is True
+        setup_source = setup_code[0].source
+        assert "from mcp_workshop.workshop_helpers import" in setup_source
+        assert "register(" not in setup_source
+        assert "GoogleADKInstrumentor" not in setup_source
+        assert "load_dotenv" not in setup_source
+
+
+def test_prepared_helper_package_exposes_the_runtime_contract() -> None:
+    program = """
+import asyncio
+import importlib
+from pathlib import Path
+from types import SimpleNamespace
+import mcp_workshop.workshop_helpers as helpers
+from mcp_workshop.workshop_helpers import (
+    Agent,
+    GOOGLE_MODEL,
+    InMemoryRunner,
+    MCP_ENDPOINT,
+    PRODUCT_CODE_MCP_ENDPOINT,
+    PRODUCT_SYSTEM_INSTRUCTIONS,
+    PROJECT_NAME,
+    close_workshop_tools,
+    close_product_skill_tools,
+    load_order_code_tools,
+    load_order_mcp_tools,
+    load_order_skill,
+    load_order_skill_tools,
+    load_product_mcp_tools,
+    load_product_skill_tools,
+    make_order_agent,
+    make_workshop_runner,
+    make_product_runner,
+    repository_root,
+    run_traced_turn,
+    tracer_provider,
+)
+assert Agent is not None
+assert InMemoryRunner is not None
+assert GOOGLE_MODEL
+assert MCP_ENDPOINT.endswith('/mcp')
+assert PRODUCT_CODE_MCP_ENDPOINT == MCP_ENDPOINT.removesuffix('/mcp') + '/mcp-code'
+assert 'search_walmart_products' in PRODUCT_SYSTEM_INSTRUCTIONS
+assert 'get_walmart_product' in PRODUCT_SYSTEM_INSTRUCTIONS
+assert PROJECT_NAME
+assert repository_root.is_dir()
+assert callable(load_order_mcp_tools)
+assert callable(load_order_code_tools)
+assert callable(load_product_mcp_tools)
+assert callable(load_order_skill)
+assert callable(load_order_skill_tools)
+assert callable(load_product_skill_tools)
+assert callable(make_order_agent)
+assert callable(make_workshop_runner)
+assert callable(make_product_runner)
+assert callable(close_workshop_tools)
+assert callable(close_product_skill_tools)
+assert callable(run_traced_turn)
+assert tracer_provider is not None
+reloaded = importlib.reload(helpers)
+assert reloaded.tracer_provider is tracer_provider
+
+captured = {}
+
+class FakeConnectionParams:
+    def __init__(self, *, url):
+        self.url = url
+
+class FakeMcpToolset:
+    def __init__(self, *, connection_params, tool_filter):
+        captured['connection_url'] = connection_params.url
+        captured['tool_filter'] = tool_filter
+        self.close_count = 0
+
+    async def close(self):
+        self.close_count += 1
+
+class FakeSkillToolset:
+    def __init__(self, *, skills, additional_tools):
+        self.skills = skills
+        self.additional_tools = additional_tools
+
+class FakeRunner:
+    def __init__(self, *, agent, app_name):
+        self.agent = agent
+        self.app_name = app_name
+
+class FakeSkill:
+    frontmatter = SimpleNamespace(
+        metadata={'adk_additional_tools': ['execute']}
+    )
+
+helpers.StreamableHTTPConnectionParams = FakeConnectionParams
+helpers.McpToolset = FakeMcpToolset
+helpers.SkillToolset = FakeSkillToolset
+helpers.InMemoryRunner = FakeRunner
+helpers.load_skill_from_dir = lambda path: FakeSkill()
+helpers._order_mcp_toolset = None
+helpers._product_mcp_toolset = None
+helpers._code_mcp_toolset = None
+helpers._order_code_mcp_toolset = None
+helpers._product_code_mcp_toolset = None
+
+skill_tools = helpers.load_product_skill_tools(Path('/tmp/product-shopping-code'))
+assert captured == {
+    'connection_url': PRODUCT_CODE_MCP_ENDPOINT,
+    'tool_filter': ['execute'],
+}
+assert len(skill_tools.skills) == 1
+assert skill_tools.additional_tools == [helpers._code_mcp_toolset]
+runner = helpers.make_product_runner('agent')
+assert runner.agent == 'agent'
+assert runner.app_name == 'product_code_mode_takehome'
+asyncio.run(helpers.close_workshop_tools())
+assert helpers._code_mcp_toolset is None
+assert helpers._product_code_mcp_toolset is None
+print('mcp-workshop-helper-ready')
+"""
+    environment = os.environ.copy()
+    environment["PYTHONPATH"] = str(ROOT / "notebooks")
+    result = subprocess.run(
+        [sys.executable, "-c", program],
+        cwd=ROOT,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "mcp-workshop-helper-ready" in result.stdout
+
+
+def test_prepared_workshop_helpers_expose_exact_cached_tool_contract() -> None:
+    program = """
+import asyncio
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+
+import mcp_workshop.workshop_helpers as helpers
+from google.adk.tools.base_tool import BaseTool
+from google.adk.tools.base_toolset import BaseToolset
+
+
+class FakeTool(BaseTool):
+    def __init__(self, name):
+        super().__init__(name=name, description=name)
+
+
+class FakeMcpToolset(BaseToolset):
+    instances = []
+
+    def __init__(self, *, connection_params, tool_filter):
+        super().__init__(tool_filter=tool_filter)
+        self.url = connection_params.url
+        self.requested_filter = tool_filter
+        self.close_count = 0
+        type(self).instances.append(self)
+
+    async def get_tools(self, readonly_context=None):
+        advertised = {
+            helpers.MCP_ENDPOINT: [
+                "list_orders",
+                "get_order",
+                "search_walmart_products",
+                "get_walmart_product",
+                "execute",
+            ],
+            helpers.PRODUCT_CODE_MCP_ENDPOINT: ["execute"],
+        }[self.url]
+        return [
+            FakeTool(name)
+            for name in advertised
+            if name in self.requested_filter
+        ]
+
+    async def close(self):
+        self.close_count += 1
+
+
+class FakeAgent:
+    def __init__(self, *, name, model, mode=None, instruction, tools=None):
+        self.name = name
+        self.model = model
+        self.mode = mode
+        self.instruction = instruction
+        self.tools = tools
+
+
+class FakeRunner:
+    def __init__(self, *, agent, app_name):
+        self.agent = agent
+        self.app_name = app_name
+
+
+helpers.McpToolset = FakeMcpToolset
+helpers.Agent = FakeAgent
+helpers.InMemoryRunner = FakeRunner
+
+
+async def main():
+    order_direct = helpers.load_order_mcp_tools()
+    order_code = helpers.load_order_code_tools()
+    product_direct = helpers.load_product_mcp_tools()
+    assert order_direct is helpers.load_order_mcp_tools()
+    assert order_code is helpers.load_order_code_tools()
+    assert product_direct is helpers.load_product_mcp_tools()
+    assert {tool.name for tool in await order_direct.get_tools()} == {
+        "list_orders",
+        "get_order",
+    }
+    assert {tool.name for tool in await order_code.get_tools()} == {"execute"}
+    assert {tool.name for tool in await product_direct.get_tools()} == {
+        "search_walmart_products",
+        "get_walmart_product",
+    }
+
+    with tempfile.TemporaryDirectory() as tmp:
+        direct_skill_dir = Path(tmp) / "product-shopping-code"
+        direct_skill_dir.mkdir()
+        (direct_skill_dir / "SKILL.md").write_text(
+            "---\\n"
+            "name: product-shopping-code\\n"
+            "description: direct product fixture\\n"
+            "metadata:\\n"
+            "  adk_additional_tools:\\n"
+            "    - search_walmart_products\\n"
+            "    - get_walmart_product\\n"
+            "---\\n\\n"
+            "# Product fixture\\n",
+            encoding="utf-8",
+        )
+        direct_skill_tools = helpers.load_product_skill_tools(direct_skill_dir)
+        inactive_names = {
+            tool.name for tool in await direct_skill_tools.get_tools()
+        }
+        assert not {
+            "search_walmart_products",
+            "get_walmart_product",
+        } & inactive_names
+        direct_context = SimpleNamespace(
+            agent_name="product_agent",
+            invocation_id="direct-skill",
+            state={
+                "_adk_activated_skill_product_agent": [
+                    "product-shopping-code"
+                ]
+            },
+        )
+        active_names = {
+            tool.name
+            for tool in await direct_skill_tools.get_tools(direct_context)
+        }
+        assert {
+            "search_walmart_products",
+            "get_walmart_product",
+        } <= active_names
+
+        code_skill_dir = Path(tmp) / "product-shopping-code-deferred"
+        code_skill_dir.mkdir()
+        (code_skill_dir / "SKILL.md").write_text(
+            "---\\n"
+            "name: product-shopping-code-deferred\\n"
+            "description: deferred product fixture\\n"
+            "metadata:\\n"
+            "  adk_additional_tools:\\n"
+            "    - execute\\n"
+            "---\\n\\n"
+            "# Deferred fixture\\n",
+            encoding="utf-8",
+        )
+        deferred_skill_tools = helpers.load_product_skill_tools(code_skill_dir)
+        deferred_context = SimpleNamespace(
+            agent_name="deferred_agent",
+            invocation_id="deferred-skill",
+            state={
+                "_adk_activated_skill_deferred_agent": [
+                    "product-shopping-code-deferred"
+                ]
+            },
+        )
+        deferred_names = {
+            tool.name
+            for tool in await deferred_skill_tools.get_tools(deferred_context)
+        }
+        assert "execute" in deferred_names
+        assert not {
+            "search_walmart_products",
+            "get_walmart_product",
+        } & deferred_names
+
+    order_skill = helpers.load_order_skill()
+    assert order_skill.frontmatter.name == "order-support"
+    order_skill_tools = helpers.load_order_skill_tools()
+    assert order_skill_tools.skills[0].frontmatter.name == "order-support"
+    order_agent = helpers.make_order_agent()
+    assert order_agent.name == "order_agent"
+    assert order_agent.mode == "single_turn"
+    assert order_agent.tools == [order_direct]
+    assert "list_orders" in order_agent.instruction
+    assert "get_order" in order_agent.instruction
+
+    runner = helpers.make_workshop_runner(order_agent, "orders-demo")
+    assert runner.agent is order_agent
+    assert runner.app_name == "orders-demo"
+
+    await helpers.close_workshop_tools()
+    assert all(toolset.close_count == 1 for toolset in FakeMcpToolset.instances)
+    assert helpers._order_mcp_toolset is None
+    assert helpers._order_code_mcp_toolset is None
+    assert helpers._product_mcp_toolset is None
+    assert helpers._product_code_mcp_toolset is None
+
+
+asyncio.run(main())
+print("prepared-workshop-helper-contract-ready")
+"""
+    environment = os.environ.copy()
+    environment["PYTHONPATH"] = str(ROOT / "notebooks")
+    result = subprocess.run(
+        [sys.executable, "-c", program],
+        cwd=ROOT,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "prepared-workshop-helper-contract-ready" in result.stdout
+
+
+def test_product_helper_builds_an_adk_agent_without_a_model_call() -> None:
+    program = """
+import asyncio
+from mcp_workshop.workshop_helpers import (
+    Agent,
+    GOOGLE_MODEL,
+    PRODUCT_SYSTEM_INSTRUCTIONS,
+    close_product_skill_tools,
+    load_product_skill_tools,
+    repository_root,
+)
+
+skill_tools = load_product_skill_tools(
+    repository_root / 'notebooks' / 'product_takehome' / 'product-shopping-code'
+)
+agent = Agent(
+    name='product_code_mode_agent',
+    model=GOOGLE_MODEL,
+    instruction=PRODUCT_SYSTEM_INSTRUCTIONS,
+    tools=[skill_tools],
+)
+assert agent.tools == [skill_tools]
+assert skill_tools.skills[0].frontmatter.name == 'product-shopping-code'
+asyncio.run(close_product_skill_tools())
+print('product-code-mode-agent-ready')
+"""
+    environment = os.environ.copy()
+    environment["PYTHONPATH"] = str(ROOT / "notebooks")
+    result = subprocess.run(
+        [sys.executable, "-c", program],
+        cwd=ROOT,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "product-code-mode-agent-ready" in result.stdout
+
+
+def test_orders_demo_is_complete_and_uses_three_traced_stages() -> None:
+    notebook = _read("orders_demo")
+    source = _source(notebook)
+
+    assert 'ORDER_TOOL_FILTER = ["list_orders", "get_order"]' in source
+    assert "tool_filter=ORDER_TOOL_FILTER" in source
+    assert ORDER_PROMPT in source
+    for trace_name in (
+        "05-01-order-mcp-agent",
+        "05-02-order-skill-agent",
+        "05-03-two-specialist-coordinator",
+    ):
+        assert trace_name in source
+    assert source.count("tracer_provider.force_flush()") >= 3
+    assert "# YOUR TURN" not in source
+    assert "exercise_role" not in nbformat.writes(notebook)
+    assert REVEAL_LABEL not in source
+    assert "tools_order" not in source
+
+
+def test_orders_demo_uses_skill_and_two_single_turn_ecommerce_subagents() -> None:
+    notebook = _read("orders_demo")
+    source = _source(notebook)
+    code_source = "\n".join(
+        cell.source for cell in notebook.cells if cell.cell_type == "code"
+    )
+
+    assert 'SKILL_DIR = repository_root / "skills" / "order-support"' in source
+    assert "SkillToolset(" in source
+    assert "additional_tools=[order_mcp_toolset]" in source
+    assert "from orders_workshop.tools_store import get_store_hours" in source
+    assert code_source.count('mode="single_turn"') == 2
+    assert "sub_agents=[store_information_specialist, order_specialist]" in source
+    assert "tools=[get_store_hours]" in source
+    assert "tools=[order_skill_toolset]" in source
+    assert "tools_weather" not in source
+    assert "get_weather" not in source
+    assert "AgentTool" not in source
+    assert MIXED_PROMPT in source
+    assert "intentionally pedagogical" in source
+    assert "production" in source.casefold()
+
+    assert _agent_keywords(code_source, "store_information_specialist") >= {
+        "mode",
+        "tools",
+    }
+    assert _agent_keywords(code_source, "order_specialist") >= {"mode", "tools"}
+    coordinator_keywords = _agent_keywords(code_source, "support_coordinator")
+    assert "sub_agents" in coordinator_keywords
+    assert "tools" not in coordinator_keywords
+
+
+def test_adk_exposes_both_single_turn_subagents_as_coordinator_tools() -> None:
+    program = """
+from google.adk.agents import Agent
+from orders_workshop.tools_store import get_store_hours
+
+def lookup_order(order_id: str) -> dict[str, str]:
+    return {"order_id": order_id}
+
+store_information_specialist = Agent(
+    name="store_information_specialist",
+    model="gemini-3.1-flash-lite-preview",
+    mode="single_turn",
+    instruction="Return store hours.",
+    tools=[get_store_hours],
+)
+order_specialist = Agent(
+    name="order_specialist",
+    model="gemini-3.1-flash-lite-preview",
+    mode="single_turn",
+    instruction="Return order facts.",
+    tools=[lookup_order],
+)
+support_coordinator = Agent(
+    name="support_coordinator",
+    model="gemini-3.1-flash-lite-preview",
+    instruction="Route each part and combine the results.",
+    sub_agents=[store_information_specialist, order_specialist],
+)
+assert support_coordinator.sub_agents == [
+    store_information_specialist,
+    order_specialist,
+]
+assert [type(tool).__name__ for tool in support_coordinator.tools] == [
+    "_SingleTurnAgentTool",
+    "_SingleTurnAgentTool",
+]
+assert [tool.name for tool in support_coordinator.tools] == [
+    "store_information_specialist",
+    "order_specialist",
+]
+print("two-single-turn-subagents-ready")
+"""
+    environment = os.environ.copy()
+    environment["PYTHONPATH"] = str(ROOT / "notebooks")
+    result = subprocess.run(
+        [sys.executable, "-c", program],
+        cwd=ROOT,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "two-single-turn-subagents-ready" in result.stdout
+
+
+def test_product_notebooks_hide_plumbing_and_use_one_code_mode_run() -> None:
+    for name in ("product_exercise", "product_solution"):
+        source = _source(_read(name))
+        for heading in ("🧩 Skill", "💬 Prompt", "🤖 Agent"):
+            assert heading in source
+        assert (
+            "The agent writes a tiny, sandboxed Python program that can call the "
+            "two MCP product tools. Only the program's final result comes back "
+            "to the agent."
+        ) in source
+        assert "PRODUCT_SYSTEM_INSTRUCTIONS" in source
+        assert 'trace_name="06-product-code-mode"' in source
+        assert 'session_id="product-code-mode-takehome"' in source
+        assert "await close_product_skill_tools()" in source
+        for hidden_detail in (
+            "McpToolset",
+            "StreamableHTTPConnectionParams",
+            "SkillToolset",
+            "GoogleADKInstrumentor",
+            "GoogleGenAIInstrumentor",
+            "load_dotenv",
+            "tracer_provider.force_flush",
+        ):
+            assert hidden_detail not in source
+
+
+def test_product_setup_selects_the_correct_external_skill_variant() -> None:
+    exercise = _source(_read("product_exercise"))
+    solution = _source(_read("product_solution"))
+
+    assert (
+        'repository_root / "notebooks" / "product_takehome" / '
+        '"product-shopping-code"'
+    ) in exercise
+    assert 'repository_root / "skills" / "product-shopping-mcp"' in solution
+    assert "product-shopping-mcp" not in exercise
+    assert "product-shopping-code" not in solution
+
+
+def test_product_exercise_has_only_skill_prompt_and_agent_edits() -> None:
+    notebook = _read("product_exercise")
+    source = _source(notebook)
+    workspaces = [
+        cell
+        for cell in notebook.cells
+        if cell.metadata.get("exercise_role") == "workspace"
+    ]
+
+    assert _exercise_ids(notebook) == [
+        "product-skill",
+        "product-prompt",
+        "product-agent",
+    ]
+    assert source.count("PRODUCT_PROMPT = \"\"") == 1
+    assert "PRODUCT_PROMPT = \"\"  # YOUR TURN" in source
+    assert "product_agent = Agent(" in source
+    assert "# name=" in source
+    assert "# model=" in source
+    assert "# instruction=" in source
+    assert "# tools=" in source
+    assert PRODUCT_SOLUTION_PROMPT not in source
+    assert REVEAL_LABEL not in source
+    assert all(
+        cell.metadata.get("jupyter", {}).get("source_hidden") is not True
+        for cell in workspaces
+    )
+
+
+def test_product_solution_has_one_reveal_only_button_per_exercise() -> None:
+    notebook = _read("product_solution")
+    source = _source(notebook)
+    reveal_cells = [
+        cell
+        for cell in notebook.cells
+        if cell.metadata.get("exercise_role") == "reveal"
+    ]
+
+    assert len(reveal_cells) == 3
+    assert source.count(REVEAL_LABEL) == 3
+    assert [cell.metadata["exercise_id"] for cell in reveal_cells] == [
+        "product-skill",
+        "product-prompt",
+        "product-agent",
+    ]
+    assert PRODUCT_SOLUTION_PROMPT in source
+    for cell in reveal_cells:
+        assert "widgets.Button" in cell.source
+        assert "display(Code(" in cell.source
+        assert "on_click" in cell.source
+        assert not re.search(r"\b(?:exec|eval)\s*\(", cell.source)
+        assert "run_cell" not in cell.source
+        assert "hint" not in cell.source.casefold()
+
+
+def test_product_reveal_callbacks_keep_their_own_solution(monkeypatch) -> None:
+    from IPython.display import Code
+    import IPython.display as ipython_display
+
+    reveal_cells = [
+        cell
+        for cell in _read("product_solution").cells
+        if cell.metadata.get("exercise_role") == "reveal"
+    ]
+    displayed: list[tuple[object, ...]] = []
+
+    def record_display(*objects: object) -> None:
+        displayed.append(objects)
+
+    monkeypatch.setattr(ipython_display, "display", record_display)
+    namespace: dict[str, object] = {}
+    buttons = []
+    expected_sources = []
+    for cell in reveal_cells:
+        exec(compile(cell.source, "reveal-cell", "exec"), namespace)
+        buttons.append(namespace["reveal_button"])
+        expected_sources.append(namespace["solution_source"])
+
+    for button, expected_source in zip(buttons, expected_sources, strict=True):
+        displayed.clear()
+        callback = button._click_handlers.callbacks[0]
+        callback(None)
+        shown_code = [
+            value
+            for call in displayed
+            for value in call
+            if isinstance(value, Code)
+        ]
+        assert len(shown_code) == 1
+        assert shown_code[0].data == expected_source
+
+
+def test_new_notebooks_are_clean_and_contain_no_secret_shaped_values() -> None:
+    secret_patterns = (
+        re.compile(r"AIza[A-Za-z0-9_-]{20,}"),
+        re.compile(r"AQ\.[A-Za-z0-9_-]{20,}"),
+        re.compile(
+            r"[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\."
+            r"[A-Za-z0-9_-]{20,}"
+        ),
+    )
+
+    for name, path in NOTEBOOKS.items():
+        notebook = _read(name)
+        for cell in notebook.cells:
+            if cell.cell_type == "code":
+                assert cell.execution_count is None
+                assert cell.outputs == []
+        text = path.read_text(encoding="utf-8")
+        assert not any(pattern.search(text) for pattern in secret_patterns), name
+
+
+def test_readme_links_the_demo_takehome_pair_and_skills() -> None:
+    source = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    for path in (
+        "05_mcp_under_the_hood_instructor.ipynb",
+        "05_orders_mcp_skill_subagents_demo_phoenix.ipynb",
+        "06_product_mcp_skill_takehome_exercise_phoenix.ipynb",
+        "06_product_mcp_skill_takehome_solution_phoenix.ipynb",
+        "notebooks/product_takehome/product-shopping-code/SKILL.md",
+        "skills/order-support/SKILL.md",
+        "skills/product-shopping-mcp/SKILL.md",
+    ):
+        assert path in source
+    for obsolete in (
+        "05_orders_mcp_skill_subagent_exercise_phoenix.ipynb",
+        "05_orders_mcp_skill_subagent_solution_phoenix.ipynb",
+    ):
+        assert obsolete not in source
+    assert "ADK 2.6.3" in source
+    assert "MCP 1.29.0" in source
+    assert "instructor-only" in source
+    assert "Attendees watch this notebook and do not run it" in source
+    assert "two single-turn ecommerce specialists" in source
+    assert "one collapsed setup cell" in source
+    assert "only student assignment" in source
+    assert "/mcp-code" in source
+    assert "system instructions are supplied" in source
+    assert "Skill, prompt, and agent" in source
+    assert "I will sign up for 5K steps" in source
