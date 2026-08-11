@@ -1,6 +1,6 @@
 # MCP, Skills, and Subagents — Intro Deck
 
-Present this sixteen-slide deck immediately before [Notebook 05 — complete instructor demo](../../notebooks/05_orders_mcp_skill_subagents_demo_phoenix.ipynb). It carries the workshop's conceptual story so MCP, Skills, MCP Code, and subagents do not get lost inside notebook cells.
+Present this seventeen-slide deck immediately before [Notebook 05 — complete instructor demo](../../notebooks/05_orders_mcp_skill_subagents_demo_phoenix.ipynb). It carries the workshop's conceptual story so MCP, Skills, MCP Code, and subagents do not get lost inside notebook cells.
 
 The deck is intentionally gentle and ecommerce-focused. It explains one new layer at a time, uses compact technical diagrams, and keeps setup code out of sight. MCP discovery is demonstrated by the instructor; participants do not install or run Inspector.
 
@@ -11,25 +11,26 @@ The deck is intentionally gentle and ecommerce-focused. It explains one new laye
 3. Name the two scaling problems: duplicate wrappers and overloaded tool context.
 4. Expose duplicated service wrappers vertically under each client agent.
 5. Show context pressure when one agent sees a large company tool catalog.
-6. Move shared capability behind one MCP contract.
-7. Connect ADK to an explicitly filtered view of the live MCP server.
-8. Show how sequential direct tool results grow conversation history.
-9. Introduce MCP Code as one bounded execution with one final result.
-10. Define a Skill as reusable procedure for the same agent.
-11. Explain lightweight Skill discovery and on-demand full instructions.
-12. Show one Order question activating only the Order Skill and tools.
-13. Contrast a Skill's same-agent boundary with a subagent's separate boundary.
-14. Explain a subagent's separate prompt, tools, context, loop, and tradeoff.
-15. Show an ecommerce parent with specialist subagents and its ADK definition.
-16. Compare one agent with multiple Skills against one parent with multiple subagents.
+6. Introduce MCP as a shared publish, discover, and call contract.
+7. Move shared capability behind one MCP contract.
+8. Connect ADK to an explicitly filtered view of the live MCP server.
+9. Show how sequential direct tool results grow conversation history.
+10. Introduce MCP Code as one bounded execution with one final result.
+11. Define a Skill as reusable procedure for the same agent.
+12. Explain lightweight Skill discovery and on-demand full instructions.
+13. Show one Order question activating only the Order Skill and tools.
+14. Transition from same-agent Skills to separate-agent subagents.
+15. Explain a subagent's separate prompt, tools, context, loop, and tradeoff.
+16. Show an ecommerce parent with specialist subagents and its ADK definition.
+17. Compare one agent with multiple Skills against one parent with multiple subagents.
 
 ## Presenting
 
 - Right/Left Arrow, Page Down/Page Up, or Space: move through slides.
 - Home/End: jump to the first or final slide.
-- O or the Overview control: open the sixteen-slide chooser.
+- O or the Overview control: open the seventeen-slide chooser.
 - Swipe or tap the left/right sides on a touch device.
-- Direct links use `#1` through `#16`.
+- Direct links use `#1` through `#17`.
 
 The standalone [MCP workshop intro deck](mcp-skills-subagents-intro.html) is self-contained and works offline in a modern browser.
 

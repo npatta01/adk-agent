@@ -99,13 +99,13 @@ test("registers every teaching visual and keeps the interim deck image-independe
   assert.doesNotMatch(visuals, /pip install|npm install|BRIGHTDATA_API_KEY/i);
 });
 
-test("documents the sixteen-slide ecommerce artifact without retired metadata", async () => {
+test("documents the seventeen-slide ecommerce artifact without retired metadata", async () => {
   const [index, readme] = await Promise.all([
     readFile(new URL("../index.html", import.meta.url), "utf8"),
     readFile(new URL("../README.md", import.meta.url), "utf8"),
   ]);
   const copy = `${index}\n${readme}`;
-  assert.match(copy, /sixteen-slide/i);
-  assert.match(readme, /#1` through `#16/);
+  assert.match(copy, /seventeen-slide/i);
+  assert.match(readme, /#1` through `#17/);
   assert.doesNotMatch(copy, /ten-slide|twelve-slide|Animal Orders|three local teaching images/i);
 });

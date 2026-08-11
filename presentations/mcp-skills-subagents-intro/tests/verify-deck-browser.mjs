@@ -128,13 +128,13 @@ async function expectSlide(page, index, viewportLabel) {
   assert.ok(result.cardLines.every((count) => count <= 2), `${viewportLabel}: card labels use ${result.cardLines.join(",")} lines`);
   assert.equal(result.images, 0, `${viewportLabel}: interim slides must not contain images`);
   assert.equal(result.slideTwoCode, true, `${viewportLabel}: slide 2 must show the complete Agent declaration`);
-  if (index === 1 || index === 8 || index === 14) assert.ok(result.pythonTokens >= 8, `${viewportLabel}: slide ${index + 1} needs syntax-highlighted Python tokens`);
+  if (index === 1 || index === 9 || index === 15) assert.ok(result.pythonTokens >= 8, `${viewportLabel}: slide ${index + 1} needs syntax-highlighted Python tokens`);
   assert.ok(result.compactHeights.every((ratio) => ratio <= .46), `${viewportLabel}: compact nodes must not stretch vertically; got ${result.compactHeights.join(",")}`);
-  if (index === 8) {
+  if (index === 9) {
     const minimum = viewportLabel.includes("1600×900") ? 22 : 16;
     assert.ok(result.codeFont >= minimum, `${viewportLabel}: MCP Code font ${result.codeFont}px must be at least ${minimum}px`);
     assert.equal(result.codeFits, true, `${viewportLabel}: MCP Code must not scroll horizontally`);
-    assert.match(result.mcpCodeText, /list_orders[\s\S]*order_id\s*=\s*orders[\s\S]*get_order"\s*,\s*\{\s*"order_id"\s*:\s*order_id\s*\}/, `${viewportLabel}: slide 9 must pass the derived ID into get_order`);
+    assert.match(result.mcpCodeText, /list_orders[\s\S]*order_id\s*=\s*orders[\s\S]*get_order"\s*,\s*\{\s*"order_id"\s*:\s*order_id\s*\}/, `${viewportLabel}: slide 10 must pass the derived ID into get_order`);
   }
   if (index === 0) assert.equal(result.hasAgentPartsShell, true, `${viewportLabel}: slide 1 must include the Agent runtime boundary`);
   if (index === 4) {
@@ -145,30 +145,30 @@ async function expectSlide(page, index, viewportLabel) {
     assert.match(result.visualText, /\bRecipe\b/, `${viewportLabel}: slide 5 should label Recipe tools`);
     assert.doesNotMatch(result.visualText, /\banimal\b/i, `${viewportLabel}: slide 5 must not mention animal copy`);
   }
-  if (index === 7) {
-    assert.equal(result.hasContextGrowthBoard, true, `${viewportLabel}: slide 8 must include .context-growth-board`);
-    assert.match(result.visualText, /Intermediate results enter agent context/i, `${viewportLabel}: slide 8 should explain context growth`);
-    assert.deepEqual(result.contextStages.map(({ layers }) => layers), [2, 3, 4], `${viewportLabel}: slide 8 context layers must compound`);
+  if (index === 8) {
+    assert.equal(result.hasContextGrowthBoard, true, `${viewportLabel}: slide 9 must include .context-growth-board`);
+    assert.match(result.visualText, /Intermediate results enter agent context/i, `${viewportLabel}: slide 9 should explain context growth`);
+    assert.deepEqual(result.contextStages.map(({ layers }) => layers), [2, 3, 4], `${viewportLabel}: slide 9 context layers must compound`);
     if (result.viewportWidth >= 900) {
-      assert.ok(result.contextStages[0].height < result.contextStages[1].height && result.contextStages[1].height < result.contextStages[2].height, `${viewportLabel}: slide 8 context boxes must grow with history; got ${result.contextStages.map(({ height }) => height).join(" < ")}`);
+      assert.ok(result.contextStages[0].height < result.contextStages[1].height && result.contextStages[1].height < result.contextStages[2].height, `${viewportLabel}: slide 9 context boxes must grow with history; got ${result.contextStages.map(({ height }) => height).join(" < ")}`);
     }
   }
-  if (index === 8) {
-    assert.match(result.visualText, /Intermediate payloads stay inside execution/i, `${viewportLabel}: slide 9 should keep intermediate work inside execution`);
-    assert.match(result.visualText, /One final result returns/i, `${viewportLabel}: slide 9 should explain the single returned result`);
+  if (index === 9) {
+    assert.match(result.visualText, /Intermediate payloads stay inside execution/i, `${viewportLabel}: slide 10 should keep intermediate work inside execution`);
+    assert.match(result.visualText, /One final result returns/i, `${viewportLabel}: slide 10 should explain the single returned result`);
   }
-  if (index === 11) {
-    assert.match(result.visualText, /Available Skills/i, `${viewportLabel}: slide 12 should show the available skills area`);
-    assert.match(result.visualText, /Loaded for this order question/i, `${viewportLabel}: slide 12 should show the active skill state`);
-    assert.match(result.visualText, /Not loaded/i, `${viewportLabel}: slide 12 should show unloaded skills`);
+  if (index === 12) {
+    assert.match(result.visualText, /Available Skills/i, `${viewportLabel}: slide 13 should show the available skills area`);
+    assert.match(result.visualText, /Loaded for this order question/i, `${viewportLabel}: slide 13 should show the active skill state`);
+    assert.match(result.visualText, /Not loaded/i, `${viewportLabel}: slide 13 should show unloaded skills`);
   }
-  if (index === 13) {
-    assert.ok(result.delegationLabel, `${viewportLabel}: slide 14 must label the delegation arrow`);
+  if (index === 14) {
+    assert.ok(result.delegationLabel, `${viewportLabel}: slide 15 must label the delegation arrow`);
     assert.ok(result.delegationLabel.fontSize >= 16, `${viewportLabel}: delegation label must be at least 16px`);
     assert.match(result.delegationLabel.writingMode, /horizontal/, `${viewportLabel}: delegation label must remain horizontal`);
     if (result.viewportWidth >= 900) assert.ok(result.specialistContextCoverage >= .5, `${viewportLabel}: specialist regions should fill the separate boundary; got ${result.specialistContextCoverage}`);
   }
-  if (index === 15) assert.equal(result.hasChoiceDivider, true, `${viewportLabel}: slide 16 must include .choice-divider`);
+  if (index === 16) assert.equal(result.hasChoiceDivider, true, `${viewportLabel}: slide 17 must include .choice-divider`);
 
   const visible = await page.$$eval('section[aria-roledescription="slide"]', (slides) => slides.filter((slide) => getComputedStyle(slide).display !== "none").map((slide) => slide.id));
   assert.deepEqual(visible, [expected.id], `${viewportLabel}: only one slide is visible`);
@@ -212,7 +212,7 @@ try {
     await overview.focus();
     await page.keyboard.press("Space");
     await page.waitForSelector("[data-deck-overview]");
-    assert.equal(await page.$$eval('[data-deck-overview] button[data-slide-index]', (entries) => entries.length), 16);
+    assert.equal(await page.$$eval('[data-deck-overview] button[data-slide-index]', (entries) => entries.length), 17);
     assert.equal(await page.$eval(".deck-stage", (stage) => stage.hasAttribute("inert")), true);
     await page.keyboard.press("Escape");
     await page.waitForSelector("[data-deck-overview]", { hidden: true });
@@ -222,7 +222,7 @@ try {
   for (const viewport of [{ width: 820, height: 1000, isMobile: false }, { width: 390, height: 844, isMobile: true }]) {
     const mobile = await browser.newPage();
     await mobile.setViewport({ ...viewport, hasTouch: true });
-    for (const number of [1, 2, 3, 4, 5, 8, 9, 11, 12, 13, 14, 15, 16]) {
+    for (const number of [1, 2, 3, 4, 5, 6, 9, 10, 12, 13, 14, 15, 16, 17]) {
       const url = new URL(artifactUrl);
       url.hash = `#${number}`;
       await mobile.goto(url.href, { waitUntil: "networkidle0" });
@@ -254,7 +254,7 @@ try {
 
   const runtimeRequests = observedRequests.filter((url) => !url.startsWith("file:"));
   assert.deepEqual(runtimeRequests, [], `standalone deck made external requests: ${runtimeRequests.join(", ")}`);
-  console.log("Browser deck verification passed: 16 compact slides, four desktop review viewports, two stacked viewports, navigation, overview, reduced motion, and offline runtime.");
+  console.log("Browser deck verification passed: 17 compact slides, four desktop review viewports, two stacked viewports, navigation, overview, reduced motion, and offline runtime.");
 } finally {
   await browser?.close();
 }

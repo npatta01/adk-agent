@@ -115,6 +115,22 @@ function McpTransition() {
   </div>;
 }
 
+function McpSection() {
+  return <div className="compact-board mcp-section-board">
+    <section className="mcp-section-contract">
+      <header><Network /><div><span>SHARED TOOL CONTRACT</span><strong>MCP server</strong></div></header>
+      <div className="mcp-contract-steps">
+        <article><strong>1 · Publish</strong><small>The server defines each tool once.</small></article>
+        <FlowArrow />
+        <article><strong>2 · Discover</strong><small>Agents read names, descriptions, and input schemas.</small></article>
+        <FlowArrow />
+        <article><strong>3 · Call</strong><small>Any connected agent can use the capability.</small></article>
+      </div>
+      <footer><span>Implementation stays with the server</span><strong>Agents stop rebuilding service wrappers</strong></footer>
+    </section>
+  </div>;
+}
+
 function AdkFilter() {
   return <div className="compact-board adk-filter-board">
     <CompactAgent title="ADK order agent" detail="needs order capabilities" />
@@ -241,6 +257,7 @@ const visualRenderers = {
   "two-problems": TwoProblems,
   "duplicate-wrappers": DuplicateWrappers,
   "tool-overload": ToolOverload,
+  "mcp-section": McpSection,
   "mcp-transition": McpTransition,
   "adk-filter": AdkFilter,
   "direct-call-context": DirectCallContext,
