@@ -57,14 +57,23 @@ test("registers every teaching visual and keeps the interim deck image-independe
   for (const key of expectedSlides.map(({ visual }) => visual)) {
     assert.ok(visuals.includes(`"${key}"`), `SlideVisual must implement ${key}`);
   }
-  assert.match(visuals, /order_agent = Agent\(/);
-  assert.match(visuals, /tools=\[list_orders, get_order\]/);
+  assert.match(visuals, /order_agent/);
+  assert.match(visuals, /list_orders/);
+  assert.match(visuals, /get_order/);
   assert.match(visuals, /same agent/i);
   assert.match(visuals, /separate agent/i);
   assert.match(visuals, /tools_order\.py/);
   assert.match(visuals, /\+ 92 more/);
   assert.match(visuals, /execute\(code\)/);
-  assert.match(visuals, /await call_tool/);
+  assert.match(visuals, /await/);
+  assert.match(visuals, /call_tool/);
+  assert.match(visuals, /ecommerce_agent/);
+  assert.match(visuals, /order-support Skill/);
+  assert.match(visuals, /product-shopping Skill/);
+  assert.match(visuals, /store-information Skill/);
+  assert.match(visuals, /Order specialist/);
+  assert.match(visuals, /Product-search specialist/);
+  assert.match(visuals, /Store specialist/);
   assert.doesNotMatch(visuals, /<img\b/i);
   assert.doesNotMatch(visuals, /pip install|npm install|BRIGHTDATA_API_KEY/i);
 });
