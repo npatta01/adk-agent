@@ -31,6 +31,7 @@ async function expectSlide(page, index, viewportLabel) {
     const code = visual.querySelector(".mcp-code-sample");
     const pythonTokens = visual.querySelectorAll(".python-code [class^='token-']").length;
     const compactHeights = [...visual.querySelectorAll(".is-compact:not(.code-panel)")].map((node) => node.getBoundingClientRect().height / bounds[1].height);
+    const visualText = visual.textContent.replace(/\s+/g, " ").trim();
     return {
       id: slide.id,
       label: slide.getAttribute("aria-label"),
@@ -51,6 +52,11 @@ async function expectSlide(page, index, viewportLabel) {
       pythonTokens,
       compactHeights,
       slideTwoCode: expectedVisual === "simple-adk" ? visual.textContent.includes("order_agent = Agent(") && visual.textContent.includes("tools=[list_orders, get_order]") : true,
+      visualText,
+      hasAgentPartsShell: Boolean(visual.querySelector(".agent-parts-box .agent-shell")),
+      hasCompanyToolCatalog: Boolean(visual.querySelector(".company-tool-catalog")),
+      hasContextGrowthBoard: Boolean(visual.querySelector(".context-growth-board")),
+      hasChoiceDivider: Boolean(visual.querySelector(".choice-divider")),
     };
   }, expected.visual);
 
@@ -68,13 +74,35 @@ async function expectSlide(page, index, viewportLabel) {
   assert.ok(result.cardLines.every((count) => count <= 2), `${viewportLabel}: card labels use ${result.cardLines.join(",")} lines`);
   assert.equal(result.images, 0, `${viewportLabel}: interim slides must not contain images`);
   assert.equal(result.slideTwoCode, true, `${viewportLabel}: slide 2 must show the complete Agent declaration`);
-  if (index === 1 || index === 6) assert.ok(result.pythonTokens >= 8, `${viewportLabel}: slide ${index + 1} needs syntax-highlighted Python tokens`);
+  if (index === 1 || index === 7) assert.ok(result.pythonTokens >= 8, `${viewportLabel}: slide ${index + 1} needs syntax-highlighted Python tokens`);
   assert.ok(result.compactHeights.every((ratio) => ratio <= .46), `${viewportLabel}: compact nodes must not stretch vertically; got ${result.compactHeights.join(",")}`);
-  if (index === 6) {
+  if (index === 7) {
     const minimum = viewportLabel.includes("1600×900") ? 22 : 16;
     assert.ok(result.codeFont >= minimum, `${viewportLabel}: MCP Code font ${result.codeFont}px must be at least ${minimum}px`);
     assert.equal(result.codeFits, true, `${viewportLabel}: MCP Code must not scroll horizontally`);
   }
+  if (index === 0) assert.equal(result.hasAgentPartsShell, true, `${viewportLabel}: slide 1 must include .agent-parts-box .agent-shell`);
+  if (index === 3) {
+    assert.equal(result.hasCompanyToolCatalog, true, `${viewportLabel}: slide 4 must include .company-tool-catalog`);
+    assert.match(result.visualText, /\bProduct Search\b/, `${viewportLabel}: slide 4 should label Product Search tools`);
+    assert.match(result.visualText, /\bStore\b/, `${viewportLabel}: slide 4 should label Store tools`);
+    assert.match(result.visualText, /\bRecipe\b/, `${viewportLabel}: slide 4 should label Recipe tools`);
+    assert.doesNotMatch(result.visualText, /\banimal\b/i, `${viewportLabel}: slide 4 must not mention animal copy`);
+  }
+  if (index === 6) {
+    assert.equal(result.hasContextGrowthBoard, true, `${viewportLabel}: slide 7 must include .context-growth-board`);
+    assert.match(result.visualText, /Intermediate results enter agent context/i, `${viewportLabel}: slide 7 should explain context growth`);
+  }
+  if (index === 7) {
+    assert.match(result.visualText, /Intermediate payloads stay inside execution/i, `${viewportLabel}: slide 8 should keep intermediate work inside execution`);
+    assert.match(result.visualText, /One final result returns/i, `${viewportLabel}: slide 8 should explain the single returned result`);
+  }
+  if (index === 9) {
+    assert.match(result.visualText, /Available Skills/i, `${viewportLabel}: slide 10 should show the available skills area`);
+    assert.match(result.visualText, /Loaded for this order question/i, `${viewportLabel}: slide 10 should show the active skill state`);
+    assert.match(result.visualText, /Not loaded/i, `${viewportLabel}: slide 10 should show unloaded skills`);
+  }
+  if (index === 11) assert.equal(result.hasChoiceDivider, true, `${viewportLabel}: slide 12 must include .choice-divider`);
 
   const visible = await page.$$eval('section[aria-roledescription="slide"]', (slides) => slides.filter((slide) => getComputedStyle(slide).display !== "none").map((slide) => slide.id));
   assert.deepEqual(visible, [expected.id], `${viewportLabel}: only one slide is visible`);
@@ -118,7 +146,7 @@ try {
     await overview.focus();
     await page.keyboard.press("Space");
     await page.waitForSelector("[data-deck-overview]");
-    assert.equal(await page.$$eval('[data-deck-overview] button[data-slide-index]', (entries) => entries.length), 11);
+    assert.equal(await page.$$eval('[data-deck-overview] button[data-slide-index]', (entries) => entries.length), 12);
     assert.equal(await page.$eval(".deck-stage", (stage) => stage.hasAttribute("inert")), true);
     await page.keyboard.press("Escape");
     await page.waitForSelector("[data-deck-overview]", { hidden: true });
@@ -127,7 +155,7 @@ try {
 
   const mobile = await browser.newPage();
   await mobile.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
-  for (const number of [1, 2, 3, 4, 7, 9, 10, 11]) {
+  for (const number of [1, 2, 3, 4, 7, 8, 10, 12]) {
     const url = new URL(artifactUrl);
     url.hash = `#${number}`;
     await mobile.goto(url.href, { waitUntil: "networkidle0" });
@@ -145,7 +173,7 @@ try {
 
   const runtimeRequests = observedRequests.filter((url) => !url.startsWith("file:"));
   assert.deepEqual(runtimeRequests, [], `standalone deck made external requests: ${runtimeRequests.join(", ")}`);
-  console.log("Browser deck verification passed: 11 compact slides, two review viewports, navigation, overview, mobile, reduced motion, and offline runtime.");
+  console.log("Browser deck verification passed: 12 compact slides, two review viewports, navigation, overview, mobile, reduced motion, and offline runtime.");
 } finally {
   await browser?.close();
 }

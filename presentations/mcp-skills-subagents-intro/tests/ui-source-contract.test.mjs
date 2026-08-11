@@ -57,9 +57,24 @@ test("registers every teaching visual and keeps the interim deck image-independe
   for (const key of expectedSlides.map(({ visual }) => visual)) {
     assert.ok(visuals.includes(`"${key}"`), `SlideVisual must implement ${key}`);
   }
+  assert.match(visuals, /agent-parts-box/);
+  assert.match(visuals, /agent-shell/);
+  assert.match(visuals, /company-tool-catalog/);
+  assert.match(visuals, /Product Search/);
+  assert.match(visuals, /Store/);
+  assert.match(visuals, /Recipe/);
+  assert.match(visuals, /context-growth-board/);
+  assert.match(visuals, /Intermediate results enter agent context/);
+  assert.match(visuals, /Intermediate payloads stay inside execution/);
+  assert.match(visuals, /One final result returns/);
+  assert.match(visuals, /Available Skills/);
+  assert.match(visuals, /Loaded for this order question/);
+  assert.match(visuals, /Not loaded/);
+  assert.match(visuals, /choice-divider/);
   assert.match(visuals, /order_agent/);
   assert.match(visuals, /list_orders/);
   assert.match(visuals, /get_order/);
+  assert.match(visuals, /list_orders[\s\S]*get_order/);
   assert.match(visuals, /same agent/i);
   assert.match(visuals, /separate agent/i);
   assert.match(visuals, /tools_order\.py/);
@@ -75,5 +90,6 @@ test("registers every teaching visual and keeps the interim deck image-independe
   assert.match(visuals, /Product-search specialist/);
   assert.match(visuals, /Store specialist/);
   assert.doesNotMatch(visuals, /<img\b/i);
+  assert.doesNotMatch(visuals, /\banimal\b/i);
   assert.doesNotMatch(visuals, /pip install|npm install|BRIGHTDATA_API_KEY/i);
 });
