@@ -1138,6 +1138,14 @@ def build_architecture_demo_notebook() -> nbformat.NotebookNode:
             """
         ),
         *_flush_cells("ecommerce Skills"),
+        _trace_review_cell(
+            "Ecommerce Skills",
+            """
+            - One ecommerce agent loads the Store and Order Skills, uses their tools, and keeps both domains in one shared running context.
+            - The captured final call shows 4,873 tokens. The trace makes accumulated shared context visible; use it to discuss whether one agent still owns a coherent job.
+            """,
+            (("06-ecommerce-skills.png", "Ecommerce Skills trace"),),
+        ),
         markdown(
             """
             ### 🧑‍🤝‍🧑 Part B — one parent with two specialist subagents
@@ -1167,6 +1175,15 @@ def build_architecture_demo_notebook() -> nbformat.NotebookNode:
             """
         ),
         *_flush_cells("ecommerce subagents"),
+        _trace_review_cell(
+            "Ecommerce subagents",
+            """
+            - The parent delegates two bounded jobs, and Phoenix shows separate `agent_run` spans for the Store and Order specialists before the parent combines their results.
+            - Separate agent boundaries improve isolation and ownership, with the tradeoff of additional model boundaries, latency, and handoff.
+            The trace makes separate agent boundaries visible before the parent combines the results.
+            """,
+            (("06-ecommerce-subagents.png", "Ecommerce subagents trace"),),
+        ),
         markdown(
             """
             ## Checks
