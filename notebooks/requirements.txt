@@ -1,3 +1,4 @@
+# Python >=3.12,<3.13
 google-adk[mcp]==2.6.3
 mcp==1.29.0
 arize-phoenix-otel==0.17.0

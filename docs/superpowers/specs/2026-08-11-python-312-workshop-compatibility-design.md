@@ -19,7 +19,7 @@ Keep the current workshop dependency versions, including ADK 2.6.3, MCP 1.29.0, 
 
 The notebook dependency list remains in `notebooks/requirements.txt`; notebook cells continue to avoid package-install setup code. A `notebooks/.python-version` file communicates the required minor interpreter to local and hosted tooling.
 
-The service project declares `requires-python = ">=3.12,<3.13"`, and its lockfile is regenerated under Python 3.12 so package markers and resolution reflect the deployed runtime.
+The service project declares `requires-python = ">=3.12,<3.13"`. The service intentionally ignores `uv.lock`, so compatibility is verified through a clean Python 3.12 resolution that matches the container build rather than by committing a lockfile.
 
 ## Files
 
@@ -27,7 +27,6 @@ The service project declares `requires-python = ">=3.12,<3.13"`, and its lockfil
 - `notebooks/requirements.txt`: document the supported Python range; dependency versions remain unchanged unless verification fails.
 - `services/walmart-demo-api/pyproject.toml`: enforce `>=3.12,<3.13`.
 - `services/walmart-demo-api/Dockerfile`: build from `ghcr.io/astral-sh/uv:python3.12-bookworm-slim`.
-- `services/walmart-demo-api/uv.lock`: regenerate for the narrowed Python range.
 - `README.md` and service documentation: state the Python 3.12 runtime requirement.
 - Compatibility tests: assert the declared Python range, Docker base, and minor-only notebook selector.
 
@@ -36,7 +35,7 @@ The service project declares `requires-python = ">=3.12,<3.13"`, and its lockfil
 1. Create a disposable Python 3.12 environment and install `notebooks/requirements.txt` without modifying the hosted notebook kernel.
 2. Import ADK, MCP, Phoenix/OpenInference instrumentation, Google GenAI, ipywidgets, HTTPX, and notebook-format packages under Python 3.12.
 3. Run the workshop Skill/notebook tests under the disposable Python 3.12 environment.
-4. Run `uv sync --locked --python 3.12` and the service test suite under Python 3.12.
+4. Run a clean `uv sync --python 3.12` and the service test suite under Python 3.12.
 5. Build the service container far enough to verify the Python 3.12 base and dependency installation if the local container runtime is available.
 6. Confirm no notebook contains a `pip install` cell.
 

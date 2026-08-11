@@ -4,7 +4,7 @@
 
 **Goal:** Make Python `>=3.12,<3.13` the enforced and verified runtime for the hosted notebooks and MCP service without pinning a Python patch release.
 
-**Architecture:** Express the minor-version contract in notebook and service configuration, align the container base with Python 3.12, and lock the service under that interpreter. Prove compatibility with disposable Python 3.12 environments that resolve and import the real packages and run the existing service/workshop tests.
+**Architecture:** Express the minor-version contract in notebook and service configuration and align the container base with Python 3.12. Prove compatibility with disposable Python 3.12 environments that resolve and import the real packages and run the existing service/workshop tests.
 
 **Tech Stack:** Python 3.12, uv, pytest, Google ADK 2.6.3, MCP 1.29.0, FastMCP 3.4.6, Phoenix/OpenInference instrumentation, Docker/Podman when available.
 
@@ -24,7 +24,6 @@
 - `notebooks/requirements.txt`: existing package list plus a human-readable Python range comment.
 - `services/walmart-demo-api/pyproject.toml`: enforce the Python range.
 - `services/walmart-demo-api/Dockerfile`: use the uv Python 3.12 Bookworm slim base.
-- `services/walmart-demo-api/uv.lock`: resolve service dependencies for the narrowed range.
 - `README.md` and `services/walmart-demo-api/README.md`: document the supported runtime.
 
 ---
@@ -58,11 +57,6 @@ def test_service_runtime_is_python_312_only():
     assert project["project"]["requires-python"] == ">=3.12,<3.13"
     dockerfile = (ROOT / "services/walmart-demo-api/Dockerfile").read_text()
     assert dockerfile.startswith("FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim\n")
-
-
-def test_service_lock_matches_runtime_range():
-    lock = tomllib.loads((ROOT / "services/walmart-demo-api/uv.lock").read_text())
-    assert lock["requires-python"] == ">=3.12,<3.13"
 ```
 
 - [ ] **Step 2: Run the targeted test and verify RED**
@@ -82,7 +76,6 @@ Expected: failure because `notebooks/.python-version` is absent, the service all
 - Modify: `notebooks/requirements.txt`
 - Modify: `services/walmart-demo-api/pyproject.toml`
 - Modify: `services/walmart-demo-api/Dockerfile`
-- Modify: `services/walmart-demo-api/uv.lock`
 - Modify: `README.md`
 - Modify: `services/walmart-demo-api/README.md`
 
@@ -118,15 +111,15 @@ and:
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 ```
 
-- [ ] **Step 3: Regenerate the service lock under Python 3.12**
+- [ ] **Step 3: Resolve the service under Python 3.12**
 
 Run:
 
 ```bash
-uv lock --python 3.12
+uv sync --python 3.12
 ```
 
-from `services/walmart-demo-api`. Expected: `uv.lock` records `requires-python = ">=3.12,<3.13"` and resolves without dependency changes that are unrelated to the Python range.
+from `services/walmart-demo-api`. Expected: resolution succeeds under Python 3.12. The generated `uv.lock` remains ignored, matching the service's existing build policy.
 
 - [ ] **Step 4: Document the runtime**
 
@@ -140,7 +133,7 @@ Run:
 pytest -q tests/test_python_312_runtime_contract.py
 ```
 
-Expected: 3 tests pass.
+Expected: 2 tests pass.
 
 ### Task 3: Prove notebook dependency compatibility in a clean Python 3.12 environment
 
@@ -165,7 +158,7 @@ uv pip install --python "$compat_dir/.venv/bin/python" -r notebooks/requirements
 - [ ] **Step 2: Smoke-import the workshop packages**
 
 ```bash
-"$compat_dir/.venv/bin/python" -c 'import google.adk, mcp, arize.otel, openinference.instrumentation.google_adk, openinference.instrumentation.google_genai, google.genai, ipywidgets, httpx, rich, dotenv, nbformat, langfuse, litellm, openai; print("Python 3.12 notebook imports passed")'
+"$compat_dir/.venv/bin/python" -c 'import google.adk, mcp, phoenix.otel, openinference.instrumentation.google_adk, openinference.instrumentation.google_genai, google.genai, ipywidgets, httpx, rich, dotenv, nbformat, langfuse, litellm, openai; print("Python 3.12 notebook imports passed")'
 ```
 
 Expected: imports succeed and the interpreter reports Python 3.12.
@@ -194,7 +187,6 @@ Expected: no matches in distributed workshop notebooks.
 
 **Files:**
 - Read: `services/walmart-demo-api/pyproject.toml`
-- Read: `services/walmart-demo-api/uv.lock`
 - Read: `services/walmart-demo-api/test_app.py`
 
 **Interfaces:**
@@ -206,7 +198,7 @@ Expected: no matches in distributed workshop notebooks.
 Run from `services/walmart-demo-api`:
 
 ```bash
-uv sync --locked --python 3.12
+uv sync --python 3.12
 uv run --no-sync python -c 'import sys, fastmcp, mcp; assert sys.version_info[:2] == (3, 12); print(sys.version)'
 ```
 
@@ -259,7 +251,6 @@ git add \
   services/walmart-demo-api/Dockerfile \
   services/walmart-demo-api/README.md \
   services/walmart-demo-api/pyproject.toml \
-  services/walmart-demo-api/uv.lock \
   tests/test_python_312_runtime_contract.py \
   docs/superpowers/plans/2026-08-11-python-312-workshop-compatibility.md
 ```

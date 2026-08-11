@@ -26,6 +26,8 @@ Cloud Run is configured to **scale to zero** when idle and to run at most one in
 
 ## Run with uv
 
+Python 3.12 is required; any 3.12 patch release is supported. The project and container intentionally reject Python 3.13 so local development matches the hosted workshop runtime.
+
 ```bash
 uv sync
 cp .env.example .env
