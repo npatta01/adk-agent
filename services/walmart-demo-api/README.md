@@ -13,15 +13,20 @@ A compact public Python service for teaching REST and MCP tool use with ecommerc
 | `GET /v1/animal-facts/random` | One randomly selected fact from the packaged dataset |
 | MCP `get_random_animal_fact` | One randomly selected fact from the packaged dataset |
 | `POST /mcp` | The five operations above as MCP tools |
+| `POST /mcp-code` | Ecommerce Code Mode through one `execute` tool |
 | `GET /docs` | Swagger UI |
 
 MCP clients discover the available tools automatically by initializing a session and calling `tools/list` on `POST /mcp`; no separately maintained tool registry is required. Each listed tool includes a description of when to use it, documented input fields, and a structured output schema so clients can select and call it correctly.
+
+The direct `/mcp` surface remains the compatibility and teaching baseline with five visible tools. The separate `/mcp-code` surface is an experimental FastMCP Code Mode demo: clients see only `execute`, while its generated Python may call four prepared ecommerce tools inside a Monty sandbox: `search_products`, `product_details`, `list_orders`, and `get_order`. Each program is limited to 10 seconds, 50 MB, and six tool calls; it receives no filesystem, environment, subprocess, or arbitrary network capability. A generated program must end with a JSON-serializable `return` value; `print()` output is not returned to the agent.
 
 Only an uncached Bright Data attempt increments the atomic Firestore counter. The hard lifetime ceiling is 1,000 calls; cached products and fake orders continue working after exhaustion.
 
 Cloud Run is configured to **scale to zero** when idle and to run at most one instance. These settings, the 240-second timeout, image, concurrency, and environment variables are declared in `service.yaml`.
 
 ## Run with uv
+
+Python 3.12 is required; any 3.12 patch release is supported. The project and container intentionally reject Python 3.13 so local development matches the hosted workshop runtime.
 
 ```bash
 uv sync
@@ -142,6 +147,7 @@ orders_service.py    deterministic order queries
 animal_facts_service.py  random fact selection from packaged JSONL data
 product_service.py   Bright Data, cleanup and cache orchestration
 mcp_server.py        five discoverable MCP tools over the same services
+code_mode_mcp_server.py  bounded ecommerce FastMCP Code Mode server
 orders.json          deterministic teaching orders
 animal_facts.jsonl   animal facts dataset packaged with the service
 test_app.py          focused behavior and packaging regression tests

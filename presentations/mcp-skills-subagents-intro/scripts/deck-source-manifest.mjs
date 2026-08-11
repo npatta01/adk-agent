@@ -1,0 +1,16 @@
+export const deckSourcePaths = [
+  "index.html",
+  "package.json",
+  "package-lock.json",
+  "vite.standalone.config.mjs",
+  "src/main.jsx",
+  "src/App.jsx",
+  "src/deck-model.js",
+  "src/SlideVisual.jsx",
+  "src/diagram-primitives.jsx",
+  "src/python-code.jsx",
+  "src/styles.css",
+  "scripts/deck-source-manifest.mjs",
+  "scripts/finalize-standalone-build.mjs",
+  "scripts/standalone-helpers.mjs",
+];
