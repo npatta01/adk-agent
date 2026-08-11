@@ -15,23 +15,19 @@ import nbformat
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER = ROOT / "scripts" / "build_mcp_skill_workshop_notebooks.py"
 NOTEBOOKS = {
-    "instructor": ROOT / "notebooks" / "05_mcp_under_the_hood_instructor.ipynb",
     "orders_demo": ROOT
     / "notebooks"
     / "05_orders_mcp_skill_subagents_demo_phoenix.ipynb",
     "product_exercise": ROOT
     / "notebooks"
     / "06_product_mcp_skill_takehome_exercise_phoenix.ipynb",
-    "product_solution": ROOT
-    / "notebooks"
-    / "06_product_mcp_skill_takehome_solution_phoenix.ipynb",
 }
 OBSOLETE_ORDER_NOTEBOOKS = (
     ROOT / "notebooks" / "05_orders_mcp_skill_subagent_exercise_phoenix.ipynb",
     ROOT / "notebooks" / "05_orders_mcp_skill_subagent_solution_phoenix.ipynb",
 )
 GENERATED_NOTEBOOKS = ("orders_demo", "product_exercise")
-ADK_NOTEBOOKS = ("orders_demo", "product_exercise", "product_solution")
+ADK_NOTEBOOKS = ("orders_demo", "product_exercise")
 
 ORDER_PROMPT = (
     "Find my most recent order from July 1 through July 31, 2026. "
@@ -226,8 +222,7 @@ def test_orders_demo_uses_helper_toolsets_and_keeps_inspector_instructor_only() 
     assert "SkillToolset" not in source
     assert "AgentTool" not in source
 
-    for name in ("product_exercise", "product_solution"):
-        assert "MCP Inspector" not in _source(_read(name))
+    assert "MCP Inspector" not in _source(_read("product_exercise"))
 
 
 def test_adk_notebook_setup_is_one_collapsed_setup_import() -> None:
@@ -838,80 +833,14 @@ def test_product_exercise_uses_direct_tools_then_skill_tools_without_code_mode()
     assert "get_walmart_product" in scaffold_source
 
 
-def test_product_setup_selects_the_correct_external_skill_variant() -> None:
+def test_product_setup_selects_the_external_skill_scaffold() -> None:
     exercise = _source(_read("product_exercise"))
-    solution = _source(_read("product_solution"))
 
     assert (
         'repository_root / "notebooks" / "product_takehome" / '
         '"product-shopping-code"'
     ) in exercise
-    assert 'repository_root / "skills" / "product-shopping-mcp"' in solution
     assert "product-shopping-mcp" not in exercise
-    assert "product-shopping-code" not in solution
-
-
-def test_product_solution_has_one_reveal_only_button_per_exercise() -> None:
-    notebook = _read("product_solution")
-    source = _source(notebook)
-    reveal_cells = [
-        cell
-        for cell in notebook.cells
-        if cell.metadata.get("exercise_role") == "reveal"
-    ]
-
-    assert len(reveal_cells) == 3
-    assert source.count(REVEAL_LABEL) == 3
-    assert [cell.metadata["exercise_id"] for cell in reveal_cells] == [
-        "product-skill",
-        "product-prompt",
-        "product-agent",
-    ]
-    assert PRODUCT_SOLUTION_PROMPT in source
-    for cell in reveal_cells:
-        assert "widgets.Button" in cell.source
-        assert "display(Code(" in cell.source
-        assert "on_click" in cell.source
-        assert not re.search(r"\b(?:exec|eval)\s*\(", cell.source)
-        assert "run_cell" not in cell.source
-        assert "hint" not in cell.source.casefold()
-
-
-def test_product_reveal_callbacks_keep_their_own_solution(monkeypatch) -> None:
-    from IPython.display import Code
-    import IPython.display as ipython_display
-
-    reveal_cells = [
-        cell
-        for cell in _read("product_solution").cells
-        if cell.metadata.get("exercise_role") == "reveal"
-    ]
-    displayed: list[tuple[object, ...]] = []
-
-    def record_display(*objects: object) -> None:
-        displayed.append(objects)
-
-    monkeypatch.setattr(ipython_display, "display", record_display)
-    namespace: dict[str, object] = {}
-    buttons = []
-    expected_sources = []
-    for cell in reveal_cells:
-        exec(compile(cell.source, "reveal-cell", "exec"), namespace)
-        buttons.append(namespace["reveal_button"])
-        expected_sources.append(namespace["solution_source"])
-
-    for button, expected_source in zip(buttons, expected_sources, strict=True):
-        displayed.clear()
-        callback = button._click_handlers.callbacks[0]
-        callback(None)
-        shown_code = [
-            value
-            for call in displayed
-            for value in call
-            if isinstance(value, Code)
-        ]
-        assert len(shown_code) == 1
-        assert shown_code[0].data == expected_source
 
 
 def test_new_notebooks_are_clean_and_contain_no_secret_shaped_values() -> None:
