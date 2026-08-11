@@ -4,20 +4,30 @@ from __future__ import annotations
 
 import os
 from getpass import getuser
+from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from dotenv import load_dotenv
 from google.adk.agents import Agent
 from google.adk.runners import InMemoryRunner
 from google.adk.skills import load_skill_from_dir
 from google.adk.skills.models import Skill
-from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.adk.tools.skill_toolset import SkillToolset
 from openinference.instrumentation.google_adk import GoogleADKInstrumentor
 from openinference.instrumentation.google_genai import GoogleGenAIInstrumentor
 from opentelemetry import trace
 from phoenix.otel import register
+
+if TYPE_CHECKING:
+    from google.adk.tools.mcp_tool.mcp_session_manager import (
+        StreamableHTTPConnectionParams as StreamableHTTPConnectionParams,
+    )
+    from google.adk.tools.mcp_tool.mcp_toolset import McpToolset as McpToolset
+else:
+    McpToolset = None
+    StreamableHTTPConnectionParams = None
 
 
 __all__ = [
@@ -116,6 +126,64 @@ if "_order_code_mcp_toolset" not in globals():
     _order_code_mcp_toolset = None
 if "_product_code_mcp_toolset" not in globals():
     _product_code_mcp_toolset = None
+if "_mcp_tool_import_error" not in globals():
+    _mcp_tool_import_error = None
+
+
+def _resolve_mcp_tool_runtime() -> tuple[Any, Any]:
+    """Resolve the ADK MCP tool classes lazily for testability and compatibility."""
+
+    global McpToolset, StreamableHTTPConnectionParams, _mcp_tool_import_error
+    if McpToolset is not None and StreamableHTTPConnectionParams is not None:
+        return McpToolset, StreamableHTTPConnectionParams
+
+    try:
+        from google.adk.tools.mcp_tool import (
+            McpToolset as imported_toolset,
+            StreamableHTTPConnectionParams as imported_connection_params,
+        )
+    except Exception as import_error:
+        try:
+            from google.adk.tools.mcp_tool.mcp_session_manager import (
+                StreamableHTTPConnectionParams as imported_connection_params,
+            )
+            from google.adk.tools.mcp_tool.mcp_toolset import (
+                McpToolset as imported_toolset,
+            )
+        except Exception as fallback_error:
+            _mcp_tool_import_error = fallback_error
+            raise RuntimeError(
+                "MCP workshop helpers require google-adk MCP tool support to "
+                "load direct or Code Mode toolsets. Install the workshop MCP "
+                f"dependencies before calling this helper (google-adk "
+                f"{version('google-adk')})."
+            ) from fallback_error
+        _mcp_tool_import_error = import_error
+    else:
+        _mcp_tool_import_error = None
+
+    McpToolset = imported_toolset
+    StreamableHTTPConnectionParams = imported_connection_params
+    return McpToolset, StreamableHTTPConnectionParams
+
+
+def _make_mcp_toolset(*, url: str, tool_filter: list[str]) -> Any:
+    """Build one MCP toolset using the resolved runtime classes."""
+
+    mcp_toolset_cls, connection_params_cls = _resolve_mcp_tool_runtime()
+    return mcp_toolset_cls(
+        connection_params=connection_params_cls(url=url),
+        tool_filter=tool_filter,
+    )
+
+
+def _distribution_version(package_name: str) -> str:
+    """Return a best-effort package version for import-time diagnostics."""
+
+    try:
+        return version(package_name)
+    except PackageNotFoundError:
+        return "unavailable"
 
 
 def load_order_mcp_tools() -> McpToolset:
@@ -123,8 +191,8 @@ def load_order_mcp_tools() -> McpToolset:
 
     global _order_mcp_toolset
     if _order_mcp_toolset is None:
-        _order_mcp_toolset = McpToolset(
-            connection_params=StreamableHTTPConnectionParams(url=MCP_ENDPOINT),
+        _order_mcp_toolset = _make_mcp_toolset(
+            url=MCP_ENDPOINT,
             tool_filter=ORDER_TOOL_FILTER,
         )
     return _order_mcp_toolset
@@ -135,8 +203,8 @@ def load_product_mcp_tools() -> McpToolset:
 
     global _product_mcp_toolset
     if _product_mcp_toolset is None:
-        _product_mcp_toolset = McpToolset(
-            connection_params=StreamableHTTPConnectionParams(url=MCP_ENDPOINT),
+        _product_mcp_toolset = _make_mcp_toolset(
+            url=MCP_ENDPOINT,
             tool_filter=PRODUCT_TOOL_FILTER,
         )
     return _product_mcp_toolset
@@ -147,10 +215,8 @@ def load_order_code_tools() -> McpToolset:
 
     global _code_mcp_toolset, _order_code_mcp_toolset, _product_code_mcp_toolset
     if _code_mcp_toolset is None:
-        _code_mcp_toolset = McpToolset(
-            connection_params=StreamableHTTPConnectionParams(
-                url=PRODUCT_CODE_MCP_ENDPOINT
-            ),
+        _code_mcp_toolset = _make_mcp_toolset(
+            url=PRODUCT_CODE_MCP_ENDPOINT,
             tool_filter=CODE_TOOL_FILTER,
         )
     _order_code_mcp_toolset = _code_mcp_toolset
@@ -272,6 +338,7 @@ async def run_traced_turn(*, trace_name, runner, prompt, session_id):
 
 
 print(
-    f"ADK {version('google-adk')} | MCP {version('mcp')} | "
+    f"ADK {_distribution_version('google-adk')} | "
+    f"MCP {_distribution_version('mcp')} | "
     f"model={GOOGLE_MODEL} | Phoenix project={PROJECT_NAME}"
 )

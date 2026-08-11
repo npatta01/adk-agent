@@ -409,6 +409,12 @@ class FakeRunner:
         self.app_name = app_name
 
 
+class FakeConnectionParams:
+    def __init__(self, *, url):
+        self.url = url
+
+
+helpers.StreamableHTTPConnectionParams = FakeConnectionParams
 helpers.McpToolset = FakeMcpToolset
 helpers.Agent = FakeAgent
 helpers.InMemoryRunner = FakeRunner
@@ -550,6 +556,8 @@ print("prepared-workshop-helper-contract-ready")
 def test_product_helper_builds_an_adk_agent_without_a_model_call() -> None:
     program = """
 import asyncio
+from google.adk.tools.base_toolset import BaseToolset
+import mcp_workshop.workshop_helpers as helpers
 from mcp_workshop.workshop_helpers import (
     Agent,
     GOOGLE_MODEL,
@@ -558,6 +566,31 @@ from mcp_workshop.workshop_helpers import (
     load_product_skill_tools,
     repository_root,
 )
+
+class FakeConnectionParams:
+    def __init__(self, *, url):
+        self.url = url
+
+
+class FakeMcpToolset(BaseToolset):
+    def __init__(self, *, connection_params, tool_filter):
+        super().__init__(tool_filter=tool_filter)
+        self.url = connection_params.url
+        self.requested_filter = tool_filter
+        self.close_count = 0
+
+    async def get_tools(self, readonly_context=None):
+        return []
+
+    async def close(self):
+        self.close_count += 1
+
+
+helpers.StreamableHTTPConnectionParams = FakeConnectionParams
+helpers.McpToolset = FakeMcpToolset
+helpers._product_mcp_toolset = None
+helpers._code_mcp_toolset = None
+helpers._product_code_mcp_toolset = None
 
 skill_tools = load_product_skill_tools(
     repository_root / 'notebooks' / 'product_takehome' / 'product-shopping-code'
@@ -570,7 +603,13 @@ agent = Agent(
 )
 assert agent.tools == [skill_tools]
 assert skill_tools.skills[0].frontmatter.name == 'product-shopping-code'
+assert helpers._product_mcp_toolset.url == helpers.MCP_ENDPOINT
+assert helpers._product_mcp_toolset.requested_filter == [
+    'search_walmart_products',
+    'get_walmart_product',
+]
 asyncio.run(close_product_skill_tools())
+assert helpers._product_mcp_toolset is None
 print('product-code-mode-agent-ready')
 """
     environment = os.environ.copy()
