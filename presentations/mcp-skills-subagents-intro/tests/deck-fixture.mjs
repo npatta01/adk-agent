@@ -4,10 +4,11 @@ export const expectedSlides = [
   ["Problem 1", "Every client rebuilds the wrapper", "Another agent should not require another copy of the service wrapper.", "Next: too many tools", "duplicate-wrappers"],
   ["Problem 2", "The agent sees too many tools", "Irrelevant tool schemas consume context and make selection harder.", "Next: publish once", "tool-overload"],
   ["MCP server", "Move the shared capability to the server", "The MCP server publishes one reusable capability for many clients.", "Next: connect ADK", "mcp-transition"],
-  ["ADK + MCP", "Connect, then select the relevant tools", "Connect to the server, then expose only the tools this agent needs.", "Next: compose calls", "adk-filter"],
+  ["ADK + MCP", "Connect, then select the relevant tools", "Connect to the server, then expose only the tools this agent needs.", "Next: follow direct-call context", "adk-filter"],
+  ["Direct tool calls", "Every result returns through agent context", "With direct calls, every intermediate result returns through the agent context.", "Next: keep intermediate work bounded", "direct-call-context"],
   ["MCP Code", "Compose order work through one execution tool", "One bounded program can compose several prepared order operations.", "Next: Skills", "mcp-code-orders"],
   ["Skills", "What is a Skill?", "A Skill packages reusable guidance for the same agent.", "Next: multiple Skills", "skill-definition"],
-  ["Skill architecture", "One ecommerce agent, multiple Skills", "Use multiple Skills when one agent can own the work and load the right procedure.", "Next: specialist agents", "ecommerce-skills"],
+  ["Skill architecture", "One ecommerce agent, multiple Skills", "Load only the Skill—and focused tools—the current job needs.", "Next: specialist agents", "ecommerce-skills"],
   ["Subagent architecture", "One ecommerce agent, multiple subagents", "Use subagents when each domain deserves its own prompt, tools, context, and loop.", "Next: choose a boundary", "ecommerce-subagents"],
   ["Your turn", "How would you build the ecommerce agent?", "Choose the boundary that keeps the work understandable and focused.", "Next: live order demo", "architecture-choice"],
 ].map(([section, title, takeaway, next, visual], index) => ({
