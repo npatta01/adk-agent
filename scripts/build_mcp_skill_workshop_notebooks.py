@@ -125,16 +125,16 @@ def _trace_review_cell(
         f"![{alt_text}](attachment:{filename})"
         for filename, alt_text in images
     )
+    normalized_notes = textwrap.dedent(notes).strip()
     cell = markdown(
-        f"""
-        #### 🔎 Trace review — {title}
-
-        **What to notice**
-
-        {notes}
-
-        {image_markdown}
-        """
+        "\n\n".join(
+            (
+                f"#### 🔎 Trace review — {title}",
+                "**What to notice**",
+                normalized_notes,
+                image_markdown,
+            )
+        )
     )
     cell.attachments = {
         filename: {
