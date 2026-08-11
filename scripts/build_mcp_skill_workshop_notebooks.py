@@ -120,31 +120,36 @@ def _trace_review_cell(
     title: str,
     notes: str,
     images: tuple[tuple[str, str], ...],
-) -> nbformat.NotebookNode:
-    image_markdown = "\n\n".join(
-        f"![{alt_text}](attachment:{filename})"
-        for filename, alt_text in images
-    )
+) -> list[nbformat.NotebookNode]:
+    if not images:
+        raise ValueError("trace reviews require at least one image")
+
     normalized_notes = textwrap.dedent(notes).strip()
-    cell = markdown(
-        "\n\n".join(
-            (
-                f"#### 🔎 Trace review — {title}",
-                "**What to notice**",
-                normalized_notes,
-                image_markdown,
+    first_filename, first_alt_text = images[0]
+    cells = [
+        markdown(
+            "\n\n".join(
+                (
+                    f"#### 🔎 Trace review — {title}",
+                    "**What to notice**",
+                    normalized_notes,
+                    f"![{first_alt_text}](attachment:{first_filename})",
+                )
             )
         )
-    )
-    cell.attachments = {
-        filename: {
-            "image/png": base64.b64encode(
-                (ASSET_DIR / filename).read_bytes()
-            ).decode()
+    ]
+    for filename, alt_text in images[1:]:
+        cells.append(markdown(f"![{alt_text}](attachment:{filename})"))
+
+    for cell, (filename, _) in zip(cells, images):
+        cell.attachments = {
+            filename: {
+                "image/png": base64.b64encode(
+                    (ASSET_DIR / filename).read_bytes()
+                ).decode()
+            }
         }
-        for filename, _ in images
-    }
-    return cell
+    return cells
 
 
 def _orders_setup_cells() -> list[nbformat.NotebookNode]:
@@ -947,7 +952,7 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
             """
         ),
         *_flush_cells("direct Order MCP"),
-        _trace_review_cell(
+        *_trace_review_cell(
             "Direct Order MCP",
             """
             - The agent sees `list_orders` and `get_order`, calls them in sequence, and makes another model decision after each tool result.
@@ -987,7 +992,7 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
             """
         ),
         *_flush_cells("Order MCP Code"),
-        _trace_review_cell(
+        *_trace_review_cell(
             "Order MCP Code",
             """
             - The agent sees one `execute` schema, writes one bounded program, and receives one final execution result instead of routing every internal payload through its own loop.
@@ -1044,7 +1049,7 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
             """
         ),
         *_flush_cells("Order Skill"),
-        _trace_review_cell(
+        *_trace_review_cell(
             "Order Skill",
             """
             - The trace shows lightweight discovery with `list_skills`, on-demand activation with `load_skill`, and then the focused Order tools.
@@ -1138,7 +1143,7 @@ def build_architecture_demo_notebook() -> nbformat.NotebookNode:
             """
         ),
         *_flush_cells("ecommerce Skills"),
-        _trace_review_cell(
+        *_trace_review_cell(
             "Ecommerce Skills",
             """
             - One ecommerce agent loads the Store and Order Skills, uses their tools, and keeps both domains in one shared running context.
@@ -1175,7 +1180,7 @@ def build_architecture_demo_notebook() -> nbformat.NotebookNode:
             """
         ),
         *_flush_cells("ecommerce subagents"),
-        _trace_review_cell(
+        *_trace_review_cell(
             "Ecommerce subagents",
             """
             - The parent delegates two bounded jobs, and Phoenix shows separate `agent_run` spans for the Store and Order specialists before the parent combines their results.

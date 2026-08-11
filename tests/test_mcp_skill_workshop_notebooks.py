@@ -10,6 +10,8 @@ import sys
 from pathlib import Path
 
 import nbformat
+from bs4 import BeautifulSoup
+from nbconvert import HTMLExporter
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,15 +81,25 @@ def _source(notebook: nbformat.NotebookNode) -> str:
 
 def test_trace_review_builder_embeds_ordered_png_attachments() -> None:
     builder = _load_builder()
-    cell = builder._trace_review_cell(
+    cells = builder._trace_review_cell(
         "Example",
         "One concise note.",
-        (("05-order-mcp-tools.png", "Direct Order MCP trace"),),
+        (
+            ("05-order-mcp-tools.png", "Direct Order MCP trace"),
+            ("05-order-mcp-context.png", "Direct Order MCP context"),
+        ),
     )
+    assert isinstance(cells, list)
+    assert len(cells) == 2
+    cell = cells[0]
     assert "#### 🔎 Trace review — Example" in cell.source
     assert "**What to notice**" in cell.source
     assert "attachment:05-order-mcp-tools.png" in cell.source
     assert set(cell.attachments) == {"05-order-mcp-tools.png"}
+    assert cells[1].source == (
+        "![Direct Order MCP context](attachment:05-order-mcp-context.png)"
+    )
+    assert set(cells[1].attachments) == {"05-order-mcp-context.png"}
 
 
 def _exercise_ids(notebook: nbformat.NotebookNode) -> list[str]:
@@ -254,41 +266,139 @@ def test_orders_demo_uses_helper_toolsets_and_keeps_inspector_instructor_only() 
 
 def test_instructor_notebooks_embed_trace_review_screenshots() -> None:
     expected = {
-        "orders_demo": [
-            "05-order-mcp-tools.png",
-            "05-order-mcp-context.png",
-            "05-order-code-tool.png",
-            "05-order-code-result.png",
-            "05-order-skill-tools.png",
-            "05-order-skill-sequence.png",
-        ],
-        "architecture_demo": [
-            "06-ecommerce-skills.png",
-            "06-ecommerce-subagents.png",
-        ],
+        "orders_demo": (
+            ("direct Order MCP", "Direct Order MCP", (
+                ("05-order-mcp-tools.png", "Direct Order MCP tool calls"),
+                ("05-order-mcp-context.png", "Direct Order MCP context"),
+            )),
+            ("Order MCP Code", "Order MCP Code", (
+                ("05-order-code-tool.png", "Order MCP Code execute tool"),
+                ("05-order-code-result.png", "Order MCP Code execution result"),
+            )),
+            ("Order Skill", "Order Skill", (
+                ("05-order-skill-tools.png", "Order Skill tool discovery"),
+                ("05-order-skill-sequence.png", "Order Skill activation sequence"),
+            )),
+        ),
+        "architecture_demo": (
+            ("ecommerce Skills", "Ecommerce Skills", (
+                ("06-ecommerce-skills.png", "Ecommerce Skills trace"),
+            )),
+            ("ecommerce subagents", "Ecommerce subagents", (
+                ("06-ecommerce-subagents.png", "Ecommerce subagents trace"),
+            )),
+        ),
     }
-    for notebook_name, filenames in expected.items():
+    for notebook_name, reviews in expected.items():
         notebook = _read(notebook_name)
-        attachment_cells = [cell for cell in notebook.cells if cell.get("attachments")]
-        image_urls = [
-            url
-            for cell in attachment_cells
-            for url in re.findall(r"!\[[^]]*\]\(([^)]+)\)", cell.source)
-        ]
-        embedded = [
-            url.removeprefix("attachment:")
-            for url in image_urls
-            if url != "attachment:mcp-inspector-orders.png"
-        ]
-        assert embedded == filenames
-        assert all(
-            (ASSET_DIR / filename).read_bytes()
-            == base64.b64decode(
-                next(cell for cell in attachment_cells if filename in cell.attachments)
-                .attachments[filename]["image/png"]
+        for stage, title, images in reviews:
+            review_cells = _review_cells_after_flush(notebook, stage)
+            assert len(review_cells) == len(images)
+            assert review_cells[0].source.startswith(
+                f"#### 🔎 Trace review — {title}"
             )
-            for filename in filenames
-        )
+            assert all(len(cell.attachments) == 1 for cell in review_cells)
+            assert [
+                filename
+                for cell in review_cells
+                for filename in cell.attachments
+            ] == [filename for filename, _ in images]
+            assert [
+                match.group(1)
+                for cell in review_cells
+                for match in re.finditer(
+                    r"!\[([^]]+)\]\(attachment:([^)]+)\)", cell.source
+                )
+            ] == [alt for _, alt in images]
+            assert all(
+                len(re.findall(r"!\[[^]]+\]\(attachment:[^)]+\)", cell.source))
+                == 1
+                for cell in review_cells
+            )
+            assert all(
+                (ASSET_DIR / filename).read_bytes()
+                == base64.b64decode(
+                    cell.attachments[filename]["image/png"]
+                )
+                for cell in review_cells
+                for filename in cell.attachments
+            )
+
+
+def _review_cells_after_flush(
+    notebook: nbformat.NotebookNode,
+    stage: str,
+) -> list[nbformat.NotebookNode]:
+    flush_index = next(
+        index
+        for index, cell in enumerate(notebook.cells)
+        if cell.cell_type == "code"
+        and f'print("Flushed {stage} trace' in cell.source
+    )
+    review_cells: list[nbformat.NotebookNode] = []
+    for cell in notebook.cells[flush_index + 1 :]:
+        if cell.cell_type != "markdown" or not cell.get("attachments"):
+            break
+        review_cells.append(cell)
+    assert review_cells, f"no trace review immediately follows {stage} flush"
+    return review_cells
+
+
+def test_each_trace_review_stays_adjacent_to_its_matching_flush() -> None:
+    expected = {
+        "orders_demo": {
+            "direct Order MCP": "Direct Order MCP",
+            "Order MCP Code": "Order MCP Code",
+            "Order Skill": "Order Skill",
+        },
+        "architecture_demo": {
+            "ecommerce Skills": "Ecommerce Skills",
+            "ecommerce subagents": "Ecommerce subagents",
+        },
+    }
+    for notebook_name, stages in expected.items():
+        notebook = _read(notebook_name)
+        for stage, title in stages.items():
+            flush_index = next(
+                index
+                for index, cell in enumerate(notebook.cells)
+                if cell.cell_type == "code"
+                and f'print("Flushed {stage} trace' in cell.source
+            )
+            first_review = notebook.cells[flush_index + 1]
+            assert first_review.cell_type == "markdown"
+            assert first_review.source.startswith(
+                f"#### 🔎 Trace review — {title}"
+            )
+            assert first_review.get("attachments")
+
+
+def test_rendered_trace_review_notes_are_two_item_lists_without_code_blocks() -> None:
+    expected_titles = (
+        "Direct Order MCP",
+        "Order MCP Code",
+        "Order Skill",
+        "Ecommerce Skills",
+        "Ecommerce subagents",
+    )
+    exporter = HTMLExporter(template_name="lab")
+    for notebook_name in ("orders_demo", "architecture_demo"):
+        html, _ = exporter.from_notebook_node(_read(notebook_name))
+        soup = BeautifulSoup(html, "html.parser")
+        for title in expected_titles[:3] if notebook_name == "orders_demo" else expected_titles[3:]:
+            heading = next(
+                heading
+                for heading in soup.find_all("h4")
+                if "Trace review" in heading.get_text(" ", strip=True)
+                and title in heading.get_text(" ", strip=True)
+            )
+            section = heading.parent
+            assert section.name == "div"
+            assert "jp-RenderedMarkdown" in section.get("class", [])
+            lists = section.find_all("ul", recursive=False)
+            assert len(lists) == 1
+            assert len(lists[0].find_all("li", recursive=False)) == 2
+            assert section.find("pre") is None
 
 
 def test_trace_review_copy_teaches_architecture_tradeoffs() -> None:
