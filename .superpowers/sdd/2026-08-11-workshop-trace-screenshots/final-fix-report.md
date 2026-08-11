@@ -19,4 +19,4 @@ Base: `3f22c60a49b80a508f735204a1ab783f900893f0`
 - Render check: `jupyter nbconvert --to html --stdout` — both owned notebooks converted successfully.
 - `git diff --check` — clean.
 
-Commit: pending final commit.
+Fix commit: `c9afe95` (`fix workshop trace review cell layout`).
