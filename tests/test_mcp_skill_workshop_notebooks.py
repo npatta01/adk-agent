@@ -888,8 +888,10 @@ def test_ecommerce_exercise_contains_both_composition_workspaces() -> None:
     assert "product_agent.tools == [product_mcp_tools]" in code_source
 
     assert "order_skill_tools = load_order_skill_tools()" in source
-    assert "skills=[],  # YOUR TURN: add order_skill and product_skill" in code_source
-    assert "additional_tools=[],  # YOUR TURN: add both MCP toolsets" in code_source
+    assert "ECOMMERCE_SKILLS = []  # YOUR TURN" in code_source
+    assert "ECOMMERCE_ADDITIONAL_TOOLS = []  # YOUR TURN" in code_source
+    assert "ECOMMERCE_SKILLS == [order_skill, product_skill]" in code_source
+    assert "ECOMMERCE_ADDITIONAL_TOOLS == [order_mcp_tools, product_mcp_tools]" in code_source
     assert "ecommerce_skill_toolset = SkillToolset" in code_source
     assert code_source.count('name="",  # YOUR TURN: ecommerce_agent') == 2
     assert "ecommerce_skill_agent.tools == [ecommerce_skill_toolset]" in code_source

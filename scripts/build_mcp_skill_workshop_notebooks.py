@@ -1688,9 +1688,13 @@ def build_ecommerce_notebook() -> nbformat.NotebookNode:
         ),
         code(
             """
+            ECOMMERCE_SKILLS = []  # YOUR TURN: add order_skill and product_skill
+            ECOMMERCE_ADDITIONAL_TOOLS = []  # YOUR TURN: add both MCP toolsets
+            assert ECOMMERCE_SKILLS == [order_skill, product_skill]
+            assert ECOMMERCE_ADDITIONAL_TOOLS == [order_mcp_tools, product_mcp_tools]
             ecommerce_skill_toolset = SkillToolset(
-                skills=[],  # YOUR TURN: add order_skill and product_skill
-                additional_tools=[],  # YOUR TURN: add both MCP toolsets
+                skills=ECOMMERCE_SKILLS,
+                additional_tools=ECOMMERCE_ADDITIONAL_TOOLS,
             )
             ecommerce_skill_agent = Agent(
                 name="",  # YOUR TURN: ecommerce_agent
@@ -1698,7 +1702,6 @@ def build_ecommerce_notebook() -> nbformat.NotebookNode:
                 instruction=ECOMMERCE_SKILL_INSTRUCTIONS,
                 tools=[],  # YOUR TURN: add ecommerce_skill_toolset
             )
-            assert ecommerce_skill_toolset.skills == [order_skill, product_skill]
             assert ecommerce_skill_agent.name == "ecommerce_agent"
             assert ecommerce_skill_agent.tools == [ecommerce_skill_toolset]
             ecommerce_skill_runner = make_workshop_runner(
