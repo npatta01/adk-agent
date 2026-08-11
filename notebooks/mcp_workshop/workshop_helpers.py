@@ -46,11 +46,13 @@ __all__ = [
     "load_order_skill_tools",
     "load_product_mcp_tools",
     "load_product_skill_tools",
+    "load_store_skill",
     "make_order_agent",
     "make_workshop_runner",
     "make_product_runner",
     "repository_root",
     "run_traced_turn",
+    "skill_preview_markdown",
     "tracer_provider",
 ]
 
@@ -75,8 +77,8 @@ MCP_ENDPOINT = "https://walmart-demo-api-k2yx3oubha-ue.a.run.app/mcp"
 PRODUCT_CODE_MCP_ENDPOINT = MCP_ENDPOINT.removesuffix("/mcp") + "/mcp-code"
 PRODUCT_SYSTEM_INSTRUCTIONS = (
     "Use the supplied product shopping skill for every product request. "
-    "Call search_walmart_products first, preserve returned product IDs exactly, "
-    "then call get_walmart_product to retrieve full details before comparing "
+    "Call search_products first, preserve returned product IDs exactly, "
+    "then call product_details to retrieve full details before comparing "
     "products. Identify missing data and never invent facts."
 )
 ORDER_SYSTEM_INSTRUCTIONS = (
@@ -88,7 +90,7 @@ ORDER_SYSTEM_INSTRUCTIONS = (
 )
 
 ORDER_TOOL_FILTER = ["list_orders", "get_order"]
-PRODUCT_TOOL_FILTER = ["search_walmart_products", "get_walmart_product"]
+PRODUCT_TOOL_FILTER = ["search_products", "product_details"]
 CODE_TOOL_FILTER = ["execute"]
 
 os.environ["PHOENIX_PROJECT_NAME"] = PROJECT_NAME
@@ -248,6 +250,24 @@ def load_order_skill() -> Skill:
     """Load the completed instructor Order Skill."""
 
     return load_skill_from_dir(repository_root / "skills" / "order-support")
+
+
+def load_store_skill() -> Skill:
+    """Load the completed instructor Store Skill."""
+
+    return load_skill_from_dir(repository_root / "skills" / "store-information")
+
+
+def skill_preview_markdown(skill_dir: Path) -> str:
+    """Return learner-friendly Skill Markdown without YAML frontmatter."""
+
+    skill = load_skill_from_dir(skill_dir)
+    title = skill.frontmatter.name.replace("-", " ").title()
+    return (
+        f"## {title}\n\n"
+        f"**When to use:** {skill.frontmatter.description}\n\n"
+        f"{skill.instructions.strip()}"
+    )
 
 
 def load_order_skill_tools() -> SkillToolset:

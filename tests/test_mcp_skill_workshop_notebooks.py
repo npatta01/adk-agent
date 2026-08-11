@@ -276,11 +276,13 @@ from mcp_workshop.workshop_helpers import (
     load_order_skill_tools,
     load_product_mcp_tools,
     load_product_skill_tools,
+    load_store_skill,
     make_order_agent,
     make_workshop_runner,
     make_product_runner,
     repository_root,
     run_traced_turn,
+    skill_preview_markdown,
     tracer_provider,
 )
 assert Agent is not None
@@ -288,8 +290,8 @@ assert InMemoryRunner is not None
 assert GOOGLE_MODEL
 assert MCP_ENDPOINT.endswith('/mcp')
 assert PRODUCT_CODE_MCP_ENDPOINT == MCP_ENDPOINT.removesuffix('/mcp') + '/mcp-code'
-assert 'search_walmart_products' in PRODUCT_SYSTEM_INSTRUCTIONS
-assert 'get_walmart_product' in PRODUCT_SYSTEM_INSTRUCTIONS
+assert 'search_products' in PRODUCT_SYSTEM_INSTRUCTIONS
+assert 'product_details' in PRODUCT_SYSTEM_INSTRUCTIONS
 assert PROJECT_NAME
 assert repository_root.is_dir()
 assert callable(load_order_mcp_tools)
@@ -298,6 +300,8 @@ assert callable(load_product_mcp_tools)
 assert callable(load_order_skill)
 assert callable(load_order_skill_tools)
 assert callable(load_product_skill_tools)
+assert callable(load_store_skill)
+assert callable(skill_preview_markdown)
 assert callable(make_order_agent)
 assert callable(make_workshop_runner)
 assert callable(make_product_runner)
@@ -305,6 +309,14 @@ assert callable(close_workshop_tools)
 assert callable(close_product_skill_tools)
 assert callable(run_traced_turn)
 assert tracer_provider is not None
+preview = skill_preview_markdown(repository_root / 'skills' / 'order-support')
+assert preview.startswith('## Order Support')
+assert 'name: order-support' not in preview
+assert 'metadata:' not in preview
+assert '## Procedure' in preview
+store_skill = load_store_skill()
+assert store_skill.frontmatter.name == 'store-information'
+assert store_skill.frontmatter.metadata['adk_additional_tools'] == ['get_store_hours']
 reloaded = importlib.reload(helpers)
 assert reloaded.tracer_provider is tracer_provider
 
@@ -413,8 +425,8 @@ class FakeMcpToolset(BaseToolset):
             helpers.MCP_ENDPOINT: [
                 "list_orders",
                 "get_order",
-                "search_walmart_products",
-                "get_walmart_product",
+                "search_products",
+                "product_details",
                 "execute",
             ],
             helpers.PRODUCT_CODE_MCP_ENDPOINT: ["execute"],
@@ -470,8 +482,8 @@ async def main():
     }
     assert {tool.name for tool in await order_code.get_tools()} == {"execute"}
     assert {tool.name for tool in await product_direct.get_tools()} == {
-        "search_walmart_products",
-        "get_walmart_product",
+        "search_products",
+        "product_details",
     }
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -483,8 +495,8 @@ async def main():
             "description: direct product fixture\\n"
             "metadata:\\n"
             "  adk_additional_tools:\\n"
-            "    - search_walmart_products\\n"
-            "    - get_walmart_product\\n"
+            "    - search_products\\n"
+            "    - product_details\\n"
             "---\\n\\n"
             "# Product fixture\\n",
             encoding="utf-8",
@@ -494,8 +506,8 @@ async def main():
             tool.name for tool in await direct_skill_tools.get_tools()
         }
         assert not {
-            "search_walmart_products",
-            "get_walmart_product",
+            "search_products",
+            "product_details",
         } & inactive_names
         direct_context = SimpleNamespace(
             agent_name="product_agent",
@@ -511,8 +523,8 @@ async def main():
             for tool in await direct_skill_tools.get_tools(direct_context)
         }
         assert {
-            "search_walmart_products",
-            "get_walmart_product",
+            "search_products",
+            "product_details",
         } <= active_names
 
         code_skill_dir = Path(tmp) / "product-shopping-code-deferred"
@@ -544,8 +556,8 @@ async def main():
         }
         assert "execute" in deferred_names
         assert not {
-            "search_walmart_products",
-            "get_walmart_product",
+            "search_products",
+            "product_details",
         } & deferred_names
 
     order_skill = helpers.load_order_skill()
@@ -666,8 +678,8 @@ assert agent.tools == [skill_tools]
 assert skill_tools.skills[0].frontmatter.name == 'product-shopping-code'
 assert helpers._product_mcp_toolset.url == helpers.MCP_ENDPOINT
 assert helpers._product_mcp_toolset.requested_filter == [
-    'search_walmart_products',
-    'get_walmart_product',
+    'search_products',
+    'product_details',
 ]
 asyncio.run(close_product_skill_tools())
 assert helpers._product_mcp_toolset is None
@@ -837,8 +849,8 @@ def test_product_exercise_uses_direct_tools_then_skill_tools_without_code_mode()
     ):
         assert hidden_detail not in source
     assert "adk_additional_tools:" in scaffold_source
-    assert "search_walmart_products" in scaffold_source
-    assert "get_walmart_product" in scaffold_source
+    assert "search_products" in scaffold_source
+    assert "product_details" in scaffold_source
 
 
 def test_product_setup_selects_the_external_skill_scaffold() -> None:

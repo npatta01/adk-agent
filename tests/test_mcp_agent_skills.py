@@ -9,6 +9,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 ORDER_SKILL = ROOT / "skills" / "order-support"
 PRODUCT_SKILL = ROOT / "skills" / "product-shopping-mcp"
+STORE_SKILL = ROOT / "skills" / "store-information"
 PRODUCT_SKILL_SCAFFOLD = (
     ROOT / "notebooks" / "product_takehome" / "product-shopping-code"
 )
@@ -26,7 +27,7 @@ def _read_skill(path: Path) -> tuple[dict, str]:
 
 
 def test_mcp_skills_are_script_free_directories() -> None:
-    for skill_dir in (ORDER_SKILL, PRODUCT_SKILL, PRODUCT_SKILL_SCAFFOLD):
+    for skill_dir in (ORDER_SKILL, PRODUCT_SKILL, STORE_SKILL, PRODUCT_SKILL_SCAFFOLD):
         assert sorted(path.name for path in skill_dir.iterdir()) == ["SKILL.md"]
         frontmatter, _ = _read_skill(skill_dir)
         assert frontmatter["name"] == skill_dir.name
@@ -70,8 +71,8 @@ def test_product_skill_activates_only_product_tools() -> None:
     }
     for required in (
         "one sandboxed Python program",
-        "`search_walmart_products`",
-        "`get_walmart_product` twice",
+        "`search_products`",
+        "`product_details` twice",
         "rating",
         "review count",
         "returned fields",
@@ -92,8 +93,8 @@ def test_product_skill_scaffold_is_complete_but_leaves_five_procedure_steps() ->
         ),
         "metadata": {
             "adk_additional_tools": [
-                "search_walmart_products",
-                "get_walmart_product",
+                "search_products",
+                "product_details",
             ]
         },
     }
@@ -102,10 +103,31 @@ def test_product_skill_scaffold_is_complete_but_leaves_five_procedure_steps() ->
     assert "scripts/" not in body
 
 
+def test_store_skill_activates_only_store_hours_tool() -> None:
+    frontmatter, body = _read_skill(STORE_SKILL)
+
+    assert frontmatter == {
+        "name": "store-information",
+        "description": (
+            "Use when answering questions about store hours, locations, or "
+            "time zones."
+        ),
+        "metadata": {"adk_additional_tools": ["get_store_hours"]},
+    }
+    for required in (
+        "Call `get_store_hours`",
+        "location",
+        "day",
+        "time zone",
+        "Never invent",
+    ):
+        assert required in body
+
+
 def test_mcp_skills_contain_no_credentials_or_http_fallbacks() -> None:
     secret_pattern = re.compile(r"(?:AIza|AQ\.)[A-Za-z0-9_-]{20,}")
 
-    for skill_dir in (ORDER_SKILL, PRODUCT_SKILL, PRODUCT_SKILL_SCAFFOLD):
+    for skill_dir in (ORDER_SKILL, PRODUCT_SKILL, STORE_SKILL, PRODUCT_SKILL_SCAFFOLD):
         source = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
         assert not secret_pattern.search(source)
         assert "http://" not in source
