@@ -1,17 +1,15 @@
 export const slides = [
   ["Recap", "Agent = LLM + prompt + tools", "The LLM reasons, the prompt defines the job, and tools connect the agent to the world.", "Next: a real ADK agent", "agent-parts"],
-  ["From last week", "A simple ADK order agent", "The agent declaration is small; the tool wrappers carry the service details.", "Next: why it stops scaling", "simple-adk"],
-  ["Why change?", "Our first agent does not scale", "We need reusable capabilities—and a way to keep each agent focused.", "Next: publish once", "scaling-problems"],
-  ["MCP", "Publish the capability once", "MCP publishes one reusable contract that many clients can call.", "Next: connect ADK", "mcp-reuse"],
-  ["ADK + MCP", "ADK connects to the MCP server", "McpToolset adapts remote tools into the agent's familiar tool interface.", "Next: focus the tools", "adk-mcp"],
-  ["Focus", "Keep the agent focused", "The server may offer many tools; each agent should receive only the relevant subset.", "Next: MCP Code", "tool-focus"],
-  ["MCP Code", "One execution tool, a small program", "The agent composes prepared calls inside one bounded sandbox program.", "Next: Skills", "mcp-code"],
-  ["Skills", "What is a Skill?", "A Skill packages how to do the job; tools still perform the actions.", "Next: same-agent focus", "skill-definition"],
-  ["Skill path", "Focus the same agent", "Use a Skill when the same agent needs a reusable procedure and supporting context.", "Next: compare boundaries", "skill-path"],
-  ["Choose a boundary", "Two ways to focus", "Choose same-agent guidance or a separate-agent boundary.", "Next: subagents", "focus-choices"],
-  ["Subagents", "What is a subagent?", "A subagent is another agent—not another tool.", "Next: delegation", "subagent-definition"],
-  ["Delegation", "One coordinator, two specialists", "The coordinator owns the conversation; specialists own focused jobs.", "Next: your design", "coordinator-delegation"],
-  ["Your turn", "How would you build our agent?", "Connect capabilities, focus the context, and choose the right boundary.", "Next: live order demo", "invitation"],
+  ["From last week", "A simple ADK order agent", "The declaration is small; the wrappers carry the service details.", "Next: duplicated wrappers", "simple-adk"],
+  ["Problem 1", "Every client rebuilds the wrapper", "Another agent should not require another copy of the service wrapper.", "Next: too many tools", "duplicate-wrappers"],
+  ["Problem 2", "The agent sees too many tools", "Irrelevant tool schemas consume context and make selection harder.", "Next: publish once", "tool-overload"],
+  ["MCP server", "Move the shared capability to the server", "The MCP server publishes one reusable capability for many clients.", "Next: connect ADK", "mcp-transition"],
+  ["ADK + MCP", "Connect, then select the relevant tools", "Connect to the server, then expose only the tools this agent needs.", "Next: compose calls", "adk-filter"],
+  ["MCP Code", "Compose order work through one execution tool", "One bounded program can compose several prepared order operations.", "Next: Skills", "mcp-code-orders"],
+  ["Skills", "What is a Skill?", "A Skill packages reusable guidance for the same agent.", "Next: multiple Skills", "skill-definition"],
+  ["Skill architecture", "One ecommerce agent, multiple Skills", "Use multiple Skills when one agent can own the work and load the right procedure.", "Next: specialist agents", "ecommerce-skills"],
+  ["Subagent architecture", "One ecommerce agent, multiple subagents", "Use subagents when each domain deserves its own prompt, tools, context, and loop.", "Next: choose a boundary", "ecommerce-subagents"],
+  ["Your turn", "How would you build the ecommerce agent?", "Choose the boundary that keeps the work understandable and focused.", "Next: live order demo", "architecture-choice"],
 ].map(([section, title, takeaway, next, visual], index) => ({
   id: `slide-${String(index + 1).padStart(2, "0")}`,
   section,
@@ -22,7 +20,7 @@ export const slides = [
 }));
 
 export function getSlideIndexFromHash(hash) {
-  const match = /^#([1-9]|1[0-3])$/.exec(hash ?? "");
+  const match = /^#([1-9]|1[01])$/.exec(hash ?? "");
   return match ? Number(match[1]) - 1 : 0;
 }
 
@@ -49,9 +47,7 @@ export function reduceDeckState(state, action) {
     case "END":
       return { ...state, currentIndex: slides.length - 1 };
     case "SET_INDEX":
-      return Number.isInteger(action.index) && action.index >= 0 && action.index < slides.length
-        ? { ...state, currentIndex: action.index }
-        : state;
+      return Number.isInteger(action.index) && action.index >= 0 && action.index < slides.length ? { ...state, currentIndex: action.index } : state;
     case "OPEN_OVERVIEW":
       return { ...state, overviewOpen: true };
     case "CLOSE_OVERVIEW":
@@ -59,9 +55,7 @@ export function reduceDeckState(state, action) {
     case "TOGGLE_OVERVIEW":
       return { ...state, overviewOpen: !state.overviewOpen };
     case "SELECT_OVERVIEW":
-      return Number.isInteger(action.index) && action.index >= 0 && action.index < slides.length
-        ? { currentIndex: action.index, overviewOpen: false }
-        : state;
+      return Number.isInteger(action.index) && action.index >= 0 && action.index < slides.length ? { currentIndex: action.index, overviewOpen: false } : state;
     default:
       return state;
   }
