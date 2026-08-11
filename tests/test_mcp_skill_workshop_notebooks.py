@@ -14,6 +14,7 @@ import nbformat
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER = ROOT / "scripts" / "build_mcp_skill_workshop_notebooks.py"
+ASSET_DIR = ROOT / "notebooks" / "assets" / "mcp-workshop"
 NOTEBOOKS = {
     "orders_demo": ROOT
     / "notebooks"
@@ -236,6 +237,64 @@ def test_orders_demo_uses_helper_toolsets_and_keeps_inspector_instructor_only() 
     assert "AgentTool" not in source
 
     assert "MCP Inspector" not in _source(_read("product_exercise"))
+
+
+def test_instructor_notebooks_embed_trace_review_screenshots() -> None:
+    expected = {
+        "orders_demo": [
+            "05-order-mcp-tools.png",
+            "05-order-mcp-context.png",
+            "05-order-code-tool.png",
+            "05-order-code-result.png",
+            "05-order-skill-tools.png",
+            "05-order-skill-sequence.png",
+        ],
+        "architecture_demo": [
+            "06-ecommerce-skills.png",
+            "06-ecommerce-subagents.png",
+        ],
+    }
+    for notebook_name, filenames in expected.items():
+        notebook = _read(notebook_name)
+        attachment_cells = [cell for cell in notebook.cells if cell.get("attachments")]
+        embedded = [
+            filename
+            for cell in attachment_cells
+            for filename in cell.attachments
+            if filename != "mcp-inspector-orders.png"
+        ]
+        assert embedded == filenames
+        assert all(
+            (ASSET_DIR / filename).read_bytes()
+            == base64.b64decode(
+                next(cell for cell in attachment_cells if filename in cell.attachments)
+                .attachments[filename]["image/png"]
+            )
+            for filename in filenames
+        )
+
+
+def test_trace_review_copy_teaches_architecture_tradeoffs() -> None:
+    orders = _source(_read("orders_demo"))
+    architecture = _source(_read("architecture_demo"))
+    for phrase in (
+        "intermediate results return through agent context",
+        "fewer calls do not guarantee correctness",
+        "`product_name`",
+        "loads on demand",
+    ):
+        assert phrase in orders
+    for phrase in (
+        "shared running context",
+        "separate agent boundaries",
+        "additional model boundaries",
+    ):
+        assert phrase in architecture
+    combined = orders + architecture
+    assert "/home/npatta01/.codex/attachments" not in combined
+    assert "https://" not in "\n".join(
+        line for line in combined.splitlines() if "attachment:" in line
+    )
 
 
 def test_adk_notebook_setup_is_one_collapsed_setup_import() -> None:
