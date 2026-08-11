@@ -1,5 +1,7 @@
 from contextlib import asynccontextmanager
 from fnmatch import fnmatch
+import asyncio
+from datetime import date
 import json
 import os
 from pathlib import Path
@@ -7,6 +9,7 @@ import shlex
 import subprocess
 
 import app as service
+import code_mode_mcp_server as code_mode_service
 import httpx
 import pytest
 from fastapi import FastAPI
@@ -14,6 +17,343 @@ from firestore_store import FirestoreStore
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from mcp_server import CanonicalMcpPath, create_mcp_server
+
+
+class DeterministicProductService:
+    def __init__(self):
+        self.calls = []
+
+    async def search(self, query):
+        self.calls.append(("search", query))
+        return {
+            "query": query,
+            "count": 2,
+            "cached": True,
+            "products": [
+                {"product_id": "111", "name": "Alpha TV"},
+                {"product_id": "222", "name": "Beta TV"},
+            ],
+        }
+
+    async def get(self, product_id):
+        self.calls.append(("get", product_id))
+        return {
+            "product_id": product_id,
+            "name": "Alpha TV" if product_id == "111" else "Beta TV",
+            "cached": True,
+        }
+
+
+class SlowProductService(DeterministicProductService):
+    async def search(self, query):
+        self.calls.append(("search", query))
+        await asyncio.sleep(0.2)
+        return {"query": query, "count": 0, "cached": True, "products": []}
+
+
+class DeterministicOrdersService:
+    def __init__(self):
+        self.calls = []
+        self.order_summaries = [
+            {
+                "order_id": "WM-DEMO-1004",
+                "order_date": "2026-07-29",
+                "status": "Delivered",
+                "total": "199.99",
+                "currency": "USD",
+                "item_count": 1,
+            },
+            {
+                "order_id": "WM-DEMO-1003",
+                "order_date": "2026-07-11",
+                "status": "Shipped",
+                "total": "89.50",
+                "currency": "USD",
+                "item_count": 2,
+            },
+        ]
+        self.order_details = {
+            "WM-DEMO-1004": {
+                **self.order_summaries[0],
+                "items": [
+                    {
+                        "product_id": "111",
+                        "name": "Alpha TV",
+                        "unit_price": "199.99",
+                        "quantity": 1,
+                        "subtotal": "199.99",
+                        "currency": "USD",
+                        "image_url": "https://example.test/alpha-tv.jpg",
+                    }
+                ],
+                "shipping_address": {
+                    "name": "Pat Example",
+                    "street": "1 Demo Way",
+                    "city": "Bentonville",
+                    "state": "AR",
+                    "postal_code": "72712",
+                    "country": "US",
+                },
+            },
+            "WM-DEMO-1003": {
+                **self.order_summaries[1],
+                "items": [
+                    {
+                        "product_id": "222",
+                        "name": "Beta TV",
+                        "unit_price": "44.75",
+                        "quantity": 2,
+                        "subtotal": "89.50",
+                        "currency": "USD",
+                        "image_url": "https://example.test/beta-tv.jpg",
+                    }
+                ],
+                "shipping_address": {
+                    "name": "Pat Example",
+                    "street": "1 Demo Way",
+                    "city": "Bentonville",
+                    "state": "AR",
+                    "postal_code": "72712",
+                    "country": "US",
+                },
+            },
+        }
+
+    def list(self, start: date | None = None, end: date | None = None):
+        self.calls.append(
+            (
+                "list",
+                start.isoformat() if start is not None else None,
+                end.isoformat() if end is not None else None,
+            )
+        )
+        return self.order_summaries
+
+    def get(self, order_id):
+        self.calls.append(("get", order_id))
+        return self.order_details[order_id]
+
+
+def _create_code_mode_server(products, orders):
+    factory = getattr(code_mode_service, "create_ecommerce_code_mode_server", None)
+    assert factory is not None
+    return factory(products, orders)
+
+
+@asynccontextmanager
+async def ecommerce_code_mode_session(products, orders):
+    server = _create_code_mode_server(products, orders)
+    code_app = server.http_app(
+        path="/",
+        json_response=True,
+        stateless_http=True,
+        host_origin_protection=False,
+    )
+    transport = httpx.ASGITransport(app=code_app)
+    async with code_app.router.lifespan_context(code_app):
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="https://code.demo.run.app",
+        ) as client:
+            async with streamable_http_client(
+                "https://code.demo.run.app/",
+                http_client=client,
+            ) as (read, write, _):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    yield session
+
+
+def test_code_mode_module_exposes_ecommerce_server_factory():
+    assert hasattr(code_mode_service, "create_ecommerce_code_mode_server")
+
+
+@pytest.mark.asyncio
+async def test_code_mode_exposes_only_execute_and_chains_product_tools():
+    products = DeterministicProductService()
+    orders = DeterministicOrdersService()
+    code = """
+search = await call_tool(
+    "search_walmart_products",
+    {"query": "55-inch 4K TV under $400"},
+)
+candidates = search["products"][:2]
+details = []
+for candidate in candidates:
+    details.append(
+        await call_tool(
+            "get_walmart_product",
+            {"product_id": candidate["product_id"]},
+        )
+    )
+return {"candidates": details}
+"""
+
+    async with ecommerce_code_mode_session(products, orders) as session:
+        listed = await session.list_tools()
+        direct_search = await session.call_tool(
+            "search_walmart_products",
+            {"query": "bypass"},
+        )
+        direct_detail = await session.call_tool(
+            "get_walmart_product",
+            {"product_id": "111"},
+        )
+        result = await session.call_tool("execute", {"code": code})
+
+    assert {tool.name for tool in listed.tools} == {"execute"}
+    assert direct_search.isError is True
+    assert direct_detail.isError is True
+    assert result.isError is False
+    assert json.loads(result.content[0].text) == {
+        "candidates": [
+            {"product_id": "111", "name": "Alpha TV", "cached": True},
+            {"product_id": "222", "name": "Beta TV", "cached": True},
+        ]
+    }
+    assert products.calls == [
+        ("search", "55-inch 4K TV under $400"),
+        ("get", "111"),
+        ("get", "222"),
+    ]
+    assert orders.calls == []
+
+
+@pytest.mark.asyncio
+async def test_code_mode_exposes_only_execute_and_chains_order_tools():
+    products = DeterministicProductService()
+    orders = DeterministicOrdersService()
+    code = """
+orders = await call_tool(
+    "list_orders",
+    {"start_date": "2026-07-01", "end_date": "2026-07-31"},
+)
+order_id = orders[0]["order_id"]
+return await call_tool("get_order", {"order_id": order_id})
+"""
+
+    async with ecommerce_code_mode_session(products, orders) as session:
+        listed = await session.list_tools()
+        result = await session.call_tool("execute", {"code": code})
+
+    assert {tool.name for tool in listed.tools} == {"execute"}
+    assert result.isError is False
+    assert json.loads(result.content[0].text) == {
+        "order_id": "WM-DEMO-1004",
+        "order_date": "2026-07-29",
+        "status": "Delivered",
+        "total": "199.99",
+        "currency": "USD",
+        "item_count": 1,
+        "items": [
+            {
+                "product_id": "111",
+                "name": "Alpha TV",
+                "unit_price": "199.99",
+                "quantity": 1,
+                "subtotal": "199.99",
+                "currency": "USD",
+                "image_url": "https://example.test/alpha-tv.jpg",
+            }
+        ],
+        "shipping_address": {
+            "name": "Pat Example",
+            "street": "1 Demo Way",
+            "city": "Bentonville",
+            "state": "AR",
+            "postal_code": "72712",
+            "country": "US",
+        },
+    }
+    assert orders.calls == [
+        ("list", "2026-07-01", "2026-07-31"),
+        ("get", "WM-DEMO-1004"),
+    ]
+    assert products.calls == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "code",
+    [
+        'return await call_tool("delete_everything", {})',
+        "this is not valid Python",
+    ],
+)
+async def test_code_mode_returns_bounded_errors_without_server_details(code):
+    products = DeterministicProductService()
+    orders = DeterministicOrdersService()
+
+    async with ecommerce_code_mode_session(products, orders) as session:
+        result = await session.call_tool("execute", {"code": code})
+
+    assert result.isError is True
+    message = " ".join(item.text for item in result.content if hasattr(item, "text"))
+    assert message.strip()
+    assert "traceback" not in message.casefold()
+    assert "/home/" not in message
+
+
+@pytest.mark.asyncio
+async def test_code_mode_stops_generated_program_after_six_tool_calls():
+    products = DeterministicProductService()
+    orders = DeterministicOrdersService()
+    code = """
+results = []
+for product_id in ["1", "2", "3", "4", "5", "6", "7"]:
+    results.append(
+        await call_tool(
+            "get_walmart_product",
+            {"product_id": product_id},
+        )
+)
+return results
+"""
+
+    async with ecommerce_code_mode_session(products, orders) as session:
+        result = await session.call_tool("execute", {"code": code})
+
+    assert result.isError is True
+    assert len(products.calls) == 6
+
+
+@pytest.mark.asyncio
+async def test_code_mode_timeout_includes_time_awaiting_product_tools(monkeypatch):
+    monkeypatch.setattr(code_mode_service, "EXECUTION_TIMEOUT_SECONDS", 0.05)
+    products = SlowProductService()
+    orders = DeterministicOrdersService()
+    code = """
+return await call_tool(
+    "search_walmart_products",
+    {"query": "slow search"},
+)
+"""
+
+    async with ecommerce_code_mode_session(products, orders) as session:
+        result = await session.call_tool("execute", {"code": code})
+
+    assert result.isError is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "code",
+    [
+        'return await call_tool("get_order", {})',
+        'return await call_tool("list_orders", {"start_date": "2026-07-32"})',
+        'return await call_tool("list_orders", {"end_date": "2026-07-99"})',
+    ],
+)
+async def test_code_mode_validates_order_tool_parameters(code):
+    products = DeterministicProductService()
+    orders = DeterministicOrdersService()
+
+    async with ecommerce_code_mode_session(products, orders) as session:
+        result = await session.call_tool("execute", {"code": code})
+
+    assert result.isError is True
+    assert orders.calls == []
+    assert products.calls == []
 
 
 def _active_dockerfile_copy_sources(dockerfile: str) -> list[str]:
@@ -222,7 +562,7 @@ async def test_product_is_cached_without_spending_twice(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_mcp_exposes_five_documented_public_tools():
+async def test_app_exposes_direct_and_product_code_mode_mcp_routes():
     transport = httpx.ASGITransport(app=service.app)
     async with service.app.router.lifespan_context(service.app):
         async with httpx.AsyncClient(transport=transport, base_url="https://demo.run.app") as client:
@@ -233,6 +573,12 @@ async def test_mcp_exposes_five_documented_public_tools():
                     await session.initialize()
                     listed = await session.list_tools()
                     animal_fact = await session.call_tool("get_random_animal_fact", {})
+            async with streamable_http_client(
+                "https://demo.run.app/mcp-code", http_client=client
+            ) as (read, write, _):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    code_mode_tools = await session.list_tools()
 
     tools = {tool.name: tool for tool in listed.tools}
     assert set(tools) == {
@@ -281,6 +627,7 @@ async def test_mcp_exposes_five_documented_public_tools():
     assert animal_fact.structuredContent is not None
     assert animal_fact.structuredContent["animal"].strip()
     assert animal_fact.structuredContent["fact"].strip()
+    assert {tool.name for tool in code_mode_tools.tools} == {"execute"}
 
 
 @pytest.mark.asyncio

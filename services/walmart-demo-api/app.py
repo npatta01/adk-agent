@@ -6,6 +6,7 @@ from datetime import date
 from fastapi import FastAPI, Path, Query, Response
 
 from animal_facts_service import AnimalFact, AnimalFactsService
+from code_mode_mcp_server import create_ecommerce_code_mode_server
 from config import settings
 from firestore_store import FirestoreStore
 from mcp_server import CanonicalMcpPath, create_mcp_server
@@ -18,12 +19,22 @@ products = ProductService(settings, store)
 orders = OrdersService()
 animal_facts = AnimalFactsService()
 mcp = create_mcp_server(products, orders, animal_facts)
+ecommerce_code_mcp = create_ecommerce_code_mode_server(products, orders)
+ecommerce_code_mcp_app = ecommerce_code_mcp.http_app(
+    path="/",
+    json_response=True,
+    stateless_http=True,
+    host_origin_protection=False,
+)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     async with mcp.session_manager.run():
-        yield
+        async with ecommerce_code_mcp_app.router.lifespan_context(
+            ecommerce_code_mcp_app
+        ):
+            yield
 
 
 app = FastAPI(
@@ -85,3 +96,8 @@ def health():
 
 
 app.add_route("/mcp", CanonicalMcpPath(mcp.streamable_http_app()), methods=["POST"])
+app.add_route(
+    "/mcp-code",
+    CanonicalMcpPath(ecommerce_code_mcp_app),
+    methods=["POST"],
+)
