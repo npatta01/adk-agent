@@ -243,7 +243,8 @@ Extend `notebooks/mcp_workshop/workshop_helpers.py` with these prepared interfac
 - `load_order_code_tools()` returns the shared `/mcp-code` toolset filtered to `execute`;
 - `load_product_mcp_tools()` returns the shared direct Product `McpToolset`;
 - `load_product_skill_tools(skill_dir)` loads a Product Skill backed by the same direct Product toolset;
-- `make_order_agent()` returns the completed direct-MCP `order_agent` used by Notebook 07;
+- `load_order_skill()` returns the complete Order Skill definition used by Notebook 07;
+- `make_order_agent()` returns the completed single-turn direct-MCP `order_agent` used by Notebook 07;
 - `load_order_skill_tools()` returns the completed Order Skill toolset used by Notebook 07;
 - `make_workshop_runner(agent, app_name)` creates a traced runner with an explicit stable app name; and
 - `close_workshop_tools()` closes and resets every shared MCP connection safely.
