@@ -947,6 +947,17 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
             """
         ),
         *_flush_cells("direct Order MCP"),
+        _trace_review_cell(
+            "Direct Order MCP",
+            """
+            - The agent sees `list_orders` and `get_order`, calls them in sequence, and makes another model decision after each tool result.
+            - The intermediate results return through agent context before the final answer. In this captured run, the final call shows 2,920 tokens, about 3 seconds, and less than $0.01; treat these as one trace, not a benchmark.
+            """,
+            (
+                ("05-order-mcp-tools.png", "Direct Order MCP tool calls"),
+                ("05-order-mcp-context.png", "Direct Order MCP context"),
+            ),
+        ),
         markdown(
             """
             ### 🧑‍💻 Step 2 — Order MCP Code
@@ -976,6 +987,18 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
             """
         ),
         *_flush_cells("Order MCP Code"),
+        _trace_review_cell(
+            "Order MCP Code",
+            """
+            - The agent sees one `execute` schema, writes one bounded program, and receives one final execution result instead of routing every internal payload through its own loop.
+            - Fewer calls do not guarantee correctness. This generated program reads `product_name`, while the returned item field is `name`, so the answer misses item names. Clear schemas, instructions, traces, and evaluations still matter.
+            The trace makes clear why fewer calls do not guarantee correctness: the field mismatch drops the item names.
+            """,
+            (
+                ("05-order-code-tool.png", "Order MCP Code execute tool"),
+                ("05-order-code-result.png", "Order MCP Code execution result"),
+            ),
+        ),
         markdown(
             """
             ### 📘 Step 3 — Order Skill
@@ -1021,6 +1044,17 @@ def build_orders_demo_notebook() -> nbformat.NotebookNode:
             """
         ),
         *_flush_cells("Order Skill"),
+        _trace_review_cell(
+            "Order Skill",
+            """
+            - The trace shows lightweight discovery with `list_skills`, on-demand activation with `load_skill`, and then the focused Order tools.
+            - The procedure loads on demand, but first-time activation adds model and tool work. In this captured run, the final call reaches 4,322 tokens; compare behavior and context, not only the token total.
+            """,
+            (
+                ("05-order-skill-tools.png", "Order Skill tool discovery"),
+                ("05-order-skill-sequence.png", "Order Skill activation sequence"),
+            ),
+        ),
         markdown(
             """
             ## Checks
