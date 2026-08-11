@@ -31,6 +31,26 @@ test("uses the light teaching-board system without the retired illustration them
   assert.match(styles, /#f8fafc/i);
 });
 
+test("provides compact content-sized primitives and syntax-highlighted Python", async () => {
+  const [python, primitives, styles] = await Promise.all([
+    readFile(new URL("../src/python-code.jsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/diagram-primitives.jsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/styles.css", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(python, /export function PythonCode/);
+  assert.match(python, /<pre/);
+  assert.match(python, /<code>/);
+  for (const kind of ["keyword", "call", "name", "string", "punctuation", "operator", "plain"]) {
+    assert.match(python, new RegExp(`token-\\$\\{kind\\}|token-${kind}`));
+    assert.match(styles, new RegExp(`\\.token-${kind}\\b`));
+  }
+  assert.match(primitives, /compact/);
+  assert.match(primitives, /is-compact/);
+  assert.match(styles, /\.is-compact/);
+  assert.match(styles, /align-self:\s*center/);
+});
+
 test("registers every teaching visual and keeps the interim deck image-independent", async () => {
   const visuals = await readFile(new URL("../src/SlideVisual.jsx", import.meta.url), "utf8");
 

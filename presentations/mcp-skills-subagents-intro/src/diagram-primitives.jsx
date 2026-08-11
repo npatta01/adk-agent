@@ -4,9 +4,9 @@ export function ToolPill({ domain = "other", children, muted = false }) {
   return <code className={`tool-pill tool-${domain}${muted ? " is-muted" : ""}`}>{children}</code>;
 }
 
-export function AgentCard({ title, detail, tone = "product", children, large = false }) {
+export function AgentCard({ title, detail, tone = "product", children, large = false, compact = false }) {
   return (
-    <article className={`agent-card tone-${tone}${large ? " is-large" : ""}`}>
+    <article className={`agent-card tone-${tone}${large ? " is-large" : ""}${compact ? " is-compact" : ""}`}>
       <span className="agent-card-label">agent</span>
       <strong>{title}</strong>
       {detail && <small>{detail}</small>}
@@ -24,9 +24,9 @@ export function FlowArrow({ label }) {
   );
 }
 
-export function TeachingPanel({ title, meta, tone = "neutral", children, className = "" }) {
+export function TeachingPanel({ title, meta, tone = "neutral", children, className = "", compact = false }) {
   return (
-    <section className={`teaching-panel panel-${tone} ${className}`.trim()}>
+    <section className={`teaching-panel panel-${tone}${compact ? " is-compact" : ""} ${className}`.trim()}>
       <header><strong>{title}</strong>{meta && <span>{meta}</span>}</header>
       <div className="teaching-panel-body">{children}</div>
     </section>

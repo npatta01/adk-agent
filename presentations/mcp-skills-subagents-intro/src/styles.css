@@ -241,6 +241,18 @@ h1 {
 
 .code-panel .teaching-panel-body { align-items: stretch; justify-items: stretch; padding: 0; }
 .code-sample { background: #102033; color: #e8f1fb; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: clamp(1rem, 1.55vw, 1.42rem); line-height: 1.48; margin: 0; min-height: 0; overflow: hidden; padding: clamp(16px, 1.8vw, 28px); tab-size: 4; white-space: pre-wrap; }
+.is-compact { align-self: center; height: auto; min-height: 0; }
+.agent-card.is-compact, .teaching-panel.is-compact .teaching-panel-body { padding: clamp(10px, 1vw, 16px); }
+.teaching-panel.is-compact { grid-template-rows: auto auto; }
+.python-code { background: #14243a; color: #dce6f2; }
+.python-line { display: block; min-height: 1.48em; }
+.token-keyword { color: #f0b55f; font-weight: 700; }
+.token-call { color: #78b8ff; }
+.token-name { color: #e8eef6; }
+.token-string { color: #78d2a4; }
+.token-punctuation { color: #91a1b5; }
+.token-operator { color: #f3cf78; }
+.token-plain { color: #dce6f2; }
 .question-card, .answer-card { align-items: center; display: flex; font-size: clamp(.8rem, .95vw, 1rem); font-weight: 800; gap: 9px; justify-content: center; padding: clamp(12px, 1.3vw, 20px); text-align: center; }
 .answer-card { background: #e8f7ef; border-color: #8ccdaa; color: #17673d; }
 .answer-card svg { flex: 0 0 auto; height: 26px; width: 26px; }
