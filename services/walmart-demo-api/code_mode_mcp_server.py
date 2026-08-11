@@ -1,4 +1,4 @@
-"""Bounded FastMCP Code Mode surface for the take-home exercise."""
+"""Bounded FastMCP Code Mode surface for the ecommerce workshop."""
 
 import asyncio
 from datetime import date
@@ -20,11 +20,13 @@ from product_service import ProductService
 EXECUTE_DESCRIPTION = """Write one sandboxed Python program and return its final result.
 Only `call_tool(name, params)` is available.
 Available ecommerce tools:
-- search_walmart_products(query: str): search first and return product rows.
-- get_walmart_product(product_id: str): retrieve one full product record.
+- search_products(query: str): search first and return product rows.
+- product_details(product_id: str): retrieve one full product record.
 - list_orders(start_date: str | None = None, end_date: str | None = None): list fake order summaries for inclusive ISO dates.
 - get_order(order_id: str): retrieve one full fake order record.
 Use `await call_tool(...)`. Return only grounded data from these tools.
+End the program with `return <json-serializable value>`.
+Do not use `print()` as the program result; printed text is not returned to the agent.
 """
 EXECUTION_TIMEOUT_SECONDS = 10.0
 MAX_MEMORY_BYTES = 50_000_000
@@ -98,13 +100,13 @@ class EcommerceCodeMode(CodeMode):
                 if not isinstance(params, dict):
                     raise ToolError("Tool parameters must be an object.")
 
-                if tool_name == "search_walmart_products":
+                if tool_name == "search_products":
                     query = params.get("query")
                     if not isinstance(query, str) or not query.strip():
                         raise ToolError("Product search requires a non-empty query.")
                     return await products.search(query)
 
-                if tool_name == "get_walmart_product":
+                if tool_name == "product_details":
                     product_id = params.get("product_id")
                     if not isinstance(product_id, str) or not product_id.strip():
                         raise ToolError("Product details require a product ID.")
@@ -165,7 +167,7 @@ def create_ecommerce_code_mode_server(
         max_tool_calls=MAX_TOOL_CALLS,
     )
     server = FastMCP(
-        "Walmart Ecommerce Code Mode",
+        "Ecommerce Teaching Demo Code Mode",
         transforms=[code_mode],
         mask_error_details=True,
     )

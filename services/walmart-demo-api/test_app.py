@@ -174,7 +174,7 @@ async def test_code_mode_exposes_only_execute_and_chains_product_tools():
     orders = DeterministicOrdersService()
     code = """
 search = await call_tool(
-    "search_walmart_products",
+    "search_products",
     {"query": "55-inch 4K TV under $400"},
 )
 candidates = search["products"][:2]
@@ -182,7 +182,7 @@ details = []
 for candidate in candidates:
     details.append(
         await call_tool(
-            "get_walmart_product",
+            "product_details",
             {"product_id": candidate["product_id"]},
         )
     )
@@ -192,11 +192,11 @@ return {"candidates": details}
     async with ecommerce_code_mode_session(products, orders) as session:
         listed = await session.list_tools()
         direct_search = await session.call_tool(
-            "search_walmart_products",
+            "search_products",
             {"query": "bypass"},
         )
         direct_detail = await session.call_tool(
-            "get_walmart_product",
+            "product_details",
             {"product_id": "111"},
         )
         result = await session.call_tool("execute", {"code": code})
@@ -303,7 +303,7 @@ results = []
 for product_id in ["1", "2", "3", "4", "5", "6", "7"]:
     results.append(
         await call_tool(
-            "get_walmart_product",
+            "product_details",
             {"product_id": product_id},
         )
 )
@@ -324,7 +324,7 @@ async def test_code_mode_timeout_includes_time_awaiting_product_tools(monkeypatc
     orders = DeterministicOrdersService()
     code = """
 return await call_tool(
-    "search_walmart_products",
+    "search_products",
     {"query": "slow search"},
 )
 """
@@ -570,30 +570,33 @@ async def test_app_exposes_direct_and_product_code_mode_mcp_routes():
                 "https://demo.run.app/mcp", http_client=client
             ) as (read, write, _):
                 async with ClientSession(read, write) as session:
-                    await session.initialize()
+                    direct_server = await session.initialize()
                     listed = await session.list_tools()
                     animal_fact = await session.call_tool("get_random_animal_fact", {})
             async with streamable_http_client(
                 "https://demo.run.app/mcp-code", http_client=client
             ) as (read, write, _):
                 async with ClientSession(read, write) as session:
-                    await session.initialize()
+                    code_server = await session.initialize()
                     code_mode_tools = await session.list_tools()
 
     tools = {tool.name: tool for tool in listed.tools}
+    assert direct_server.serverInfo.name == "Ecommerce Teaching Demo"
+    assert code_server.serverInfo.name == "Ecommerce Teaching Demo Code Mode"
     assert set(tools) == {
-        "search_walmart_products",
-        "get_walmart_product",
+        "search_products",
+        "product_details",
         "list_orders",
         "get_order",
         "get_random_animal_fact",
     }
 
-    search_query = tools["search_walmart_products"].inputSchema["properties"]["query"]
+    search_query = tools["search_products"].inputSchema["properties"]["query"]
     assert "natural-language keywords" in search_query["description"].casefold()
 
-    product_id = tools["get_walmart_product"].inputSchema["properties"]["product_id"]
-    assert "numeric walmart item id returned by search" in product_id["description"].casefold()
+    product_id = tools["product_details"].inputSchema["properties"]["product_id"]
+    assert "catalog product id returned by search" in product_id["description"].casefold()
+    assert "walmart" not in product_id["description"].casefold()
 
     list_orders = tools["list_orders"]
     assert "inclusive" in list_orders.description.casefold()
@@ -678,7 +681,7 @@ async def test_mcp_product_contract_accepts_nested_provider_metadata(monkeypatch
                 async with ClientSession(read, write) as session:
                     await session.initialize()
                     result = await session.call_tool(
-                        "get_walmart_product", {"product_id": "987654321"}
+                        "product_details", {"product_id": "987654321"}
                     )
                     listed = await session.list_tools()
 
@@ -688,7 +691,7 @@ async def test_mcp_product_contract_accepts_nested_provider_metadata(monkeypatch
         "Assembly required": False,
     }
     product_tool = next(
-        tool for tool in listed.tools if tool.name == "get_walmart_product"
+        tool for tool in listed.tools if tool.name == "product_details"
     )
     product_schema = product_tool.outputSchema
     assert product_schema["properties"]["category_path"]["items"] == {}
@@ -748,7 +751,7 @@ async def test_mcp_search_normalizes_adverse_provider_values(monkeypatch):
     monkeypatch.setattr(service.products, "provider_search", fake_search)
 
     result = await _call_product_tool(
-        service.products, "search_walmart_products", {"query": "demo tablet"}
+        service.products, "search_products", {"query": "demo tablet"}
     )
 
     assert result.isError is False
@@ -798,7 +801,7 @@ async def test_mcp_product_normalizes_adverse_legacy_cached_values():
 
     result = await _call_product_tool(
         service.ProductService(service.settings, memory_store),
-        "get_walmart_product",
+        "product_details",
         {"product_id": "456"},
     )
 
@@ -887,7 +890,7 @@ async def test_mcp_product_normalizes_non_finite_legacy_cached_metadata():
     products = service.ProductService(service.settings, memory_store)
     result = await _call_product_tool(
         products,
-        "get_walmart_product",
+        "product_details",
         {"product_id": "987"},
     )
     normalized = await products.get("987")

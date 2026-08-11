@@ -1,4 +1,4 @@
-"""Lean FastAPI composition for the Walmart teaching service."""
+"""Lean FastAPI composition for the ecommerce teaching service."""
 
 from contextlib import asynccontextmanager
 from datetime import date
@@ -38,9 +38,9 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Walmart Teaching Demo API",
+    title="Ecommerce Teaching Demo API",
     version="1.0.0",
-    description="Public teaching API with cached Walmart products and fake orders.",
+    description="Public teaching API with cached catalog products and fake orders.",
     lifespan=lifespan,
 )
 

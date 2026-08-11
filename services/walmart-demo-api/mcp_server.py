@@ -87,7 +87,7 @@ def create_mcp_server(
     animal_facts: AnimalFactsService,
 ) -> FastMCP:
     mcp = FastMCP(
-        "Walmart Teaching Demo",
+        "Ecommerce Teaching Demo",
         stateless_http=True,
         json_response=True,
         transport_security=TransportSecuritySettings(
@@ -97,7 +97,7 @@ def create_mcp_server(
     mcp.settings.streamable_http_path = "/"
 
     @mcp.tool()
-    async def search_walmart_products(
+    async def search_products(
         query: Annotated[
             str,
             Field(description="Natural-language keywords describing products to find."),
@@ -107,10 +107,10 @@ def create_mcp_server(
         return await products.search(query)
 
     @mcp.tool()
-    async def get_walmart_product(
+    async def product_details(
         product_id: Annotated[
             str,
-            Field(description="Numeric Walmart item ID returned by search results."),
+            Field(description="Catalog product ID returned by search results."),
         ],
     ) -> ProductDetail:
         """Fetch full product details after search; search again if the item is not found."""
