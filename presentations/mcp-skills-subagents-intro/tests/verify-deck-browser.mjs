@@ -29,6 +29,26 @@ async function expectSlide(page, index, viewportLabel) {
     const bounds = [header, visual, footer].map((node) => node.getBoundingClientRect());
     const overlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     const code = visual.querySelector(".mcp-code-sample");
+    const visualBounds = visual.getBoundingClientRect();
+    const clippedDescendants = [...visual.querySelectorAll("*")].filter((node) => {
+      const rect = node.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return false;
+      return rect.left < visualBounds.left - 1 || rect.right > visualBounds.right + 1 || rect.top < visualBounds.top - 1 || rect.bottom > visualBounds.bottom + 1;
+    }).map((node) => node.className || node.tagName);
+    const channel = (value) => {
+      const normalized = value / 255;
+      return normalized <= .04045 ? normalized / 12.92 : ((normalized + .055) / 1.055) ** 2.4;
+    };
+    const luminance = (color) => {
+      const [red, green, blue] = color.match(/[\d.]+/g).slice(0, 3).map(Number);
+      return .2126 * channel(red) + .7152 * channel(green) + .0722 * channel(blue);
+    };
+    const mutedContrasts = [...visual.querySelectorAll(".tool-pill.is-muted")].map((node) => {
+      const style = getComputedStyle(node);
+      const foreground = luminance(style.color);
+      const background = luminance(style.backgroundColor);
+      return (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05);
+    });
     const pythonTokens = visual.querySelectorAll(".python-code [class^='token-']").length;
     const compactHeights = [...visual.querySelectorAll(".is-compact:not(.code-panel)")].map((node) => node.getBoundingClientRect().height / bounds[1].height);
     const visualText = visual.textContent.replace(/\s+/g, " ").trim();
@@ -49,6 +69,7 @@ async function expectSlide(page, index, viewportLabel) {
       visualMatches: visual.getAttribute("data-slide-visual") === expectedVisual,
       codeFont: code ? Number.parseFloat(getComputedStyle(code).fontSize) : null,
       codeFits: code ? code.scrollWidth === code.clientWidth : null,
+      mcpCodeText: code?.textContent.replace(/\s+/g, " ").trim() ?? "",
       pythonTokens,
       compactHeights,
       slideTwoCode: expectedVisual === "simple-adk" ? visual.textContent.includes("order_agent = Agent(") && visual.textContent.includes("tools=[list_orders, get_order]") : true,
@@ -57,6 +78,9 @@ async function expectSlide(page, index, viewportLabel) {
       hasCompanyToolCatalog: Boolean(visual.querySelector(".company-tool-catalog")),
       hasContextGrowthBoard: Boolean(visual.querySelector(".context-growth-board")),
       hasChoiceDivider: Boolean(visual.querySelector(".choice-divider")),
+      contentFits: visual.scrollWidth <= visual.clientWidth + 1 && visual.scrollHeight <= visual.clientHeight + 1 && clippedDescendants.length === 0,
+      clippedDescendants,
+      mutedContrasts,
     };
   }, expected.visual);
 
@@ -68,6 +92,8 @@ async function expectSlide(page, index, viewportLabel) {
   assert.equal(result.next, expected.next, `${viewportLabel}: next cue`);
   assert.equal(result.visualMatches, true, `${viewportLabel}: visual key`);
   assert.equal(result.overlaps, false, `${viewportLabel}: header, visual, and footer must not overlap`);
+  assert.equal(result.contentFits, true, `${viewportLabel}: visual clips ${result.clippedDescendants.join(", ")}`);
+  assert.ok(result.mutedContrasts.every((ratio) => ratio >= 4.5), `${viewportLabel}: muted tool contrast ${result.mutedContrasts.join(",")}`);
   assert.ok(result.widthRatio >= .8, `${viewportLabel}: visual width ratio ${result.widthRatio}`);
   assert.ok(result.heightRatio >= .58, `${viewportLabel}: visual height ratio ${result.heightRatio}`);
   assert.ok(result.titleLines <= 2, `${viewportLabel}: title uses ${result.titleLines} lines`);
@@ -80,6 +106,7 @@ async function expectSlide(page, index, viewportLabel) {
     const minimum = viewportLabel.includes("1600×900") ? 22 : 16;
     assert.ok(result.codeFont >= minimum, `${viewportLabel}: MCP Code font ${result.codeFont}px must be at least ${minimum}px`);
     assert.equal(result.codeFits, true, `${viewportLabel}: MCP Code must not scroll horizontally`);
+    assert.match(result.mcpCodeText, /list_orders[\s\S]*order_id\s*=\s*orders[\s\S]*get_order[\s\S]*order_id/, `${viewportLabel}: slide 8 must list, preserve the returned ID, then get details`);
   }
   if (index === 0) assert.equal(result.hasAgentPartsShell, true, `${viewportLabel}: slide 1 must include .agent-parts-box .agent-shell`);
   if (index === 3) {
@@ -120,7 +147,7 @@ try {
   browser = await puppeteer.launch({ executablePath: process.env.CHROME_BIN ?? "/usr/bin/google-chrome", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
   const observedRequests = [];
 
-  for (const viewport of [{ width: 1600, height: 900 }, { width: 1333, height: 1053 }]) {
+  for (const viewport of [{ width: 1600, height: 900 }, { width: 1333, height: 1053 }, { width: 920, height: 1000 }]) {
     const page = await browser.newPage();
     page.on("request", (request) => { if (!request.url().startsWith("data:")) observedRequests.push(request.url()); });
     await page.setViewport({ ...viewport, hasTouch: true, isMobile: false });
@@ -153,16 +180,31 @@ try {
     await page.close();
   }
 
-  const mobile = await browser.newPage();
-  await mobile.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true });
-  for (const number of [1, 2, 3, 4, 7, 8, 10, 12]) {
-    const url = new URL(artifactUrl);
-    url.hash = `#${number}`;
-    await mobile.goto(url.href, { waitUntil: "networkidle0" });
-    const horizontalOverflow = await mobile.$eval('section[aria-roledescription="slide"]:not([hidden])', (slide) => slide.scrollWidth > slide.clientWidth + 1);
-    assert.equal(horizontalOverflow, false, `mobile slide ${number}: no horizontal overflow`);
+  for (const viewport of [{ width: 820, height: 1000, isMobile: false }, { width: 390, height: 844, isMobile: true }]) {
+    const mobile = await browser.newPage();
+    await mobile.setViewport({ ...viewport, hasTouch: true });
+    for (const number of [1, 2, 3, 4, 7, 8, 10, 12]) {
+      const url = new URL(artifactUrl);
+      url.hash = `#${number}`;
+      await mobile.goto(url.href, { waitUntil: "networkidle0" });
+      const mobileFit = await mobile.$eval('section[aria-roledescription="slide"]:not([hidden])', (slide) => {
+      const nestedOverflow = [...slide.querySelectorAll("[data-slide-visual], [data-slide-visual] *")].filter((node) => node.scrollWidth > node.clientWidth + 1).map((node) => node.className || node.tagName);
+      const footer = slide.querySelector("[data-slide-footer]");
+      const slideBounds = slide.getBoundingClientRect();
+      const footerBounds = footer.getBoundingClientRect();
+      return {
+        horizontalOverflow: slide.scrollWidth > slide.clientWidth + 1,
+        nestedOverflow,
+        footerReachable: footerBounds.bottom - slideBounds.top <= slide.scrollHeight + 1,
+      };
+      });
+      const label = `${viewport.width}×${viewport.height} slide ${number}`;
+      assert.equal(mobileFit.horizontalOverflow, false, `${label}: no horizontal overflow`);
+      assert.deepEqual(mobileFit.nestedOverflow, [], `${label}: nested horizontal overflow`);
+      assert.equal(mobileFit.footerReachable, true, `${label}: footer must be reachable in slide scroll area`);
+    }
+    await mobile.close();
   }
-  await mobile.close();
 
   const motion = await browser.newPage();
   await motion.goto(artifactUrl.href, { waitUntil: "networkidle0" });
@@ -173,7 +215,7 @@ try {
 
   const runtimeRequests = observedRequests.filter((url) => !url.startsWith("file:"));
   assert.deepEqual(runtimeRequests, [], `standalone deck made external requests: ${runtimeRequests.join(", ")}`);
-  console.log("Browser deck verification passed: 12 compact slides, two review viewports, navigation, overview, mobile, reduced motion, and offline runtime.");
+  console.log("Browser deck verification passed: 12 compact slides, three desktop review viewports, two stacked viewports, navigation, overview, reduced motion, and offline runtime.");
 } finally {
   await browser?.close();
 }

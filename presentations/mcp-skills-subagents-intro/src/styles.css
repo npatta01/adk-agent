@@ -237,7 +237,10 @@ h1 {
 .tool-product { background: #eaf1fd; color: #285fae; }
 .tool-store { background: #fff0e3; color: #aa5818; }
 .tool-other { background: #f1edfb; color: #674cac; }
-.tool-pill.is-muted { filter: grayscale(.25); opacity: .34; }
+.tool-pill.is-muted { border-style: dashed; filter: saturate(.55); opacity: 1; }
+.tool-product.is-muted { background: #f3f6fb; color: #1f4f91; }
+.tool-store.is-muted { background: #fff7f0; color: #743509; }
+.tool-other.is-muted { background: #f7f4fc; color: #4f3288; }
 
 .code-panel .teaching-panel-body { align-items: stretch; justify-items: stretch; padding: 0; }
 .code-sample { background: #102033; color: #e8f1fb; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: clamp(1rem, 1.55vw, 1.42rem); line-height: 1.48; margin: 0; min-height: 0; overflow: hidden; padding: clamp(16px, 1.8vw, 28px); tab-size: 4; white-space: pre-wrap; }
@@ -454,6 +457,7 @@ h1 {
 .code-execution { align-content: center; display: grid; gap: 7px; grid-template-columns: 1fr auto; }
 .code-execution > .agent-card, .code-execution > .sandbox-node { grid-column: 1 / -1; }
 .code-execution > .flow-arrow { transform: rotate(90deg); }
+.code-execution > .flow-arrow { align-self: center; height: 40px; justify-self: end; min-height: 40px; width: 40px; }
 .code-execution > .tool-pill { align-self: center; font-size: 1rem; justify-self: center; }
 .sandbox-node { display: grid; gap: 8px; justify-items: center; padding: 14px; text-align: center; }
 .sandbox-node > svg { color: var(--skill); height: 32px; width: 32px; }
@@ -527,7 +531,7 @@ h1 {
 .decision-question { align-items: center; background: var(--ink); border-radius: 12px; color: white; display: flex; font-size: clamp(.95rem,1.25vw,1.3rem); font-weight: 750; gap: 10px; grid-column: 1 / -1; justify-self: center; margin: 0; padding: 12px 18px; text-align: center; }
 .decision-question svg { color: #83b5ff; flex: 0 0 auto; height: 26px; width: 26px; }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .deck { overflow: auto; }
   .deck-stage, .slide-stack, .slide { min-height: 100dvh; }
   .slide { grid-template-rows: auto minmax(440px, 1fr) auto; overflow-y: auto; position: relative; }
@@ -547,18 +551,20 @@ h1 {
   .execution-strip .flow-arrow, .board-mcp-reuse > .flow-arrow, .board-adk-mcp > .flow-arrow, .board-skill-definition > .flow-arrow, .board-skill-path > .flow-arrow, .board-subagent-definition > .flow-arrow, .board-coordinator > .flow-arrow { transform: rotate(90deg); }
   .board-agent-parts .board-operator { line-height: .6; }
   .board-simple-adk { grid-template-rows: auto auto; }
-  .code-sample, .mcp-code-sample { font-size: .94rem; overflow-x: hidden; white-space: pre-wrap; }
+  .code-sample, .mcp-code-sample { font-size: 1rem; overflow-x: hidden; white-space: pre-wrap; }
   .board-skill-path { padding-top: 48px; }
   .board-coordinator .delegation-branches { width: 100%; }
   .compact-board { align-content: start; height: auto; }
   .agent-parts-box, .recap-ribbon, .compact-flow, .overload-board, .transition-board, .adk-filter-board, .context-growth-strip, .context-stage-grid, .code-orders-board, .skill-definition-board, .ecommerce-skills-board, .choice-board, .company-tool-groups { grid-template-columns: 1fr; grid-template-rows: auto; }
   .recap-ribbon > b { line-height: .6; }
   .compact-flow .flow-arrow, .question-to-agent .flow-arrow, .context-growth-strip .flow-arrow, .transition-arrow, .adk-filter-board > .flow-arrow, .skill-definition-board > .flow-arrow { transform: rotate(90deg); }
+  .compact-flow .flow-arrow, .question-to-agent .flow-arrow, .context-growth-strip .flow-arrow, .adk-filter-board > .flow-arrow, .skill-definition-board > .flow-arrow { height: 40px; justify-self: center; min-height: 40px; width: 40px; }
   .duplicate-lanes, .specialist-grid, .choice-cluster { grid-template-columns: 1fr; }
   .wrapper-lane { grid-template-columns: 1fr auto 1fr; }
   .merge-line, .delegation-line { display: none; }
   .after-lane { grid-template-columns: 1fr; }
   .after-lane > .flow-arrow { transform: rotate(90deg); }
+  .after-lane > .flow-arrow { height: 40px; justify-self: center; min-height: 40px; width: 40px; }
   .question-to-agent, .company-tool-catalog > footer, .skill-state-top { grid-template-columns: 1fr; }
   .context-stack { min-height: 0; }
   .choice-divider { min-height: 44px; width: 100%; }

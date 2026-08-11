@@ -74,7 +74,8 @@ test("registers every teaching visual and keeps the interim deck image-independe
   assert.match(visuals, /order_agent/);
   assert.match(visuals, /list_orders/);
   assert.match(visuals, /get_order/);
-  assert.match(visuals, /list_orders[\s\S]*get_order/);
+  const orderCode = visuals.match(/const orderCodeLines = \[[\s\S]*?\n\];/)?.[0] ?? "";
+  assert.match(orderCode, /list_orders[\s\S]*order_id[\s\S]*orders[\s\S]*get_order[\s\S]*order_id/);
   assert.match(visuals, /same agent/i);
   assert.match(visuals, /separate agent/i);
   assert.match(visuals, /tools_order\.py/);
@@ -92,4 +93,15 @@ test("registers every teaching visual and keeps the interim deck image-independe
   assert.doesNotMatch(visuals, /<img\b/i);
   assert.doesNotMatch(visuals, /\banimal\b/i);
   assert.doesNotMatch(visuals, /pip install|npm install|BRIGHTDATA_API_KEY/i);
+});
+
+test("documents the twelve-slide ecommerce artifact without retired metadata", async () => {
+  const [index, readme] = await Promise.all([
+    readFile(new URL("../index.html", import.meta.url), "utf8"),
+    readFile(new URL("../README.md", import.meta.url), "utf8"),
+  ]);
+  const copy = `${index}\n${readme}`;
+  assert.match(copy, /twelve-slide/i);
+  assert.match(readme, /#1` through `#12/);
+  assert.doesNotMatch(copy, /ten-slide|Animal Orders|three local teaching images/i);
 });

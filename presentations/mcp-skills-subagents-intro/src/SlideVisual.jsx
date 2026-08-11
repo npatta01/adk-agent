@@ -91,7 +91,7 @@ function AdkFilter() {
     <FlowArrow label="connect" />
     <article className="toolset-node"><Network /><strong>McpToolset</strong><code>url="…/mcp"</code><span><Filter />tool_filter</span><div className="tool-row"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill></div></article>
     <FlowArrow label="discover" />
-    <TeachingPanel title="MCP server catalog" meta="six direct tools" compact><div className="catalog-grid"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill><ToolPill domain="product" muted>search_products</ToolPill><ToolPill domain="product" muted>get_product</ToolPill><ToolPill domain="store" muted>get_store_hours</ToolPill><ToolPill domain="other" muted>search_recipes</ToolPill></div></TeachingPanel>
+    <TeachingPanel title="Filtered ecommerce view" meta="4 of 5 live server tools" compact><div className="catalog-grid"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill><ToolPill domain="product" muted>search_walmart_products</ToolPill><ToolPill domain="product" muted>get_walmart_product</ToolPill></div></TeachingPanel>
     <p className="connection-note"><strong>Connection:</strong> remote capabilities <span>·</span> <strong>Filter:</strong> which tools enter this agent</p>
   </div>;
 }
