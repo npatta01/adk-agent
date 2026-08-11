@@ -20,6 +20,9 @@ ORDERS_DEMO_OUTPUT = (
 PRODUCT_EXERCISE_OUTPUT = (
     NOTEBOOK_DIR / "06_product_mcp_skill_takehome_exercise_phoenix.ipynb"
 )
+ECOMMERCE_EXERCISE_OUTPUT = (
+    NOTEBOOK_DIR / "07_ecommerce_composition_takehome_exercise_phoenix.ipynb"
+)
 PRODUCT_SOLUTION_OUTPUT = (
     NOTEBOOK_DIR / "06_product_mcp_skill_takehome_solution_phoenix.ipynb"
 )
@@ -39,6 +42,13 @@ PRODUCT_PROMPT = (
     "Find two highly rated 55-inch 4K TVs under $400. Retrieve the full product "
     "details for both. Compare availability, seller, brand, and key "
     "specifications, then recommend one. Clearly identify any missing information."
+)
+ECOMMERCE_PROMPT = (
+    "Find two highly rated 55-inch 4K TVs under $400. Retrieve the full product "
+    "details for both, compare availability, seller, brand, and key specifications, "
+    "then recommend one. Also find my most recent order from July 1 through July "
+    "31, 2026. Tell me its status, total, and every item's name and quantity. "
+    "Clearly identify any missing information."
 )
 PRODUCT_SOLUTION_PROMPT = PRODUCT_PROMPT
 
@@ -174,6 +184,52 @@ def _product_exercise_setup_cells() -> list[nbformat.NotebookNode]:
                 repository_root / "notebooks" / "product_takehome" / "product-shopping-code"
             )
             PRODUCT_PROMPT = {PRODUCT_PROMPT!r}
+            """,
+            hidden=True,
+            hidden_tag="workshop-setup",
+        ),
+    ]
+
+
+def _ecommerce_exercise_setup_cells() -> list[nbformat.NotebookNode]:
+    return [
+        markdown(
+            """
+            ## Setup
+
+            ### Connect the model and Phoenix
+
+            Hosted JupyterLab already contains the dependencies from
+            notebooks/requirements.txt. Run the one collapsed helper cell ▶️.
+            The prepared library handles the environment, model connection, and
+            Phoenix tracing. Your JupyterHub username becomes the Phoenix project
+            name. Use only synthetic classroom examples.
+            """
+        ),
+        code(
+            f"""
+            from google.adk.skills import load_skill_from_dir
+            from google.adk.tools.skill_toolset import SkillToolset
+
+            from mcp_workshop.workshop_helpers import (
+                Agent,
+                GOOGLE_MODEL,
+                close_workshop_tools,
+                load_order_mcp_tools,
+                load_order_skill,
+                load_order_skill_tools,
+                load_product_mcp_tools,
+                make_order_agent,
+                make_workshop_runner,
+                repository_root,
+                run_traced_turn,
+                tracer_provider,
+            )
+
+            PRODUCT_SKILL_DIR = (
+                repository_root / "notebooks" / "product_takehome" / "product-shopping-code"
+            )
+            ECOMMERCE_PROMPT = {ECOMMERCE_PROMPT!r}
             """,
             hidden=True,
             hidden_tag="workshop-setup",
@@ -1429,11 +1485,298 @@ def build_product_notebook(*, solution: bool) -> nbformat.NotebookNode:
     return _finalize(cells)
 
 
+def build_ecommerce_notebook() -> nbformat.NotebookNode:
+    cells = [
+        markdown(
+            """
+            # 🏪 Ecommerce Agent: Skills or Subagents?
+
+            **After-session learner exercise.** Build both architectures, run
+            the same mixed Product+Order request, and compare their Phoenix traces.
+
+            > **Tracing notice:** Phoenix receives prompts, model activity, tool
+            arguments, and synthetic results. Never enter real customer data.
+
+            ## Goal
+
+            - **Part A:** one parent with Product and Order specialist subagents.
+            - **Part B:** one agent with Product and Order Skills.
+
+            There is no universal winner. Use the traces to decide where each
+            boundary is helpful.
+            """
+        ),
+        *_ecommerce_exercise_setup_cells(),
+        markdown(
+            """
+            ## Steps
+
+            ### 🧑‍🤝‍🧑 Part A — specialist subagents
+
+            The Order specialist is provided and already uses `mode="single_turn"`
+            with the two direct Order MCP tools. Confirm it, then build the matching
+            Product specialist from your Notebook 06 work.
+            """
+        ),
+        code(
+            """
+            order_agent = make_order_agent()
+            assert order_agent.name == "order_agent"
+            assert order_agent.mode == "single_turn"
+            print("📦 Provided Order specialist ready.")
+            """
+        ),
+        markdown(
+            """
+            #### ✍️ Product specialist instructions
+
+            Copy or adapt your grounded direct-MCP instructions from Notebook 06.
+            """
+        ),
+        code(
+            """
+            PRODUCT_INSTRUCTIONS = ""  # YOUR TURN
+            assert PRODUCT_INSTRUCTIONS.strip(), "Add Product specialist instructions."
+            """,
+            exercise_id="product-agent-instructions",
+            exercise_role="workspace",
+        ),
+        markdown(
+            """
+            #### 🤖 Build the Product specialist
+
+            Keep it single-turn so the ecommerce parent can delegate one bounded job.
+            """
+        ),
+        code(
+            """
+            product_mcp_tools = load_product_mcp_tools()
+            product_agent = Agent(
+                name="product_agent",
+                model=GOOGLE_MODEL,
+                mode="single_turn",
+                instruction=PRODUCT_INSTRUCTIONS,
+                tools=[product_mcp_tools],
+            )
+            """,
+            exercise_id="product-agent",
+            exercise_role="workspace",
+        ),
+        markdown(
+            """
+            #### ✍️ Parent instructions
+
+            Tell the parent to delegate Order and Product work to the matching
+            specialist and combine only grounded returned results.
+            """
+        ),
+        code(
+            """
+            ECOMMERCE_SUBAGENT_INSTRUCTIONS = ""  # YOUR TURN
+            assert ECOMMERCE_SUBAGENT_INSTRUCTIONS.strip(), "Add parent instructions."
+            """,
+            exercise_id="ecommerce-subagents-instructions",
+            exercise_role="workspace",
+        ),
+        markdown(
+            """
+            #### 🏗️ Build the parent ecommerce agent
+
+            The parent owns the conversation; specialists own their tools and loops.
+            """
+        ),
+        code(
+            """
+            ecommerce_subagent_agent = Agent(
+                name="ecommerce_agent",
+                model=GOOGLE_MODEL,
+                instruction=ECOMMERCE_SUBAGENT_INSTRUCTIONS,
+                sub_agents=[order_agent, product_agent],
+            )
+            ecommerce_subagent_runner = make_workshop_runner(
+                ecommerce_subagent_agent,
+                "07-ecommerce-subagents",
+            )
+            """,
+            exercise_id="ecommerce-subagents-agent",
+            exercise_role="workspace",
+        ),
+        markdown(
+            """
+            #### ▶️ Run Part A
+
+            Keep this prepared mixed request unchanged for both architectures.
+            """
+        ),
+        code(
+            """
+            await run_traced_turn(
+                trace_name="07-A-ecommerce-subagent-agent",
+                runner=ecommerce_subagent_runner,
+                prompt=ECOMMERCE_PROMPT,
+                session_id="07-A-ecommerce-subagent-agent",
+            )
+            """
+        ),
+        markdown(
+            """
+            ### 📚 Part B — one agent with two Skills
+
+            The complete Order Skill and Order MCP wiring are provided. Finish the
+            Product Skill from Notebook 06, then place both procedures inside one
+            agent boundary.
+            """
+        ),
+        code(
+            """
+            order_skill = load_order_skill()
+            order_skill_tools = load_order_skill_tools()
+            order_mcp_tools = load_order_mcp_tools()
+            assert order_skill.frontmatter.name == "order-support"
+            print("📦 Provided Order Skill and tools ready.")
+            """
+        ),
+        markdown(
+            """
+            #### 📘 Finish and load your Product Skill
+
+            Open `PRODUCT_SKILL_DIR / "SKILL.md"`, replace all five `YOUR TURN`
+            lines, and rerun this check.
+            """
+        ),
+        code(
+            """
+            product_skill_source = (
+                PRODUCT_SKILL_DIR / "SKILL.md"
+            ).read_text(encoding="utf-8")
+            assert "YOUR TURN" not in product_skill_source, "Finish the Product Skill."
+            product_skill = load_skill_from_dir(PRODUCT_SKILL_DIR)
+            product_mcp_tools = load_product_mcp_tools()
+            print("🛍️ Product Skill ready.")
+            """,
+            exercise_id="product-skill",
+            exercise_role="workspace",
+        ),
+        markdown(
+            """
+            #### ✍️ One-agent instructions
+
+            Explain when to use each Skill and require grounded synthesis. Keep
+            domain procedures in the Skills instead of duplicating them here.
+            """
+        ),
+        code(
+            """
+            ECOMMERCE_SKILL_INSTRUCTIONS = ""  # YOUR TURN
+            assert ECOMMERCE_SKILL_INSTRUCTIONS.strip(), "Add ecommerce Skill instructions."
+            """,
+            exercise_id="ecommerce-skills-instructions",
+            exercise_role="workspace",
+        ),
+        markdown(
+            """
+            #### 🏗️ Build one ecommerce agent with both Skills
+
+            This architecture shares one prompt, one conversation context, and
+            one model loop. Skill activation controls which procedure and declared
+            tools enter the active work.
+            """
+        ),
+        code(
+            """
+            ecommerce_skill_toolset = SkillToolset(
+                skills=[order_skill, product_skill],
+                additional_tools=[order_mcp_tools, product_mcp_tools],
+            )
+            ecommerce_skill_agent = Agent(
+                name="ecommerce_agent",
+                model=GOOGLE_MODEL,
+                instruction=ECOMMERCE_SKILL_INSTRUCTIONS,
+                tools=[ecommerce_skill_toolset],
+            )
+            ecommerce_skill_runner = make_workshop_runner(
+                ecommerce_skill_agent,
+                "07-ecommerce-skills",
+            )
+            """,
+            exercise_id="ecommerce-skills-agent",
+            exercise_role="workspace",
+        ),
+        markdown(
+            """
+            #### ▶️ Run Part B
+
+            Use the identical Product+Order request.
+            """
+        ),
+        code(
+            """
+            await run_traced_turn(
+                trace_name="07-B-ecommerce-skill-agent",
+                runner=ecommerce_skill_runner,
+                prompt=ECOMMERCE_PROMPT,
+                session_id="07-B-ecommerce-skill-agent",
+            )
+            """
+        ),
+        markdown(
+            """
+            ## Checks
+
+            ### 🔎 Compare the two Phoenix traces
+
+            Write a short answer under every question.
+
+            1. **How many model calls occurred in each architecture?**
+               _Your answer:_
+            2. **Where did delegation appear in the subagent trace?**
+               _Your answer:_
+            3. **Which instructions and tools entered each context?**
+               _Your answer:_
+            4. **Which architecture used more input and output tokens?**
+               _Your answer:_
+            5. **Did Product context enter Order specialist work, or vice versa?**
+               _Your answer:_
+            6. **Did the parent combine grounded results without inventing fields?**
+               _Your answer:_
+            7. **Which architecture would the learner choose for a small stable agent?**
+               _Your answer:_
+            8. **Which architecture would the learner choose as more domains and domain-specific policies are added?**
+               _Your answer:_
+            """
+        ),
+        markdown(
+            """
+            ### 🧹 Clean up
+
+            Close all shared MCP connections after both traces are flushed.
+            """
+        ),
+        code(
+            """
+            await close_workshop_tools()
+            print("🧹 Ecommerce workshop connections closed.")
+            """
+        ),
+        markdown(
+            """
+            ## Next Steps
+
+            Prefer one agent with Skills when shared context stays safe and simple.
+            Prefer specialist subagents when domains need isolated prompts, tools,
+            context, policies, or independent reasoning loops.
+            """
+        ),
+    ]
+    return _finalize(cells)
+
+
 def write_notebooks() -> None:
     NOTEBOOK_DIR.mkdir(parents=True, exist_ok=True)
     notebooks = (
         (ORDERS_DEMO_OUTPUT, build_orders_demo_notebook()),
         (PRODUCT_EXERCISE_OUTPUT, build_product_notebook(solution=False)),
+        (ECOMMERCE_EXERCISE_OUTPUT, build_ecommerce_notebook()),
     )
     for path, notebook in notebooks:
         nbformat.validate(notebook)

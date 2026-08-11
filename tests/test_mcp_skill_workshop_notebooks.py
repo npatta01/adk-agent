@@ -21,13 +21,16 @@ NOTEBOOKS = {
     "product_exercise": ROOT
     / "notebooks"
     / "06_product_mcp_skill_takehome_exercise_phoenix.ipynb",
+    "ecommerce_exercise": ROOT
+    / "notebooks"
+    / "07_ecommerce_composition_takehome_exercise_phoenix.ipynb",
 }
 OBSOLETE_ORDER_NOTEBOOKS = (
     ROOT / "notebooks" / "05_orders_mcp_skill_subagent_exercise_phoenix.ipynb",
     ROOT / "notebooks" / "05_orders_mcp_skill_subagent_solution_phoenix.ipynb",
 )
-GENERATED_NOTEBOOKS = ("orders_demo", "product_exercise")
-ADK_NOTEBOOKS = ("orders_demo", "product_exercise")
+GENERATED_NOTEBOOKS = ("orders_demo", "product_exercise", "ecommerce_exercise")
+ADK_NOTEBOOKS = ("orders_demo", "product_exercise", "ecommerce_exercise")
 
 ORDER_PROMPT = (
     "Find my most recent order from July 1 through July 31, 2026. "
@@ -89,13 +92,14 @@ def _agent_keywords(source: str, variable_name: str) -> set[str]:
     raise AssertionError(f"missing assignment for {variable_name}")
 
 
-def test_builder_writes_only_task_3_notebooks_and_is_deterministic(
+def test_builder_writes_workshop_notebooks_and_is_deterministic(
     monkeypatch,
 ) -> None:
     builder = _load_builder()
     expected_builds = {
         "orders_demo": builder.build_orders_demo_notebook(),
         "product_exercise": builder.build_product_notebook(solution=False),
+        "ecommerce_exercise": builder.build_ecommerce_notebook(),
     }
 
     for name, built in expected_builds.items():
@@ -107,7 +111,11 @@ def test_builder_writes_only_task_3_notebooks_and_is_deterministic(
         rebuilt = (
             builder.build_orders_demo_notebook()
             if name == "orders_demo"
-            else builder.build_product_notebook(solution=False)
+            else (
+                builder.build_product_notebook(solution=False)
+                if name == "product_exercise"
+                else builder.build_ecommerce_notebook()
+            )
         )
         assert nbformat.writes(built) == nbformat.writes(rebuilt)
 
@@ -843,6 +851,76 @@ def test_product_setup_selects_the_external_skill_scaffold() -> None:
     assert "product-shopping-mcp" not in exercise
 
 
+def test_ecommerce_exercise_contains_both_composition_workspaces() -> None:
+    notebook = _read("ecommerce_exercise")
+    source = _source(notebook)
+    code_source = "\n".join(
+        cell.source for cell in notebook.cells if cell.cell_type == "code"
+    )
+
+    assert "order_agent = make_order_agent()" in source
+    assert "order_skill = load_order_skill()" in source
+    assert "order_skill_tools = load_order_skill_tools()" in source
+    assert "load_order_mcp_tools()" in source
+    assert "load_product_mcp_tools()" in source
+    assert "SkillToolset" in source
+
+    workspace_ids = _exercise_ids(notebook)
+    assert workspace_ids == [
+        "product-agent-instructions",
+        "product-agent",
+        "ecommerce-subagents-instructions",
+        "ecommerce-subagents-agent",
+        "product-skill",
+        "ecommerce-skills-instructions",
+        "ecommerce-skills-agent",
+    ]
+    assert "PRODUCT_INSTRUCTIONS = \"\"  # YOUR TURN" in source
+    assert "ECOMMERCE_SUBAGENT_INSTRUCTIONS = \"\"  # YOUR TURN" in source
+    assert "ECOMMERCE_SKILL_INSTRUCTIONS = \"\"  # YOUR TURN" in source
+
+    assert 'name="product_agent"' in code_source
+    assert 'name="order_agent"' not in code_source
+    assert code_source.count('mode="single_turn"') >= 1
+    assert "sub_agents=[order_agent, product_agent]" in code_source
+    assert "ecommerce_subagent_agent" in code_source
+    assert "tools=[]" not in code_source
+
+    assert "order_skill_tools = load_order_skill_tools()" in source
+    assert "skills=[order_skill, product_skill]" in code_source
+    assert "additional_tools=[order_mcp_tools, product_mcp_tools]" in code_source
+    assert "ecommerce_skill_toolset = SkillToolset" in code_source
+    assert 'name="ecommerce_agent"' in code_source
+    assert code_source.count('name="ecommerce_agent"') == 2
+
+    assert "ECOMMERCE_PROMPT" in code_source
+    assert code_source.count("prompt=ECOMMERCE_PROMPT") == 2
+    for trace_name in (
+        "07-A-ecommerce-subagent-agent",
+        "07-B-ecommerce-skill-agent",
+    ):
+        assert trace_name in source
+    assert "07-A-ecommerce-subagent-agent" != "07-B-ecommerce-skill-agent"
+
+    approved_questions = (
+        "How many model calls occurred in each architecture?",
+        "Where did delegation appear in the subagent trace?",
+        "Which instructions and tools entered each context?",
+        "Which architecture used more input and output tokens?",
+        "Did Product context enter Order specialist work, or vice versa?",
+        "Did the parent combine grounded results without inventing fields?",
+        "Which architecture would the learner choose for a small stable agent?",
+        "Which architecture would the learner choose as more domains and domain-specific policies are added?",
+    )
+    assert all(question in source for question in approved_questions)
+    assert sum(source.count(question) for question in approved_questions) == 8
+
+    assert "%pip install" not in source
+    assert "!pip install" not in source
+    assert REVEAL_LABEL not in source
+    assert "solution" not in source.casefold()
+
+
 def test_new_notebooks_are_clean_and_contain_no_secret_shaped_values() -> None:
     secret_patterns = (
         re.compile(r"AIza[A-Za-z0-9_-]{20,}"),
@@ -869,6 +947,7 @@ def test_readme_links_the_demo_takehome_pair_and_skills() -> None:
     for path in (
         "05_orders_mcp_skill_subagents_demo_phoenix.ipynb",
         "06_product_mcp_skill_takehome_exercise_phoenix.ipynb",
+        "07_ecommerce_composition_takehome_exercise_phoenix.ipynb",
         "notebooks/product_takehome/product-shopping-code/SKILL.md",
         "skills/order-support/SKILL.md",
     ):
