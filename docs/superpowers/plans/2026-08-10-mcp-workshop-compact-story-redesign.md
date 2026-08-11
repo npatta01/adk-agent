@@ -42,7 +42,9 @@
 
 ---
 
-### Task 1: Replace the model with the eleven-slide ecommerce story
+### Task 1: Replace the model with the eleven-slide ecommerce story ✅
+
+**Status:** Complete in commit `dd96f94`.
 
 **Files:**
 - Modify: `presentations/mcp-skills-subagents-intro/tests/deck-fixture.mjs`
@@ -109,7 +111,9 @@ git commit -m "feat: define compact ecommerce MCP story"
 
 ---
 
-### Task 2: Add compact primitives and syntax-highlighted Python
+### Task 2: Add compact primitives and syntax-highlighted Python ✅
+
+**Status:** Complete in commit `d636c07`.
 
 **Files:**
 - Create: `presentations/mcp-skills-subagents-intro/src/python-code.jsx`
@@ -172,7 +176,9 @@ git commit -m "feat: add compact syntax-aware deck primitives"
 
 ---
 
-### Task 3: Replace the eleven teaching visuals
+### Task 3: Replace the eleven teaching visuals ✅
+
+**Status:** Complete in commit `7ab654e`.
 
 **Files:**
 - Modify: `presentations/mcp-skills-subagents-intro/tests/ui-source-contract.test.mjs`
@@ -279,7 +285,9 @@ git commit -m "feat: revise MCP deck around ecommerce agent"
 
 ---
 
-### Task 4: Republish and verify the private preview
+### Task 4: Republish and verify the private preview ✅
+
+**Status:** Complete. The HTTPS artifact matches the local standalone file byte-for-byte and Tailscale Serve exposes only the existing tailnet mapping.
 
 **Files:**
 - Copy mechanically: `presentations/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html` → `/home/npatta01/codex-rendered/plans/mcp-skills-subagents-intro.html`
