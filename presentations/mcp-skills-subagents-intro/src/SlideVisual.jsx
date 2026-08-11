@@ -22,6 +22,17 @@ const orderCodeLines = [
   [t("keyword", "return"), t("plain", " "), t("keyword", "await"), t("plain", " "), t("call", "call_tool"), t("punctuation", "("), t("string", '"get_order"'), t("punctuation", ", "), t("punctuation", "{"), t("string", '"order_id"'), t("punctuation", ": "), t("name", "order_id"), t("punctuation", "})")],
 ];
 
+const subagentLines = [
+  [t("name", "ecommerce_agent"), t("operator", " = "), t("call", "Agent"), t("punctuation", "(")],
+  [t("plain", "    "), t("name", "name"), t("operator", "="), t("string", '"ecommerce_agent"'), t("punctuation", ",")],
+  [t("plain", "    "), t("name", "model"), t("operator", "="), t("name", "MODEL"), t("punctuation", ",")],
+  [t("plain", "    "), t("name", "instruction"), t("operator", "="), t("string", '"Delegate each bounded job."'), t("punctuation", ",")],
+  [t("plain", "    "), t("name", "sub_agents"), t("operator", "="), t("punctuation", "[")],
+  [t("plain", "        "), t("name", "order_agent"), t("punctuation", ", "), t("name", "product_agent"), t("punctuation", ", "), t("name", "store_agent"), t("punctuation", ",")],
+  [t("plain", "    "), t("punctuation", "],")],
+  [t("punctuation", ")")],
+];
+
 function CompactAgent({ title, detail, tone = "product", children }) {
   return <AgentCard title={title} detail={detail} tone={tone} compact>{children}</AgentCard>;
 }
@@ -35,11 +46,27 @@ function Specialist({ title, tone, tool }) {
 }
 
 function AgentParts() {
-  return <div className="compact-board recap-ribbon agent-parts-box" aria-label="An agent combines an LLM, a prompt, and tools">
-    <span className="concept-node"><Bot /><strong>LLM</strong><small>reasons</small></span><b>+</b>
-    <span className="concept-node"><MessageSquare /><strong>Prompt</strong><small>defines the job</small></span><b>+</b>
-    <span className="concept-node"><Wrench /><strong>Tools</strong><small>connect to the world</small></span><b>→</b>
-    <div className="agent-shell"><CompactAgent title="Agent" detail="reason · follow instructions · act" /></div>
+  return <div className="compact-board agent-anatomy-board" aria-label="An agent contains an LLM, prompt, tools, loop, session, and hooks">
+    <section className="agent-boundary">
+      <header><Bot /><div><span>AGENT RUNTIME</span><strong>Agent</strong></div><p>LLM + prompt + tools + loop + session + hooks</p></header>
+      <div className="agent-part-grid">
+        <span className="concept-node"><Bot /><strong>LLM</strong><small>chooses the next useful step</small></span>
+        <span className="concept-node"><MessageSquare /><strong>Prompt</strong><small>defines role and behavior</small></span>
+        <span className="concept-node"><Wrench /><strong>Tools</strong><small>act on external systems</small></span>
+        <span className="concept-node"><Network /><strong>Loop</strong><small>reads results and decides again</small></span>
+        <span className="concept-node"><FolderOpen /><strong>Session</strong><small>carries useful conversation state</small></span>
+        <span className="concept-node"><Gauge /><strong>Hooks</strong><small>observe and extend execution</small></span>
+      </div>
+      <footer><span>User request</span><FlowArrow /><strong>reason → act → observe → repeat</strong><FlowArrow /><span>Answer</span></footer>
+    </section>
+  </div>;
+}
+
+function TwoProblems() {
+  return <div className="compact-board two-problems-board">
+    <section className="problem-card problem-duplicate"><header><span>01</span><strong>Duplicate wrappers</strong></header><div className="mini-client-stack"><CompactAgent title="Order agent" /><CompactAgent title="Support agent" tone="store" /></div><div className="duplicate-file-pair"><code>tools_order.py</code><code>tools_order.py</code></div><p>Every new client copies transport, validation, retries, and error handling.</p></section>
+    <section className="problem-card problem-overload"><header><span>02</span><strong>Too much tool context</strong></header><CompactAgent title="Ecommerce agent" detail="one customer question" tone="other" /><div className="schema-cloud"><ToolPill domain="order">order tools</ToolPill><ToolPill domain="product">product tools</ToolPill><ToolPill domain="store">store tools</ToolPill><ToolPill domain="other">recipe tools</ToolPill><strong>+ 92 schemas</strong></div><p>The model scans capabilities that are irrelevant to the current request.</p></section>
+    <div className="problem-bridge"><strong>We need reusable capabilities</strong><span>and</span><strong>focused context</strong></div>
   </div>;
 }
 
@@ -68,7 +95,7 @@ function ToolOverload() {
       <header><strong>Company tool catalog</strong><span>one connection, many published domains</span></header>
       <div className="company-tool-groups">
         <article className="catalog-group catalog-group-order"><header><PackageCheck /><strong>Orders:</strong></header><div className="tool-row"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill></div><small>The only tools this question actually needs.</small></article>
-        <article className="catalog-group catalog-group-product"><header><Box /><strong>Product Search:</strong></header><div className="tool-row"><ToolPill domain="product" muted>search_products</ToolPill><ToolPill domain="product" muted>get_product</ToolPill></div><small>Useful elsewhere, irrelevant for this order lookup.</small></article>
+        <article className="catalog-group catalog-group-product"><header><Box /><strong>Product Search:</strong></header><div className="tool-row"><ToolPill domain="product" muted>search_products</ToolPill><ToolPill domain="product" muted>product_details</ToolPill></div><small>Useful elsewhere, irrelevant for this order lookup.</small></article>
         <article className="catalog-group catalog-group-store"><header><Store /><strong>Store:</strong></header><div className="tool-row"><ToolPill domain="store" muted>get_store_hours</ToolPill><ToolPill domain="store" muted>find_store</ToolPill></div><small>Still part of the catalog the agent has to scan.</small></article>
         <article className="catalog-group catalog-group-recipe"><header><FileText /><strong>Recipe:</strong></header><div className="tool-row"><ToolPill domain="other" muted>search_recipes</ToolPill><ToolPill domain="other" muted>get_recipe</ToolPill></div><small>Another group competing for attention in the same context.</small></article>
       </div>
@@ -91,37 +118,37 @@ function AdkFilter() {
     <FlowArrow label="connect" />
     <article className="toolset-node"><Network /><strong>McpToolset</strong><code>url="…/mcp"</code><span><Filter />tool_filter</span><div className="tool-row"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill></div></article>
     <FlowArrow label="discover" />
-    <TeachingPanel title="Filtered ecommerce view" meta="4 of 5 live server tools" compact><div className="catalog-grid"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill><ToolPill domain="product" muted>search_walmart_products</ToolPill><ToolPill domain="product" muted>get_walmart_product</ToolPill></div></TeachingPanel>
+    <TeachingPanel title="Remote MCP server" meta="published tool catalog" compact><div className="catalog-grid"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill><ToolPill domain="product" muted>search_products</ToolPill><ToolPill domain="product" muted>product_details</ToolPill></div></TeachingPanel>
     <p className="connection-note"><strong>Connection:</strong> remote capabilities <span>·</span> <strong>Filter:</strong> which tools enter this agent</p>
   </div>;
 }
 
 function DirectCallContext() {
   return <div className="compact-board context-growth-board">
-    <div className="context-growth-strip"><span className="question-chip">“Where is WM-DEMO-1004?”</span><FlowArrow /><CompactAgent title="Order agent" detail="calls tools one step at a time" /></div>
+    <div className="context-growth-strip"><span className="question-chip long-question">“Find my most recent order from July 1–31, 2026. Tell me its status, total, and every item's name and quantity.”</span><FlowArrow /><CompactAgent title="Order agent" detail="needs summaries, then details" /></div>
     <div className="context-stage-grid">
       <article className="context-stage">
         <header><strong>Before tools</strong><small>starting context</small></header>
         <div className="context-stack">
           <span className="context-layer layer-system">Order-support instructions</span>
-          <span className="context-layer layer-user">Customer asks for one order status</span>
+          <span className="context-layer layer-user">Full customer request enters conversation history</span>
         </div>
       </article>
       <article className="context-stage">
         <header><ToolPill domain="order">list_orders</ToolPill><small>tool result added</small></header>
         <div className="context-stack">
           <span className="context-layer layer-system">Order-support instructions</span>
-          <span className="context-layer layer-user">Customer asks for one order status</span>
-          <span className="context-layer layer-tool">Matching order summaries return to the agent</span>
+          <span className="context-layer layer-user">Full customer request remains</span>
+          <span className="context-layer layer-tool">All July order summaries enter conversation history</span>
         </div>
       </article>
       <article className="context-stage">
         <header><ToolPill domain="order">get_order</ToolPill><small>another result added</small></header>
         <div className="context-stack">
           <span className="context-layer layer-system">Order-support instructions</span>
-          <span className="context-layer layer-user">Customer asks for one order status</span>
-          <span className="context-layer layer-tool">Matching order summaries return to the agent</span>
-          <span className="context-layer layer-tool">Detailed shipment fields return to the agent</span>
+          <span className="context-layer layer-user">Full customer request remains</span>
+          <span className="context-layer layer-tool">All July order summaries remain</span>
+          <span className="context-layer layer-tool">Selected order details also enter history</span>
         </div>
       </article>
     </div>
@@ -145,20 +172,37 @@ function SkillDefinition() {
   </div>;
 }
 
+function SkillBenefits() {
+  return <div className="compact-board skill-benefits-board">
+    <div className="skill-tier-grid">
+      <section className="skill-tier tier-discovery"><header><span>TIER 1 · ALWAYS AVAILABLE</span><strong>Lightweight discovery</strong></header><pre>{`order-support\n  Handles order history and status.\n\nproduct-shopping\n  Handles search and comparisons.\n\nstore-information\n  Handles store hours and locations.`}</pre><p>The agent can choose a Skill from short names and summaries.</p></section>
+      <section className="skill-tier tier-loaded"><header><span>TIER 2 · ON DEMAND</span><strong>Full SKILL.md</strong></header><pre>{`# Order support\n\n1. Convert the requested date range.\n2. Call list_orders first.\n3. Select an ID from returned rows.\n4. Call get_order for full details.\n5. Never invent missing fields.`}</pre><p>Only the selected procedure and its declared tools enter active context.</p></section>
+    </div>
+    <div className="benefit-row"><article><Gauge /><strong>Context efficiency</strong><small>An order question does not load recipe or product procedures.</small></article><article><FileText /><strong>Markdown, no redeploy</strong><small>Change reusable behavior by editing one readable file.</small></article><article><CheckCircle2 /><strong>Shared ownership</strong><small>Domain experts can review the procedure directly.</small></article></div>
+  </div>;
+}
+
 function EcommerceSkills() {
   return <div className="compact-board ecommerce-skills-board">
+    <div className="skill-query-strip"><span className="question-chip">“What is the status of my most recent July order?”</span><FlowArrow /><strong>choose order-support</strong></div>
     <section className="skill-catalog-panel"><header><strong>Available Skills</strong><span>discovery stays lightweight until one Skill is chosen</span></header><div className="skill-catalog-list"><article className="skill-state-card skill-state-loaded"><div className="skill-state-top"><BookOpen /><strong>order-support Skill</strong><span className="skill-state-pill is-loaded">Loaded for this order question</span></div><small>Order lookup procedure, expected fields, and the matching order tools.</small></article><article className="skill-state-card"><div className="skill-state-top"><BookOpen /><strong>product-shopping Skill</strong><span className="skill-state-pill is-idle">Not loaded</span></div><small>Search + detail workflow for product comparisons.</small></article><article className="skill-state-card"><div className="skill-state-top"><BookOpen /><strong>store-information Skill</strong><span className="skill-state-pill is-idle">Not loaded</span></div><small>Store hours, pickup, and location guidance.</small></article></div></section>
     <section className="skill-focus-panel"><header><strong>Selected agent context</strong><span>one prompt · one context · one loop</span></header><CompactAgent title="ecommerce_agent" detail="loads only the chosen procedure for this turn"><div className="tool-row"><ToolPill domain="order">list_orders</ToolPill><ToolPill domain="order">get_order</ToolPill></div></CompactAgent><div className="loaded-skill-copy"><strong>Loaded for this order question</strong><ol className="mini-workflow"><li>find the relevant order</li><li>inspect that order in detail</li><li>answer only from returned fields</li></ol></div></section>
-    <p className="diagram-callout">Discovery only reads names and summaries. The selected Skill brings full instructions and focused tools into the active agent context.</p>
+    <p className="diagram-callout">If the user never asks about products or stores, those full instructions and tools never populate active context.</p>
+  </div>;
+}
+
+function SubagentBenefits() {
+  return <div className="compact-board subagent-benefits-board">
+    <section className="parent-job"><CompactAgent title="ecommerce_agent" detail="owns the customer conversation" /><FlowArrow label="delegate one bounded job" /><span className="question-chip">“Find products under $400.”</span></section>
+    <section className="specialist-boundary"><header><Bot /><div><span>SEPARATE AGENT BOUNDARY</span><strong>Product-search specialist</strong></div></header><div className="specialist-context-grid"><span><MessageSquare /><strong>Focused prompt</strong><small>product policy only</small></span><span><Wrench /><strong>Focused tools</strong><small>search + details</small></span><span><FolderOpen /><strong>Own context</strong><small>no order history</small></span><span><Network /><strong>Own loop</strong><small>reason → act → return</small></span></div></section>
+    <div className="tradeoff-strip"><strong>Benefit: isolation and ownership</strong><span>Tradeoff: another model call, latency, and handoff</span></div>
   </div>;
 }
 
 function EcommerceSubagents() {
   return <div className="compact-board ecommerce-subagents-board">
-    <CompactAgent title="ecommerce_agent" detail="parent coordinator · owns the conversation" />
-    <div className="delegation-line"><span>delegate bounded jobs</span></div>
-    <div className="specialist-grid"><Specialist title="Order specialist" tone="order" tool="order tools" /><Specialist title="Product-search specialist" tone="product" tool="product tools" /><Specialist title="Store specialist" tone="store" tool="store tools" /></div>
-    <div className="return-line"><CheckCircle2 /><span>reason → act → return</span><strong>parent combines results</strong></div>
+    <section className="subagent-diagram"><CompactAgent title="ecommerce_agent" detail="parent coordinator · owns the conversation" /><div className="delegation-line"><span>delegate bounded jobs</span></div><div className="specialist-grid"><Specialist title="Order specialist" tone="order" tool="order tools" /><Specialist title="Product-search specialist" tone="product" tool="product tools" /><Specialist title="Store specialist" tone="store" tool="store tools" /></div><div className="return-line"><CheckCircle2 /><span>reason → act → return</span><strong>parent combines results</strong></div></section>
+    <section className="neutral-code-panel code-panel subagent-code"><header><strong>ADK parent definition</strong><span>Python</span></header><PythonCode lines={subagentLines} /></section>
   </div>;
 }
 
@@ -174,6 +218,7 @@ function ArchitectureChoice() {
 const visualRenderers = {
   "agent-parts": AgentParts,
   "simple-adk": SimpleAdk,
+  "two-problems": TwoProblems,
   "duplicate-wrappers": DuplicateWrappers,
   "tool-overload": ToolOverload,
   "mcp-transition": McpTransition,
@@ -181,7 +226,9 @@ const visualRenderers = {
   "direct-call-context": DirectCallContext,
   "mcp-code-orders": McpCodeOrders,
   "skill-definition": SkillDefinition,
+  "skill-benefits": SkillBenefits,
   "ecommerce-skills": EcommerceSkills,
+  "subagent-benefits": SubagentBenefits,
   "ecommerce-subagents": EcommerceSubagents,
   "architecture-choice": ArchitectureChoice,
 };

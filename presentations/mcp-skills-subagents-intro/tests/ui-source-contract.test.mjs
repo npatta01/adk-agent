@@ -57,8 +57,8 @@ test("registers every teaching visual and keeps the interim deck image-independe
   for (const key of expectedSlides.map(({ visual }) => visual)) {
     assert.ok(visuals.includes(`"${key}"`), `SlideVisual must implement ${key}`);
   }
-  assert.match(visuals, /agent-parts-box/);
-  assert.match(visuals, /agent-shell/);
+  assert.match(visuals, /agent-anatomy-board/);
+  assert.match(visuals, /agent-boundary/);
   assert.match(visuals, /company-tool-catalog/);
   assert.match(visuals, /Product Search/);
   assert.match(visuals, /Store/);
@@ -95,13 +95,13 @@ test("registers every teaching visual and keeps the interim deck image-independe
   assert.doesNotMatch(visuals, /pip install|npm install|BRIGHTDATA_API_KEY/i);
 });
 
-test("documents the twelve-slide ecommerce artifact without retired metadata", async () => {
+test("documents the fifteen-slide ecommerce artifact without retired metadata", async () => {
   const [index, readme] = await Promise.all([
     readFile(new URL("../index.html", import.meta.url), "utf8"),
     readFile(new URL("../README.md", import.meta.url), "utf8"),
   ]);
   const copy = `${index}\n${readme}`;
-  assert.match(copy, /twelve-slide/i);
-  assert.match(readme, /#1` through `#12/);
-  assert.doesNotMatch(copy, /ten-slide|Animal Orders|three local teaching images/i);
+  assert.match(copy, /fifteen-slide/i);
+  assert.match(readme, /#1` through `#15/);
+  assert.doesNotMatch(copy, /ten-slide|twelve-slide|Animal Orders|three local teaching images/i);
 });

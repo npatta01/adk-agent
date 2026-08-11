@@ -16,7 +16,7 @@ function requireDeckModule() {
   return deckModule;
 }
 
-test("publishes the exact twelve-slide ecommerce story", () => {
+test("publishes the exact fifteen-slide ecommerce story", () => {
   const { slides } = requireDeckModule();
   assert.deepEqual(slides, expectedSlides);
   assert.equal(new Set(slides.map(({ id }) => id)).size, expectedSlides.length);
@@ -36,11 +36,11 @@ test("keeps next, previous, Home, and End navigation within bounds", () => {
   assert.equal(reduceDeckState(initial, { type: "PREVIOUS" }).currentIndex, 0);
   assert.equal(reduceDeckState(initial, { type: "HOME" }).currentIndex, 0);
   assert.equal(reduceDeckState(initial, { type: "NEXT" }).currentIndex, 1);
-  assert.equal(reduceDeckState({ currentIndex: 4, overviewOpen: false }, { type: "END" }).currentIndex, 11);
-  assert.equal(reduceDeckState({ currentIndex: 11, overviewOpen: false }, { type: "NEXT" }).currentIndex, 11);
+  assert.equal(reduceDeckState({ currentIndex: 4, overviewOpen: false }, { type: "END" }).currentIndex, 14);
+  assert.equal(reduceDeckState({ currentIndex: 14, overviewOpen: false }, { type: "NEXT" }).currentIndex, 14);
 });
 
-test("accepts only one-indexed hashes from one through twelve", () => {
+test("accepts only one-indexed hashes from one through fifteen", () => {
   const { createDeckState, getCanonicalSlideHash, getSlideHash, getSlideIndexFromHash } = requireDeckModule();
 
   assert.equal(getSlideIndexFromHash("#1"), 0);
@@ -48,14 +48,15 @@ test("accepts only one-indexed hashes from one through twelve", () => {
   assert.equal(getSlideIndexFromHash("#10"), 9);
   assert.equal(getSlideIndexFromHash("#11"), 10);
   assert.equal(getSlideIndexFromHash("#12"), 11);
-  for (const invalid of ["#0", "#13", "#01", "#two", "", undefined]) {
+  assert.equal(getSlideIndexFromHash("#15"), 14);
+  for (const invalid of ["#0", "#16", "#01", "#two", "", undefined]) {
     assert.equal(getSlideIndexFromHash(invalid), 0);
   }
   assert.equal(getSlideHash(0), "#1");
-  assert.equal(getSlideHash(11), "#12");
-  assert.equal(getSlideHash(99), "#12");
+  assert.equal(getSlideHash(14), "#15");
+  assert.equal(getSlideHash(99), "#15");
   assert.equal(getCanonicalSlideHash("#bogus"), "#1");
-  assert.equal(createDeckState("#12").currentIndex, 11);
+  assert.equal(createDeckState("#15").currentIndex, 14);
 });
 
 test("selects valid overview entries and rejects invalid entries", () => {
@@ -63,10 +64,10 @@ test("selects valid overview entries and rejects invalid entries", () => {
   const open = reduceDeckState({ currentIndex: 3, overviewOpen: false }, { type: "OPEN_OVERVIEW" });
   assert.deepEqual(open, { currentIndex: 3, overviewOpen: true });
 
-  assert.deepEqual(reduceDeckState(open, { type: "SELECT_OVERVIEW", index: 11 }), {
-    currentIndex: 11,
+  assert.deepEqual(reduceDeckState(open, { type: "SELECT_OVERVIEW", index: 14 }), {
+    currentIndex: 14,
     overviewOpen: false,
   });
-  assert.deepEqual(reduceDeckState(open, { type: "SELECT_OVERVIEW", index: 12 }), open);
+  assert.deepEqual(reduceDeckState(open, { type: "SELECT_OVERVIEW", index: 15 }), open);
   assert.deepEqual(reduceDeckState(open, { type: "SELECT_OVERVIEW", index: -1 }), open);
 });

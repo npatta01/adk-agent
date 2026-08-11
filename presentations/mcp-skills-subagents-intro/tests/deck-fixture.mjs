@@ -1,6 +1,7 @@
 export const expectedSlides = [
-  ["Recap", "Agent = LLM + prompt + tools", "The LLM reasons, the prompt defines the job, and tools connect the agent to the world.", "Next: a real ADK agent", "agent-parts"],
+  ["Recap", "What lives inside an agent?", "An agent combines an LLM, prompt, tools, loop, session, and hooks inside one runtime boundary.", "Next: a real ADK agent", "agent-parts"],
   ["From last week", "A simple ADK order agent", "The declaration is small; the wrappers carry the service details.", "Next: duplicated wrappers", "simple-adk"],
+  ["The design problem", "Our first design has two scaling problems", "We duplicate service plumbing, and we can overload an agent with irrelevant tool schemas.", "Next: duplicated wrappers", "two-problems"],
   ["Problem 1", "Every client rebuilds the wrapper", "Another agent should not require another copy of the service wrapper.", "Next: too many tools", "duplicate-wrappers"],
   ["Problem 2", "The agent sees too many tools", "Irrelevant tool schemas consume context and make selection harder.", "Next: publish once", "tool-overload"],
   ["MCP server", "Move the shared capability to the server", "The MCP server publishes one reusable capability for many clients.", "Next: connect ADK", "mcp-transition"],
@@ -8,8 +9,10 @@ export const expectedSlides = [
   ["Direct tool calls", "Every result returns through agent context", "With direct calls, every intermediate result returns through the agent context.", "Next: keep intermediate work bounded", "direct-call-context"],
   ["MCP Code", "Compose order work through one execution tool", "One bounded program can compose several prepared order operations.", "Next: Skills", "mcp-code-orders"],
   ["Skills", "What is a Skill?", "A Skill packages reusable guidance for the same agent.", "Next: multiple Skills", "skill-definition"],
-  ["Skill architecture", "One ecommerce agent, multiple Skills", "Load only the Skill—and focused tools—the current job needs.", "Next: specialist agents", "ecommerce-skills"],
-  ["Subagent architecture", "One ecommerce agent, multiple subagents", "Use subagents when each domain deserves its own prompt, tools, context, and loop.", "Next: choose a boundary", "ecommerce-subagents"],
+  ["Why Skills", "Load the full procedure only when it is needed", "Lightweight discovery saves context; Markdown procedures are reusable and easy to maintain.", "Next: watch one Skill activate", "skill-benefits"],
+  ["Skill architecture", "An order question activates only the Order Skill", "Product and Store procedures stay out of context when the user never asks for them.", "Next: specialist agents", "ecommerce-skills"],
+  ["Why subagents", "Give a domain its own working context", "A subagent adds a focused prompt, tools, context, and loop—at the cost of another model boundary.", "Next: define the parent", "subagent-benefits"],
+  ["Subagent architecture", "One ecommerce parent, multiple specialists", "The parent delegates bounded jobs and combines grounded specialist results.", "Next: choose a boundary", "ecommerce-subagents"],
   ["Your turn", "How would you build the ecommerce agent?", "Choose the boundary that keeps the work understandable and focused.", "Next: live order demo", "architecture-choice"],
 ].map(([section, title, takeaway, next, visual], index) => ({
   id: `slide-${String(index + 1).padStart(2, "0")}`,
