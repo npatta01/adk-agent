@@ -690,13 +690,13 @@ async def test_mcp_product_contract_accepts_nested_provider_metadata(monkeypatch
     product_tool = next(
         tool for tool in listed.tools if tool.name == "get_walmart_product"
     )
-    category_items = product_tool.outputSchema["properties"]["category_path"]["items"]
-    breadcrumb_name = category_items["$ref"].rsplit("/", 1)[-1]
-    breadcrumb_schema = product_tool.outputSchema["$defs"][breadcrumb_name]
-    assert {option.get("type") for option in breadcrumb_schema["anyOf"]} == {
-        "string",
-        "object",
-    }
+    product_schema = product_tool.outputSchema
+    assert product_schema["properties"]["category_path"]["items"] == {}
+    assert (
+        product_schema["properties"]["specifications"]["additionalProperties"]
+        is True
+    )
+    assert "#/$defs/JsonValue" not in json.dumps(product_schema)
 
 
 async def _call_product_tool(products, tool_name, arguments):

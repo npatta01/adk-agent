@@ -12,12 +12,6 @@ from orders_service import OrdersService
 from product_service import ProductService
 
 
-type JsonValue = (
-    str | int | float | bool | None | list[JsonValue] | dict[str, JsonValue]
-)
-type Breadcrumb = str | dict[str, JsonValue]
-
-
 class ProductSummary(TypedDict):
     product_id: str
     name: str
@@ -47,10 +41,10 @@ class ProductDetail(TypedDict):
     brand: str | None
     description: str | None
     images: list[str]
-    category_path: list[Breadcrumb]
+    category_path: list[object]
     rating: float | None
     review_count: int | str | None
-    specifications: dict[str, JsonValue]
+    specifications: dict[str, object]
     cached: bool
 
 
