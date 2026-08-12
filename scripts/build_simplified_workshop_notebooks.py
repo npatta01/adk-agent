@@ -15,6 +15,8 @@ NOTEBOOKS = ROOT / "notebooks"
 ASSETS = NOTEBOOKS / "assets" / "mcp-workshop"
 FUNDAMENTALS_ASSETS = NOTEBOOKS / "assets" / "fundamentals"
 ORDER_ASSETS = NOTEBOOKS / "assets" / "orders"
+OPTIMIZATION_ASSETS = NOTEBOOKS / "assets" / "optimizations"
+ARCHITECTURE_ASSETS = NOTEBOOKS / "assets" / "architectures"
 
 
 def md(text: str):
@@ -89,7 +91,7 @@ def fundamentals():
             ),
             md("## 🧰 Setup\n\nOne import cell prepares Gemini and Phoenix tracing."),
             setup_cell(
-                "from workshop import MODEL, get_store_hours, run_agent, setup_workshop, show_source",
+                "from workshop import MODEL, get_store_hours, run_agent, setup_workshop, show_source, show_text",
                 "adk-fundamentals",
             ),
             md(
@@ -106,6 +108,8 @@ def fundamentals():
                     "Help customers with store-hour questions. "
                     "Use the available tool and only report returned information."
                 )
+                show_text("Customer request", STORE_PROMPT)
+                show_text("System instruction", STORE_INSTRUCTION)
                 """
             ),
             md(
@@ -166,7 +170,7 @@ def fundamentals():
             attached_trace(
                 "Store agent tool definition",
                 FUNDAMENTALS_ASSETS / "phoenix-store-tool-definition.png",
-                "The model context includes the tool name, description, and JSON input schema before the model chooses how to call it.",
+                "The model context includes only the tool name, description, and JSON input schema before the model chooses how to call it.\n\nThe model does not know whether the tool uses an API, a database, or an internal lookup.",
             ),
             md(
                 """
@@ -182,8 +186,11 @@ def fundamentals():
                 """
                 ## Trace-reading recap
 
-                This run has **2 LLM calls · 1 tool call**. Model call 1 reports **174 total tokens = 143 prompt + 31 completion**.
-                Model call 2 reports **249 total tokens = 236 prompt + 13 completion**. Tool calls have no LLM token split, so do not infer one.
+                - **Calls:** 2 LLM calls and 1 tool call
+                - **Model call 1:** 174 total tokens = 143 prompt + 31 completion
+                - **Model call 2:** 249 total tokens = 236 prompt + 13 completion
+
+                The tool call itself has no LLM prompt/completion split.
                 """
             ),
             md(
@@ -214,7 +221,7 @@ def local_orders():
             ),
             md("## 🧰 Setup\n\nThe workshop helper keeps credentials and tracing out of the lesson."),
             setup_cell(
-                "from workshop import MODEL, get_order, list_orders, run_agent, setup_workshop, show_source",
+                "from workshop import MODEL, get_order, list_orders, run_agent, setup_workshop, show_source, show_text",
                 "order-agent-local-tools",
             ),
             md(
@@ -234,6 +241,8 @@ def local_orders():
                     "Help customers answer order questions using the available tools. "
                     "Use only returned information, and clearly say when information is missing."
                 )
+                show_text("Customer request", ORDER_PROMPT)
+                show_text("System instruction", BASE_INSTRUCTION)
                 """
             ),
             md(
@@ -245,7 +254,8 @@ def local_orders():
                 real source.
                 """
             ),
-            code("show_source(list_orders)\nshow_source(get_order)"),
+            code("show_source(list_orders)"),
+            code("show_source(get_order)"),
             code(
                 """
                 order_agent = Agent(
@@ -259,6 +269,7 @@ def local_orders():
             md("## Run\n\n▶️ Send the shared Order request through the local-tool baseline."),
             code(
                 """
+                show_text("Customer request", ORDER_PROMPT)
                 local_result = await run_agent(
                     order_agent,
                     ORDER_PROMPT,
@@ -309,14 +320,15 @@ def local_orders():
                 """
                 | Step | Boundary | Evidence | Tokens |
                 | --- | --- | --- | --- |
-                | 1 | LLM call | Chooses `list_orders` | 283 total; split not visible |
-                | 2 | Tool call | Date range in; summaries out | not applicable |
+                | 1 | LLM call | Chooses `list_orders` | 283 total |
+                | 2 | Tool call | Date range in; summaries out | Output becomes context for model call 2 |
                 | 3 | LLM call | Reads summaries; chooses `get_order` | 567 total = 541 prompt + 26 completion |
-                | 4 | Tool call | Order ID in; full record out | not applicable |
+                | 4 | Tool call | Order ID in; full record out | Output becomes context for model call 3 |
                 | 5 | LLM call | Reads both results; writes answer | 1,206 total = 1,081 prompt + 125 completion |
 
                 The later model calls include the earlier tool results in message history, so
-                context and prompt-token usage grow. Tool calls have no LLM token split.
+                context and prompt-token usage grow. Tool output is not model completion text;
+                it is evidence appended to the conversation before the next model call.
 
                 ## ✅ Checkpoint
 
@@ -332,6 +344,11 @@ def optimized_orders():
     direct_image = ASSETS / "05-order-mcp-context.png"
     code_image = ASSETS / "05-order-code-result.png"
     skill_image = ASSETS / "05-order-skill-sequence.png"
+    local_flow_image = OPTIMIZATION_ASSETS / "03-local-flow-and-answer.png"
+    local_tools_image = OPTIMIZATION_ASSETS / "03-local-tool-definitions.png"
+    direct_schema_image = OPTIMIZATION_ASSETS / "03-direct-mcp-verbose-schema.png"
+    skill_bootstrap_image = OPTIMIZATION_ASSETS / "03-skill-bootstrap-tools.png"
+    skill_domain_image = OPTIMIZATION_ASSETS / "03-skill-domain-tools.png"
     return notebook(
         [
             md(
@@ -419,6 +436,16 @@ def optimized_orders():
                 now we change only how tools are supplied.
                 """
             ),
+            attached_trace(
+                "Local tools: complete flow",
+                local_flow_image,
+                "The trace has three model calls and two tool calls: choose `list_orders`, choose `get_order`, then answer from the returned details.",
+            ),
+            attached_trace(
+                "Local tools: compact definitions",
+                local_tools_image,
+                "The model sees two compact Python-tool definitions. In this captured run, the three model calls used 285, 569, and 1,219 tokens.",
+            ),
             md(
                 """
                 ## 2 · Direct MCP tools
@@ -465,9 +492,23 @@ def optimized_orders():
                 """
             ),
             attached_trace(
-                "Direct MCP fallback trace",
+                "Direct MCP: same workflow",
                 direct_image,
                 "The agent sees two remote tool schemas. Each returned result re-enters the agent context before the next decision.",
+            ),
+            attached_trace(
+                "Direct MCP: verbose remote schemas",
+                direct_schema_image,
+                "The remote contract includes detailed parameter and response schemas. The answer uses the same three model calls and two tool calls, but the captured model calls grow to 1,023, 1,674, and 2,924 tokens because more schema text is carried in context.",
+            ),
+            md(
+                """
+                **What changed?** The Local and Direct MCP agents perform the same work and
+                return the same grounded answer. In these captured traces, Local tools total
+                **2,073 model tokens**, while Direct MCP totals **5,621**. MCP is reusable
+                across clients; the trade-off here is that its richer remote schemas are more
+                verbose than the small local function definitions.
+                """
             ),
             md(
                 """
@@ -475,6 +516,11 @@ def optimized_orders():
 
                 For a multi-step task, one bounded program can call prepared tools internally.
                 The agent sees one `execute` tool instead of every intermediate payload.
+                For this comparison, it should make one `execute` call that performs both Order operations.
+
+                The first captured attempt retried after generating an invalid program. The
+                server contract already explains the sandbox; the smallest useful prompt fix
+                is to make the one-call workflow explicit.
                 """
             ),
             code(
@@ -498,11 +544,23 @@ def optimized_orders():
             ),
             code(
                 """
+                CODE_INSTRUCTION = (
+                    BASE_INSTRUCTION
+                    + " Call `execute` exactly once. Write one short program with this shape: "
+                    'assign `orders = await call_tool("list_orders", ...)`; '
+                    'select `latest = max(orders, key=lambda row: row["order_date"])`; '
+                    'then `return await call_tool("get_order", {"order_id": latest["order_id"]})`. '
+                    "End the program with `return` of the full order. Use the request's ISO dates and do not print."
+                )
+                """
+            ),
+            code(
+                """
                 # Build an agent that sees one bounded execute tool.
                 code_agent = Agent(
                     name="order_code_agent",
                     model=MODEL,
-                    instruction=BASE_INSTRUCTION,
+                    instruction=CODE_INSTRUCTION,
                     tools=[order_code_tools],
                 )
                 code_result = await run_agent(
@@ -511,10 +569,11 @@ def optimized_orders():
                     session_id="03-c-mcp-code",
                     trace_name="03-c-order-mcp-code",
                 )
+                assert code_result.tool_calls == 1, "MCP Code should use one successful execute call."
                 """
             ),
             attached_trace(
-                "MCP Code fallback trace",
+                "MCP Code: one bounded program",
                 code_image,
                 "One generated program performs the list-then-detail workflow. Only its final bounded result returns to the agent.",
             ),
@@ -567,9 +626,19 @@ def optimized_orders():
                 """
             ),
             attached_trace(
-                "Skill fallback trace",
+                "Skill: complete workflow",
                 skill_image,
-                "The trace shows Skill discovery and loading before the focused Order workflow. Guidance arrives only when selected.",
+                "The trace adds discovery and loading before the familiar Order workflow. Those initial model turns explain why this captured run uses more tokens up front.",
+            ),
+            attached_trace(
+                "Skill: lightweight bootstrap tools",
+                skill_bootstrap_image,
+                "Before a Skill is selected, the model sees generic Skill tools such as `list_skills`, `load_skill`, resource loading, and script execution—not every domain tool.",
+            ),
+            attached_trace(
+                "Skill: exact Order tools after loading",
+                skill_domain_image,
+                "After `order-support` is loaded, the exact Order tools `list_orders` and `get_order` join the generic Skill tools. The initial discovery turns produce higher token counts in the early turns, then the loaded procedure guides the normal list-then-detail workflow.",
             ),
             md("## 🔎 Comparison"),
             code(
@@ -639,6 +708,16 @@ def optimized_orders():
 def architectures():
     skills_image = ASSETS / "06-ecommerce-skills.png"
     subagents_image = ASSETS / "06-ecommerce-subagents.png"
+    parent_tools_image = ARCHITECTURE_ASSETS / "04-subagent-parent-tools.png"
+    store_result_image = ARCHITECTURE_ASSETS / "04-store-specialist-result.png"
+    store_tools_image = ARCHITECTURE_ASSETS / "04-store-specialist-tools.png"
+    store_prompt_image = ARCHITECTURE_ASSETS / "04-store-specialist-prompt.png"
+    store_answer_image = ARCHITECTURE_ASSETS / "04-store-specialist-grounded-answer.png"
+    order_result_image = ARCHITECTURE_ASSETS / "04-order-specialist-result.png"
+    order_prompt_image = ARCHITECTURE_ASSETS / "04-order-specialist-prompt.png"
+    order_context_image = ARCHITECTURE_ASSETS / "04-order-specialist-context.png"
+    parent_context_image = ARCHITECTURE_ASSETS / "04-parent-final-context.png"
+    parallel_image = ARCHITECTURE_ASSETS / "04-parallel-delegation-and-answer.png"
     return notebook(
         [
             md(
@@ -674,7 +753,8 @@ def architectures():
                 """
                 ## Scenario
 
-                The customer asks one mixed question. We will answer it with a shared Skills
+                The customer asks one mixed question with two independent jobs: look up Store
+                hours and inspect an Order. We will answer it first with one shared Skills
                 context, then with a parent that delegates to focused specialists.
                 """
             ),
@@ -685,6 +765,16 @@ def architectures():
                     "order from July 1 through July 31, 2026. Tell me its status, total, and "
                     "every item's name and quantity."
                 )
+                """
+            ),
+            md(
+                """
+                The customer does not ask for an architecture. Both implementations below
+                receive this exact same prompt so we can compare only how the work is organized.
+                """
+            ),
+            code(
+                """
                 SKILLS_INSTRUCTION = (
                     "Help with order and store questions. Use the relevant available guidance "
                     "and report only returned information."
@@ -768,7 +858,8 @@ def architectures():
             ),
             code(
                 """
-                # Give the parent focused specialists for the two domains.
+                # Give the parent focused specialists, starting with the Order domain.
+                # Build the Order specialist with only the Order MCP tools.
                 subagent_order_tools = order_tools_from_mcp()
                 order_specialist = Agent(
                     name="order_specialist",
@@ -777,7 +868,11 @@ def architectures():
                     instruction=ORDER_SPECIALIST_INSTRUCTION,
                     tools=[subagent_order_tools],
                 )
-                # Keep store-hours work in a separate specialist context.
+                """
+            ),
+            code(
+                """
+                # Build the Store specialist with only the local store-hours tool.
                 store_information_specialist = Agent(
                     name="store_information_specialist",
                     model=MODEL,
@@ -785,7 +880,11 @@ def architectures():
                     instruction=STORE_SPECIALIST_INSTRUCTION,
                     tools=[get_store_hours],
                 )
-                # Let the parent combine the bounded specialist results.
+                """
+            ),
+            code(
+                """
+                # Give the parent both specialists; ADK exposes each one as a callable tool.
                 ecommerce_parent = Agent(
                     name="ecommerce_agent",
                     model=MODEL,
@@ -806,9 +905,65 @@ def architectures():
                 """
             ),
             attached_trace(
-                "Subagent architecture fallback trace",
+                "Subagents: compact overview",
                 subagents_image,
                 "The parent delegates two bounded jobs. Each specialist reasons in a separate context, then returns a concise result.",
+            ),
+            attached_trace(
+                "Parent tool definitions",
+                parent_tools_image,
+                "The parent sees each subagent as a tool with one bounded `request` argument. It does not receive the specialists' internal Order or Store tools.",
+            ),
+            attached_trace(
+                "Two calls emitted together",
+                parallel_image,
+                "The parent's first model response contains both specialist calls. Because the Store and Order jobs are independent and appear in the same model response, ADK can execute them concurrently before the parent combines their results.",
+            ),
+            md(
+                """
+                Each specialist has its own instruction, tools, context, and model loop. The
+                next views open those two bounded calls so we can see the isolation clearly.
+                """
+            ),
+            attached_trace(
+                "Store specialist boundary",
+                store_result_image,
+                "The parent sends only the Store portion of the request. The specialist returns one concise result to the parent.",
+            ),
+            attached_trace(
+                "Store specialist tools",
+                store_tools_image,
+                "Inside its own context, the Store specialist sees `get_store_hours` plus ADK's transfer tool—not the Order tools.",
+            ),
+            attached_trace(
+                "Store specialist instruction",
+                store_prompt_image,
+                "The Store specialist receives a focused system instruction and only the delegated Store question.",
+            ),
+            attached_trace(
+                "Store specialist grounded result",
+                store_answer_image,
+                "Its tool result is appended to the specialist's message history, then its second model call writes the bounded answer returned to the parent.",
+            ),
+            attached_trace(
+                "Order specialist boundary",
+                order_result_image,
+                "The parent sends only the Order portion of the request. The specialist performs the full Order workflow and returns a bounded answer.",
+            ),
+            attached_trace(
+                "Order specialist instruction",
+                order_prompt_image,
+                "The Order specialist gets its own grounding instruction and the delegated Order question.",
+            ),
+            attached_trace(
+                "Order specialist working context",
+                order_context_image,
+                "Within its isolated context, the specialist calls `list_orders`, preserves a returned ID, calls `get_order`, and writes its own grounded result.",
+            ),
+            attached_trace(
+                "Parent receives the bounded results",
+                parent_context_image,
+                "The parent receives concise Store and Order results instead of inheriting either specialist's full working history.",
             ),
             md("## 🔎 Benefits and Trade-offs"),
             code(

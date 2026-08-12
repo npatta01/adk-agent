@@ -114,6 +114,10 @@ def test_store_notebook_teaches_the_full_loop():
     assert "phoenix-store-tool-definition.png" in all_text
     assert "appended to the message history" in all_text
     assert "If Phoenix is unavailable" not in all_text
+    assert "The model does not know whether the tool uses an API" in all_text
+    assert "- **Calls:** 2 LLM calls and 1 tool call" in all_text
+    assert 'show_text("System instruction", STORE_INSTRUCTION)' in code
+    assert 'show_text("Customer request", STORE_PROMPT)' in code
     assert_attached_screenshot_sequence(notebook, STORE_SCREENSHOTS)
 
     markdown_cells = [
@@ -145,6 +149,21 @@ def test_local_order_notebook_teaches_five_boundaries_without_reader_facing_mcp(
     for filename, _ in ORDER_SCREENSHOTS:
         assert filename in all_text
     assert_attached_screenshot_sequence(notebook, ORDER_SCREENSHOTS)
+    assert "split not visible" not in all_text
+    assert "not applicable" not in all_text
+    assert "Tool output is not model completion text" in all_text
+
+    code_cells = [
+        cell.source for cell in notebook.cells if cell.cell_type == "code"
+    ]
+    assert sum(cell == "show_source(list_orders)" for cell in code_cells) == 1
+    assert sum(cell == "show_source(get_order)" for cell in code_cells) == 1
+    assert not any(
+        "show_source(list_orders)" in cell and "show_source(get_order)" in cell
+        for cell in code_cells
+    )
+    assert 'show_text("System instruction", BASE_INSTRUCTION)' in all_text
+    assert 'show_text("Customer request", ORDER_PROMPT)' in all_text
 
 
 def test_later_notebooks_keep_trace_reading_prompts_concise():
@@ -245,7 +264,17 @@ def test_order_optimization_notebook_compares_four_paths_fairly():
         "03-d-order-skill",
     ):
         assert f'trace_name="{trace_name}"' in code
-    assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 3
+    assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 8
+    assert "same three model calls and two tool calls" in all_source
+    assert "verbose remote schemas" in all_source
+    assert "one `execute` call" in all_source
+    assert "generic Skill tools" in all_source
+    assert "exact Order tools" in all_source
+    assert "higher token counts in the early turns" in all_source
+    assert "Call `execute` exactly once" in code
+    assert "End the program with `return`" in code
+    assert "assert code_result.tool_calls == 1" in code
+    assert 'latest = max(orders, key=lambda row: row["order_date"])' in code
 
 
 def test_architecture_notebook_shows_skills_and_subagents():
@@ -264,7 +293,32 @@ def test_architecture_notebook_shows_skills_and_subagents():
     assert '"Tokens": subagent_result.tokens' in code
     assert 'trace_name="04-a-ecommerce-skills"' in code
     assert 'trace_name="04-b-ecommerce-subagents"' in code
-    assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 2
+    assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 12
+    assert "The parent sees each subagent as a tool" in all_source
+    assert "same model response" in all_source
+    assert "execute them concurrently" in all_source
+    assert "Each specialist has its own instruction, tools, context, and model loop" in all_source
+
+    prompt_cells = [
+        cell for cell in notebook.cells
+        if cell.cell_type == "code" and "MIXED_PROMPT = (" in cell.source
+    ]
+    assert len(prompt_cells) == 1
+    assert "SKILLS_INSTRUCTION" not in prompt_cells[0].source
+
+    subagent_cells = [
+        cell for cell in notebook.cells
+        if cell.cell_type == "code"
+        and any(
+            marker in cell.source
+            for marker in (
+                'name="order_specialist"',
+                'name="store_information_specialist"',
+                'name="ecommerce_agent"',
+            )
+        )
+    ]
+    assert len(subagent_cells) == 3
 
 
 def test_notebook_outputs_never_dump_raw_adk_events():

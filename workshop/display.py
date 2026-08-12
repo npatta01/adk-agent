@@ -8,6 +8,7 @@ from pathlib import Path
 
 from rich.console import Console
 from rich.markdown import Markdown
+from rich.panel import Panel
 from rich.syntax import Syntax
 from rich.table import Table
 
@@ -39,6 +40,12 @@ def show_skill(path: Path) -> None:
     """Display a Skill as readable Markdown."""
 
     Console().print(Markdown(skill_text(path)))
+
+
+def show_text(title: str, text: str) -> None:
+    """Display a teaching prompt or instruction as a readable panel."""
+
+    Console().print(Panel(text, title=title, border_style="cyan", expand=False))
 
 
 def show_comparison(rows: Sequence[Mapping[str, object]]) -> None:
