@@ -23,6 +23,11 @@ Participants may be intimidated by large setup cells and framework-specific help
 - Every notebook runs independently from a fresh kernel.
 - Notebooks are committed with useful execution output so they remain readable when services are unavailable.
 - Raw ADK event lists, telemetry internals, secrets, and oversized object representations are never committed as outputs.
+- Use short, plain-language instructions and define unfamiliar terms before using them.
+- Use a small, consistent set of helpful emojis as navigation cues (for example, `🎯` goal, `🧰` setup, `▶️` run, `🔎` inspect, and `✅` checkpoint), not as decoration on every line.
+- Frame errors as recoverable next steps and never blame the participant.
+- End each meaningful section with a soft acknowledgment of progress, such as “✅ Nice work—you just gave an agent its first tool.”
+- Keep celebrations brief and sincere so they support confidence without interrupting the technical story.
 
 ## Repository organization
 
