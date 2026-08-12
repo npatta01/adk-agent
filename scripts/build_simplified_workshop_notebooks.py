@@ -23,10 +23,13 @@ def code(text: str):
     return new_code_cell(dedent(text).strip())
 
 
-def setup_cell(workshop_imports: str, app_name: str):
+def setup_cell(workshop_imports: str, app_name: str, adk_imports: str = ""):
     import_block = dedent(workshop_imports).strip()
+    adk_import_block = dedent(adk_imports).strip()
+    adk_imports_source = f"{adk_import_block}\n" if adk_import_block else ""
     return code(
         "from google.adk.agents import Agent\n"
+        f"{adk_imports_source}"
         f"{import_block}\n\n"
         f'workshop = setup_workshop("{app_name}")'
     )
@@ -286,6 +289,10 @@ def optimized_orders():
                 "    show_source,\n"
                 ")",
                 "order-agent-optimizations",
+                adk_imports=(
+                    "from google.adk.skills import load_skill_from_dir\n"
+                    "from google.adk.tools.skill_toolset import SkillToolset"
+                ),
             ),
             md(
                 """
@@ -577,6 +584,10 @@ def architectures():
                 "    show_comparison,\n"
                 ")",
                 "agent-design-architectures",
+                adk_imports=(
+                    "from google.adk.skills import load_skill_from_dir\n"
+                    "from google.adk.tools.skill_toolset import SkillToolset"
+                ),
             ),
             md(
                 """

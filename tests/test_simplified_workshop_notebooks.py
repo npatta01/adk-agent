@@ -11,16 +11,6 @@ ACTIVE = (
     "03_order_agent_optimizations.ipynb",
     "04_agent_design_architectures.ipynb",
 )
-ORDER_PROMPT = (
-    "Find my most recent order from July 1 through July 31, 2026. "
-    "Tell me its status, total, and every item's name and quantity."
-)
-BASE_INSTRUCTION = (
-    "Help customers answer order questions using the available tools. "
-    "Use only returned information, and clearly say when information is missing."
-)
-
-
 def read(name):
     return nbformat.read(NOTEBOOKS / name, as_version=4)
 
@@ -80,6 +70,40 @@ def test_notebooks_keep_setup_clean_and_teaching_mechanisms_visible():
 
     architectures = read("04_agent_design_architectures.ipynb")
     assert "# Give the parent focused specialists" in source(architectures, "code")
+
+
+def test_skill_dependencies_are_imported_before_use():
+    for name in (
+        "03_order_agent_optimizations.ipynb",
+        "04_agent_design_architectures.ipynb",
+    ):
+        notebook = read(name)
+        code_cells = [
+            (index, cell.source)
+            for index, cell in enumerate(notebook.cells)
+            if cell.cell_type == "code"
+        ]
+        setup_index, setup_source = next(
+            (index, cell_source)
+            for index, cell_source in code_cells
+            if "setup_workshop" in cell_source
+        )
+
+        assert "from google.adk.skills import load_skill_from_dir" in setup_source
+        assert "from google.adk.tools.skill_toolset import SkillToolset" in setup_source
+
+        load_skill_index = next(
+            index
+            for index, cell_source in code_cells
+            if "load_skill_from_dir(ORDER_SKILL.parent)" in cell_source
+        )
+        skill_toolset_index = next(
+            index
+            for index, cell_source in code_cells
+            if "SkillToolset(" in cell_source
+        )
+        assert setup_index < load_skill_index
+        assert setup_index < skill_toolset_index
 
 
 def test_local_order_notebook_has_no_mcp():
