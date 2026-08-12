@@ -51,4 +51,4 @@
 - [x] Require zero error outputs, non-null execution counts, and exact Phoenix links.
 - [x] Run the root/workshop and service test suites in their proper Python 3.12 environments.
 - [x] Render all four HTML previews, verify HTTP 200, and confirm Tailscale Serve remains tailnet-only.
-- [ ] Commit only task-owned files, push the existing branch, and refresh PR #14.
+- [x] Commit only task-owned files, push the existing branch, and refresh PR #14.
