@@ -1,0 +1,110 @@
+from pathlib import Path
+
+import nbformat
+
+
+ROOT = Path(__file__).resolve().parents[1]
+NOTEBOOKS = ROOT / "notebooks"
+ACTIVE = (
+    "01_adk_fundamentals.ipynb",
+    "02_order_agent_local_tools.ipynb",
+    "03_order_agent_optimizations.ipynb",
+    "04_agent_design_architectures.ipynb",
+)
+ORDER_PROMPT = (
+    "Find my most recent order from July 1 through July 31, 2026. "
+    "Tell me its status, total, and every item's name and quantity."
+)
+BASE_INSTRUCTION = (
+    "Help customers answer order questions using the available tools. "
+    "Use only returned information, and clearly say when information is missing."
+)
+
+
+def read(name):
+    return nbformat.read(NOTEBOOKS / name, as_version=4)
+
+
+def source(notebook, kind=None):
+    cells = notebook.cells
+    if kind:
+        cells = [cell for cell in cells if cell.cell_type == kind]
+    return "\n".join(cell.source for cell in cells)
+
+
+def test_exactly_four_numbered_notebooks_are_active():
+    actual = tuple(path.name for path in sorted(NOTEBOOKS.glob("0*.ipynb")))
+    assert actual == ACTIVE
+
+
+def test_all_notebooks_are_friendly_and_preinstalled():
+    for name in ACTIVE:
+        notebook = read(name)
+        all_source = source(notebook)
+        markdown = source(notebook, "markdown")
+        code = source(notebook, "code")
+
+        assert "%pip" not in code
+        assert "langfuse" not in all_source.casefold()
+        assert "setup_workshop(" in code
+        assert "✅" in markdown
+        assert "🎯" in markdown
+        assert "▶️" in markdown
+        assert "🔎" in markdown
+        assert "TODO" not in all_source
+        assert "FILL IN" not in all_source.upper()
+
+
+def test_local_order_notebook_has_no_mcp():
+    notebook = read("02_order_agent_local_tools.ipynb")
+    code = source(notebook, "code")
+
+    assert "tools=[list_orders, get_order]" in code
+    assert "McpToolset" not in code
+    assert "order_tools_from_mcp" not in code
+    assert "show_source(list_orders)" in code
+    assert ORDER_PROMPT in code
+
+
+def test_order_optimization_notebook_compares_four_paths_fairly():
+    notebook = read("03_order_agent_optimizations.ipynb")
+    all_source = source(notebook)
+    code = source(notebook, "code")
+
+    assert code.count(ORDER_PROMPT) == 1
+    assert code.count(BASE_INSTRUCTION) == 1
+    assert "order_tools_from_mcp()" in code
+    assert "order_code_from_mcp()" in code
+    assert "SkillToolset(" in code
+    assert "load_skill_from_dir(" in code
+    assert "show_source(order_tools_from_mcp)" in code
+    assert "show_source(order_code_from_mcp)" in code
+    assert "Comparison" in all_source
+    assert "Conclusion" in all_source
+    assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 3
+
+
+def test_architecture_notebook_shows_skills_and_subagents():
+    notebook = read("04_agent_design_architectures.ipynb")
+    all_source = source(notebook)
+    code = source(notebook, "code")
+
+    assert "SkillToolset(" in code
+    assert "sub_agents=[" in code
+    assert "order_specialist" in code
+    assert "store_information_specialist" in code
+    assert "Benefits" in all_source
+    assert "Trade-offs" in all_source
+    assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 2
+
+
+def test_notebook_outputs_never_dump_raw_adk_events():
+    for name in ACTIVE:
+        notebook = read(name)
+        output_text = ""
+        for cell in notebook.cells:
+            for output in cell.get("outputs", []):
+                output_text += str(output.get("text", ""))
+                output_text += str(output.get("data", {}).get("text/plain", ""))
+        assert "Event(model_version=" not in output_text
+        assert "thought_signature=" not in output_text
