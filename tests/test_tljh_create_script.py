@@ -4,9 +4,10 @@ import subprocess
 
 
 CREATE = Path(__file__).parents[1] / "infra" / "tljh-gcp" / "create.sh"
+REQUIREMENTS = Path(__file__).parents[1] / "notebooks" / "requirements.txt"
 
 
-def test_create_configures_skeleton_before_bootstrap_admin(tmp_path):
+def test_create_configures_skeleton_and_canonical_requirements(tmp_path):
     captured_startup = tmp_path / "startup.sh"
     fake_gcloud = tmp_path / "gcloud"
     fake_gcloud.write_text(
@@ -43,3 +44,13 @@ esac
     )
     bootstrap_admin = startup.index("python3 /tmp/tljh-bootstrap.py --admin")
     assert skeleton_link < bootstrap_admin
+
+    embedded_requirements = startup.split(
+        "cat >/tmp/workshop-requirements.txt <<'REQUIREMENTS'\n",
+        maxsplit=1,
+    )[1].split("\nREQUIREMENTS\n", maxsplit=1)[0]
+    assert embedded_requirements == REQUIREMENTS.read_text(encoding="utf-8").strip()
+    assert (
+        "/opt/tljh/user/bin/python -m pip install "
+        "-r /tmp/workshop-requirements.txt nbgitpuller"
+    ) in startup

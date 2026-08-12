@@ -35,7 +35,7 @@ def order_tools_from_mcp():
 
 
 def order_code_from_mcp():
-    """Connect to one bounded code-execution tool for multi-step Order work."""
+    """Discover detailed Order schemas, then run one bounded program."""
 
     from google.adk.tools.mcp_tool import (
         McpToolset,
@@ -44,7 +44,7 @@ def order_code_from_mcp():
 
     toolset = McpToolset(
         connection_params=StreamableHTTPConnectionParams(url=MCP_CODE_ENDPOINT),
-        tool_filter=["execute"],
+        tool_filter=["search", "execute"],
     )
     _active_toolsets.append(toolset)
     return toolset

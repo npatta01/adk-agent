@@ -20,13 +20,13 @@ the workshop Order agent discovers and uses only Order tools.
 - Use Code Mode's standard discovery and execution tools. Do not maintain a
   second tool catalog inside the `execute` description.
 - Give the ADK Order agent an `McpToolset` filtered to the standard Code Mode
-  tools: `search`, `get_schema`, and `execute`.
-- Instruct the Order agent to search the catalog with the `orders` tag before
-  requesting schemas only for the matching Order tools.
-- Accept three visible MCP calls for the normal path:
-  1. `search` for Order tools;
-  2. `get_schema` for the matched Order tool names;
-  3. `execute` for one bounded program.
+  tools: `search` and `execute`.
+- Configure the standard Search discovery tool to return detailed results by
+  default, so one tagged search returns matching names, descriptions, and input
+  schemas.
+- Use two visible MCP calls for the normal path:
+  1. detailed `search` for Order tools;
+  2. `execute` for one bounded program.
 - Keep the system instruction domain-oriented and understandable. It must not
   enumerate the hidden tool catalog or prescribe a fixed list-then-detail flow.
 
@@ -39,17 +39,14 @@ Normally registered FastMCP tools
                     │
                     ▼
           Standard FastMCP Code Mode
-       search · get_schema · execute
+             search · execute
                     │
                     ▼
        ADK Order-agent McpToolset filter
-        search · get_schema · execute
+               search · execute
                     │
                     ▼
-             search(tags=["orders"])
-                    │
-                    ▼
-       get_schema(matching Order names)
+     search(tags=["orders"], detail="detailed")
                     │
                     ▼
           execute(one bounded program)
@@ -62,16 +59,14 @@ schemas. Code Mode discovers those tools at runtime.
 
 For the workshop's multi-step Order request:
 
-1. The model receives only the `search`, `get_schema`, and `execute` meta-tool
+1. The model receives only the `search` and `execute` meta-tool
    schemas—not the full ecommerce tool catalog.
 2. It calls `search` with the `orders` tag.
-3. The search result adds only matching Order tool names and brief descriptions
-   to the model context.
-4. It calls `get_schema` with only those matching names, adding only the selected
-   Order schemas to context.
-5. The model writes one bounded program and calls `execute` once.
-6. Inside the sandbox, the program may call `list_orders` and `get_order`.
-7. Intermediate Order payloads remain inside execution. Only the final returned
+3. The detailed search result adds only matching Order names, descriptions, and
+   input schemas to the model context.
+4. The model writes one bounded program and calls `execute` once.
+5. Inside the sandbox, the program may call `list_orders` and `get_order`.
+6. Intermediate Order payloads remain inside execution. Only the final returned
    value re-enters the model context.
 
 This is behavioral domain focus, not an authorization boundary. The shared Code
@@ -85,9 +80,9 @@ The notebook should use a concise instruction with this intent:
 ```text
 Help customers with order questions.
 
-First search the MCP catalog for tools tagged orders. Request schemas only for
-the matching Order tools. Then call execute once with a short program that
-completes the request. Return only information produced by those tools.
+First search the MCP catalog for detailed tools tagged orders. Then call execute
+once with a short program that completes the request. Return only information
+produced by those tools.
 ```
 
 The instruction must not assume that every request requires both Order tools.
@@ -100,19 +95,20 @@ For example, a request containing a known order ID may need only `get_order`.
 - Register the four ecommerce capabilities as ordinary FastMCP tools backed by
   the existing `ProductService` and `OrdersService`.
 - Add domain tags to those registrations.
-- Apply standard `CodeMode` with the existing bounded Monty sandbox, timeout,
+- Apply standard `CodeMode` with standard detailed Search discovery and the
+  existing bounded Monty sandbox, timeout,
   memory limit, and maximum internal tool-call limit.
 - Preserve the existing `/mcp-code` route so consumers do not need a new URL.
 
 ## Workshop Changes
 
-- Update `order_code_from_mcp()` so its ADK `McpToolset` exposes `search`,
-  `get_schema`, and `execute` instead of only `execute`.
+- Update `order_code_from_mcp()` so its ADK `McpToolset` exposes `search` and
+  `execute` instead of only `execute`.
 - Update Notebook 03 to show:
   - the small `McpToolset` filter;
-  - focused Order-tag discovery followed by selected schema loading;
+  - one focused detailed Order-tag discovery call;
   - one execution call;
-  - the distinction between three model-visible MCP calls and hidden internal
+  - the distinction between two model-visible MCP calls and hidden internal
     Order calls;
   - a Phoenix trace and a short observation emphasizing context behavior.
 - Replace language claiming that Code Mode makes one total MCP call. Say that it
@@ -135,13 +131,13 @@ Before redeployment:
    direct catalog.
 3. Verify an unfiltered Code Mode search can discover both Product and Order
    tools.
-4. Verify an `orders`-tagged search returns exactly `list_orders` and
-   `get_order`, then verify `get_schema` returns their generated schemas.
+4. Verify a detailed `orders`-tagged search returns exactly `list_orders` and
+   `get_order` with their generated input schemas.
 5. Verify one `execute` program can call both Order tools and returns only its
    final JSON-serializable result.
 6. Verify Product tools remain available to a Product-focused Code Mode client.
 7. Execute Notebook 03 with the fixed Order request and confirm its trace shows
-   focused discovery, selected schema loading, and one execution call.
+   one focused detailed discovery call and one execution call.
 8. Confirm the notebook closes its MCP connections and retains executed output.
 
 ## Out of Scope

@@ -54,10 +54,10 @@ A `SKILL.md` file contains domain expertise and tool rules. A tool loads it as t
 Tier 1 is a short always-present summary; Tier 2 is the full on-demand file. Benefits: token efficiency, Markdown editing, and domain-expert ownership.
 
 ## IMG_0308 — What is a sub-agent — a complete agent called as a tool
-A separate `LlmAgent` is registered through `AgentTool`. It has its own model, tools, context, and ReAct loop, and costs at least one extra LLM call.
+A separate `LlmAgent` uses single-turn mode and is registered in the parent's `sub_agents` list. ADK exposes it as a callable specialist with its own model, tools, context, and ReAct loop, costing at least one extra LLM call.
 
 ## IMG_0309 — Sub-agent code pattern — define + wire
-Define a specialist `LlmAgent`, wrap it with `AgentTool`, and add that tool to the parent. The parent sees a normal tool call and receives a result string.
+Define a specialist `LlmAgent` with `mode="single_turn"`, then add it through `sub_agents`. The parent sees a callable specialist and receives its result without a manual wrapper.
 
 ## IMG_0310 — Skill vs Sub-Agent — when to use which
 Skills share the session, use the same model, and add no LLM call. Sub-agents isolate context, may use a different model, and run a complete loop. Default to skills.

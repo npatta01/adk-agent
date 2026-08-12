@@ -270,24 +270,52 @@ def test_order_optimization_notebook_compares_four_paths_fairly():
     assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 8
     assert "same three model calls and two tool calls" in all_source
     assert "verbose remote schemas" in all_source
-    assert "one `execute` call" in all_source
+    assert "one detailed Order search" in all_source
+    assert "one bounded execution" in all_source
     assert "generic Skill tools" in all_source
     assert "exact Order tools" in all_source
     assert "higher token counts in the early turns" in all_source
-    assert "Call `execute` exactly once" in code
-    assert "End the program with `return`" in code
-    assert "assert code_result.tool_calls == 1" in code
+    assert "Discover the Order tools with one `search` call" in code
+    assert 'tags=["orders"]' in code
+    assert "Solve the request with `execute`" in code
+    assert "2 <= code_result.tool_calls <= 3" in code
+    assert 'code_result.tool_names[0] == "search"' in code
+    assert 'all(name == "execute" for name in code_result.tool_names[1:])' in code
+    assert 'assert search_arguments.get("query")' in code
+    assert 'search_arguments.get("tags") == ["orders"]' in code
     guidance_cell = next(
         cell.source
         for cell in notebook.cells
         if cell.cell_type == "code" and "CODE_EXECUTION_GUIDANCE = (" in cell.source
     )
-    assert "list_orders" not in guidance_cell
-    assert "get_order" not in guidance_cell
-    assert "Inspect the `execute` tool contract" in guidance_cell
-    assert "Do not add the underlying Order tools" in all_source
+    assert 'query="customer orders"' not in guidance_cell
+    assert 'tags=["orders"]' in guidance_cell
+    assert "Use only the discovered tools" in guidance_cell
+    assert "Follow the discovered schemas exactly" in guidance_cell
+    assert len(guidance_cell.split()) < 70
+    assert 'tool_filter=["search", "execute"]' in all_source
+    assert "Product schemas stay out of this agent's active context" in all_source
+    assert "discovery filter, not an authorization boundary" in all_source
+    assert "Return requested fields" in code
+    assert "final projected result" in all_source
     assert "ecommerce shopping orders" in all_source
     assert "call `get_order` directly" in all_source
+
+
+def test_order_code_mode_shows_generated_program_and_captured_trace():
+    notebook = read("03_order_agent_optimizations.ipynb")
+    code = source(notebook, "code")
+    attachment_names = {
+        name
+        for cell in notebook.cells
+        for name in cell.get("attachments", {})
+    }
+
+    assert "generated_programs = [" in code
+    assert 'arguments["code"]' in code
+    assert 'show_text("Generated Python sent to execute"' in code
+    assert "03-code-mode-trace-search-execute.png" in attachment_names
+    assert "03-code-mode-tools-and-answer.png" in attachment_names
 
 
 def test_architecture_notebook_shows_skills_and_subagents():

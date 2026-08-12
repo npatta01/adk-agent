@@ -71,3 +71,16 @@ test("the closing slide is product-neutral", async () => {
   const source = await readFile(new URL("../src/slides.jsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /sparky/i);
 });
+
+test("active sub-agent teaching uses the ADK 2.6.3 single-turn pattern", async () => {
+  const slides = await readFile(new URL("../src/slides.jsx", import.meta.url), "utf8");
+  const manifest = await readFile(new URL("../source_manifest.md", import.meta.url), "utf8");
+  const activeSource = `${slides}\n${manifest}`;
+
+  assert.doesNotMatch(activeSource, /AgentTool/);
+  assert.match(slides, /mode="single_turn"/);
+  assert.match(slides, /sub_agents=\[web_agent\]/);
+  assert.match(slides, /model="gemini-3\.1-flash-lite"/);
+  assert.match(manifest, /single-turn/);
+  assert.match(manifest, /sub_agents/);
+});

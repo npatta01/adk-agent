@@ -22,7 +22,14 @@ class FakeRunner:
         return [
             SimpleNamespace(
                 content=SimpleNamespace(
-                    parts=[SimpleNamespace(function_call=SimpleNamespace(name="get_order"))]
+                    parts=[
+                        SimpleNamespace(
+                            function_call=SimpleNamespace(
+                                name="get_order",
+                                args={"order_id": "WM-DEMO-1004"},
+                            )
+                        )
+                    ]
                 ),
                 usage_metadata=SimpleNamespace(total_token_count=100),
             ),
@@ -124,6 +131,8 @@ def test_run_agent_sums_token_totals_across_model_calls(monkeypatch, capsys):
     assert result.session_id == "lesson-1"
     assert result.model_calls == 2
     assert result.tool_calls == 1
+    assert result.tool_names == ("get_order",)
+    assert result.tool_arguments == ({"order_id": "WM-DEMO-1004"},)
     assert result.tokens == 100 + 150 == 250
     assert result.latency_seconds is not None
     assert "Event(" not in result.answer

@@ -357,7 +357,9 @@ def local_orders():
 
 def optimized_orders():
     direct_image = ASSETS / "05-order-mcp-context.png"
-    code_image = ASSETS / "05-order-code-result.png"
+    code_image = OPTIMIZATION_ASSETS / "03-code-mode-discovery-execution.svg"
+    code_trace_image = OPTIMIZATION_ASSETS / "03-code-mode-trace-search-execute.png"
+    code_tools_image = OPTIMIZATION_ASSETS / "03-code-mode-tools-and-answer.png"
     skill_image = ASSETS / "05-order-skill-sequence.png"
     local_flow_image = OPTIMIZATION_ASSETS / "03-local-flow-and-answer.png"
     local_tools_image = OPTIMIZATION_ASSETS / "03-local-tool-definitions.png"
@@ -536,31 +538,36 @@ def optimized_orders():
                 """
                 ## 3 · MCP Code
 
-                For a multi-step task, one bounded program can call prepared tools internally.
-                The agent sees one `execute` tool instead of every intermediate payload.
-                For this comparison, it should make one `execute` call and complete it successfully.
+                The Code Mode server contains the full ecommerce catalog. This Order agent sees
+                only two standard Code Mode tools: `search` and `execute`.
 
-                The instruction stays generic: it tells the model how to use the code boundary,
-                while the `execute` tool contract advertises the prepared operation names and
-                signatures. Do not add the underlying Order tools to `tool_filter`; doing that
-                would defeat the one-tool boundary we are trying to study.
+                1. Make **one detailed Order search** with the `orders` tag. It returns the names,
+                   descriptions, and schemas for just the matching Order tools.
+                2. Make **one bounded execution**. The generated program calls those discovered
+                   tools internally, and only its final result returns to the agent.
+
+                Product schemas stay out of this agent's active context because the search is
+                filtered by tag. This is a **discovery filter, not an authorization boundary**:
+                the model is instructed to use only the returned Order contracts. The underlying
+                tools remain registered normally on the FastMCP server; Code Mode handles
+                discovery and execution.
                 """
             ),
             code(
                 """
-                # Activate one bounded MCP Code tool for the multi-step workflow.
+                # Expose the standard discovery and bounded-execution tools.
                 order_code_tools = order_code_from_mcp()
                 show_source(order_code_from_mcp)
                 """
             ),
             md(
                 """
-                The equivalent MCP Code boundary selects only the server's `execute` tool:
+                The ADK connection filters the Code Mode surface—not the server's full catalog:
 
                 ```python
                 McpToolset(
                     connection_params=StreamableHTTPConnectionParams(url=MCP_CODE_ENDPOINT),
-                    tool_filter=["execute"],
+                    tool_filter=["search", "execute"],
                 )
                 ```
                 """
@@ -568,11 +575,10 @@ def optimized_orders():
             code(
                 """
                 CODE_EXECUTION_GUIDANCE = (
-                    "Call `execute` exactly once for multi-step work. "
-                    "Inspect the `execute` tool contract for the prepared operation names and signatures. "
-                    "Write valid async Python using only `await call_tool(name, arguments)` for prepared operations. "
-                    "Use ordinary Python statements, preserve returned identifiers, and handle empty results. "
-                    "End the program with `return` of one JSON-serializable result; never use `print`."
+                    'Discover the Order tools with one `search` call using tags=["orders"]. '
+                    "Solve the request with `execute`. Follow the discovered schemas exactly. "
+                    "Use only the discovered tools through `await call_tool(...)`. Return requested fields as one "
+                    "JSON-serializable result; never `print`."
                 )
                 CODE_INSTRUCTION = BASE_INSTRUCTION + " " + CODE_EXECUTION_GUIDANCE
                 show_text("MCP Code instruction", CODE_INSTRUCTION)
@@ -580,7 +586,7 @@ def optimized_orders():
             ),
             code(
                 """
-                # Build an agent that sees one bounded execute tool.
+                # Build an agent that sees only search and execute—not the catalog tools directly.
                 code_agent = Agent(
                     name="order_code_agent",
                     model=MODEL,
@@ -593,14 +599,58 @@ def optimized_orders():
                     session_id="03-c-mcp-code",
                     trace_name="03-c-order-mcp-code",
                 )
-                assert code_result.tool_calls == 1, "MCP Code should use one successful execute call."
+                assert 2 <= code_result.tool_calls <= 3, (
+                    "MCP Code should use one search and one or two execute attempts."
+                )
+                assert code_result.tool_names[0] == "search"
+                assert all(name == "execute" for name in code_result.tool_names[1:])
+                search_arguments = code_result.tool_arguments[0]
+                assert search_arguments.get("query"), "Code Mode search needs a query."
+                assert search_arguments.get("tags") == ["orders"]
+                """
+            ),
+            md(
+                """
+                ### Inspect the generated program
+
+                The second model call writes a short Python program and sends it as the
+                `code` argument to `execute`. This is model-generated code—not handwritten
+                notebook code. We render the final execution attempt below so it is easy to
+                read outside Phoenix too.
+                """
+            ),
+            code(
+                """
+                # Extract the exact Python program the model sent to execute.
+                generated_programs = [
+                    arguments["code"]
+                    for tool_name, arguments in zip(
+                        code_result.tool_names,
+                        code_result.tool_arguments,
+                    )
+                    if tool_name == "execute" and isinstance(arguments.get("code"), str)
+                ]
+                assert generated_programs, "MCP Code did not produce an execution program."
+                show_text("Generated Python sent to execute", generated_programs[-1])
                 """
             ),
             attached_trace(
-                "MCP Code: one bounded program",
+                "MCP Code trace: search, then generated execution",
+                code_trace_image,
+                "The trace has three model calls and two visible MCP tool calls. The first model call requests a tagged `search`; the second writes the Python program rendered above and sends it to `execute`; the third turns the projected JSON result into the customer answer. The captured model calls report 487, 1,074, and 2,196 total tokens.",
+                "Code Mode keeps the generated multi-tool workflow inside one bounded execution, while the agent conversation sees discovery and the final projected result.",
+            ),
+            attached_trace(
+                "MCP Code tools and grounded answer",
+                code_tools_image,
+                "The agent-facing tool list contains only the standard `search` and `execute` contracts. The Order tools remain ordinary registered server tools, but their detailed contracts arrive only through the tagged search. The final response still contains the requested status, total, item names, and quantities.",
+                "The model needs a small stable Code Mode interface; it does not need every ecommerce tool schema loaded before the request begins.",
+            ),
+            attached_trace(
+                "MCP Code architecture: discover, then execute",
                 code_image,
-                "One generated program performs the list-then-detail workflow. Only its final bounded result returns to the agent.",
-                "MCP Code keeps intermediate results inside one execution boundary, so the agent sees one tool call and one final result.",
+                "The first visible call searches the full catalog by the `orders` tag and returns detailed contracts for `list_orders` and `get_order`. The second visible call runs one bounded program; intermediate summaries and full order details stay inside execution, while only the final projected result enters the agent conversation.",
+                "Observe the context boundary: the agent receives the discovery result and the final projected result—not every ecommerce schema or every intermediate payload. Tag filtering focuses discovery; it is not a security allowlist.",
             ),
             md(
                 """
@@ -691,7 +741,7 @@ def optimized_orders():
                         "Latency": direct_mcp_result.latency_seconds,
                     },
                     {
-                        "Approach": "MCP Code", "Visible tools": 1,
+                        "Approach": "MCP Code", "Visible tools": 2,
                         "Model calls": code_result.model_calls,
                         "Tool calls": code_result.tool_calls,
                         "Tokens": code_result.tokens,
@@ -713,7 +763,7 @@ def optimized_orders():
 
                 - **Local tools** are easy to start with, but each client owns the wrapper.
                 - **Direct MCP** makes capabilities reusable across clients.
-                - **MCP Code** keeps intermediate multi-tool work bounded.
+                - **MCP Code** discovers focused schemas, then keeps intermediate multi-tool work bounded.
                 - **Skills** package reusable guidance and load it when needed.
 
                 ## ✅ Checkpoint

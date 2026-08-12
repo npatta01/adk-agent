@@ -1,6 +1,8 @@
 import asyncio
 import inspect
 
+import pytest
+
 
 def test_order_mcp_helpers_show_complete_teaching_construction():
     from workshop.mcp import order_code_from_mcp, order_tools_from_mcp
@@ -15,7 +17,7 @@ def test_order_mcp_helpers_show_complete_teaching_construction():
         assert "_toolset(" not in source
 
     assert '["list_orders", "get_order"]' in direct_source
-    assert '["execute"]' in code_source
+    assert '["search", "execute"]' in code_source
 
 
 class FakeConnectionParams:
@@ -37,13 +39,20 @@ class FakeToolset:
 
 
 def test_order_mcp_helpers_expose_only_the_teaching_tools(monkeypatch):
+    pytest.importorskip(
+        "mcp",
+        reason="The workshop runtime requires the MCP dependency pinned in notebooks/requirements.txt",
+    )
+
     import workshop.mcp as mcp
     from google.adk.tools import mcp_tool
 
     FakeToolset.instances.clear()
     monkeypatch.setattr(mcp_tool, "McpToolset", FakeToolset)
     monkeypatch.setattr(
-        mcp_tool, "StreamableHTTPConnectionParams", FakeConnectionParams
+        mcp_tool,
+        "StreamableHTTPConnectionParams",
+        FakeConnectionParams,
     )
 
     direct = mcp.order_tools_from_mcp()
@@ -51,7 +60,7 @@ def test_order_mcp_helpers_expose_only_the_teaching_tools(monkeypatch):
 
     assert direct.tool_filter == ["list_orders", "get_order"]
     assert direct.connection_params.url.endswith("/mcp")
-    assert code.tool_filter == ["execute"]
+    assert code.tool_filter == ["search", "execute"]
     assert code.connection_params.url.endswith("/mcp-code")
 
     asyncio.run(mcp.close_mcp_tools())

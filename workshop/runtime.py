@@ -37,6 +37,8 @@ class RunResult:
     trace_url: str | None = None
     model_calls: int | None = None
     tool_calls: int | None = None
+    tool_names: tuple[str, ...] = ()
+    tool_arguments: tuple[dict[str, object], ...] = ()
     tokens: int | None = None
     latency_seconds: float | None = None
 
@@ -189,12 +191,14 @@ async def run_agent(
         for item in usage
         if getattr(item, "total_token_count", None) is not None
     ]
-    tool_calls = sum(
-        1
+    tool_invocations = tuple(
+        (function_call.name, dict(function_call.args or {}))
         for event in events or []
         for part in (getattr(getattr(event, "content", None), "parts", None) or [])
-        if getattr(part, "function_call", None) is not None
+        if (function_call := getattr(part, "function_call", None)) is not None
     )
+    tool_names = tuple(name for name, _ in tool_invocations)
+    tool_arguments = tuple(arguments for _, arguments in tool_invocations)
     print(answer)
     try:
         _display_trace_link(trace_url)
@@ -206,7 +210,9 @@ async def run_agent(
         session_id=selected_session,
         trace_url=trace_url,
         model_calls=len(usage),
-        tool_calls=tool_calls,
+        tool_calls=len(tool_names),
+        tool_names=tool_names,
+        tool_arguments=tool_arguments,
         tokens=sum(token_counts) if token_counts else None,
         latency_seconds=round(latency, 2),
     )

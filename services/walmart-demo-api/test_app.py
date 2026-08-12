@@ -169,7 +169,7 @@ def test_code_mode_module_exposes_ecommerce_server_factory():
 
 
 @pytest.mark.asyncio
-async def test_code_mode_exposes_only_execute_and_chains_product_tools():
+async def test_code_mode_discovers_products_then_chains_product_tools():
     products = DeterministicProductService()
     orders = DeterministicOrdersService()
     code = """
@@ -191,19 +191,21 @@ return {"candidates": details}
 
     async with ecommerce_code_mode_session(products, orders) as session:
         listed = await session.list_tools()
-        direct_search = await session.call_tool(
-            "search_products",
-            {"query": "bypass"},
-        )
-        direct_detail = await session.call_tool(
-            "product_details",
-            {"product_id": "111"},
+        discovery = await session.call_tool(
+            "search",
+            {"query": "product catalog", "tags": ["products"]},
         )
         result = await session.call_tool("execute", {"code": code})
 
-    assert {tool.name for tool in listed.tools} == {"execute"}
-    assert direct_search.isError is True
-    assert direct_detail.isError is True
+    discovery_text = discovery.content[0].text
+    assert {tool.name for tool in listed.tools} == {"search", "execute"}
+    assert discovery.isError is False
+    assert "search_products" in discovery_text
+    assert "product_details" in discovery_text
+    assert "query" in discovery_text
+    assert "product_id" in discovery_text
+    assert "list_orders" not in discovery_text
+    assert "get_order" not in discovery_text
     assert result.isError is False
     assert json.loads(result.content[0].text) == {
         "candidates": [
@@ -220,23 +222,47 @@ return {"candidates": details}
 
 
 @pytest.mark.asyncio
-async def test_code_mode_exposes_only_execute_and_chains_order_tools():
+async def test_code_mode_detailed_order_search_then_one_execution():
     products = DeterministicProductService()
     orders = DeterministicOrdersService()
     code = """
-orders = await call_tool(
+order_summaries = await call_tool(
     "list_orders",
     {"start_date": "2026-07-01", "end_date": "2026-07-31"},
 )
-order_id = orders[0]["order_id"]
-return await call_tool("get_order", {"order_id": order_id})
+order_id = order_summaries["result"][0]["order_id"]
+order = await call_tool("get_order", {"order_id": order_id})
+return {
+    "order_id": order["order_id"],
+    "order_date": order["order_date"],
+    "status": order["status"],
+    "total": order["total"],
+    "currency": order["currency"],
+    "items": [
+        {"name": item["name"], "quantity": item["quantity"]}
+        for item in order["items"]
+    ],
+}
 """
 
     async with ecommerce_code_mode_session(products, orders) as session:
         listed = await session.list_tools()
+        discovery = await session.call_tool(
+            "search",
+            {"query": "customer orders", "tags": ["orders"]},
+        )
         result = await session.call_tool("execute", {"code": code})
 
-    assert {tool.name for tool in listed.tools} == {"execute"}
+    discovery_text = discovery.content[0].text
+    assert {tool.name for tool in listed.tools} == {"search", "execute"}
+    assert discovery.isError is False
+    assert "list_orders" in discovery_text
+    assert "get_order" in discovery_text
+    assert "start_date" in discovery_text
+    assert "end_date" in discovery_text
+    assert "order_id" in discovery_text
+    assert "search_products" not in discovery_text
+    assert "product_details" not in discovery_text
     assert result.isError is False
     assert json.loads(result.content[0].text) == {
         "order_id": "WM-DEMO-1004",
@@ -244,32 +270,29 @@ return await call_tool("get_order", {"order_id": order_id})
         "status": "Delivered",
         "total": "199.99",
         "currency": "USD",
-        "item_count": 1,
         "items": [
             {
-                "product_id": "111",
                 "name": "Alpha TV",
-                "unit_price": "199.99",
                 "quantity": 1,
-                "subtotal": "199.99",
-                "currency": "USD",
-                "image_url": "https://example.test/alpha-tv.jpg",
             }
         ],
-        "shipping_address": {
-            "name": "Pat Example",
-            "street": "1 Demo Way",
-            "city": "Bentonville",
-            "state": "AR",
-            "postal_code": "72712",
-            "country": "US",
-        },
     }
+    assert "shipping_address" not in result.content[0].text
     assert orders.calls == [
         ("list", "2026-07-01", "2026-07-31"),
         ("get", "WM-DEMO-1004"),
     ]
     assert products.calls == []
+
+
+def test_code_mode_uses_standard_registered_tools_without_manual_catalog():
+    source = Path(code_mode_service.__file__).read_text()
+
+    assert "class EcommerceCodeMode" not in source
+    assert "EXECUTE_DESCRIPTION" not in source
+    assert 'tags={"products"}' in source
+    assert 'tags={"orders"}' in source
+    assert 'Search(default_detail="detailed")' in source
 
 
 @pytest.mark.asyncio
@@ -630,13 +653,13 @@ async def test_app_exposes_direct_and_product_code_mode_mcp_routes():
     assert animal_fact.structuredContent is not None
     assert animal_fact.structuredContent["animal"].strip()
     assert animal_fact.structuredContent["fact"].strip()
-    assert {tool.name for tool in code_mode_tools.tools} == {"execute"}
-    execute_description = code_mode_tools.tools[0].description.casefold()
-    assert "newest first" in execute_description
-    assert "order_date" in execute_description
-    assert "items" in execute_description
-    assert "name" in execute_description
-    assert "quantity" in execute_description
+    code_tools = {tool.name: tool for tool in code_mode_tools.tools}
+    assert set(code_tools) == {"search", "execute"}
+    assert "available tools" in code_tools["search"].description.casefold()
+    execute_description = code_tools["execute"].description.casefold()
+    assert "call_tool" in execute_description
+    assert "available ecommerce tools" not in execute_description
+    assert "list_orders" not in execute_description
 
 
 @pytest.mark.asyncio

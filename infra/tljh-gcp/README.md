@@ -112,7 +112,9 @@ If a sync fails, nbgitpuller shows the error in the browser without blocking
 access to the running server. The user can return to the Hub home page or open
 JupyterLab directly and retry the sync link later.
 
-nbgitpuller syncs files; it does not install Python packages. `create.sh` installs the combined notebook dependencies once into TLJH's shared user environment, so all users see the same packages. The notebooks' `%pip install` cells should then find the requirements already satisfied.
+nbgitpuller syncs files; it does not install Python packages. `create.sh` installs the combined dependencies from the project notebook requirements into TLJH's shared user environment, so all users see the same packages. Distributed notebooks never install packages into individual kernels.
+
+The shared environment pins **ADK 2.6.3** with **MCP 1.29.0**. Although MCP 2.0 is newer, ADK 2.6.3 requires MCP below 2.0. Keep the shared environment and [`notebooks/requirements.txt`](../../notebooks/requirements.txt) aligned so every participant runs the APIs shown in the workshop.
 
 `create.sh` also creates one shared `/srv/search-workshop/.env`. Fill it in once
 over SSH:
