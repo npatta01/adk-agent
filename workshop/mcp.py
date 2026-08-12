@@ -18,35 +18,36 @@ MCP_CODE_ENDPOINT = os.getenv(
 _active_toolsets: list[Any] = []
 
 
-def _mcp_classes() -> tuple[type, type]:
+def order_tools_from_mcp():
+    """Connect to only the two Order tools published by the MCP server."""
+
     from google.adk.tools.mcp_tool import (
         McpToolset,
         StreamableHTTPConnectionParams,
     )
 
-    return McpToolset, StreamableHTTPConnectionParams
-
-
-def _toolset(*, url: str, names: list[str]):
-    toolset_class, connection_class = _mcp_classes()
-    toolset = toolset_class(
-        connection_params=connection_class(url=url),
-        tool_filter=names,
+    toolset = McpToolset(
+        connection_params=StreamableHTTPConnectionParams(url=MCP_ENDPOINT),
+        tool_filter=["list_orders", "get_order"],
     )
     _active_toolsets.append(toolset)
     return toolset
 
 
-def order_tools_from_mcp():
-    """Connect to only the two Order tools published by the MCP server."""
-
-    return _toolset(url=MCP_ENDPOINT, names=["list_orders", "get_order"])
-
-
 def order_code_from_mcp():
     """Connect to one bounded code-execution tool for multi-step Order work."""
 
-    return _toolset(url=MCP_CODE_ENDPOINT, names=["execute"])
+    from google.adk.tools.mcp_tool import (
+        McpToolset,
+        StreamableHTTPConnectionParams,
+    )
+
+    toolset = McpToolset(
+        connection_params=StreamableHTTPConnectionParams(url=MCP_CODE_ENDPOINT),
+        tool_filter=["execute"],
+    )
+    _active_toolsets.append(toolset)
+    return toolset
 
 
 async def close_mcp_tools() -> None:

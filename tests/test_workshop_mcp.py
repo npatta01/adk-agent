@@ -1,4 +1,21 @@
 import asyncio
+import inspect
+
+
+def test_order_mcp_helpers_show_complete_teaching_construction():
+    from workshop.mcp import order_code_from_mcp, order_tools_from_mcp
+
+    direct_source = inspect.getsource(order_tools_from_mcp)
+    code_source = inspect.getsource(order_code_from_mcp)
+
+    for source in (direct_source, code_source):
+        assert "McpToolset(" in source
+        assert "StreamableHTTPConnectionParams(" in source
+        assert "tool_filter=" in source
+        assert "_toolset(" not in source
+
+    assert '["list_orders", "get_order"]' in direct_source
+    assert '["execute"]' in code_source
 
 
 class FakeConnectionParams:
@@ -21,12 +38,12 @@ class FakeToolset:
 
 def test_order_mcp_helpers_expose_only_the_teaching_tools(monkeypatch):
     import workshop.mcp as mcp
+    from google.adk.tools import mcp_tool
 
     FakeToolset.instances.clear()
+    monkeypatch.setattr(mcp_tool, "McpToolset", FakeToolset)
     monkeypatch.setattr(
-        mcp,
-        "_mcp_classes",
-        lambda: (FakeToolset, FakeConnectionParams),
+        mcp_tool, "StreamableHTTPConnectionParams", FakeConnectionParams
     )
 
     direct = mcp.order_tools_from_mcp()
