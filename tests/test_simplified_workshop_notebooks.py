@@ -55,6 +55,33 @@ def test_all_notebooks_are_friendly_and_preinstalled():
         assert "FILL IN" not in all_source.upper()
 
 
+def test_notebooks_keep_setup_clean_and_teaching_mechanisms_visible():
+    for name in ACTIVE:
+        code_sources = [
+            cell.source for cell in read(name).cells if cell.cell_type == "code"
+        ]
+        assert all("repo_root" not in cell and "sys.path" not in cell for cell in code_sources)
+
+    fundamentals = read("01_adk_fundamentals.ipynb")
+    fundamentals_source = source(fundamentals)
+    assert "show_source(get_store_hours)" in source(fundamentals, "code")
+    assert "shopping_assistant" not in fundamentals_source
+    assert "phoenix-store-agent-loop.png" in fundamentals_source
+    assert "phoenix-store-grounded-answer.png" in fundamentals_source
+    assert "phoenix-agent-tool-call.png" not in fundamentals_source
+    assert "phoenix-agent-grounded-answer.png" not in fundamentals_source
+
+    optimized = read("03_order_agent_optimizations.ipynb")
+    optimized_cells = [cell.source for cell in optimized.cells]
+    assert not any("setup_workshop" in cell and "ORDER_PROMPT" in cell for cell in optimized_cells)
+    assert "McpToolset(" in source(optimized)
+    assert "# Load the reusable procedures" in source(optimized, "code")
+    assert "# Activate only the tools" in source(optimized, "code")
+
+    architectures = read("04_agent_design_architectures.ipynb")
+    assert "# Give the parent focused specialists" in source(architectures, "code")
+
+
 def test_local_order_notebook_has_no_mcp():
     notebook = read("02_order_agent_local_tools.ipynb")
     code = source(notebook, "code")
@@ -63,7 +90,9 @@ def test_local_order_notebook_has_no_mcp():
     assert "McpToolset" not in code
     assert "order_tools_from_mcp" not in code
     assert "show_source(list_orders)" in code
-    assert ORDER_PROMPT in code
+    assert "ORDER_PROMPT = (" in code
+    assert '"Find my most recent order from July 1 through July 31, 2026. "' in code
+    assert '"Tell me its status, total, and every item\'s name and quantity."' in code
 
 
 def test_intro_notebooks_use_distinct_trace_names():
@@ -79,8 +108,12 @@ def test_order_optimization_notebook_compares_four_paths_fairly():
     all_source = source(notebook)
     code = source(notebook, "code")
 
-    assert code.count(ORDER_PROMPT) == 1
-    assert code.count(BASE_INSTRUCTION) == 1
+    assert code.count("ORDER_PROMPT = (") == 1
+    assert code.count("BASE_INSTRUCTION = (") == 1
+    assert '"Find my most recent order from July 1 through July 31, 2026. "' in code
+    assert '"Tell me its status, total, and every item\'s name and quantity."' in code
+    assert '"Help customers answer order questions using the available tools. "' in code
+    assert '"Use only returned information, and clearly say when information is missing."' in code
     assert "order_tools_from_mcp()" in code
     assert "order_code_from_mcp()" in code
     assert "SkillToolset(" in code

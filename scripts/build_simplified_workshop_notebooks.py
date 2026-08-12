@@ -15,21 +15,6 @@ NOTEBOOKS = ROOT / "notebooks"
 ASSETS = NOTEBOOKS / "assets" / "mcp-workshop"
 FUNDAMENTALS_ASSETS = NOTEBOOKS / "assets" / "fundamentals"
 
-ORDER_PROMPT = (
-    "Find my most recent order from July 1 through July 31, 2026. "
-    "Tell me its status, total, and every item's name and quantity."
-)
-BASE_INSTRUCTION = (
-    "Help customers answer order questions using the available tools. "
-    "Use only returned information, and clearly say when information is missing."
-)
-MIXED_PROMPT = (
-    "When does Seattle Downtown close on Saturday? Also, find my most recent "
-    "order from July 1 through July 31, 2026. Tell me its status, total, and "
-    "every item's name and quantity."
-)
-
-
 def md(text: str):
     return new_markdown_cell(dedent(text).strip())
 
@@ -38,21 +23,12 @@ def code(text: str):
     return new_code_cell(dedent(text).strip())
 
 
-def setup_cell(extra_imports: str = ""):
+def setup_cell(workshop_imports: str, app_name: str):
+    import_block = dedent(workshop_imports).strip()
     return code(
-        f"""
-        import sys
-        from pathlib import Path
-
-        repo_root = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-        if str(repo_root) not in sys.path:
-            sys.path.insert(0, str(repo_root))
-
-        from google.adk.agents import Agent
-        from workshop import MODEL, run_agent, setup_workshop{extra_imports}
-
-        workshop = setup_workshop("adk-workshop")
-        """
+        "from google.adk.agents import Agent\n"
+        f"{import_block}\n\n"
+        f'workshop = setup_workshop("{app_name}")'
     )
 
 
@@ -107,12 +83,37 @@ def fundamentals():
                 """
             ),
             md("## 🧰 Setup\n\nOne import cell prepares Gemini and Phoenix tracing."),
-            setup_cell(", get_store_hours"),
+            setup_cell(
+                "from workshop import MODEL, get_store_hours, run_agent, setup_workshop, show_source",
+                "adk-fundamentals",
+            ),
             md(
                 """
-                ## Build the agent
+                ## Scenario
+
+                We will answer one concrete customer question with one focused instruction.
+                """
+            ),
+            code(
+                """
+                STORE_PROMPT = "When does Seattle Downtown close on Saturday?"
+                STORE_INSTRUCTION = (
+                    "Help customers with store-hour questions. "
+                    "Use the available tool and only report returned information."
+                )
+                """
+            ),
+            md(
+                """
+                ## Mechanism: inspect the tool, then build the agent
 
                 An agent needs a model, a clear instruction, and useful tools.
+                """
+            ),
+            code(
+                """
+                # Inspect the reusable procedure before connecting it to the agent.
+                show_source(get_store_hours)
                 """
             ),
             code(
@@ -120,20 +121,17 @@ def fundamentals():
                 store_agent = Agent(
                     name="store_agent",
                     model=MODEL,
-                    instruction=(
-                        "Help customers with store-hour questions. "
-                        "Use the available tool and only report returned information."
-                    ),
+                    instruction=STORE_INSTRUCTION,
                     tools=[get_store_hours],
                 )
                 """
             ),
-            md("### ▶️ Run one request"),
+            md("## Run\n\n▶️ Send the shared Store request through the agent."),
             code(
                 """
                 fundamentals_result = await run_agent(
                     store_agent,
-                    "When does Seattle Downtown close on Saturday?",
+                    STORE_PROMPT,
                     session_id="01-adk-fundamentals",
                     trace_name="01-adk-fundamentals-store-hours",
                 )
@@ -141,25 +139,26 @@ def fundamentals():
             ),
             md(
                 """
-                ### 🔎 Read the trace
+                ## 🔎 Inspect
 
-                In Phoenix, look for **model → tool → model**. That is the basic agent loop.
+                The run displays a clickable link to the exact Phoenix trace. Look for
+                **model → tool → model**: that is the basic agent loop.
                 """
             ),
             attached_trace(
-                "ADK tool call fallback trace",
-                FUNDAMENTALS_ASSETS / "phoenix-agent-tool-call.png",
+                "Store agent tool call",
+                FUNDAMENTALS_ASSETS / "phoenix-store-agent-loop.png",
                 "The model chooses `get_store_hours` and supplies structured arguments. The tool result then becomes evidence for the answer.",
             ),
             attached_trace(
-                "Grounded answer fallback trace",
-                FUNDAMENTALS_ASSETS / "phoenix-agent-grounded-answer.png",
+                "Store agent grounded answer",
+                FUNDAMENTALS_ASSETS / "phoenix-store-grounded-answer.png",
                 "The final model call uses the returned store hours. If Phoenix is unavailable, this captured trace still shows the complete loop.",
             ),
             md(
                 """
 
-                ### ✅ Checkpoint
+                ## ✅ Checkpoint
 
                 Nice work—you built and traced a grounded ADK agent. That small loop is the
                 foundation for everything that follows.
@@ -183,10 +182,32 @@ def local_orders():
                 """
             ),
             md("## 🧰 Setup\n\nThe workshop helper keeps credentials and tracing out of the lesson."),
-            setup_cell(", get_order, list_orders, show_source"),
+            setup_cell(
+                "from workshop import MODEL, get_order, list_orders, run_agent, setup_workshop, show_source",
+                "order-agent-local-tools",
+            ),
             md(
                 """
-                ## Meet the tools
+                ## Scenario
+
+                We will ask the same precise Order question in every comparison notebook.
+                """
+            ),
+            code(
+                """
+                ORDER_PROMPT = (
+                    "Find my most recent order from July 1 through July 31, 2026. "
+                    "Tell me its status, total, and every item's name and quantity."
+                )
+                BASE_INSTRUCTION = (
+                    "Help customers answer order questions using the available tools. "
+                    "Use only returned information, and clearly say when information is missing."
+                )
+                """
+            ),
+            md(
+                """
+                ## Mechanism: meet the tools
 
                 `list_orders` finds summaries. `get_order` retrieves the full record for one
                 returned ID. The functions hide HTTP details, but we can still inspect their
@@ -194,12 +215,8 @@ def local_orders():
                 """
             ),
             code("show_source(list_orders)\nshow_source(get_order)"),
-            md("## Build the Order agent"),
             code(
-                f"""
-                ORDER_PROMPT = {ORDER_PROMPT!r}
-                BASE_INSTRUCTION = {BASE_INSTRUCTION!r}
-
+                """
                 order_agent = Agent(
                     name="order_agent",
                     model=MODEL,
@@ -208,7 +225,7 @@ def local_orders():
                 )
                 """
             ),
-            md("### ▶️ Run the shared Order request"),
+            md("## Run\n\n▶️ Send the shared Order request through the local-tool baseline."),
             code(
                 """
                 local_result = await run_agent(
@@ -221,12 +238,12 @@ def local_orders():
             ),
             md(
                 """
-                ### 🔎 What to notice
+                ## 🔎 Inspect
 
                 The agent calls `list_orders`, receives summaries, calls `get_order`, and then
                 answers. Both intermediate tool results pass through the agent context.
 
-                ### ✅ Checkpoint
+                ## ✅ Checkpoint
 
                 Great start—you now have a complete Order agent and a fair baseline for the
                 next notebook.
@@ -253,41 +270,54 @@ def optimized_orders():
                 """
             ),
             md("## 🧰 Setup\n\nWe import the small pieces used in this comparison."),
-            code(
-                f"""
-                import sys
-                from pathlib import Path
+            setup_cell(
+                "from workshop import (\n"
+                "    MODEL,\n"
+                "    ORDER_SKILL,\n"
+                "    close_mcp_tools,\n"
+                "    get_order,\n"
+                "    list_orders,\n"
+                "    order_code_from_mcp,\n"
+                "    order_tools_from_mcp,\n"
+                "    run_agent,\n"
+                "    setup_workshop,\n"
+                "    show_comparison,\n"
+                "    show_skill,\n"
+                "    show_source,\n"
+                ")",
+                "order-agent-optimizations",
+            ),
+            md(
+                """
+                ## Scenario
 
-                repo_root = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-                if str(repo_root) not in sys.path:
-                    sys.path.insert(0, str(repo_root))
-
-                from google.adk.agents import Agent
-                from google.adk.skills import load_skill_from_dir
-                from google.adk.tools.skill_toolset import SkillToolset
-                from workshop import (
-                    MODEL,
-                    ORDER_SKILL,
-                    close_mcp_tools,
-                    get_order,
-                    list_orders,
-                    order_code_from_mcp,
-                    order_tools_from_mcp,
-                    run_agent,
-                    setup_workshop,
-                    show_comparison,
-                    show_skill,
-                    show_source,
-                )
-
-                workshop = setup_workshop("order-optimizations")
-                ORDER_PROMPT = {ORDER_PROMPT!r}
-                BASE_INSTRUCTION = {BASE_INSTRUCTION!r}
+                Every path receives the same request and the same grounding instruction, so
+                the comparison isolates architecture rather than customer intent.
                 """
             ),
-            md("## 1 · Local Python tools\n\nThis is the baseline from Notebook 02. ▶️ Run the same request."),
             code(
                 """
+                ORDER_PROMPT = (
+                    "Find my most recent order from July 1 through July 31, 2026. "
+                    "Tell me its status, total, and every item's name and quantity."
+                )
+                BASE_INSTRUCTION = (
+                    "Help customers answer order questions using the available tools. "
+                    "Use only returned information, and clearly say when information is missing."
+                )
+                """
+            ),
+            md(
+                """
+                ## 1 · Local Python tools
+
+                This is the baseline from Notebook 02. The agent receives two ordinary Python
+                functions before we introduce MCP. ▶️ Run the shared request.
+                """
+            ),
+            code(
+                """
+                # Build the local baseline with the two focused Order procedures.
                 local_agent = Agent(
                     name="local_order_agent",
                     model=MODEL,
@@ -302,18 +332,45 @@ def optimized_orders():
                 )
                 """
             ),
-            md("### ✅ Baseline captured\n\nOne familiar path is complete. Now we change only how tools are supplied."),
+            md(
+                """
+                ## Inspect
+
+                One familiar path is complete. The run above displays its exact Phoenix trace;
+                now we change only how tools are supplied.
+                """
+            ),
             md(
                 """
                 ## 2 · Direct MCP tools
 
                 MCP lets the server publish tool names, descriptions, input schemas, and calls.
-                Our agent can use the remote tools like normal ADK tools.
+                The server advertises broader ecommerce capabilities, including Product and
+                Order tools; `tool_filter` exposes only the two Order tools to this agent.
                 """
             ),
-            code("mcp_order_tools = order_tools_from_mcp()\nshow_source(order_tools_from_mcp)"),
             code(
                 """
+                # Activate only the tools this Order agent needs from the broader catalog.
+                mcp_order_tools = order_tools_from_mcp()
+                show_source(order_tools_from_mcp)
+                """
+            ),
+            md(
+                """
+                The helper source makes the connection boundary explicit:
+
+                ```python
+                McpToolset(
+                    connection_params=StreamableHTTPConnectionParams(url=MCP_ENDPOINT),
+                    tool_filter=["list_orders", "get_order"],
+                )
+                ```
+                """
+            ),
+            code(
+                """
+                # Build the agent around the filtered MCP toolset.
                 direct_mcp_agent = Agent(
                     name="direct_mcp_order_agent",
                     model=MODEL,
@@ -341,9 +398,28 @@ def optimized_orders():
                 The agent sees one `execute` tool instead of every intermediate payload.
                 """
             ),
-            code("order_code_tools = order_code_from_mcp()\nshow_source(order_code_from_mcp)"),
             code(
                 """
+                # Activate one bounded MCP Code tool for the multi-step workflow.
+                order_code_tools = order_code_from_mcp()
+                show_source(order_code_from_mcp)
+                """
+            ),
+            md(
+                """
+                The equivalent MCP Code boundary selects only the server's `execute` tool:
+
+                ```python
+                McpToolset(
+                    connection_params=StreamableHTTPConnectionParams(url=MCP_CODE_ENDPOINT),
+                    tool_filter=["execute"],
+                )
+                ```
+                """
+            ),
+            code(
+                """
+                # Build an agent that sees one bounded execute tool.
                 code_agent = Agent(
                     name="order_code_agent",
                     model=MODEL,
@@ -371,21 +447,38 @@ def optimized_orders():
                 details, and stay grounded. The agent loads that guidance when it needs it.
                 """
             ),
-            code("show_skill(ORDER_SKILL)"),
             code(
                 """
+                # Load the reusable procedures for the Order workflow.
                 order_skill = load_skill_from_dir(ORDER_SKILL.parent)
+                show_skill(ORDER_SKILL)
+                """
+            ),
+            code(
+                """
+                # Activate only the tools that the Skill may call.
                 skill_order_tools = order_tools_from_mcp()
+                # Combine procedural guidance with the focused MCP tools.
                 order_skill_toolset = SkillToolset(
                     skills=[order_skill],
                     additional_tools=[skill_order_tools],
                 )
+                """
+            ),
+            code(
+                """
+                # Give the agent reusable guidance that it can load on demand.
                 skill_agent = Agent(
                     name="skill_order_agent",
                     model=MODEL,
                     instruction=BASE_INSTRUCTION,
                     tools=[order_skill_toolset],
                 )
+                """
+            ),
+            code(
+                """
+                # Run the same request through the Skill design.
                 skill_result = await run_agent(
                     skill_agent,
                     ORDER_PROMPT,
@@ -402,6 +495,7 @@ def optimized_orders():
             md("## 🔎 Comparison"),
             code(
                 """
+                # Compare the learner-useful signals from all four runs.
                 show_comparison([
                     {
                         "Approach": "Local tools", "Visible tools": 2,
@@ -443,7 +537,7 @@ def optimized_orders():
                 - **MCP Code** keeps intermediate multi-tool work bounded.
                 - **Skills** package reusable guidance and load it when needed.
 
-                ### ✅ You did it
+                ## ✅ Checkpoint
 
                 You compared four real designs with one fair request. There is no universal
                 winner—the useful question is which design keeps the current job clearest.
@@ -470,32 +564,51 @@ def architectures():
                 """
             ),
             md("## 🧰 Setup\n\nThe same customer request will be used for both designs."),
+            setup_cell(
+                "from workshop import (\n"
+                "    MODEL,\n"
+                "    ORDER_SKILL,\n"
+                "    STORE_SKILL,\n"
+                "    close_mcp_tools,\n"
+                "    get_store_hours,\n"
+                "    order_tools_from_mcp,\n"
+                "    run_agent,\n"
+                "    setup_workshop,\n"
+                "    show_comparison,\n"
+                ")",
+                "agent-design-architectures",
+            ),
+            md(
+                """
+                ## Scenario
+
+                The customer asks one mixed question. We will answer it with a shared Skills
+                context, then with a parent that delegates to focused specialists.
+                """
+            ),
             code(
-                f"""
-                import sys
-                from pathlib import Path
-
-                repo_root = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-                if str(repo_root) not in sys.path:
-                    sys.path.insert(0, str(repo_root))
-
-                from google.adk.agents import Agent
-                from google.adk.skills import load_skill_from_dir
-                from google.adk.tools.skill_toolset import SkillToolset
-                from workshop import (
-                    MODEL,
-                    ORDER_SKILL,
-                    STORE_SKILL,
-                    close_mcp_tools,
-                    get_store_hours,
-                    order_tools_from_mcp,
-                    run_agent,
-                    setup_workshop,
-                    show_comparison,
+                """
+                MIXED_PROMPT = (
+                    "When does Seattle Downtown close on Saturday? Also, find my most recent "
+                    "order from July 1 through July 31, 2026. Tell me its status, total, and "
+                    "every item's name and quantity."
                 )
-
-                workshop = setup_workshop("agent-design-architectures")
-                MIXED_PROMPT = {MIXED_PROMPT!r}
+                SKILLS_INSTRUCTION = (
+                    "Help with order and store questions. Use the relevant available guidance "
+                    "and report only returned information."
+                )
+                ORDER_SPECIALIST_INSTRUCTION = (
+                    "Complete the delegated Order task with the available tools. "
+                    "Return one concise result using only returned information."
+                )
+                STORE_SPECIALIST_INSTRUCTION = (
+                    "Complete the delegated store-hours task with get_store_hours. "
+                    "Return one concise grounded result."
+                )
+                PARENT_INSTRUCTION = (
+                    "Delegate Order work to order_specialist and store-hours work to "
+                    "store_information_specialist, then combine their returned facts."
+                )
                 """
             ),
             md(
@@ -505,27 +618,37 @@ def architectures():
                 Skill discovery stays light. The agent loads full Order or Store guidance only
                 when the request needs it. Everything still shares one agent context and loop.
 
-                ▶️ Run the Skills design with the shared request.
+                ▶️ Run the Skills design with the shared request. The design keeps one context
+                and adds reusable guidance on demand.
                 """
             ),
             code(
                 """
+                # Load both reusable procedures for the mixed request.
                 order_skill = load_skill_from_dir(ORDER_SKILL.parent)
                 store_skill = load_skill_from_dir(STORE_SKILL.parent)
+                # Activate shared-context tools for both domains.
                 skills_order_tools = order_tools_from_mcp()
                 ecommerce_skill_tools = SkillToolset(
                     skills=[order_skill, store_skill],
                     additional_tools=[skills_order_tools, get_store_hours],
                 )
+                """
+            ),
+            code(
+                """
+                # Give one agent ownership of the conversation and both procedures.
                 ecommerce_skills_agent = Agent(
                     name="ecommerce_skills_agent",
                     model=MODEL,
-                    instruction=(
-                        "Help with order and store questions. Use the relevant available "
-                        "guidance and report only returned information."
-                    ),
+                    instruction=SKILLS_INSTRUCTION,
                     tools=[ecommerce_skill_tools],
                 )
+                """
+            ),
+            code(
+                """
+                # Run the shared request through the Skills architecture.
                 skills_result = await run_agent(
                     ecommerce_skills_agent,
                     MIXED_PROMPT,
@@ -541,7 +664,7 @@ def architectures():
             ),
             md(
                 """
-                ### ✅ First architecture complete
+                ## ✅ Checkpoint
 
                 Nice work—you kept one agent and added reusable guidance only when needed.
 
@@ -553,36 +676,35 @@ def architectures():
             ),
             code(
                 """
+                # Give the parent focused specialists for the two domains.
                 subagent_order_tools = order_tools_from_mcp()
                 order_specialist = Agent(
                     name="order_specialist",
                     model=MODEL,
                     mode="single_turn",
-                    instruction=(
-                        "Complete the delegated Order task with the available tools. "
-                        "Return one concise result using only returned information."
-                    ),
+                    instruction=ORDER_SPECIALIST_INSTRUCTION,
                     tools=[subagent_order_tools],
                 )
+                # Keep store-hours work in a separate specialist context.
                 store_information_specialist = Agent(
                     name="store_information_specialist",
                     model=MODEL,
                     mode="single_turn",
-                    instruction=(
-                        "Complete the delegated store-hours task with get_store_hours. "
-                        "Return one concise grounded result."
-                    ),
+                    instruction=STORE_SPECIALIST_INSTRUCTION,
                     tools=[get_store_hours],
                 )
+                # Let the parent combine the bounded specialist results.
                 ecommerce_parent = Agent(
                     name="ecommerce_agent",
                     model=MODEL,
-                    instruction=(
-                        "Delegate Order work to order_specialist and store-hours work to "
-                        "store_information_specialist, then combine their returned facts."
-                    ),
+                    instruction=PARENT_INSTRUCTION,
                     sub_agents=[order_specialist, store_information_specialist],
                 )
+                """
+            ),
+            code(
+                """
+                # Run the same request through the parent and its specialists.
                 subagent_result = await run_agent(
                     ecommerce_parent,
                     MIXED_PROMPT,
@@ -599,6 +721,7 @@ def architectures():
             md("## 🔎 Benefits and Trade-offs"),
             code(
                 """
+                # Compare shared context with separated specialist contexts.
                 show_comparison([
                     {
                         "Design": "One agent + Skills",
@@ -627,7 +750,7 @@ def architectures():
                 procedures on demand. Choose **subagents** when a domain deserves its own
                 prompt, tools, context, and loop—even though that adds another model boundary.
 
-                ### ✅ Architecture win
+                ## ✅ Checkpoint
 
                 You can now explain not only *how* to build both designs, but *why* you would
                 choose one. That is the real architectural skill.

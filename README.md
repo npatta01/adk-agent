@@ -56,6 +56,8 @@ The active workshop is one numbered path. Each notebook is complete, independent
 
 The notebooks use short instructions, helpful emoji signposts, and small checkpoints. Setup details live in the focused [`workshop`](workshop/) package so the visible cells stay centered on ADK concepts. When useful, the notebooks render the real helper source with Rich rather than duplicating hidden snippets.
 
+Start JupyterLab from the repository root so the small `workshop` helper package is importable. The notebooks intentionally omit path and package-install plumbing.
+
 ### Environment
 
 Hosted JupyterLab uses Python `>=3.12,<3.13` and preinstalls [`notebooks/requirements.txt`](notebooks/requirements.txt). The notebooks never install packages into their kernels.
