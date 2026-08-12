@@ -436,24 +436,25 @@ order-care: Post-purchase support.
 
   <div className="grid split" key="s19">
     <Code title="define + wire" language="python">{`from google.adk.agents import LlmAgent
-from google.adk.tools import AgentTool
 
 web_agent = LlmAgent(
-  model="gemini-2.0-flash",
+  model="gemini-3.1-flash-lite",
   name="web_search_agent",
+  mode="single_turn",
   instruction="You are a web-search specialist.",
   tools=[google_search],
 )
 
 main_agent = LlmAgent(
-  model="claude-sonnet-4-6",
+  model="gemini-3.1-flash-lite",
   instruction="You are a helpful assistant.",
-  tools=[search_products, AgentTool(web_agent)],
+  tools=[search_products],
+  sub_agents=[web_agent],
 )`}</Code>
     <div className="stack">
       <Panel title="Parent LLM perspective" tone="violet"><Code language="json">{`{"name":"web_search_agent",
  "input":{"request":"latest AI news"}}`}</Code>The parent receives a result string, not the specialist’s internal trace.</Panel>
-      <Panel title="ADK runs it independently" tone="amber">One invocation starts the sub-agent’s own loop and tool calls.</Panel>
+      <Panel title="ADK exposes it as a tool" tone="amber">Single-turn mode lets the parent invoke one isolated specialist loop through its sub_agents list.</Panel>
     </div>
   </div>,
 
@@ -638,7 +639,7 @@ async def get_weather(city: str) -> dict:
   return {"city": city, "temp_f": 72, "sky": "sunny"}
 
 agent = LlmAgent(
-  model="gemini-2.0-flash",
+  model="gemini-3.1-flash-lite",
   instruction="You are a weather assistant.",
   tools=[get_weather],
 )
@@ -658,17 +659,22 @@ runner = Runner(agent=agent, session_service=svc)`}</Code>
     <Code title="complete agent wiring" language="python">{`from google.adk.agents import LlmAgent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
-from google.adk.tools import AgentTool
 
 round_limit = RoundLimitCallback(max_rounds=5)
 action_gate = ActionGateCallback()
 
-web_agent = LlmAgent(model="gemini-2.0-flash", tools=[google_search], ...)
+web_agent = LlmAgent(
+  model="gemini-3.1-flash-lite",
+  mode="single_turn",
+  tools=[google_search],
+  ...
+)
 
 agent = LlmAgent(
-  model="claude-sonnet-4-6",
+  model="gemini-3.1-flash-lite",
   instruction=SYSTEM_PROMPT,
-  tools=[search_products, add_to_cart, AgentTool(web_agent)],
+  tools=[search_products, add_to_cart],
+  sub_agents=[web_agent],
   before_model_callback=round_limit.before_model,
   before_tool_callback=action_gate.before_tool,
   after_tool_callback=round_limit.after_tool,

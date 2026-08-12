@@ -37,7 +37,9 @@ command -v gcloud >/dev/null || { echo "gcloud is required" >&2; exit 1; }
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 workshop_config="$script_dir/workshop.py"
+workshop_requirements="$script_dir/../../notebooks/requirements.txt"
 [[ -f "$workshop_config" ]] || { echo "Missing $workshop_config" >&2; exit 1; }
+[[ -f "$workshop_requirements" ]] || { echo "Missing $workshop_requirements" >&2; exit 1; }
 
 region=${GCP_ZONE%-*}
 address_name="${HUB_NAME}-ip"
@@ -94,14 +96,12 @@ fi
 ln -sfn /srv/search-workshop/.env /etc/skel/.env
 curl -fsSL https://tljh.jupyter.org/bootstrap.py -o /tmp/tljh-bootstrap.py
 python3 /tmp/tljh-bootstrap.py --admin "$ADMIN_USER"
-/opt/tljh/user/bin/python -m pip install \
-  "google-adk[extensions]>=2.5.0,<3" \
-  "langfuse>=3.0" \
-  "arize-phoenix-otel>=0.16.0" \
-  openinference-instrumentation-google-adk \
-  openinference-instrumentation-google-genai \
-  openinference-instrumentation-openai \
-  openai google-genai httpx python-dotenv nbformat nbgitpuller
+cat >/tmp/workshop-requirements.txt <<'REQUIREMENTS'
+EOF
+  cat "$workshop_requirements" >>"$startup_script"
+  cat >>"$startup_script" <<'EOF'
+REQUIREMENTS
+/opt/tljh/user/bin/python -m pip install -r /tmp/workshop-requirements.txt nbgitpuller
 install -d -m 0755 /opt/tljh/config/jupyterhub_config.d
 cat >/opt/tljh/config/jupyterhub_config.d/workshop.py <<'PY'
 EOF
