@@ -168,18 +168,24 @@ def fundamentals():
                 FUNDAMENTALS_ASSETS / "phoenix-store-tool-definition.png",
                 "The model context includes the tool name, description, and JSON input schema before the model chooses how to call it.",
             ),
+            md(
+                """
+                The tool returns the store-hours record, which is appended to the message history before model call 2 reads it and writes the grounded answer.
+                """
+            ),
             attached_trace(
                 "Store agent grounded answer",
                 FUNDAMENTALS_ASSETS / "phoenix-store-grounded-answer.png",
-                "The tool result is appended to the message history; model call 2 reads that evidence and writes the grounded answer.",
+                "Model call 2 reads the returned store hours and writes the grounded answer.",
             ),
             md(
                 """
                 ## Trace-reading recap
 
-                This run has **2 LLM calls · 1 tool call**. Record only the visible token
-                totals from each model call. Tool calls have no LLM token split, and call 1
-                must not be assigned an inferred prompt/completion split.
+                This run has **2 LLM calls · 1 tool call**. Model call 1 reports **174 total tokens**
+                (visible total only; split not visible). Model call 2 reports **249 total tokens**
+                (visible total only; split not visible). Tool calls have no LLM token split, so
+                do not infer one.
                 """
             ),
             md(

@@ -11,13 +11,18 @@ ACTIVE = (
     "03_order_agent_optimizations.ipynb",
     "04_agent_design_architectures.ipynb",
 )
+STORE_SCREENSHOTS = (
+    ("phoenix-store-agent-loop.png", "Store agent tool call"),
+    ("phoenix-store-tool-definition.png", "Store agent tool definition"),
+    ("phoenix-store-grounded-answer.png", "Store agent grounded answer"),
+)
 ORDER_SCREENSHOTS = (
-    "phoenix-order-trace-overview.png",
-    "phoenix-order-tool-definitions.png",
-    "phoenix-list-orders-result.png",
-    "phoenix-order-context-growth.png",
-    "phoenix-get-order-result.png",
-    "phoenix-order-final-answer.png",
+    ("phoenix-order-trace-overview.png", "Order trace overview"),
+    ("phoenix-order-tool-definitions.png", "Order tool definitions"),
+    ("phoenix-list-orders-result.png", "list_orders result"),
+    ("phoenix-order-context-growth.png", "Order context growth"),
+    ("phoenix-get-order-result.png", "get_order result"),
+    ("phoenix-order-final-answer.png", "Order final answer"),
 )
 
 
@@ -30,6 +35,19 @@ def source(notebook, kind=None):
     if kind:
         cells = [cell for cell in cells if cell.cell_type == kind]
     return "\n".join(cell.source for cell in cells)
+
+
+def assert_attached_screenshot_sequence(notebook, expected):
+    screenshot_cells = [
+        cell
+        for cell in notebook.cells
+        if cell.cell_type == "markdown" and cell.get("attachments")
+    ]
+    assert [next(iter(cell.attachments)) for cell in screenshot_cells] == [
+        filename for filename, _ in expected
+    ]
+    for cell, (filename, alt_text) in zip(screenshot_cells, expected):
+        assert f"![{alt_text}](attachment:{filename})" in cell.source
 
 
 def test_exactly_four_numbered_notebooks_are_active():
@@ -90,9 +108,32 @@ def test_store_notebook_teaches_the_full_loop():
     assert "_STORE_HOURS" in code
     assert "2 LLM calls" in all_text
     assert "1 tool call" in all_text
+    assert "174 total tokens" in all_text
+    assert "249 total tokens" in all_text
+    assert "split not visible" in all_text
+    assert "174 prompt" not in all_text
+    assert "174 completion" not in all_text
+    assert "249 prompt" not in all_text
+    assert "249 completion" not in all_text
     assert "phoenix-store-tool-definition.png" in all_text
     assert "appended to the message history" in all_text
     assert "If Phoenix is unavailable" not in all_text
+    assert_attached_screenshot_sequence(notebook, STORE_SCREENSHOTS)
+
+    markdown_cells = [
+        cell.source for cell in notebook.cells if cell.cell_type == "markdown"
+    ]
+    explanation_index = next(
+        index
+        for index, cell_source in enumerate(markdown_cells)
+        if "appended to the message history" in cell_source
+    )
+    grounded_answer_index = next(
+        index
+        for index, cell_source in enumerate(markdown_cells)
+        if "phoenix-store-grounded-answer.png" in cell_source
+    )
+    assert explanation_index < grounded_answer_index
 
 
 def test_local_order_notebook_teaches_five_boundaries_without_reader_facing_mcp():
@@ -105,8 +146,9 @@ def test_local_order_notebook_teaches_five_boundaries_without_reader_facing_mcp(
     assert "2 tool calls" in all_text
     for value in ("283", "567", "1,206", "541", "26", "1,081", "125"):
         assert value in all_text
-    for filename in ORDER_SCREENSHOTS:
+    for filename, _ in ORDER_SCREENSHOTS:
         assert filename in all_text
+    assert_attached_screenshot_sequence(notebook, ORDER_SCREENSHOTS)
 
 
 def test_later_notebooks_keep_trace_reading_prompts_concise():
