@@ -11,6 +11,16 @@ ACTIVE = (
     "03_order_agent_optimizations.ipynb",
     "04_agent_design_architectures.ipynb",
 )
+ORDER_SCREENSHOTS = (
+    "phoenix-order-trace-overview.png",
+    "phoenix-order-tool-definitions.png",
+    "phoenix-list-orders-result.png",
+    "phoenix-order-context-growth.png",
+    "phoenix-get-order-result.png",
+    "phoenix-order-final-answer.png",
+)
+
+
 def read(name):
     return nbformat.read(NOTEBOOKS / name, as_version=4)
 
@@ -70,6 +80,44 @@ def test_notebooks_keep_setup_clean_and_teaching_mechanisms_visible():
 
     architectures = read("04_agent_design_architectures.ipynb")
     assert "# Give the parent focused specialists" in source(architectures, "code")
+
+
+def test_store_notebook_teaches_the_full_loop():
+    notebook = read("01_adk_fundamentals.ipynb")
+    all_text = source(notebook)
+    code = source(notebook, "code")
+
+    assert "_STORE_HOURS" in code
+    assert "2 LLM calls" in all_text
+    assert "1 tool call" in all_text
+    assert "phoenix-store-tool-definition.png" in all_text
+    assert "appended to the message history" in all_text
+    assert "If Phoenix is unavailable" not in all_text
+
+
+def test_local_order_notebook_teaches_five_boundaries_without_reader_facing_mcp():
+    notebook = read("02_order_agent_local_tools.ipynb")
+    all_text = source(notebook)
+    reader_facing_markdown = source(notebook, "markdown")
+
+    assert "MCP" not in reader_facing_markdown
+    assert "3 LLM calls" in all_text
+    assert "2 tool calls" in all_text
+    for value in ("283", "567", "1,206", "541", "26", "1,081", "125"):
+        assert value in all_text
+    for filename in ORDER_SCREENSHOTS:
+        assert filename in all_text
+
+
+def test_later_notebooks_keep_trace_reading_prompts_concise():
+    optimized = source(read("03_order_agent_optimizations.ipynb"))
+    architectures = source(read("04_agent_design_architectures.ipynb"))
+
+    assert "LLM/tool boundaries" in optimized
+    assert "tool schemas in context" in optimized
+    assert "total tokens" in optimized
+    assert "Skills or specialist contexts" in architectures
+    assert "total-token comparison" in architectures
 
 
 def test_skill_dependencies_are_imported_before_use():

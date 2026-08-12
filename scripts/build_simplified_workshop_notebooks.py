@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOKS = ROOT / "notebooks"
 ASSETS = NOTEBOOKS / "assets" / "mcp-workshop"
 FUNDAMENTALS_ASSETS = NOTEBOOKS / "assets" / "fundamentals"
+ORDER_ASSETS = NOTEBOOKS / "assets" / "orders"
+
 
 def md(text: str):
     return new_markdown_cell(dedent(text).strip())
@@ -115,6 +117,14 @@ def fundamentals():
             ),
             code(
                 """
+                from pprint import pprint
+                from workshop.tools import _STORE_HOURS
+
+                pprint(_STORE_HOURS)
+                """
+            ),
+            code(
+                """
                 # Inspect the reusable procedure before connecting it to the agent.
                 show_source(get_store_hours)
                 """
@@ -151,12 +161,26 @@ def fundamentals():
             attached_trace(
                 "Store agent tool call",
                 FUNDAMENTALS_ASSETS / "phoenix-store-agent-loop.png",
-                "The model chooses `get_store_hours` and supplies structured arguments. The tool result then becomes evidence for the answer.",
+                "Model call 1 returns a structured function-call request: it chooses `get_store_hours` and supplies structured arguments.",
+            ),
+            attached_trace(
+                "Store agent tool definition",
+                FUNDAMENTALS_ASSETS / "phoenix-store-tool-definition.png",
+                "The model context includes the tool name, description, and JSON input schema before the model chooses how to call it.",
             ),
             attached_trace(
                 "Store agent grounded answer",
                 FUNDAMENTALS_ASSETS / "phoenix-store-grounded-answer.png",
-                "The final model call uses the returned store hours. If Phoenix is unavailable, this captured trace still shows the complete loop.",
+                "The tool result is appended to the message history; model call 2 reads that evidence and writes the grounded answer.",
+            ),
+            md(
+                """
+                ## Trace-reading recap
+
+                This run has **2 LLM calls · 1 tool call**. Record only the visible token
+                totals from each model call. Tool calls have no LLM token split, and call 1
+                must not be assigned an inferred prompt/completion split.
+                """
             ),
             md(
                 """
@@ -180,8 +204,8 @@ def local_orders():
 
                 ## 🎯 Goal
 
-                Build a useful Order agent with two ordinary Python functions. This is our
-                clear baseline before we introduce MCP.
+                Build a useful Order agent with two ordinary Python functions and inspect how
+                a multi-step request moves through the agent loop.
                 """
             ),
             md("## 🧰 Setup\n\nThe workshop helper keeps credentials and tracing out of the lesson."),
@@ -241,10 +265,54 @@ def local_orders():
             ),
             md(
                 """
-                ## 🔎 Inspect
+                ## 🔎 Inspect the five-boundary loop
 
-                The agent calls `list_orders`, receives summaries, calls `get_order`, and then
-                answers. Both intermediate tool results pass through the agent context.
+                Follow the six captured views in order. The request crosses five boundaries:
+                **LLM call → tool call → LLM call → tool call → LLM call**.
+                """
+            ),
+            attached_trace(
+                "Order trace overview",
+                ORDER_ASSETS / "phoenix-order-trace-overview.png",
+                "The complete trace makes the five-boundary sequence visible: 3 LLM calls and 2 tool calls, both ordinary Python functions.",
+            ),
+            attached_trace(
+                "Order tool definitions",
+                ORDER_ASSETS / "phoenix-order-tool-definitions.png",
+                "The model context contains the `list_orders` and `get_order` names, descriptions, and JSON input schemas.",
+            ),
+            attached_trace(
+                "list_orders result",
+                ORDER_ASSETS / "phoenix-list-orders-result.png",
+                "The first tool call receives the requested date range and returns order summaries, including the ID needed for the next decision.",
+            ),
+            attached_trace(
+                "Order context growth",
+                ORDER_ASSETS / "phoenix-order-context-growth.png",
+                "Later model calls include the earlier tool results in message history, so context and prompt-token usage grow.",
+            ),
+            attached_trace(
+                "get_order result",
+                ORDER_ASSETS / "phoenix-get-order-result.png",
+                "The second tool call receives the selected order ID and returns the full record.",
+            ),
+            attached_trace(
+                "Order final answer",
+                ORDER_ASSETS / "phoenix-order-final-answer.png",
+                "The final model call reads both tool results and writes the grounded answer.",
+            ),
+            md(
+                """
+                | Step | Boundary | Evidence | Tokens |
+                | --- | --- | --- | --- |
+                | 1 | LLM call | Chooses `list_orders` | 283 total; split not visible |
+                | 2 | Tool call | Date range in; summaries out | not applicable |
+                | 3 | LLM call | Reads summaries; chooses `get_order` | 567 total = 541 prompt + 26 completion |
+                | 4 | Tool call | Order ID in; full record out | not applicable |
+                | 5 | LLM call | Reads both results; writes answer | 1,206 total = 1,081 prompt + 125 completion |
+
+                The later model calls include the earlier tool results in message history, so
+                context and prompt-token usage grow. Tool calls have no LLM token split.
 
                 ## ✅ Checkpoint
 
@@ -550,6 +618,15 @@ def optimized_orders():
                 winner—the useful question is which design keeps the current job clearest.
                 """
             ),
+            md(
+                """
+                ## 🔎 Trace-reading prompt
+
+                Across the four implementations, compare the **LLM/tool boundaries**, how
+                **tool schemas in context** shape each trace, and the **total tokens**. What
+                changes, and what stays constant?
+                """
+            ),
             code('await close_mcp_tools()\nprint("✅ MCP connections closed cleanly")'),
         ]
     )
@@ -751,6 +828,14 @@ def architectures():
                         "Best when": "A domain needs isolation",
                     },
                 ])
+                """
+            ),
+            md(
+                """
+                ## 🔎 Trace-reading prompt
+
+                Compare which **Skills or specialist contexts** are loaded in each architecture,
+                then use the existing **total-token comparison** to discuss the trade-off.
                 """
             ),
             md(
