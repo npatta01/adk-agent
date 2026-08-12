@@ -182,10 +182,8 @@ def fundamentals():
                 """
                 ## Trace-reading recap
 
-                This run has **2 LLM calls · 1 tool call**. Model call 1 reports **174 total tokens**
-                (visible total only; split not visible). Model call 2 reports **249 total tokens**
-                (visible total only; split not visible). Tool calls have no LLM token split, so
-                do not infer one.
+                This run has **2 LLM calls · 1 tool call**. Model call 1 reports **174 total tokens = 143 prompt + 31 completion**.
+                Model call 2 reports **249 total tokens = 236 prompt + 13 completion**. Tool calls have no LLM token split, so do not infer one.
                 """
             ),
             md(

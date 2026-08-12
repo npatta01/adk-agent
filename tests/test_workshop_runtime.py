@@ -97,7 +97,7 @@ class FailingRunner:
         raise RuntimeError("run failed")
 
 
-def test_run_agent_returns_clean_final_answer(monkeypatch, capsys):
+def test_run_agent_sums_token_totals_across_model_calls(monkeypatch, capsys):
     import workshop.runtime as runtime
 
     monkeypatch.setattr(runtime, "InMemoryRunner", FakeRunner)
@@ -124,7 +124,7 @@ def test_run_agent_returns_clean_final_answer(monkeypatch, capsys):
     assert result.session_id == "lesson-1"
     assert result.model_calls == 2
     assert result.tool_calls == 1
-    assert result.tokens == 150
+    assert result.tokens == 100 + 150 == 250
     assert result.latency_seconds is not None
     assert "Event(" not in result.answer
     captured = capsys.readouterr()

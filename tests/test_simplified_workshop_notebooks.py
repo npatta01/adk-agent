@@ -108,13 +108,9 @@ def test_store_notebook_teaches_the_full_loop():
     assert "_STORE_HOURS" in code
     assert "2 LLM calls" in all_text
     assert "1 tool call" in all_text
-    assert "174 total tokens" in all_text
-    assert "249 total tokens" in all_text
-    assert "split not visible" in all_text
-    assert "174 prompt" not in all_text
-    assert "174 completion" not in all_text
-    assert "249 prompt" not in all_text
-    assert "249 completion" not in all_text
+    assert "174 total tokens = 143 prompt + 31 completion" in all_text
+    assert "249 total tokens = 236 prompt + 13 completion" in all_text
+    assert "split not visible" not in all_text
     assert "phoenix-store-tool-definition.png" in all_text
     assert "appended to the message history" in all_text
     assert "If Phoenix is unavailable" not in all_text

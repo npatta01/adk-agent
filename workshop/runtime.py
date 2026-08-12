@@ -207,6 +207,6 @@ async def run_agent(
         trace_url=trace_url,
         model_calls=len(usage),
         tool_calls=tool_calls,
-        tokens=max(token_counts, default=None),
+        tokens=sum(token_counts) if token_counts else None,
         latency_seconds=round(latency, 2),
     )
