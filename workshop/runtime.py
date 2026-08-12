@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import warnings
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 from getpass import getuser
 from io import StringIO
@@ -104,10 +104,10 @@ def _final_text(events) -> str:
 def _display_trace_link(url: str) -> None:
     try:
         from IPython.display import Markdown, display
-
-        display(Markdown(f"🔎 [Open this exact trace in Phoenix]({url})"))
-    except Exception:
+    except ImportError:
         print(f"🔎 Phoenix trace: {url}")
+        return
+    display(Markdown(f"🔎 [Open this exact trace in Phoenix]({url})"))
 
 
 async def run_agent(
@@ -125,52 +125,56 @@ async def run_agent(
     started = perf_counter()
     trace_url = runtime.phoenix_url
     trace_failed = False
+    events_completed = False
+    events = None
     try:
-        tracer = runtime.tracer_provider.get_tracer("adk-workshop")
-        span_context = tracer.start_as_current_span(trace_name or runtime.app_name)
-        trace_span = span_context.__enter__()
-    except Exception:
-        span_context = None
-        trace_span = None
+        with ExitStack() as stack:
+            try:
+                tracer = runtime.tracer_provider.get_tracer("adk-workshop")
+                trace_span = stack.enter_context(
+                    tracer.start_as_current_span(trace_name or runtime.app_name)
+                )
+            except Exception:
+                trace_span = None
 
-    try:
-        with (
-            redirect_stdout(StringIO()),
-            redirect_stderr(StringIO()),
-            warnings.catch_warnings(),
-        ):
-            warnings.simplefilter("ignore")
-            if trace_span is not None:
+            with (
+                redirect_stdout(StringIO()),
+                redirect_stderr(StringIO()),
+                warnings.catch_warnings(),
+            ):
+                warnings.simplefilter("ignore")
+                if trace_span is not None:
+                    try:
+                        trace_span.set_attribute("openinference.span.kind", "CHAIN")
+                        trace_span.set_attribute("session.id", selected_session)
+                    except Exception:
+                        trace_failed = True
+                        trace_url = runtime.phoenix_url
+                events = await runner.run_debug(
+                    prompt,
+                    session_id=selected_session,
+                    verbose=False,
+                )
+                events_completed = True
+            if trace_span is not None and not trace_failed:
                 try:
-                    trace_span.set_attribute("openinference.span.kind", "CHAIN")
-                    trace_span.set_attribute("session.id", selected_session)
+                    trace_id = format(trace_span.get_span_context().trace_id, "032x")
+                    trace_url = (
+                        f"{runtime.phoenix_url.rstrip('/')}/redirects/traces/{trace_id}"
+                    )
                 except Exception:
                     trace_failed = True
                     trace_url = runtime.phoenix_url
-            events = await runner.run_debug(
-                prompt,
-                session_id=selected_session,
-                verbose=False,
-            )
-        if trace_span is not None and not trace_failed:
-            try:
-                trace_id = format(trace_span.get_span_context().trace_id, "032x")
-                trace_url = (
-                    f"{runtime.phoenix_url.rstrip('/')}/redirects/traces/{trace_id}"
-                )
-            except Exception:
-                trace_failed = True
-                trace_url = runtime.phoenix_url
-    finally:
-        if span_context is not None:
-            try:
-                span_context.__exit__(None, None, None)
-            except Exception:
-                trace_failed = True
-                trace_url = runtime.phoenix_url
+    except Exception:
+        if not events_completed:
+            raise
+        trace_failed = True
+        trace_url = runtime.phoenix_url
     latency = perf_counter() - started
     try:
-        runtime.tracer_provider.force_flush()
+        if not runtime.tracer_provider.force_flush():
+            trace_failed = True
+            trace_url = runtime.phoenix_url
     except Exception:
         trace_failed = True
         trace_url = runtime.phoenix_url
