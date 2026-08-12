@@ -600,7 +600,7 @@ async def test_app_exposes_direct_and_product_code_mode_mcp_routes():
 
     list_orders = tools["list_orders"]
     assert "inclusive" in list_orders.description.casefold()
-    assert "fake teaching-data orders" in list_orders.description.casefold()
+    assert "ecommerce shopping orders" in list_orders.description.casefold()
     order_summary = list_orders.outputSchema["$defs"]["OrderSummary"]
     assert {
         "order_id",
@@ -612,7 +612,7 @@ async def test_app_exposes_direct_and_product_code_mode_mcp_routes():
     } <= set(order_summary["required"])
 
     get_order = tools["get_order"]
-    assert "fake teaching-data orders" in get_order.description.casefold()
+    assert "ecommerce shopping order" in get_order.description.casefold()
     assert "WM-DEMO-" in get_order.inputSchema["properties"]["order_id"]["description"]
     assert "items" in get_order.outputSchema["required"]
 
@@ -631,6 +631,12 @@ async def test_app_exposes_direct_and_product_code_mode_mcp_routes():
     assert animal_fact.structuredContent["animal"].strip()
     assert animal_fact.structuredContent["fact"].strip()
     assert {tool.name for tool in code_mode_tools.tools} == {"execute"}
+    execute_description = code_mode_tools.tools[0].description.casefold()
+    assert "newest first" in execute_description
+    assert "order_date" in execute_description
+    assert "items" in execute_description
+    assert "name" in execute_description
+    assert "quantity" in execute_description
 
 
 @pytest.mark.asyncio

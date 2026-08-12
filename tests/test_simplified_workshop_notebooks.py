@@ -48,6 +48,7 @@ def assert_attached_screenshot_sequence(notebook, expected):
     ]
     for cell, (filename, alt_text) in zip(screenshot_cells, expected):
         assert f"![{alt_text}](attachment:{filename})" in cell.source
+        assert "**What to notice**" in cell.source
 
 
 def test_exactly_four_numbered_notebooks_are_active():
@@ -106,6 +107,8 @@ def test_store_notebook_teaches_the_full_loop():
     code = source(notebook, "code")
 
     assert "_STORE_HOURS" in code
+    assert "show_json(_STORE_HOURS)" in code
+    assert "pprint(_STORE_HOURS)" not in code
     assert "2 LLM calls" in all_text
     assert "1 tool call" in all_text
     assert "174 total tokens = 143 prompt + 31 completion" in all_text
@@ -274,7 +277,17 @@ def test_order_optimization_notebook_compares_four_paths_fairly():
     assert "Call `execute` exactly once" in code
     assert "End the program with `return`" in code
     assert "assert code_result.tool_calls == 1" in code
-    assert 'latest = max(orders, key=lambda row: row["order_date"])' in code
+    guidance_cell = next(
+        cell.source
+        for cell in notebook.cells
+        if cell.cell_type == "code" and "CODE_EXECUTION_GUIDANCE = (" in cell.source
+    )
+    assert "list_orders" not in guidance_cell
+    assert "get_order" not in guidance_cell
+    assert "Inspect the `execute` tool contract" in guidance_cell
+    assert "Do not add the underlying Order tools" in all_source
+    assert "ecommerce shopping orders" in all_source
+    assert "call `get_order` directly" in all_source
 
 
 def test_architecture_notebook_shows_skills_and_subagents():
@@ -293,11 +306,20 @@ def test_architecture_notebook_shows_skills_and_subagents():
     assert '"Tokens": subagent_result.tokens' in code
     assert 'trace_name="04-a-ecommerce-skills"' in code
     assert 'trace_name="04-b-ecommerce-subagents"' in code
-    assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 12
+    assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 14
+    assert "04-skills-architecture.svg" in all_source
+    assert "04-subagents-architecture.svg" in all_source
     assert "The parent sees each subagent as a tool" in all_source
     assert "same model response" in all_source
     assert "execute them concurrently" in all_source
     assert "Each specialist has its own instruction, tools, context, and model loop" in all_source
+    assert 'show_text("Customer request", MIXED_PROMPT)' in code
+    assert '"LLM calls": skills_result.model_calls' in code
+    assert '"LLM calls": subagent_result.model_calls' in code
+    assert '"Tool calls": skills_result.tool_calls' in code
+    assert '"Tool calls": subagent_result.tool_calls' in code
+    assert "Parent routing" in code
+    assert "two specialist calls" in code
 
     prompt_cells = [
         cell for cell in notebook.cells
@@ -319,6 +341,35 @@ def test_architecture_notebook_shows_skills_and_subagents():
         )
     ]
     assert len(subagent_cells) == 3
+
+    skill_wiring_cells = [
+        cell.source
+        for cell in notebook.cells
+        if cell.cell_type == "code"
+    ]
+    assert any(
+        "skills_order_tools = order_tools_from_mcp()" in cell
+        and "SkillToolset(" not in cell
+        for cell in skill_wiring_cells
+    )
+    assert any(
+        "ecommerce_skill_tools = SkillToolset(" in cell
+        and "load_skill_from_dir" not in cell
+        for cell in skill_wiring_cells
+    )
+
+
+def test_every_embedded_image_teaches_an_observation_and_takeaway():
+    for name in ACTIVE:
+        notebook = read(name)
+        image_cells = [
+            cell
+            for cell in notebook.cells
+            if cell.cell_type == "markdown" and cell.get("attachments")
+        ]
+        for cell in image_cells:
+            assert "**What to notice**" in cell.source
+            assert "**Takeaway:**" in cell.source
 
 
 def test_notebook_outputs_never_dump_raw_adk_events():

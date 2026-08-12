@@ -22,8 +22,8 @@ Only `call_tool(name, params)` is available.
 Available ecommerce tools:
 - search_products(query: str): search first and return product rows.
 - product_details(product_id: str): retrieve one full product record.
-- list_orders(start_date: str | None = None, end_date: str | None = None): list fake order summaries for inclusive ISO dates.
-- get_order(order_id: str): retrieve one full fake order record.
+- list_orders(start_date: str | None = None, end_date: str | None = None): return ecommerce order summaries for inclusive ISO dates, sorted newest first. Each summary contains order_id, order_date, status, total, currency, and item_count.
+- get_order(order_id: str): return one full ecommerce order record. The record includes order_id, order_date, status, total, currency, and items; each item includes name and quantity.
 Use `await call_tool(...)`. Return only grounded data from these tools.
 End the program with `return <json-serializable value>`.
 Do not use `print()` as the program result; printed text is not returned to the agent.

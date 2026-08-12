@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
@@ -46,6 +47,12 @@ def show_text(title: str, text: str) -> None:
     """Display a teaching prompt or instruction as a readable panel."""
 
     Console().print(Panel(text, title=title, border_style="cyan", expand=False))
+
+
+def show_json(value: object) -> None:
+    """Display nested teaching data as readable, indented JSON."""
+
+    Console().print_json(json.dumps(value, default=str))
 
 
 def show_comparison(rows: Sequence[Mapping[str, object]]) -> None:

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from .display import show_comparison, show_skill, show_source, show_text
+from .display import show_comparison, show_json, show_skill, show_source, show_text
 from .mcp import close_mcp_tools, order_code_from_mcp, order_tools_from_mcp
 from .runtime import MODEL, RunResult, WorkshopRuntime, run_agent, setup_workshop
 from .tools import get_order, get_store_hours, list_orders
@@ -27,6 +27,7 @@ __all__ = [
     "run_agent",
     "setup_workshop",
     "show_comparison",
+    "show_json",
     "show_skill",
     "show_source",
     "show_text",

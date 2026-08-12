@@ -30,3 +30,15 @@ def test_skill_text_separates_frontmatter_from_markdown(tmp_path):
     assert rendered.startswith("# Order support")
     assert "name: order-support" not in rendered
     assert "list_orders" in rendered
+
+
+def test_show_json_renders_nested_teaching_data_readably(capsys):
+    from workshop.display import show_json
+
+    show_json({"store": {"Saturday": ["9:00 AM", "8:00 PM"]}})
+
+    rendered = capsys.readouterr().out
+    assert '"store"' in rendered
+    assert '"Saturday"' in rendered
+    assert "8:00 PM" in rendered
+    assert rendered.count("\n") >= 4

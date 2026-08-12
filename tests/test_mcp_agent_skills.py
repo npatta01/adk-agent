@@ -39,7 +39,7 @@ def test_order_skill_activates_only_order_tools() -> None:
     assert frontmatter == {
         "name": "order-support",
         "description": (
-            "Use when answering questions about demo order history, order status, "
+            "Use when answering questions about ecommerce order history, order status, "
             "totals, or item details."
         ),
         "metadata": {"adk_additional_tools": ["list_orders", "get_order"]},
@@ -47,13 +47,16 @@ def test_order_skill_activates_only_order_tools() -> None:
     for required in (
         "YYYY-MM-DD",
         "inclusive",
-        "Call `list_orders` first",
+        "If the user supplies an order ID",
+        "call `get_order` directly",
+        "If the order ID is unknown",
         "Call `get_order`",
         "most recent",
         "missing",
         "Never invent",
     ):
         assert required in body
+    assert "classroom orders" not in body
 
 
 def test_product_skill_activates_only_product_tools() -> None:

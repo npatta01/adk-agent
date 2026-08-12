@@ -39,7 +39,7 @@ def setup_cell(workshop_imports: str, app_name: str, adk_imports: str = ""):
     )
 
 
-def attached_trace(title: str, image_path: Path, notes: str):
+def attached_trace(title: str, image_path: Path, notes: str, takeaway: str):
     filename = image_path.name
     cell = md(
         f"""
@@ -47,13 +47,20 @@ def attached_trace(title: str, image_path: Path, notes: str):
 
         ![{title}](attachment:{filename})
 
+        **What to notice**
+
         {notes}
+
+        **Takeaway:** {takeaway}
         """
     )
     if image_path.is_file():
+        mime_type = (
+            "image/svg+xml" if image_path.suffix.casefold() == ".svg" else "image/png"
+        )
         cell.attachments = {
             filename: {
-                "image/png": base64.b64encode(image_path.read_bytes()).decode("ascii")
+                mime_type: base64.b64encode(image_path.read_bytes()).decode("ascii")
             }
         }
     return cell
@@ -91,7 +98,7 @@ def fundamentals():
             ),
             md("## 🧰 Setup\n\nOne import cell prepares Gemini and Phoenix tracing."),
             setup_cell(
-                "from workshop import MODEL, get_store_hours, run_agent, setup_workshop, show_source, show_text",
+                "from workshop import MODEL, get_store_hours, run_agent, setup_workshop, show_json, show_source, show_text",
                 "adk-fundamentals",
             ),
             md(
@@ -121,10 +128,9 @@ def fundamentals():
             ),
             code(
                 """
-                from pprint import pprint
                 from workshop.tools import _STORE_HOURS
 
-                pprint(_STORE_HOURS)
+                show_json(_STORE_HOURS)
                 """
             ),
             code(
@@ -166,11 +172,13 @@ def fundamentals():
                 "Store agent tool call",
                 FUNDAMENTALS_ASSETS / "phoenix-store-agent-loop.png",
                 "Model call 1 returns a structured function-call request: it chooses `get_store_hours` and supplies structured arguments.",
+                "The first LLM call decides what to do; it does not answer the customer yet.",
             ),
             attached_trace(
                 "Store agent tool definition",
                 FUNDAMENTALS_ASSETS / "phoenix-store-tool-definition.png",
                 "The model context includes only the tool name, description, and JSON input schema before the model chooses how to call it.\n\nThe model does not know whether the tool uses an API, a database, or an internal lookup.",
+                "Good tool names, descriptions, and schemas are the complete interface the model reasons over.",
             ),
             md(
                 """
@@ -181,6 +189,7 @@ def fundamentals():
                 "Store agent grounded answer",
                 FUNDAMENTALS_ASSETS / "phoenix-store-grounded-answer.png",
                 "Model call 2 reads the returned store hours and writes the grounded answer.",
+                "The tool result becomes message history, allowing the second LLM call to answer from evidence.",
             ),
             md(
                 """
@@ -290,31 +299,37 @@ def local_orders():
                 "Order trace overview",
                 ORDER_ASSETS / "phoenix-order-trace-overview.png",
                 "The complete trace makes the five-boundary sequence visible: 3 LLM calls and 2 tool calls, both ordinary Python functions.",
+                "A two-tool workflow requires a new model decision after each intermediate result.",
             ),
             attached_trace(
                 "Order tool definitions",
                 ORDER_ASSETS / "phoenix-order-tool-definitions.png",
                 "The model context contains the `list_orders` and `get_order` names, descriptions, and JSON input schemas.",
+                "The model reasons from the published contracts—not from the Python implementation you inspected above.",
             ),
             attached_trace(
                 "list_orders result",
                 ORDER_ASSETS / "phoenix-list-orders-result.png",
                 "The first tool call receives the requested date range and returns order summaries, including the ID needed for the next decision.",
+                "The summary response is intermediate evidence: it identifies the order, but it is not detailed enough for the final answer.",
             ),
             attached_trace(
                 "Order context growth",
                 ORDER_ASSETS / "phoenix-order-context-growth.png",
                 "Later model calls include the earlier tool results in message history, so context and prompt-token usage grow.",
+                "With direct tool calls, each result returns through the agent and makes the next model prompt larger.",
             ),
             attached_trace(
                 "get_order result",
                 ORDER_ASSETS / "phoenix-get-order-result.png",
                 "The second tool call receives the selected order ID and returns the full record.",
+                "Only the full record provides the item-level evidence requested by the customer.",
             ),
             attached_trace(
                 "Order final answer",
                 ORDER_ASSETS / "phoenix-order-final-answer.png",
                 "The final model call reads both tool results and writes the grounded answer.",
+                "The answer is grounded because every reported status, total, name, and quantity came from tool output.",
             ),
             md(
                 """
@@ -376,6 +391,7 @@ def optimized_orders():
                 "    show_comparison,\n"
                 "    show_skill,\n"
                 "    show_source,\n"
+                "    show_text,\n"
                 ")",
                 "order-agent-optimizations",
                 adk_imports=(
@@ -401,6 +417,8 @@ def optimized_orders():
                     "Help customers answer order questions using the available tools. "
                     "Use only returned information, and clearly say when information is missing."
                 )
+                show_text("Customer request", ORDER_PROMPT)
+                show_text("System instruction", BASE_INSTRUCTION)
                 """
             ),
             md(
@@ -440,11 +458,13 @@ def optimized_orders():
                 "Local tools: complete flow",
                 local_flow_image,
                 "The trace has three model calls and two tool calls: choose `list_orders`, choose `get_order`, then answer from the returned details.",
+                "This is the reference workflow; the next designs should solve the same request without changing its meaning.",
             ),
             attached_trace(
                 "Local tools: compact definitions",
                 local_tools_image,
                 "The model sees two compact Python-tool definitions. In this captured run, the three model calls used 285, 569, and 1,219 tokens.",
+                "Small tool contracts leave more of the context window available for the customer's work.",
             ),
             md(
                 """
@@ -495,11 +515,13 @@ def optimized_orders():
                 "Direct MCP: same workflow",
                 direct_image,
                 "The agent sees two remote tool schemas. Each returned result re-enters the agent context before the next decision.",
+                "MCP changes how tools are published and shared; it does not eliminate the model → tool → model loop.",
             ),
             attached_trace(
                 "Direct MCP: verbose remote schemas",
                 direct_schema_image,
                 "The remote contract includes detailed parameter and response schemas. The answer uses the same three model calls and two tool calls, but the captured model calls grow to 1,023, 1,674, and 2,924 tokens because more schema text is carried in context.",
+                "A richer reusable contract can cost more prompt tokens even when the workflow and final answer stay the same.",
             ),
             md(
                 """
@@ -516,11 +538,12 @@ def optimized_orders():
 
                 For a multi-step task, one bounded program can call prepared tools internally.
                 The agent sees one `execute` tool instead of every intermediate payload.
-                For this comparison, it should make one `execute` call that performs both Order operations.
+                For this comparison, it should make one `execute` call and complete it successfully.
 
-                The first captured attempt retried after generating an invalid program. The
-                server contract already explains the sandbox; the smallest useful prompt fix
-                is to make the one-call workflow explicit.
+                The instruction stays generic: it tells the model how to use the code boundary,
+                while the `execute` tool contract advertises the prepared operation names and
+                signatures. Do not add the underlying Order tools to `tool_filter`; doing that
+                would defeat the one-tool boundary we are trying to study.
                 """
             ),
             code(
@@ -544,14 +567,15 @@ def optimized_orders():
             ),
             code(
                 """
-                CODE_INSTRUCTION = (
-                    BASE_INSTRUCTION
-                    + " Call `execute` exactly once. Write one short program with this shape: "
-                    'assign `orders = await call_tool("list_orders", ...)`; '
-                    'select `latest = max(orders, key=lambda row: row["order_date"])`; '
-                    'then `return await call_tool("get_order", {"order_id": latest["order_id"]})`. '
-                    "End the program with `return` of the full order. Use the request's ISO dates and do not print."
+                CODE_EXECUTION_GUIDANCE = (
+                    "Call `execute` exactly once for multi-step work. "
+                    "Inspect the `execute` tool contract for the prepared operation names and signatures. "
+                    "Write valid async Python using only `await call_tool(name, arguments)` for prepared operations. "
+                    "Use ordinary Python statements, preserve returned identifiers, and handle empty results. "
+                    "End the program with `return` of one JSON-serializable result; never use `print`."
                 )
+                CODE_INSTRUCTION = BASE_INSTRUCTION + " " + CODE_EXECUTION_GUIDANCE
+                show_text("MCP Code instruction", CODE_INSTRUCTION)
                 """
             ),
             code(
@@ -576,13 +600,16 @@ def optimized_orders():
                 "MCP Code: one bounded program",
                 code_image,
                 "One generated program performs the list-then-detail workflow. Only its final bounded result returns to the agent.",
+                "MCP Code keeps intermediate results inside one execution boundary, so the agent sees one tool call and one final result.",
             ),
             md(
                 """
                 ## 4 · MCP + Skill
 
-                A Skill adds the reusable procedure: list first, preserve returned IDs, inspect
-                details, and stay grounded. The agent loads that guidance when it needs it.
+                A Skill adds a reusable procedure for ecommerce shopping orders. If the user
+                supplies an order ID, call `get_order` directly; otherwise it can
+                discover the right ID, inspect details, and stay grounded. The agent loads
+                that guidance when it needs it.
                 """
             ),
             code(
@@ -596,6 +623,7 @@ def optimized_orders():
                 """
                 # Activate only the tools that the Skill may call.
                 skill_order_tools = order_tools_from_mcp()
+
                 # Combine procedural guidance with the focused MCP tools.
                 order_skill_toolset = SkillToolset(
                     skills=[order_skill],
@@ -629,16 +657,19 @@ def optimized_orders():
                 "Skill: complete workflow",
                 skill_image,
                 "The trace adds discovery and loading before the familiar Order workflow. Those initial model turns explain why this captured run uses more tokens up front.",
+                "Skills trade extra discovery and loading turns for reusable guidance that can be selected on demand.",
             ),
             attached_trace(
                 "Skill: lightweight bootstrap tools",
                 skill_bootstrap_image,
                 "Before a Skill is selected, the model sees generic Skill tools such as `list_skills`, `load_skill`, resource loading, and script execution—not every domain tool.",
+                "Skill discovery begins with a small generic interface instead of loading every domain procedure immediately.",
             ),
             attached_trace(
                 "Skill: exact Order tools after loading",
                 skill_domain_image,
                 "After `order-support` is loaded, the exact Order tools `list_orders` and `get_order` join the generic Skill tools. The initial discovery turns produce higher token counts in the early turns, then the loaded procedure guides the normal list-then-detail workflow.",
+                "Loading a Skill adds its detailed guidance and exact tools only when the current request needs that domain.",
             ),
             md("## 🔎 Comparison"),
             code(
@@ -708,6 +739,8 @@ def optimized_orders():
 def architectures():
     skills_image = ASSETS / "06-ecommerce-skills.png"
     subagents_image = ASSETS / "06-ecommerce-subagents.png"
+    skills_architecture_image = ARCHITECTURE_ASSETS / "04-skills-architecture.svg"
+    subagents_architecture_image = ARCHITECTURE_ASSETS / "04-subagents-architecture.svg"
     parent_tools_image = ARCHITECTURE_ASSETS / "04-subagent-parent-tools.png"
     store_result_image = ARCHITECTURE_ASSETS / "04-store-specialist-result.png"
     store_tools_image = ARCHITECTURE_ASSETS / "04-store-specialist-tools.png"
@@ -742,6 +775,7 @@ def architectures():
                 "    run_agent,\n"
                 "    setup_workshop,\n"
                 "    show_comparison,\n"
+                "    show_text,\n"
                 ")",
                 "agent-design-architectures",
                 adk_imports=(
@@ -761,10 +795,12 @@ def architectures():
             code(
                 """
                 MIXED_PROMPT = (
-                    "When does Seattle Downtown close on Saturday? Also, find my most recent "
-                    "order from July 1 through July 31, 2026. Tell me its status, total, and "
+                    "When does Seattle Downtown close on Saturday?\\n\\n"
+                    "Also, find my most recent order from July 1 through July 31, 2026. "
+                    "Tell me its status, total, and "
                     "every item's name and quantity."
                 )
+                show_text("Customer request", MIXED_PROMPT)
                 """
             ),
             md(
@@ -804,13 +840,31 @@ def architectures():
                 and adds reusable guidance on demand.
                 """
             ),
+            attached_trace(
+                "Skills architecture",
+                skills_architecture_image,
+                "One ecommerce agent owns the prompt, conversation history, and model loop. It starts with lightweight Skill descriptions and loads the selected Order or Store procedure and tools into that same context.",
+                "Choose Skills when one agent can own the work and should load detailed guidance only for the domains the current request needs.",
+            ),
             code(
                 """
                 # Load both reusable procedures for the mixed request.
+
                 order_skill = load_skill_from_dir(ORDER_SKILL.parent)
                 store_skill = load_skill_from_dir(STORE_SKILL.parent)
-                # Activate shared-context tools for both domains.
+                """
+            ),
+            code(
+                """
+                # Connect the focused Order MCP tools used by the Order Skill.
+
                 skills_order_tools = order_tools_from_mcp()
+                """
+            ),
+            code(
+                """
+                # Put both Skills and their domain tools behind one on-demand Skill interface.
+
                 ecommerce_skill_tools = SkillToolset(
                     skills=[order_skill, store_skill],
                     additional_tools=[skills_order_tools, get_store_hours],
@@ -843,6 +897,7 @@ def architectures():
                 "Skills architecture fallback trace",
                 skills_image,
                 "One agent owns the conversation and loads both procedures. The selected guidance and tool results share its context.",
+                "Skills focus one agent without creating another model boundary, but loaded guidance and results still accumulate in one shared context.",
             ),
             md(
                 """
@@ -850,11 +905,22 @@ def architectures():
 
                 Nice work—you kept one agent and added reusable guidance only when needed.
 
+                """
+            ),
+            md(
+                """
+
                 ## Part B · Parent with specialist subagents
 
                 Each specialist gets its own prompt, tools, context, and loop. The parent owns
                 the customer conversation and combines the bounded results.
                 """
+            ),
+            attached_trace(
+                "Subagent architecture",
+                subagents_architecture_image,
+                "The parent sees the Order and Store specialists as two callable tools. Each specialist receives only its delegated question and runs with its own instruction, focused tools, context, and model loop.",
+                "Choose subagents when a domain benefits from an isolated working context and the extra model boundary is worth the ownership and separation.",
             ),
             code(
                 """
@@ -908,16 +974,19 @@ def architectures():
                 "Subagents: compact overview",
                 subagents_image,
                 "The parent delegates two bounded jobs. Each specialist reasons in a separate context, then returns a concise result.",
+                "The parent receives compact domain answers instead of inheriting both specialists' full working histories.",
             ),
             attached_trace(
                 "Parent tool definitions",
                 parent_tools_image,
                 "The parent sees each subagent as a tool with one bounded `request` argument. It does not receive the specialists' internal Order or Store tools.",
+                "A subagent is a callable model boundary: the parent chooses the specialist, while the specialist chooses its own internal tools.",
             ),
             attached_trace(
                 "Two calls emitted together",
                 parallel_image,
                 "The parent's first model response contains both specialist calls. Because the Store and Order jobs are independent and appear in the same model response, ADK can execute them concurrently before the parent combines their results.",
+                "Parallel delegation can reduce elapsed time when the two jobs do not depend on each other's output.",
             ),
             md(
                 """
@@ -929,41 +998,88 @@ def architectures():
                 "Store specialist boundary",
                 store_result_image,
                 "The parent sends only the Store portion of the request. The specialist returns one concise result to the parent.",
+                "Delegation narrows the job before the specialist starts reasoning.",
             ),
             attached_trace(
                 "Store specialist tools",
                 store_tools_image,
                 "Inside its own context, the Store specialist sees `get_store_hours` plus ADK's transfer tool—not the Order tools.",
+                "Focused tool access reduces irrelevant schemas and makes domain ownership explicit.",
             ),
             attached_trace(
                 "Store specialist instruction",
                 store_prompt_image,
                 "The Store specialist receives a focused system instruction and only the delegated Store question.",
+                "The specialist does not need the customer's unrelated Order request in its working context.",
             ),
             attached_trace(
                 "Store specialist grounded result",
                 store_answer_image,
                 "Its tool result is appended to the specialist's message history, then its second model call writes the bounded answer returned to the parent.",
+                "The familiar model → tool → model loop happens inside the specialist boundary.",
             ),
             attached_trace(
                 "Order specialist boundary",
                 order_result_image,
                 "The parent sends only the Order portion of the request. The specialist performs the full Order workflow and returns a bounded answer.",
+                "The parent gets the answer it needs without carrying the specialist's intermediate order summaries and details.",
             ),
             attached_trace(
                 "Order specialist instruction",
                 order_prompt_image,
                 "The Order specialist gets its own grounding instruction and the delegated Order question.",
+                "A separate instruction lets the Order domain evolve without expanding the parent's prompt.",
             ),
             attached_trace(
                 "Order specialist working context",
                 order_context_image,
                 "Within its isolated context, the specialist calls `list_orders`, preserves a returned ID, calls `get_order`, and writes its own grounded result.",
+                "All multi-step Order evidence stays inside the Order specialist until its concise result is ready.",
             ),
             attached_trace(
                 "Parent receives the bounded results",
                 parent_context_image,
                 "The parent receives concise Store and Order results instead of inheriting either specialist's full working history.",
+                "Context separation reduces what the parent must read, at the cost of additional specialist model calls.",
+            ),
+            md("## 🔎 Trace flow by boundary"),
+            code(
+                """
+                # Read the captured subagent trace as four distinct reasoning stages.
+                show_comparison([
+                    {
+                        "Stage": "Parent routing",
+                        "LLM calls": 1,
+                        "Tool calls": "two specialist calls",
+                        "Context": "Customer request",
+                    },
+                    {
+                        "Stage": "Store specialist",
+                        "LLM calls": 2,
+                        "Tool calls": "get_store_hours",
+                        "Context": "Store job only",
+                    },
+                    {
+                        "Stage": "Order specialist",
+                        "LLM calls": 3,
+                        "Tool calls": "list_orders → get_order",
+                        "Context": "Order job only",
+                    },
+                    {
+                        "Stage": "Parent synthesis",
+                        "LLM calls": 1,
+                        "Tool calls": "—",
+                        "Context": "Two bounded results",
+                    },
+                ])
+                """
+            ),
+            md(
+                """
+                The counts above describe the captured trace. Live model behavior can vary,
+                but the boundary remains the same: parent routing, isolated specialist work,
+                then parent synthesis.
+                """
             ),
             md("## 🔎 Benefits and Trade-offs"),
             code(
@@ -974,6 +1090,8 @@ def architectures():
                         "Design": "One agent + Skills",
                         "Context": "Shared",
                         "Extra model boundary": "No",
+                        "LLM calls": skills_result.model_calls,
+                        "Tool calls": skills_result.tool_calls,
                         "Tokens": skills_result.tokens,
                         "Latency": skills_result.latency_seconds,
                         "Best when": "One agent can own the work",
@@ -982,6 +1100,8 @@ def architectures():
                         "Design": "Parent + subagents",
                         "Context": "Separate",
                         "Extra model boundary": "Yes",
+                        "LLM calls": subagent_result.model_calls,
+                        "Tool calls": subagent_result.tool_calls,
                         "Tokens": subagent_result.tokens,
                         "Latency": subagent_result.latency_seconds,
                         "Best when": "A domain needs isolation",
