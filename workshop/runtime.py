@@ -101,6 +101,15 @@ def _final_text(events) -> str:
     return "The agent finished without a text response. Please inspect the trace."
 
 
+def _display_trace_link(url: str) -> None:
+    try:
+        from IPython.display import Markdown, display
+
+        display(Markdown(f"🔎 [Open this exact trace in Phoenix]({url})"))
+    except Exception:
+        print(f"🔎 Phoenix trace: {url}")
+
+
 async def run_agent(
     agent,
     prompt: str,
@@ -114,19 +123,57 @@ async def run_agent(
     selected_session = session_id or f"lesson-{uuid4().hex[:8]}"
     runner = InMemoryRunner(agent=agent, app_name=trace_name or runtime.app_name)
     started = perf_counter()
-    with (
-        redirect_stdout(StringIO()),
-        redirect_stderr(StringIO()),
-        warnings.catch_warnings(),
-    ):
-        warnings.simplefilter("ignore")
-        events = await runner.run_debug(
-            prompt,
-            session_id=selected_session,
-            verbose=False,
-        )
+    trace_url = runtime.phoenix_url
+    trace_failed = False
+    try:
+        tracer = runtime.tracer_provider.get_tracer("adk-workshop")
+        span_context = tracer.start_as_current_span(trace_name or runtime.app_name)
+        trace_span = span_context.__enter__()
+    except Exception:
+        span_context = None
+        trace_span = None
+
+    try:
+        with (
+            redirect_stdout(StringIO()),
+            redirect_stderr(StringIO()),
+            warnings.catch_warnings(),
+        ):
+            warnings.simplefilter("ignore")
+            if trace_span is not None:
+                try:
+                    trace_span.set_attribute("openinference.span.kind", "CHAIN")
+                    trace_span.set_attribute("session.id", selected_session)
+                except Exception:
+                    trace_failed = True
+                    trace_url = runtime.phoenix_url
+            events = await runner.run_debug(
+                prompt,
+                session_id=selected_session,
+                verbose=False,
+            )
+        if trace_span is not None and not trace_failed:
+            try:
+                trace_id = format(trace_span.get_span_context().trace_id, "032x")
+                trace_url = (
+                    f"{runtime.phoenix_url.rstrip('/')}/redirects/traces/{trace_id}"
+                )
+            except Exception:
+                trace_failed = True
+                trace_url = runtime.phoenix_url
+    finally:
+        if span_context is not None:
+            try:
+                span_context.__exit__(None, None, None)
+            except Exception:
+                trace_failed = True
+                trace_url = runtime.phoenix_url
     latency = perf_counter() - started
-    runtime.tracer_provider.force_flush()
+    try:
+        runtime.tracer_provider.force_flush()
+    except Exception:
+        trace_failed = True
+        trace_url = runtime.phoenix_url
     answer = _final_text(events)
     usage = [
         getattr(event, "usage_metadata", None)
@@ -145,11 +192,15 @@ async def run_agent(
         if getattr(part, "function_call", None) is not None
     )
     print(answer)
-    print(f"\n🔎 Phoenix trace: {runtime.phoenix_url}")
+    try:
+        _display_trace_link(trace_url)
+    except Exception:
+        trace_url = runtime.phoenix_url
+        print(f"🔎 Phoenix trace: {trace_url}")
     return RunResult(
         answer=answer,
         session_id=selected_session,
-        trace_url=runtime.phoenix_url,
+        trace_url=trace_url,
         model_calls=len(usage),
         tool_calls=tool_calls,
         tokens=max(token_counts, default=None),
