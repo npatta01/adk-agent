@@ -65,6 +65,9 @@ To run it:
 cp .env.example .env
 ```
 
+The workshop helpers also load `notebooks/.env`, which is convenient when a
+hosted JupyterLab session writes files beside the notebooks.
+
 Fill the model and tracing credentials required by the notebook you choose:
 
 - Langfuse notebook: `OPENROUTER_API_KEY`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY`
