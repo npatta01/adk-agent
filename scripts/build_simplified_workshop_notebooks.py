@@ -13,6 +13,7 @@ from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOKS = ROOT / "notebooks"
 ASSETS = NOTEBOOKS / "assets" / "mcp-workshop"
+FUNDAMENTALS_ASSETS = NOTEBOOKS / "assets" / "fundamentals"
 
 ORDER_PROMPT = (
     "Find my most recent order from July 1 through July 31, 2026. "
@@ -142,6 +143,20 @@ def fundamentals():
                 ### 🔎 Read the trace
 
                 In Phoenix, look for **model → tool → model**. That is the basic agent loop.
+                """
+            ),
+            attached_trace(
+                "ADK tool call fallback trace",
+                FUNDAMENTALS_ASSETS / "phoenix-agent-tool-call.png",
+                "The model chooses `get_store_hours` and supplies structured arguments. The tool result then becomes evidence for the answer.",
+            ),
+            attached_trace(
+                "Grounded answer fallback trace",
+                FUNDAMENTALS_ASSETS / "phoenix-agent-grounded-answer.png",
+                "The final model call uses the returned store hours. If Phoenix is unavailable, this captured trace still shows the complete loop.",
+            ),
+            md(
+                """
 
                 ### ✅ Checkpoint
 

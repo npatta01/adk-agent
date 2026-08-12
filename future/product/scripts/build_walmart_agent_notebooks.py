@@ -181,19 +181,11 @@ def _setup_cells() -> list[nbformat.NotebookNode]:
             """
             ## Setup
 
-            ### 1. Install the libraries
+            ### 1. Use the hosted workshop environment
 
-            Run this once for the current kernel. The version range keeps this lesson on the Google ADK 2.x Agent Skills API used by the examples.
-
-            If Jupyter asks for a kernel restart, restart it and continue with the participant setup cell.
-            """
-        ),
-        code(
-            """
-            %pip install -q "google-adk[extensions]>=2.5.0,<3" "arize-phoenix-otel>=0.16.0" \\
-                openinference-instrumentation-google-adk \\
-                openinference-instrumentation-google-genai \\
-                google-genai httpx python-dotenv nbformat
+            Hosted JupyterLab already contains the dependencies from
+            notebooks/requirements.txt, including ADK 2.6.3 with MCP 1.29.0.
+            Continue directly to the environment cell.
             """
         ),
         markdown(

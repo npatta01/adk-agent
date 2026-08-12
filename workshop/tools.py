@@ -86,7 +86,20 @@ _STORE_HOURS = {
             "Saturday": ("9:00 AM", "8:00 PM"),
             "Sunday": ("10:00 AM", "7:00 PM"),
         },
-    }
+    },
+    "bellevue marketplace": {
+        "store_name": "Bellevue Marketplace",
+        "timezone": "America/Los_Angeles",
+        "hours": {
+            "Monday": ("8:00 AM", "10:00 PM"),
+            "Tuesday": ("8:00 AM", "10:00 PM"),
+            "Wednesday": ("8:00 AM", "10:00 PM"),
+            "Thursday": ("8:00 AM", "10:00 PM"),
+            "Friday": ("8:00 AM", "10:00 PM"),
+            "Saturday": ("8:00 AM", "10:00 PM"),
+            "Sunday": ("9:00 AM", "9:00 PM"),
+        },
+    },
 }
 
 
@@ -99,7 +112,10 @@ def get_store_hours(store_name: str, day_of_week: str) -> dict[str, Any]:
         return {
             "status": "error",
             "error": "unknown_store",
-            "available_stores": ["Seattle Downtown"],
+            "store_name": store_name.strip(),
+            "available_stores": sorted(
+                item["store_name"] for item in _STORE_HOURS.values()
+            ),
         }
     canonical_day = next(
         (
@@ -113,6 +129,8 @@ def get_store_hours(store_name: str, day_of_week: str) -> dict[str, Any]:
         return {
             "status": "error",
             "error": "unsupported_day",
+            "store_name": store["store_name"],
+            "day": day_of_week.strip(),
             "supported_days": list(store["hours"]),
         }
     opens, closes = store["hours"][canonical_day]
