@@ -106,12 +106,13 @@ async def run_agent(
     prompt: str,
     *,
     session_id: str | None = None,
+    trace_name: str | None = None,
 ) -> RunResult:
     """Run one clean ADK turn and return only learner-useful information."""
 
     runtime = _runtime_state or setup_workshop("adk-workshop")
     selected_session = session_id or f"lesson-{uuid4().hex[:8]}"
-    runner = InMemoryRunner(agent=agent, app_name=runtime.app_name)
+    runner = InMemoryRunner(agent=agent, app_name=trace_name or runtime.app_name)
     started = perf_counter()
     with (
         redirect_stdout(StringIO()),

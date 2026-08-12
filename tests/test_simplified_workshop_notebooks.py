@@ -66,6 +66,14 @@ def test_local_order_notebook_has_no_mcp():
     assert ORDER_PROMPT in code
 
 
+def test_intro_notebooks_use_distinct_trace_names():
+    fundamentals_code = source(read("01_adk_fundamentals.ipynb"), "code")
+    local_order_code = source(read("02_order_agent_local_tools.ipynb"), "code")
+
+    assert 'trace_name="01-adk-fundamentals-store-hours"' in fundamentals_code
+    assert 'trace_name="02-order-local-tools"' in local_order_code
+
+
 def test_order_optimization_notebook_compares_four_paths_fairly():
     notebook = read("03_order_agent_optimizations.ipynb")
     all_source = source(notebook)
@@ -87,6 +95,13 @@ def test_order_optimization_notebook_compares_four_paths_fairly():
     assert '"Tokens": code_result.tokens' in code
     assert '"Tokens": skill_result.tokens' in code
     assert '"Latency": local_result.latency_seconds' in code
+    for trace_name in (
+        "03-a-order-local-tools",
+        "03-b-order-direct-mcp",
+        "03-c-order-mcp-code",
+        "03-d-order-skill",
+    ):
+        assert f'trace_name="{trace_name}"' in code
     assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 3
 
 
@@ -104,6 +119,8 @@ def test_architecture_notebook_shows_skills_and_subagents():
     assert "Trade-offs" in all_source
     assert '"Tokens": skills_result.tokens' in code
     assert '"Tokens": subagent_result.tokens' in code
+    assert 'trace_name="04-a-ecommerce-skills"' in code
+    assert 'trace_name="04-b-ecommerce-subagents"' in code
     assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 2
 
 

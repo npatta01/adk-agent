@@ -135,6 +135,7 @@ def fundamentals():
                     store_agent,
                     "When does Seattle Downtown close on Saturday?",
                     session_id="01-adk-fundamentals",
+                    trace_name="01-adk-fundamentals-store-hours",
                 )
                 """
             ),
@@ -214,6 +215,7 @@ def local_orders():
                     order_agent,
                     ORDER_PROMPT,
                     session_id="02-local-order-tools",
+                    trace_name="02-order-local-tools",
                 )
                 """
             ),
@@ -293,7 +295,10 @@ def optimized_orders():
                     tools=[list_orders, get_order],
                 )
                 local_result = await run_agent(
-                    local_agent, ORDER_PROMPT, session_id="03-a-local-tools"
+                    local_agent,
+                    ORDER_PROMPT,
+                    session_id="03-a-local-tools",
+                    trace_name="03-a-order-local-tools",
                 )
                 """
             ),
@@ -316,7 +321,10 @@ def optimized_orders():
                     tools=[mcp_order_tools],
                 )
                 direct_mcp_result = await run_agent(
-                    direct_mcp_agent, ORDER_PROMPT, session_id="03-b-direct-mcp"
+                    direct_mcp_agent,
+                    ORDER_PROMPT,
+                    session_id="03-b-direct-mcp",
+                    trace_name="03-b-order-direct-mcp",
                 )
                 """
             ),
@@ -343,7 +351,10 @@ def optimized_orders():
                     tools=[order_code_tools],
                 )
                 code_result = await run_agent(
-                    code_agent, ORDER_PROMPT, session_id="03-c-mcp-code"
+                    code_agent,
+                    ORDER_PROMPT,
+                    session_id="03-c-mcp-code",
+                    trace_name="03-c-order-mcp-code",
                 )
                 """
             ),
@@ -376,7 +387,10 @@ def optimized_orders():
                     tools=[order_skill_toolset],
                 )
                 skill_result = await run_agent(
-                    skill_agent, ORDER_PROMPT, session_id="03-d-order-skill"
+                    skill_agent,
+                    ORDER_PROMPT,
+                    session_id="03-d-order-skill",
+                    trace_name="03-d-order-skill",
                 )
                 """
             ),
@@ -516,6 +530,7 @@ def architectures():
                     ecommerce_skills_agent,
                     MIXED_PROMPT,
                     session_id="04-a-ecommerce-skills",
+                    trace_name="04-a-ecommerce-skills",
                 )
                 """
             ),
@@ -572,6 +587,7 @@ def architectures():
                     ecommerce_parent,
                     MIXED_PROMPT,
                     session_id="04-b-ecommerce-subagents",
+                    trace_name="04-b-ecommerce-subagents",
                 )
                 """
             ),
