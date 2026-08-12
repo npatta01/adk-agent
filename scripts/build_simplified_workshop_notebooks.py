@@ -266,6 +266,7 @@ def optimized_orders():
                 from workshop import (
                     MODEL,
                     ORDER_SKILL,
+                    close_mcp_tools,
                     get_order,
                     list_orders,
                     order_code_from_mcp,
@@ -388,10 +389,34 @@ def optimized_orders():
             code(
                 """
                 show_comparison([
-                    {"Approach": "Local tools", "Visible tools": 2, "Procedure": "Prompt"},
-                    {"Approach": "Direct MCP", "Visible tools": 2, "Procedure": "Prompt"},
-                    {"Approach": "MCP Code", "Visible tools": 1, "Procedure": "Bounded program"},
-                    {"Approach": "MCP + Skill", "Visible tools": "Skill discovery", "Procedure": "On demand"},
+                    {
+                        "Approach": "Local tools", "Visible tools": 2,
+                        "Model calls": local_result.model_calls,
+                        "Tool calls": local_result.tool_calls,
+                        "Tokens": local_result.tokens,
+                        "Latency": local_result.latency_seconds,
+                    },
+                    {
+                        "Approach": "Direct MCP", "Visible tools": 2,
+                        "Model calls": direct_mcp_result.model_calls,
+                        "Tool calls": direct_mcp_result.tool_calls,
+                        "Tokens": direct_mcp_result.tokens,
+                        "Latency": direct_mcp_result.latency_seconds,
+                    },
+                    {
+                        "Approach": "MCP Code", "Visible tools": 1,
+                        "Model calls": code_result.model_calls,
+                        "Tool calls": code_result.tool_calls,
+                        "Tokens": code_result.tokens,
+                        "Latency": code_result.latency_seconds,
+                    },
+                    {
+                        "Approach": "MCP + Skill", "Visible tools": "On demand",
+                        "Model calls": skill_result.model_calls,
+                        "Tool calls": skill_result.tool_calls,
+                        "Tokens": skill_result.tokens,
+                        "Latency": skill_result.latency_seconds,
+                    },
                 ])
                 """
             ),
@@ -410,6 +435,7 @@ def optimized_orders():
                 winner—the useful question is which design keeps the current job clearest.
                 """
             ),
+            code('await close_mcp_tools()\nprint("✅ MCP connections closed cleanly")'),
         ]
     )
 
@@ -446,6 +472,7 @@ def architectures():
                     MODEL,
                     ORDER_SKILL,
                     STORE_SKILL,
+                    close_mcp_tools,
                     get_store_hours,
                     order_tools_from_mcp,
                     run_agent,
@@ -561,12 +588,16 @@ def architectures():
                         "Design": "One agent + Skills",
                         "Context": "Shared",
                         "Extra model boundary": "No",
+                        "Tokens": skills_result.tokens,
+                        "Latency": skills_result.latency_seconds,
                         "Best when": "One agent can own the work",
                     },
                     {
                         "Design": "Parent + subagents",
                         "Context": "Separate",
                         "Extra model boundary": "Yes",
+                        "Tokens": subagent_result.tokens,
+                        "Latency": subagent_result.latency_seconds,
                         "Best when": "A domain needs isolation",
                     },
                 ])
@@ -586,6 +617,7 @@ def architectures():
                 choose one. That is the real architectural skill.
                 """
             ),
+            code('await close_mcp_tools()\nprint("✅ MCP connections closed cleanly")'),
         ]
     )
 

@@ -79,8 +79,14 @@ def test_order_optimization_notebook_compares_four_paths_fairly():
     assert "load_skill_from_dir(" in code
     assert "show_source(order_tools_from_mcp)" in code
     assert "show_source(order_code_from_mcp)" in code
+    assert "await close_mcp_tools()" in code
     assert "Comparison" in all_source
     assert "Conclusion" in all_source
+    assert '"Tokens": local_result.tokens' in code
+    assert '"Tokens": direct_mcp_result.tokens' in code
+    assert '"Tokens": code_result.tokens' in code
+    assert '"Tokens": skill_result.tokens' in code
+    assert '"Latency": local_result.latency_seconds' in code
     assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 3
 
 
@@ -91,10 +97,13 @@ def test_architecture_notebook_shows_skills_and_subagents():
 
     assert "SkillToolset(" in code
     assert "sub_agents=[" in code
+    assert "await close_mcp_tools()" in code
     assert "order_specialist" in code
     assert "store_information_specialist" in code
     assert "Benefits" in all_source
     assert "Trade-offs" in all_source
+    assert '"Tokens": skills_result.tokens' in code
+    assert '"Tokens": subagent_result.tokens' in code
     assert sum(len(cell.get("attachments", {})) for cell in notebook.cells) >= 2
 
 
@@ -108,3 +117,6 @@ def test_notebook_outputs_never_dump_raw_adk_events():
                 output_text += str(output.get("data", {}).get("text/plain", ""))
         assert "Event(model_version=" not in output_text
         assert "thought_signature=" not in output_text
+        assert "UserWarning:" not in output_text
+        assert "/tmp/adk-workshop" not in output_text
+        assert "Traceback (most recent call last)" not in output_text

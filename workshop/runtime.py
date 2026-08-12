@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import os
+import warnings
+from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 from getpass import getuser
+from io import StringIO
 from pathlib import Path
+from time import perf_counter
 from uuid import uuid4
 
 from google.adk.runners import InMemoryRunner
@@ -40,6 +44,12 @@ class RunResult:
 _runtime_state: WorkshopRuntime | None = None
 
 
+def _quiet_teaching_warnings() -> None:
+    """Hide dependency experiments that do not require learner action."""
+
+    warnings.filterwarnings("ignore", category=UserWarning, module=r"google\..*")
+
+
 def setup_workshop(app_name: str) -> WorkshopRuntime:
     """Load settings and enable Phoenix tracing once for this kernel."""
 
@@ -47,6 +57,7 @@ def setup_workshop(app_name: str) -> WorkshopRuntime:
     if _runtime_state is not None:
         return _runtime_state
 
+    _quiet_teaching_warnings()
     environment = load_workshop_env(repository_root=REPOSITORY_ROOT)
     project_name = os.getenv("JUPYTERHUB_USER") or getuser()
     collector = os.getenv(
@@ -101,17 +112,45 @@ async def run_agent(
     runtime = _runtime_state or setup_workshop("adk-workshop")
     selected_session = session_id or f"lesson-{uuid4().hex[:8]}"
     runner = InMemoryRunner(agent=agent, app_name=runtime.app_name)
-    events = await runner.run_debug(
-        prompt,
-        session_id=selected_session,
-        verbose=False,
-    )
+    started = perf_counter()
+    with (
+        redirect_stdout(StringIO()),
+        redirect_stderr(StringIO()),
+        warnings.catch_warnings(),
+    ):
+        warnings.simplefilter("ignore")
+        events = await runner.run_debug(
+            prompt,
+            session_id=selected_session,
+            verbose=False,
+        )
+    latency = perf_counter() - started
     runtime.tracer_provider.force_flush()
     answer = _final_text(events)
+    usage = [
+        getattr(event, "usage_metadata", None)
+        for event in events or []
+        if getattr(event, "usage_metadata", None) is not None
+    ]
+    token_counts = [
+        getattr(item, "total_token_count", None)
+        for item in usage
+        if getattr(item, "total_token_count", None) is not None
+    ]
+    tool_calls = sum(
+        1
+        for event in events or []
+        for part in (getattr(getattr(event, "content", None), "parts", None) or [])
+        if getattr(part, "function_call", None) is not None
+    )
     print(answer)
     print(f"\n🔎 Phoenix trace: {runtime.phoenix_url}")
     return RunResult(
         answer=answer,
         session_id=selected_session,
         trace_url=runtime.phoenix_url,
+        model_calls=len(usage),
+        tool_calls=tool_calls,
+        tokens=max(token_counts, default=None),
+        latency_seconds=round(latency, 2),
     )

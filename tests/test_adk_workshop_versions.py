@@ -14,13 +14,12 @@ EXPECTED_WORKSHOP_PACKAGES = {
     "arize-phoenix-otel": "0.17.0",
     "openinference-instrumentation-google-adk": "0.1.19",
     "openinference-instrumentation-google-genai": "1.4.0",
-    "ipywidgets": "8.1.8",
 }
-HOSTED_NOTEBOOK_PACKAGES = (
-    "langfuse>=3.0",
-    "litellm>=1.84",
-    "openai>=2.20,<3",
-    "openinference-instrumentation-openai",
+DEFERRED_NOTEBOOK_PACKAGES = (
+    "langfuse",
+    "litellm",
+    "openai",
+    "ipywidgets",
 )
 
 
@@ -40,8 +39,8 @@ def test_shared_requirements_use_the_exact_workshop_baseline() -> None:
         assert _pin(package, version) in source
     assert not any(line.startswith("google-adk==") for line in source.splitlines())
     assert "mcp==2." not in source
-    for requirement in HOSTED_NOTEBOOK_PACKAGES:
-        assert requirement in source
+    for package in DEFERRED_NOTEBOOK_PACKAGES:
+        assert package not in source.casefold()
 
 
 def test_fastmcp_code_mode_remains_a_server_only_dependency() -> None:
@@ -105,7 +104,6 @@ def test_tljh_bootstrap_uses_the_exact_workshop_baseline() -> None:
     # The bootstrap must not maintain a second, drift-prone package list.
     for requirement in (
         *(_pin(package, version) for package, version in EXPECTED_WORKSHOP_PACKAGES.items()),
-        *HOSTED_NOTEBOOK_PACKAGES,
         "httpx",
         "python-dotenv",
         "nbformat",
