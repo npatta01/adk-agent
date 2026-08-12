@@ -8,10 +8,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ORDER_SKILL = ROOT / "skills" / "order-support"
-PRODUCT_SKILL = ROOT / "skills" / "product-shopping-mcp"
+PRODUCT_SKILL = ROOT / "future" / "product" / "skills" / "product-shopping-mcp"
 STORE_SKILL = ROOT / "skills" / "store-information"
 PRODUCT_SKILL_SCAFFOLD = (
-    ROOT / "notebooks" / "product_takehome" / "product-shopping-code"
+    ROOT / "future" / "product" / "skills" / "product-shopping-code"
 )
 
 
