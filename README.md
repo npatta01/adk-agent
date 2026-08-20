@@ -45,6 +45,14 @@ A gentle fifteen-slide bridge from the familiar agent runtime into MCP, Skills, 
 - [Editable presentation project](presentations/mcp-skills-subagents-intro/README.md)
 - [Standalone HTML deck](presentations/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html)
 
+### Sparky shopping-assistant demo
+
+The original executed notebook presented at work, demonstrating a production-shaped Google ADK shopping assistant with Skills, specialist sub-agents, live product tools, and Phoenix traces.
+
+- [Presentation notebook](presentations/sparky-demo/sparky_demo.ipynb)
+
+The notebook is preserved as a presentation artifact. Re-executing it requires the original Sparky support files, referenced images, credentials, and services, which are not included in this repository. Recorded private-network Phoenix links are archival.
+
 ## Notebooks
 
 The active workshop is one numbered path. Each notebook is complete, independently runnable, and committed with useful output plus offline Phoenix screenshots.
