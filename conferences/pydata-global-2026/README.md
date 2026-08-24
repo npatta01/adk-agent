@@ -4,6 +4,11 @@ Status: submitted on August 23, 2026
 
 Canonical CFP record and planning context: <https://github.com/npatta01/adhoc-brainstorm/tree/main/conferences/pydata-global-2026>
 
+Detailed planning:
+
+- [Tutorial structure](./curriculum-structure.md)
+- [Research and reading list](./reading-list.md)
+
 ## Proposal snapshot
 
 Title: **Build, Trace, and Evaluate a Personalized Shopping Agent**
@@ -103,3 +108,5 @@ These are inputs, not the final tutorial sequence. The PyData notebook should be
 - Decide whether the subagent is shown live or remains take-home material.
 - Confirm the hosted JupyterHub, tracing UI, MCP service, and LLM access.
 - Test the complete core path in 80 minutes, leaving 10 minutes for questions.
+
+The detailed [tutorial structure](./curriculum-structure.md) and [reading list](./reading-list.md) preserve the fuller curriculum discussion, production examples, and evidence boundaries that will guide implementation in this repository.
