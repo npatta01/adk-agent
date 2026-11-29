@@ -114,7 +114,9 @@ JupyterLab directly and retry the sync link later.
 
 nbgitpuller syncs files; it does not install Python packages. `create.sh` installs the combined dependencies from the project notebook requirements into TLJH's shared user environment, so all users see the same packages. Distributed notebooks never install packages into individual kernels.
 
-The shared environment pins **ADK 2.6.3** with **MCP 1.29.0**. Although MCP 2.0 is newer, ADK 2.6.3 requires MCP below 2.0. Keep the shared environment and [`notebooks/requirements.txt`](../../notebooks/requirements.txt) aligned so every participant runs the APIs shown in the workshop.
+The shared environment pins **ADK 2.15.1** with **MCP 2.3.0** and **Google GenAI 2.34.0**. ADK 2.15.1 supports MCP 2.x but requires `google-genai<3`, so keep the GenAI SDK on the compatible 2.x release. Keep the shared environment and [`notebooks/requirements.txt`](../../notebooks/requirements.txt) aligned so every participant runs the APIs shown in the workshop. Updating the requirements in Git does not update an already running hub; install them into its shared user environment before teaching with this baseline.
+
+The active workshop routes model calls through OpenRouter using LiteLLM 1.111.1 with filelock 4.3.2. The ADK OpenInference instrumentor captures its model calls as well as agent/tool spans. Fill in `OPENROUTER_API_KEY`; `OPENROUTER_MODEL` defaults to `google/gemini-3.1-flash-lite`. Set `ORDER_API_BASE_URL` to a working teaching API and configure the Phoenix collector independently.
 
 `create.sh` also creates one shared `/srv/search-workshop/.env`. Fill it in once
 over SSH:

@@ -89,7 +89,7 @@ OPENROUTER_API_KEY=""
 LANGFUSE_PUBLIC_KEY=""
 LANGFUSE_SECRET_KEY=""
 LANGFUSE_BASE_URL="https://us.cloud.langfuse.com"
-OPENROUTER_MODEL="openai/gpt-4.1-mini"
+OPENROUTER_MODEL="google/gemini-3.1-flash-lite"
 ENV
   chmod 0644 /srv/search-workshop/.env
 fi

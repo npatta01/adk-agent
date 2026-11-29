@@ -4,6 +4,10 @@ This project recreates the 32 supplied slide photographs as editable HTML, CSS, 
 
 ## View locally
 
+Use Node.js 22.12 or newer and install the checked-in lockfile with `npm ci`.
+
+Source-image preparation and its Python tests also require Python 3.12 or newer and `python -m pip install -r requirements.txt`.
+
 Open `agent-foundations.html` directly for the final self-contained deck.
 
 The preview is served at `http://localhost:4173/` while the local preview process is running.
@@ -11,7 +15,7 @@ The preview is served at `http://localhost:4173/` while the local preview proces
 To restart it later:
 
 ```bash
-npm install
+npm ci
 npm run build
 npm run build:standalone
 npm run preview -- --host 0.0.0.0 --port 4173 --strictPort

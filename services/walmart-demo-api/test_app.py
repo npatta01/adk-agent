@@ -10,13 +10,13 @@ import subprocess
 
 import app as service
 import code_mode_mcp_server as code_mode_service
-import httpx
+import httpx2 as httpx
 import pytest
 from fastapi import FastAPI
 from firestore_store import FirestoreStore
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
-from mcp_server import CanonicalMcpPath, create_mcp_server
+from mcp_server import CanonicalMcpPath, create_mcp_http_app, create_mcp_server
 
 
 class DeterministicProductService:
@@ -158,7 +158,7 @@ async def ecommerce_code_mode_session(products, orders):
             async with streamable_http_client(
                 "https://code.demo.run.app/",
                 http_client=client,
-            ) as (read, write, _):
+            ) as (read, write):
                 async with ClientSession(read, write) as session:
                     await session.initialize()
                     yield session
@@ -199,14 +199,14 @@ return {"candidates": details}
 
     discovery_text = discovery.content[0].text
     assert {tool.name for tool in listed.tools} == {"search", "execute"}
-    assert discovery.isError is False
+    assert discovery.is_error is False
     assert "search_products" in discovery_text
     assert "product_details" in discovery_text
     assert "query" in discovery_text
     assert "product_id" in discovery_text
     assert "list_orders" not in discovery_text
     assert "get_order" not in discovery_text
-    assert result.isError is False
+    assert result.is_error is False
     assert json.loads(result.content[0].text) == {
         "candidates": [
             {"product_id": "111", "name": "Alpha TV", "cached": True},
@@ -255,7 +255,7 @@ return {
 
     discovery_text = discovery.content[0].text
     assert {tool.name for tool in listed.tools} == {"search", "execute"}
-    assert discovery.isError is False
+    assert discovery.is_error is False
     assert "list_orders" in discovery_text
     assert "get_order" in discovery_text
     assert "start_date" in discovery_text
@@ -263,7 +263,7 @@ return {
     assert "order_id" in discovery_text
     assert "search_products" not in discovery_text
     assert "product_details" not in discovery_text
-    assert result.isError is False
+    assert result.is_error is False
     assert json.loads(result.content[0].text) == {
         "order_id": "WM-DEMO-1004",
         "order_date": "2026-07-29",
@@ -310,7 +310,7 @@ async def test_code_mode_returns_bounded_errors_without_server_details(code):
     async with ecommerce_code_mode_session(products, orders) as session:
         result = await session.call_tool("execute", {"code": code})
 
-    assert result.isError is True
+    assert result.is_error is True
     message = " ".join(item.text for item in result.content if hasattr(item, "text"))
     assert message.strip()
     assert "traceback" not in message.casefold()
@@ -336,7 +336,7 @@ return results
     async with ecommerce_code_mode_session(products, orders) as session:
         result = await session.call_tool("execute", {"code": code})
 
-    assert result.isError is True
+    assert result.is_error is True
     assert len(products.calls) == 6
 
 
@@ -355,7 +355,7 @@ return await call_tool(
     async with ecommerce_code_mode_session(products, orders) as session:
         result = await session.call_tool("execute", {"code": code})
 
-    assert result.isError is True
+    assert result.is_error is True
 
 
 @pytest.mark.asyncio
@@ -374,7 +374,7 @@ async def test_code_mode_validates_order_tool_parameters(code):
     async with ecommerce_code_mode_session(products, orders) as session:
         result = await session.call_tool("execute", {"code": code})
 
-    assert result.isError is True
+    assert result.is_error is True
     assert orders.calls == []
     assert products.calls == []
 
@@ -591,21 +591,21 @@ async def test_app_exposes_direct_and_product_code_mode_mcp_routes():
         async with httpx.AsyncClient(transport=transport, base_url="https://demo.run.app") as client:
             async with streamable_http_client(
                 "https://demo.run.app/mcp", http_client=client
-            ) as (read, write, _):
+            ) as (read, write):
                 async with ClientSession(read, write) as session:
                     direct_server = await session.initialize()
                     listed = await session.list_tools()
                     animal_fact = await session.call_tool("get_random_animal_fact", {})
             async with streamable_http_client(
                 "https://demo.run.app/mcp-code", http_client=client
-            ) as (read, write, _):
+            ) as (read, write):
                 async with ClientSession(read, write) as session:
                     code_server = await session.initialize()
                     code_mode_tools = await session.list_tools()
 
     tools = {tool.name: tool for tool in listed.tools}
-    assert direct_server.serverInfo.name == "Ecommerce Teaching Demo"
-    assert code_server.serverInfo.name == "Ecommerce Teaching Demo Code Mode"
+    assert direct_server.server_info.name == "Ecommerce Teaching Demo"
+    assert code_server.server_info.name == "Ecommerce Teaching Demo Code Mode"
     assert set(tools) == {
         "search_products",
         "product_details",
@@ -614,17 +614,17 @@ async def test_app_exposes_direct_and_product_code_mode_mcp_routes():
         "get_random_animal_fact",
     }
 
-    search_query = tools["search_products"].inputSchema["properties"]["query"]
+    search_query = tools["search_products"].input_schema["properties"]["query"]
     assert "natural-language keywords" in search_query["description"].casefold()
 
-    product_id = tools["product_details"].inputSchema["properties"]["product_id"]
+    product_id = tools["product_details"].input_schema["properties"]["product_id"]
     assert "catalog product id returned by search" in product_id["description"].casefold()
     assert "walmart" not in product_id["description"].casefold()
 
     list_orders = tools["list_orders"]
     assert "inclusive" in list_orders.description.casefold()
     assert "ecommerce shopping orders" in list_orders.description.casefold()
-    order_summary = list_orders.outputSchema["$defs"]["OrderSummary"]
+    order_summary = list_orders.output_schema["$defs"]["OrderSummary"]
     assert {
         "order_id",
         "order_date",
@@ -636,23 +636,23 @@ async def test_app_exposes_direct_and_product_code_mode_mcp_routes():
 
     get_order = tools["get_order"]
     assert "ecommerce shopping order" in get_order.description.casefold()
-    assert "WM-DEMO-" in get_order.inputSchema["properties"]["order_id"]["description"]
-    assert "items" in get_order.outputSchema["required"]
+    assert "WM-DEMO-" in get_order.input_schema["properties"]["order_id"]["description"]
+    assert "items" in get_order.output_schema["required"]
 
     random_fact = tools["get_random_animal_fact"]
-    assert random_fact.inputSchema["properties"] == {}
+    assert random_fact.input_schema["properties"] == {}
     assert "randomly selected" in random_fact.description
-    assert {"animal", "fact"} <= set(random_fact.outputSchema["required"])
+    assert {"animal", "fact"} <= set(random_fact.output_schema["required"])
 
     assert all(
         forbidden not in (tool.description or "").casefold()
         for tool in tools.values()
         for forbidden in ("quota", "cost")
     )
-    assert animal_fact.isError is False
-    assert animal_fact.structuredContent is not None
-    assert animal_fact.structuredContent["animal"].strip()
-    assert animal_fact.structuredContent["fact"].strip()
+    assert animal_fact.is_error is False
+    assert animal_fact.structured_content is not None
+    assert animal_fact.structured_content["animal"].strip()
+    assert animal_fact.structured_content["fact"].strip()
     code_tools = {tool.name: tool for tool in code_mode_tools.tools}
     assert set(code_tools) == {"search", "execute"}
     assert "available tools" in code_tools["search"].description.casefold()
@@ -696,7 +696,7 @@ async def test_mcp_product_contract_accepts_nested_provider_metadata(monkeypatch
     test_app = FastAPI(lifespan=lifespan)
     test_app.add_route(
         "/mcp",
-        CanonicalMcpPath(test_mcp.streamable_http_app()),
+        CanonicalMcpPath(create_mcp_http_app(test_mcp)),
         methods=["POST"],
     )
     transport = httpx.ASGITransport(app=test_app)
@@ -706,7 +706,7 @@ async def test_mcp_product_contract_accepts_nested_provider_metadata(monkeypatch
         ) as client:
             async with streamable_http_client(
                 "https://demo.run.app/mcp", http_client=client
-            ) as (read, write, _):
+            ) as (read, write):
                 async with ClientSession(read, write) as session:
                     await session.initialize()
                     result = await session.call_tool(
@@ -714,15 +714,15 @@ async def test_mcp_product_contract_accepts_nested_provider_metadata(monkeypatch
                     )
                     listed = await session.list_tools()
 
-    assert result.isError is False
-    assert result.structuredContent["specifications"] == {
+    assert result.is_error is False
+    assert result.structured_content["specifications"] == {
         "Dimensions": {"height": "10 in", "width": 5},
         "Assembly required": False,
     }
     product_tool = next(
         tool for tool in listed.tools if tool.name == "product_details"
     )
-    product_schema = product_tool.outputSchema
+    product_schema = product_tool.output_schema
     assert product_schema["properties"]["category_path"]["items"] == {}
     assert (
         product_schema["properties"]["specifications"]["additionalProperties"]
@@ -742,7 +742,7 @@ async def _call_product_tool(products, tool_name, arguments):
     test_app = FastAPI(lifespan=lifespan)
     test_app.add_route(
         "/mcp",
-        CanonicalMcpPath(test_mcp.streamable_http_app()),
+        CanonicalMcpPath(create_mcp_http_app(test_mcp)),
         methods=["POST"],
     )
     transport = httpx.ASGITransport(app=test_app)
@@ -752,7 +752,7 @@ async def _call_product_tool(products, tool_name, arguments):
         ) as client:
             async with streamable_http_client(
                 "https://demo.run.app/mcp", http_client=client
-            ) as (read, write, _):
+            ) as (read, write):
                 async with ClientSession(read, write) as session:
                     await session.initialize()
                     return await session.call_tool(tool_name, arguments)
@@ -783,8 +783,8 @@ async def test_mcp_search_normalizes_adverse_provider_values(monkeypatch):
         service.products, "search_products", {"query": "demo tablet"}
     )
 
-    assert result.isError is False
-    assert result.structuredContent == {
+    assert result.is_error is False
+    assert result.structured_content == {
         "query": "demo tablet",
         "count": 1,
         "cached": False,
@@ -834,8 +834,8 @@ async def test_mcp_product_normalizes_adverse_legacy_cached_values():
         {"product_id": "456"},
     )
 
-    assert result.isError is False
-    assert result.structuredContent == {
+    assert result.is_error is False
+    assert result.structured_content == {
         "product_id": "456",
         "name": "789",
         "url": "101",
@@ -924,7 +924,7 @@ async def test_mcp_product_normalizes_non_finite_legacy_cached_metadata():
     )
     normalized = await products.get("987")
 
-    assert result.isError is False
+    assert result.is_error is False
     assert normalized["price"] is None
     assert normalized["rating"] is None
     assert normalized["category_path"] == [
@@ -933,11 +933,11 @@ async def test_mcp_product_normalizes_non_finite_legacy_cached_metadata():
     assert normalized["specifications"] == {
         "Measurements": {"width": 12.5, "confidence": None}
     }
-    assert result.structuredContent["price"] is None
-    assert result.structuredContent["rating"] is None
-    assert result.structuredContent["category_path"] == [
+    assert result.structured_content["price"] is None
+    assert result.structured_content["rating"] is None
+    assert result.structured_content["category_path"] == [
         {"name": "Furniture", "scores": [1.5, None]}
     ]
-    assert result.structuredContent["specifications"] == {
+    assert result.structured_content["specifications"] == {
         "Measurements": {"width": 12.5, "confidence": None}
     }

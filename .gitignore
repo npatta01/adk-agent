@@ -15,5 +15,9 @@ __pycache__/
 
 # Local notebook credentials
 .env
+.env.workshop.enc.yaml
 !.env.example
 .ipynb_checkpoints/
+
+# Private local workshop validation artifacts
+output/workshop-validation/

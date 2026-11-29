@@ -1,6 +1,30 @@
 import pytest
 
 
+def test_order_tool_uses_the_endpoint_loaded_after_import(monkeypatch):
+    import httpx
+    import workshop.tools as tools
+
+    requests = []
+    original_client = httpx.Client
+
+    def respond(request):
+        requests.append(request)
+        return httpx.Response(200, json={"order_id": "WM-DEMO-1004"})
+
+    monkeypatch.setattr(
+        tools.httpx,
+        "Client",
+        lambda **kwargs: original_client(
+            **kwargs, transport=httpx.MockTransport(respond)
+        ),
+    )
+    monkeypatch.setenv("ORDER_API_BASE_URL", "http://127.0.0.1:46108")
+
+    assert tools.get_order("WM-DEMO-1004") == {"order_id": "WM-DEMO-1004"}
+    assert str(requests[0].url) == "http://127.0.0.1:46108/v1/orders/WM-DEMO-1004"
+
+
 def test_get_store_hours_returns_saturday_closing_time():
     from workshop.tools import get_store_hours
 
