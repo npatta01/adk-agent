@@ -6,7 +6,7 @@
 
 **Architecture:** Keep the notebook requirements and service manifest separate. Resolve their direct dependencies against the official registries, update the npm lockfiles, and preserve the workshop's Python 3.12 runtime and existing behavior.
 
-**Scope:** The user's request to make sure the project dependencies are up to date. No deployment, publishing, shared environment changes, or credentials are needed.
+**Scope:** Refresh the compatible Python baseline, migrate the teaching service for its updated MCP/FastMCP dependencies, and refresh the three presentation apps. The separate [OpenRouter migration in PR #20](https://github.com/npatta01/adk-agent/pull/20) adds model routing and live notebook outputs on top of this branch. No deployments, shared environment changes, or credentials are included.
 
 ## Constraints and decisions
 
@@ -34,11 +34,11 @@
 
 ## Status
 
-Dependency refresh completed and verified on 2026-11-29. No further dependency-update work remains. The two existing deferred-material test failures below remain outside this change.
+Dependency-only branch completed and independently reverified on 2026-11-29 after the PR split. The two existing deferred-material test failures remain outside this change.
 
 ### Changes and compatibility decisions
 
-- Notebook baseline: ADK 2.15.1, MCP 2.3.0, Google GenAI 2.34.0, Phoenix OTEL 0.17.3, and OpenInference ADK 1.1.9. Updated HTTPX, Rich, dotenv, and nbformat; declared IPython 9.19.1 explicitly. The subsequent [OpenRouter migration](2026-11-29-openrouter-workshop.md) adds the audited LiteLLM connector and retains only ADK instrumentation to avoid duplicate model spans.
+- Notebook baseline: ADK 2.15.1, MCP 2.3.0, Google GenAI 2.34.0, Phoenix OTEL 0.17.3, OpenInference ADK 1.1.9, and Google GenAI instrumentation 1.6.7. Updated HTTPX, Rich, dotenv, and nbformat; declared IPython 9.19.1 explicitly. PR #20 separately adds the OpenRouter connector and its tracing changes.
 - API baseline: FastMCP 4.2.6 and MCP 2.3.0, with current compatible FastAPI, Firestore, Pydantic, Uvicorn, and pytest floors.
 - Migrated the SDK server to `MCPServer`, moved transport options to the HTTP app, and updated the integration tests to HTTPX2, two-stream transport tuples, and snake_case model fields. The upstream reference is the [MCP 2 migration guide](https://py.sdk.modelcontextprotocol.io/v2/migration/).
 - Replaced Monty's removed `max_duration_secs` with `max_feed_duration_secs`, which limits total sandbox computation. Retained the 10-second wall-clock timeout, 50 MB memory limit, and six-call limit.
@@ -49,9 +49,9 @@ Dependency refresh completed and verified on 2026-11-29. No further dependency-u
 
 ### Verified evidence
 
-- Python 3.12.13: final isolated PR checkout, `python -m pytest -q tests` — 60 passed.
+- Python 3.12.13: dependency-only checkout, `python -m pytest -q tests` — 55 passed.
 - API memory-store suite: `USE_MEMORY_STORE=true python -m pytest -q` — 34 passed with no warnings.
-- Broader notebook/deferred-material suite: 81 passed, two failures described below.
+- Broader notebook/deferred-material suite: 76 passed, two pre-existing failures described below.
 - Both isolated Python environments pass `uv pip check`; `pip-audit` found no known vulnerabilities in either installed set.
 - All three slide apps pass clean `npm ci`, production builds, and their test suites. Foundations: 22 JavaScript plus four Python tests; Orders: 10 tests plus four Sites packaging tests; MCP: 14 tests plus four Sites packaging tests.
 - Browser checks cover rebuilt standalone decks, navigation, reduced motion, offline operation, and mobile layout. The separate Foundations browser verifier confirms all 43 slides, six chapters, mobile bounds, and zero console errors.

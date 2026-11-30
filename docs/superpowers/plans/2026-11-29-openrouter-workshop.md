@@ -4,7 +4,13 @@
 
 **Current status:** Completed and verified with the final patched dependencies. All four notebooks passed live execution, all 60 unit checks passed, and the 139-package dependency audit is clean.
 
-**Authorized scope:** Workshop helpers, notebook generator and active notebook outputs, requirements, setup examples/documentation, and regression checks. Use the existing encrypted key for paid inference and the teaching endpoints. Service and slide dependency updates are tracked in the separate [dependency-refresh plan](2026-11-29-dependency-refresh.md). The later request to create a PR authorizes committing and pushing these combined changes. Concurrent conference work, service renaming, deployments, and changes to the key's spending cap remain outside this PR.
+**Authorized scope:** Workshop helpers, notebook generator and active notebook outputs, OpenRouter requirements, setup examples/documentation, and regression checks. Use the existing encrypted key for paid inference and the teaching endpoints. The broader dependency refresh, including service and slide changes, is isolated in [PR #21](https://github.com/npatta01/adk-agent/pull/21) and its [plan](2026-11-29-dependency-refresh.md). PR #20 targets that dependency branch so its review contains only the OpenRouter migration. Concurrent conference work, service renaming, deployments, and changes to the key's spending cap remain outside both PRs.
+
+## PR sequence and split verification
+
+[PR #21](https://github.com/npatta01/adk-agent/pull/21) targets `main` and contains the 23-file dependency/API/presentation refresh. [PR #20](https://github.com/npatta01/adk-agent/pull/20) targets `codex/workshop-dependency-refresh` and contains the focused OpenRouter migration. Merge #21 first; then retarget #20 to `main` if GitHub has not done so automatically, and merge it. Neither PR deploys anything.
+
+The split preserves the previously verified OpenRouter implementation, pinned runtime, notebook sources, and saved results byte for byte. Only the plan records changed. Both branches received fresh unit checks (55 dependency-only tests and 60 OpenRouter tests); the dependency branch also repeated its 34 API tests and all three build/browser suites. This branch repeated hosted REST and direct/Code Mode MCP checks. An initial MCP attempt hit the five-second session timeout; after confirming the service was healthy, the unchanged smoke test passed on retry. No helper timeout or endpoint change was made. The original combined commit remains in history, with the dependency baseline incorporated by a normal merge; no force push was used.
 
 ## Design and decisions
 
