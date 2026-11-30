@@ -20,9 +20,9 @@
 ### Task 1: Add and document the REST adapter
 
 **Files:**
-- Modify: `services/walmart-demo-api/test_app.py`
-- Modify: `services/walmart-demo-api/app.py`
-- Modify: `services/walmart-demo-api/README.md`
+- Modify: `services/ecommerce-demo-api/test_app.py`
+- Modify: `services/ecommerce-demo-api/app.py`
+- Modify: `services/ecommerce-demo-api/README.md`
 
 **Interfaces:**
 - Consumes: `AnimalFactsService.random_fact() -> dict[str, str]`
@@ -61,7 +61,7 @@ async def test_random_animal_fact_rest_endpoint_is_documented(monkeypatch):
 
 - [ ] **Step 2: Run the focused test and verify RED**
 
-Run: `cd services/walmart-demo-api && uv run pytest -q test_app.py::test_random_animal_fact_rest_endpoint_is_documented`
+Run: `cd services/ecommerce-demo-api && uv run pytest -q test_app.py::test_random_animal_fact_rest_endpoint_is_documented`
 
 Expected: FAIL because the route returns `404` and is absent from OpenAPI.
 
@@ -96,7 +96,7 @@ Add this row to the README endpoint table:
 Run:
 
 ```bash
-cd services/walmart-demo-api
+cd services/ecommerce-demo-api
 uv run pytest -q test_app.py::test_random_animal_fact_rest_endpoint_is_documented
 uv run pytest -q
 bash -n deploy.sh
@@ -109,9 +109,9 @@ Expected: focused test PASS, full suite reports 19 passed, and all remaining com
 - [ ] **Step 6: Commit the implementation**
 
 ```bash
-git add services/walmart-demo-api/app.py \
-  services/walmart-demo-api/test_app.py \
-  services/walmart-demo-api/README.md \
+git add services/ecommerce-demo-api/app.py \
+  services/ecommerce-demo-api/test_app.py \
+  services/ecommerce-demo-api/README.md \
   docs/superpowers/plans/2026-07-21-animal-facts-rest.md
 git commit -m "feat: expose animal facts over REST"
 ```
@@ -122,18 +122,18 @@ git commit -m "feat: expose animal facts over REST"
 - No source files change.
 
 **Interfaces:**
-- Consumes: `services/walmart-demo-api/deploy.sh`
+- Consumes: `services/ecommerce-demo-api/deploy.sh`
 - Produces: public Cloud Run `GET /v1/animal-facts/random`
 
 - [ ] **Step 1: Deploy the exact Cloud Build image**
 
-Run: `cd services/walmart-demo-api && ./deploy.sh`
+Run: `cd services/ecommerce-demo-api && ./deploy.sh`
 
 Expected: Cloud Build succeeds, the script prints an immutable `sha256:` image, Cloud Run creates a ready revision, sends it 100% traffic, and restores `allUsers` invocation.
 
 - [ ] **Step 2: Verify the live REST and MCP contracts**
 
-Run requests against `https://walmart-demo-api-222609509207.us-east1.run.app` and confirm:
+Run requests against `https://ecommerce-demo-api-222609509207.us-east1.run.app` and confirm:
 
 ```text
 GET /health -> 200

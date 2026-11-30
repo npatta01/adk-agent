@@ -11,7 +11,7 @@ from typing import Any, Sequence
 import httpx
 
 
-PRODUCT_API_BASE_URL = "https://walmart-demo-api-k2yx3oubha-ue.a.run.app"
+PRODUCT_API_BASE_URL = "https://ecommerce-demo-api-222609509207.us-east1.run.app"
 REQUEST_TIMEOUT_SECONDS = 200.0
 
 

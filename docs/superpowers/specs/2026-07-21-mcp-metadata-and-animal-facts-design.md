@@ -25,7 +25,7 @@ The product search description will explain that it accepts natural-language pro
 
 ## Animal Facts Dataset
 
-`services/walmart-demo-api/animal_facts.jsonl` will be bundled into the container. Each non-empty line will be a JSON object with exactly the public fields needed by the tool:
+`services/ecommerce-demo-api/animal_facts.jsonl` will be bundled into the container. Each non-empty line will be a JSON object with exactly the public fields needed by the tool:
 
 ```json
 {"animal":"Octopus","fact":"An octopus has three hearts."}
@@ -35,7 +35,7 @@ The initial dataset will contain a small curated collection of broadly establish
 
 ## Animal Facts Service
 
-`services/walmart-demo-api/animal_facts_service.py` will own file parsing and selection. `AnimalFactsService` will:
+`services/ecommerce-demo-api/animal_facts_service.py` will own file parsing and selection. `AnimalFactsService` will:
 
 1. Resolve the bundled JSONL file by default while allowing a test fixture path.
 2. Parse and validate all records once during construction.

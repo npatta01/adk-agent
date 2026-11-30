@@ -93,7 +93,7 @@ The current repository already provides evidence that the tutorial is feasible:
 - [`future/product/notebooks/07_product_mcp_skill_takehome_solution_phoenix.ipynb`](../../future/product/notebooks/07_product_mcp_skill_takehome_solution_phoenix.ipynb) combines product MCP tools and a Skill.
 - [`presentations/mcp-skills-subagents-intro/`](../../presentations/mcp-skills-subagents-intro/) contains beginner-facing MCP, Skills, and subagent explanations.
 - [`presentations/sparky-demo/sparky_demo.ipynb`](../../presentations/sparky-demo/sparky_demo.ipynb) preserves a production-shaped shopping-assistant demonstration with Skills, specialist subagents, live product tools, and Phoenix traces.
-- [`services/walmart-demo-api/`](../../services/walmart-demo-api/) supplies hosted product and order operations through REST and MCP.
+- [`services/ecommerce-demo-api/`](../../services/ecommerce-demo-api/) supplies hosted product and order operations through REST and MCP.
 - [`workshop/`](../../workshop/) contains the shared hosted-workshop environment, tracing, tool, and MCP helpers.
 
 These are inputs, not the final tutorial sequence. The PyData notebook should be simplified around one shopping story and the build–trace–evaluate flow.

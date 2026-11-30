@@ -14,11 +14,11 @@ def test_notebook_runtime_selects_python_312_minor():
 
 def test_service_runtime_is_python_312_only():
     project = tomllib.loads(
-        (ROOT / "services/walmart-demo-api/pyproject.toml").read_text()
+        (ROOT / "services/ecommerce-demo-api/pyproject.toml").read_text()
     )
     assert project["project"]["requires-python"] == ">=3.12,<3.13"
 
-    dockerfile = (ROOT / "services/walmart-demo-api/Dockerfile").read_text()
+    dockerfile = (ROOT / "services/ecommerce-demo-api/Dockerfile").read_text()
     assert dockerfile.startswith(
         "FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim\n"
     )

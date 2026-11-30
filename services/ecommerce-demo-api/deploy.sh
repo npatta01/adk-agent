@@ -6,7 +6,7 @@ cd "${SCRIPT_DIR}"
 
 PROJECT_ID="${PROJECT_ID:-np-public-training}"
 REGION="${REGION:-us-east1}"
-SERVICE="${SERVICE:-walmart-demo-api}"
+SERVICE="${SERVICE:-ecommerce-demo-api}"
 IMAGE_REPOSITORY="${REGION}-docker.pkg.dev/${PROJECT_ID}/walmart-demo/${SERVICE}"
 IMAGE_TAG="${IMAGE_REPOSITORY}:latest"
 RENDERED_SERVICE="$(mktemp)"

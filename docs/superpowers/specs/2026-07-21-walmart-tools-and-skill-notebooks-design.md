@@ -29,7 +29,7 @@ The committed notebooks contain no outputs or credentials. Participant credentia
 
 Both notebooks use:
 
-- product-service base URL: `https://walmart-demo-api-k2yx3oubha-ue.a.run.app`
+- product-service base URL: `https://ecommerce-demo-api-222609509207.us-east1.run.app`
 - calls to `/v1/products/search` and `/v1/products/{product_id}`
 - `GOOGLE_API_KEY` for Gemini
 - `PHOENIX_API_KEY`, `PHOENIX_COLLECTOR_ENDPOINT`, and `PHOENIX_PROJECT_NAME` for Phoenix

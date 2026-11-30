@@ -48,7 +48,7 @@
 
 ## Global Constraints
 
-- Use `https://walmart-demo-api-k2yx3oubha-ue.a.run.app` without Google Cloud participant authentication.
+- Use `https://ecommerce-demo-api-222609509207.us-east1.run.app` without Google Cloud participant authentication.
 - Read `GOOGLE_API_KEY`, `PHOENIX_API_KEY`, `PHOENIX_COLLECTOR_ENDPOINT`, and `PHOENIX_PROJECT_NAME` from the existing participant setup pattern; never commit or print secrets.
 - Send Google GenAI and Google ADK spans to Phoenix and call `force_flush()` before the trace-inspection section.
 - Save validated notebook outputs without committed credentials.

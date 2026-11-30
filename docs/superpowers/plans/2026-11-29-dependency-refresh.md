@@ -21,7 +21,7 @@
 
 - [x] Inventory the manifests, existing compatibility constraints, and current registry metadata.
 - [x] Resolve and install the refreshed Python requirements in a clean Python 3.12 environment; update `notebooks/requirements.txt` and the version contract in `tests/test_adk_workshop_versions.py`.
-- [x] Update `services/walmart-demo-api/pyproject.toml`; verify the API and Code Mode tests using the memory store.
+- [x] Update `services/ecommerce-demo-api/pyproject.toml`; verify the API and Code Mode tests using the memory store.
 - [x] Update all three `presentations/*/package.json` files and regenerate their `package-lock.json` files; verify builds and existing tests.
 - [x] Align the setup documentation, review the final diff, and record verification and any intentionally retained constraints below.
 

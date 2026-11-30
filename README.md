@@ -4,9 +4,9 @@ This repository collects presentations, examples, and implementation work for un
 
 ## Services
 
-### Walmart teaching demo API
+### Ecommerce teaching demo API
 
-[Walmart demo service](services/walmart-demo-api/README.md) is a deployable Python API for teaching tool use with realistic ecommerce data. It includes:
+[Ecommerce demo service](services/ecommerce-demo-api/README.md) is a deployable Python API for teaching tool use with realistic ecommerce data. It includes:
 
 - clean product search and product-detail REST endpoints backed by Bright Data;
 - permanent Firestore caching and an atomic lifetime provider-call quota;
@@ -72,7 +72,7 @@ Hosted JupyterLab uses Python `>=3.12,<3.13` and preinstalls [`notebooks/require
 
 The active notebooks use ADK's LiteLLM connector through **OpenRouter**. Set `OPENROUTER_API_KEY` and optionally `OPENROUTER_MODEL` (default: `google/gemini-3.1-flash-lite`). Workshop setup loads the environment before constructing the model, and all agents use `workshop.model`.
 
-Set `ORDER_API_BASE_URL` to the teaching API used for your workshop. The REST tools and MCP helpers share this base URL; `MCP_ENDPOINT` and `MCP_CODE_ENDPOINT` can override the MCP URLs separately. The public teaching API uses the generic service name `ecommerce-demo-api` at <https://ecommerce-demo-api-222609509207.us-east1.run.app>; its [interactive API docs](https://ecommerce-demo-api-222609509207.us-east1.run.app/docs) are available at `/docs`. The earlier November 29 notebook validation used the repository's API locally with synthetic orders and an in-memory store.
+Set `ORDER_API_BASE_URL` to the teaching API used for your workshop. The REST tools and MCP helpers share this base URL; `MCP_ENDPOINT` and `MCP_CODE_ENDPOINT` can override the MCP URLs separately. The public teaching API uses the generic service name `ecommerce-demo-api` at <https://ecommerce-demo-api-222609509207.us-east1.run.app>; its [interactive API docs](https://ecommerce-demo-api-222609509207.us-east1.run.app/docs) are available at `/docs`; see the [deployment record](services/ecommerce-demo-api/DEPLOYMENT-2026-11-29.md) for verification. The earlier November 29 notebook validation used the repository's API locally with synthetic orders and an in-memory store.
 
 Phoenix captures the agent, tool, and model spans through the ADK instrumentor. The current instrumentor already traces LiteLLM-backed requests; a second LiteLLM instrumentor would duplicate model spans and token totals. For local verification, set `PHOENIX_COLLECTOR_ENDPOINT` and `PHOENIX_UI_URL` to a local Phoenix server. Phoenix Cloud requires its own configured credential. Attached screenshots and their numeric examples are labeled reference captures; executed outputs describe the current OpenRouter run.
 

@@ -29,10 +29,10 @@
 ### Task 1: Generalize the bounded Code Mode service to ecommerce
 
 **Files:**
-- Modify: `services/walmart-demo-api/test_app.py`
-- Modify: `services/walmart-demo-api/code_mode_mcp_server.py`
-- Modify: `services/walmart-demo-api/app.py`
-- Modify: `services/walmart-demo-api/README.md`
+- Modify: `services/ecommerce-demo-api/test_app.py`
+- Modify: `services/ecommerce-demo-api/code_mode_mcp_server.py`
+- Modify: `services/ecommerce-demo-api/app.py`
+- Modify: `services/ecommerce-demo-api/README.md`
 
 **Interfaces:**
 - Consumes: `ProductService.search(query)`, `ProductService.get(product_id)`, `OrdersService.list(start_date, end_date)`, and `OrdersService.get(order_id)`.
@@ -69,7 +69,7 @@ Retain the existing Product chaining, call-limit, timeout, invalid-code, and san
 
 - [x] **Step 2: Run the focused service tests and verify RED**
 
-Run: `pytest -q services/walmart-demo-api/test_app.py -k 'code_mode or mcp_routes'`
+Run: `pytest -q services/ecommerce-demo-api/test_app.py -k 'code_mode or mcp_routes'`
 
 Expected: FAIL because `create_ecommerce_code_mode_server` and Order dispatch do not exist.
 
@@ -101,7 +101,7 @@ Mount its stateless HTTP app at the existing `/mcp-code` route and include it in
 
 - [x] **Step 5: Run the complete service suite and verify GREEN**
 
-Run: `pytest -q services/walmart-demo-api/test_app.py`
+Run: `pytest -q services/ecommerce-demo-api/test_app.py`
 
 Expected: all service tests pass, including unchanged direct `/mcp` contracts.
 
@@ -110,7 +110,7 @@ Expected: all service tests pass, including unchanged direct `/mcp` contracts.
 Document all four prepared tools and existing limits in the README, then commit only the service files:
 
 ```bash
-git add services/walmart-demo-api/code_mode_mcp_server.py services/walmart-demo-api/app.py services/walmart-demo-api/test_app.py services/walmart-demo-api/README.md
+git add services/ecommerce-demo-api/code_mode_mcp_server.py services/ecommerce-demo-api/app.py services/ecommerce-demo-api/test_app.py services/ecommerce-demo-api/README.md
 git commit -m "feat: support ecommerce tools in MCP Code Mode"
 ```
 
@@ -436,7 +436,7 @@ git commit -m "feat: align MCP deck with final workshop"
 Run:
 
 ```bash
-pytest -q services/walmart-demo-api/test_app.py
+pytest -q services/ecommerce-demo-api/test_app.py
 pytest -q tests/test_mcp_skill_workshop_notebooks.py tests/test_mcp_agent_skills.py tests/test_adk_workshop_versions.py
 cd presentations/mcp-skills-subagents-intro && npm run build && npm test && npm run test:sites && npm run verify:browser
 ```

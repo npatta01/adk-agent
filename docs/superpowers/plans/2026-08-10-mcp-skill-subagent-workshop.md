@@ -96,7 +96,7 @@
 
 **Interfaces:**
 - Produces: a portable inline PNG attachment in the instructor-only MCP notebook; Task 7 relocates it from the learner variants.
-- Consumes: `https://walmart-demo-api-k2yx3oubha-ue.a.run.app/mcp`.
+- Consumes: `https://ecommerce-demo-api-222609509207.us-east1.run.app/mcp`.
 
 - [x] Add a failing test requiring an embedded PNG with the expected attachment name and a valid PNG signature.
 - [x] Launch the official MCP Inspector locally, connect it to the public endpoint, select the tools view, and capture a screenshot without exposing credentials.
