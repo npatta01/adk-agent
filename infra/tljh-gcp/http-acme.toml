@@ -1,0 +1,6 @@
+# Validate certificates over public HTTP while HTTPS can be limited by IP.
+[certificatesResolvers.letsencrypt.acme]
+tlsChallenge = false
+
+[certificatesResolvers.letsencrypt.acme.httpChallenge]
+entryPoint = "http"
