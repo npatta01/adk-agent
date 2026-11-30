@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import re
+import os
 from datetime import date
 from typing import Any
 
 import httpx
 
 
-ORDER_API_BASE_URL = "https://walmart-demo-api-k2yx3oubha-ue.a.run.app"
+ORDER_API_BASE_URL = "https://ecommerce-demo-api-222609509207.us-east1.run.app"
 ORDER_ID_PATTERN = re.compile(r"WM-DEMO-[0-9]{4}")
 REQUEST_TIMEOUT_SECONDS = 30.0
 
@@ -21,7 +22,7 @@ class OrderAPIError(RuntimeError):
 def _get_json(path: str, *, params: dict[str, str] | None = None) -> Any:
     try:
         with httpx.Client(
-            base_url=ORDER_API_BASE_URL,
+            base_url=os.getenv("ORDER_API_BASE_URL", ORDER_API_BASE_URL),
             timeout=REQUEST_TIMEOUT_SECONDS,
         ) as client:
             response = client.get(path, params=params)

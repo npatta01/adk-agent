@@ -56,7 +56,7 @@ def load_workshop_env(
     cwd: Path | None = None,
     home: Path | None = None,
     shared_env: Path = Path("/etc/skel/.env"),
-    required: Iterable[str] = ("GOOGLE_API_KEY",),
+    required: Iterable[str] = ("OPENROUTER_API_KEY",),
 ) -> EnvironmentStatus:
     """Load the first available `.env` without replacing kernel settings."""
 

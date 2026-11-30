@@ -3,6 +3,24 @@ from pathlib import Path
 import pytest
 
 
+def test_default_environment_requires_openrouter_without_a_google_key(
+    tmp_path, monkeypatch
+):
+    from workshop.environment import load_workshop_env
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-openrouter-key")
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    status = load_workshop_env(
+        repository_root=tmp_path / "repo",
+        cwd=tmp_path,
+        home=tmp_path / "home",
+        shared_env=tmp_path / "missing.env",
+    )
+
+    assert status.missing == ()
+    assert status.values == {"OPENROUTER_API_KEY": "test-openrouter-key"}
+
+
 def test_env_candidates_end_with_hosted_jupyter_fallback(tmp_path):
     from workshop.environment import env_candidates
 

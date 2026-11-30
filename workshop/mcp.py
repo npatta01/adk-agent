@@ -8,7 +8,7 @@ from typing import Any
 
 MCP_ENDPOINT = os.getenv(
     "MCP_ENDPOINT",
-    "https://walmart-demo-api-k2yx3oubha-ue.a.run.app/mcp",
+    "https://ecommerce-demo-api-222609509207.us-east1.run.app/mcp",
 )
 MCP_CODE_ENDPOINT = os.getenv(
     "MCP_CODE_ENDPOINT",
@@ -16,6 +16,15 @@ MCP_CODE_ENDPOINT = os.getenv(
 )
 
 _active_toolsets: list[Any] = []
+
+
+def _direct_endpoint() -> str:
+    """Resolve overrides after workshop setup has loaded its environment."""
+    if endpoint := os.getenv("MCP_ENDPOINT"):
+        return endpoint
+    if base_url := os.getenv("ORDER_API_BASE_URL"):
+        return base_url.rstrip("/") + "/mcp"
+    return MCP_ENDPOINT
 
 
 def order_tools_from_mcp():
@@ -27,7 +36,7 @@ def order_tools_from_mcp():
     )
 
     toolset = McpToolset(
-        connection_params=StreamableHTTPConnectionParams(url=MCP_ENDPOINT),
+        connection_params=StreamableHTTPConnectionParams(url=_direct_endpoint()),
         tool_filter=["list_orders", "get_order"],
     )
     _active_toolsets.append(toolset)
@@ -43,7 +52,10 @@ def order_code_from_mcp():
     )
 
     toolset = McpToolset(
-        connection_params=StreamableHTTPConnectionParams(url=MCP_CODE_ENDPOINT),
+        connection_params=StreamableHTTPConnectionParams(
+            url=os.getenv("MCP_CODE_ENDPOINT")
+            or _direct_endpoint().removesuffix("/mcp") + "/mcp-code"
+        ),
         tool_filter=["search", "execute"],
     )
     _active_toolsets.append(toolset)

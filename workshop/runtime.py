@@ -13,12 +13,14 @@ from time import perf_counter
 from uuid import uuid4
 
 from google.adk.runners import InMemoryRunner
+from google.adk.models.base_llm import BaseLlm
 
 from .environment import EnvironmentStatus, load_workshop_env
+from .models import DEFAULT_MODEL, create_model
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-MODEL = os.getenv("GOOGLE_MODEL", "gemini-3.1-flash-lite")
+MODEL = DEFAULT_MODEL
 
 
 @dataclass
@@ -28,6 +30,7 @@ class WorkshopRuntime:
     tracer_provider: object
     phoenix_url: str
     environment: EnvironmentStatus | None = None
+    model: BaseLlm | None = None
 
 
 @dataclass(frozen=True)
@@ -68,10 +71,8 @@ def setup_workshop(app_name: str) -> WorkshopRuntime:
     )
     os.environ["PHOENIX_PROJECT_NAME"] = project_name
     os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = collector
-    os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
 
     from openinference.instrumentation.google_adk import GoogleADKInstrumentor
-    from openinference.instrumentation.google_genai import GoogleGenAIInstrumentor
     from phoenix.otel import register
 
     tracer_provider = register(
@@ -80,7 +81,8 @@ def setup_workshop(app_name: str) -> WorkshopRuntime:
         protocol="http/protobuf",
         verbose=False,
     )
-    GoogleGenAIInstrumentor().instrument(tracer_provider=tracer_provider)
+    # The ADK OpenInference instrumentor includes model spans. Adding the LiteLLM
+    # instrumentor here would emit each request twice and double its token count.
     GoogleADKInstrumentor().instrument(tracer_provider=tracer_provider)
     _runtime_state = WorkshopRuntime(
         app_name=app_name,
@@ -88,8 +90,9 @@ def setup_workshop(app_name: str) -> WorkshopRuntime:
         tracer_provider=tracer_provider,
         phoenix_url=os.getenv("PHOENIX_UI_URL", collector),
         environment=environment,
+        model=create_model(),
     )
-    print("✅ Workshop ready · Gemini configured · Phoenix tracing enabled")
+    print("✅ Workshop ready · OpenRouter configured · Phoenix tracing enabled")
     return _runtime_state
 
 
