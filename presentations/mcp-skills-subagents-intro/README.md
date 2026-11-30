@@ -1,6 +1,6 @@
 # MCP, Skills, and Subagents — Intro Deck
 
-Present this seventeen-slide deck immediately before [Notebook 05 — complete instructor demo](../../notebooks/05_orders_mcp_skill_subagents_demo_phoenix.ipynb). It carries the workshop's conceptual story so MCP, Skills, MCP Code, and subagents do not get lost inside notebook cells.
+Present this seventeen-slide deck before [Notebook 03 — order optimizations](../../notebooks/03_order_agent_optimizations.ipynb) and [Notebook 04 — agent architectures](../../notebooks/04_agent_design_architectures.ipynb). It carries the workshop's conceptual story so MCP, Skills, MCP Code, and subagents do not get lost inside notebook cells.
 
 The deck is intentionally gentle and ecommerce-focused. It explains one new layer at a time, uses compact technical diagrams, and keeps setup code out of sight. MCP discovery is demonstrated by the instructor; participants do not install or run Inspector.
 
@@ -38,12 +38,15 @@ The private tailnet preview is refreshed during workshop delivery; the committed
 
 ## Edit and verify
 
+Use Node.js 22.12 or newer and install the checked-in lockfile with `npm ci`.
+
 - `src/deck-model.js`: exact slide copy and navigation model.
 - `src/SlideVisual.jsx`: editable concept diagrams.
 - `src/styles.css`: responsive visual system, print, and reduced motion.
 - `mcp-skills-subagents-intro.html`: final standalone artifact.
 
 ```bash
+npm ci
 npm run build
 npm test
 npm run test:sites

@@ -8,12 +8,12 @@ import nbformat
 ROOT = Path(__file__).resolve().parents[1]
 
 EXPECTED_WORKSHOP_PACKAGES = {
-    "google-adk[mcp]": "2.6.3",
-    "mcp": "1.29.0",
-    "google-genai": "2.17.0",
-    "arize-phoenix-otel": "0.17.0",
-    "openinference-instrumentation-google-adk": "0.1.19",
-    "openinference-instrumentation-google-genai": "1.4.0",
+    "google-adk[mcp]": "2.15.1",
+    "mcp": "2.3.0",
+    "google-genai": "2.34.0",
+    "arize-phoenix-otel": "0.17.3",
+    "openinference-instrumentation-google-adk": "1.1.9",
+    "openinference-instrumentation-google-genai": "1.6.7",
 }
 DEFERRED_NOTEBOOK_PACKAGES = (
     "langfuse",
@@ -38,7 +38,7 @@ def test_shared_requirements_use_the_exact_workshop_baseline() -> None:
     for package, version in EXPECTED_WORKSHOP_PACKAGES.items():
         assert _pin(package, version) in source
     assert not any(line.startswith("google-adk==") for line in source.splitlines())
-    assert "mcp==2." not in source
+    assert "mcp==3." not in source
     for package in DEFERRED_NOTEBOOK_PACKAGES:
         assert package not in source.casefold()
 
@@ -56,7 +56,7 @@ def test_fastmcp_code_mode_remains_a_server_only_dependency() -> None:
 
     assert "fastmcp" not in notebook_requirements.casefold()
     assert "fastmcp" not in tljh_bootstrap.casefold()
-    assert '"fastmcp[code-mode]==3.4.6"' in service_project
+    assert '"fastmcp[code-mode]==4.2.6"' in service_project
 
 
 def test_active_notebook_builder_does_not_manage_the_environment() -> None:
@@ -99,7 +99,7 @@ def test_tljh_bootstrap_uses_the_exact_workshop_baseline() -> None:
     assert 'cat >/tmp/workshop-requirements.txt <<\'REQUIREMENTS\'' in source
     assert "REQUIREMENTS" in source
     assert "google-adk[extensions]" not in source
-    assert "mcp==2." not in source
+    assert "mcp==3." not in source
 
     # The bootstrap must not maintain a second, drift-prone package list.
     for requirement in (
@@ -116,10 +116,10 @@ def test_tljh_readme_names_the_compatibility_boundary() -> None:
         encoding="utf-8"
     )
 
-    assert "ADK 2.6.3" in source
-    assert "MCP 1.29.0" in source
-    assert "MCP 2.0" in source
-    assert "requires MCP below 2.0" in source
+    assert "ADK 2.15.1" in source
+    assert "MCP 2.3.0" in source
+    assert "Google GenAI 2.34.0" in source
+    assert "google-genai<3" in source
 
 
 def test_distributed_notebooks_and_builders_never_install_packages() -> None:

@@ -57,7 +57,7 @@ def create_ecommerce_code_mode_server(
 
     sandbox = MontySandboxProvider(
         limits={
-            "max_duration_secs": EXECUTION_TIMEOUT_SECONDS,
+            "max_feed_duration_secs": EXECUTION_TIMEOUT_SECONDS,
             "max_memory": MAX_MEMORY_BYTES,
         }
     )

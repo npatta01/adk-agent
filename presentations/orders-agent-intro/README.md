@@ -1,6 +1,6 @@
 # Animal Orders Intro — Editable HTML Deck
 
-Play this eight-slide, one-to-two-minute storybook immediately before [Notebook 04 — orders-agent exercise](../../notebooks/04_orders_agent_exercise_phoenix.ipynb). It introduces Otter, Owl, Panda, and Fox, then pays off with the ADK Squad: the team equips the agent with `list_orders` and `get_order` so the animals' orders can be resolved. The notebooks remain unchanged.
+Play this eight-slide, one-to-two-minute storybook immediately before [Notebook 02 — local order tools](../../notebooks/02_order_agent_local_tools.ipynb). It introduces Otter, Owl, Panda, and Fox, then pays off with the ADK Squad: the team equips the agent with `list_orders` and `get_order` so the animals' orders can be resolved.
 
 ## Story arc
 
@@ -15,10 +15,12 @@ Play this eight-slide, one-to-two-minute storybook immediately before [Notebook 
 
 ## Develop and verify
 
+Use Node.js 22.12 or newer and install the checked-in lockfile with `npm ci`.
+
 From this directory:
 
 ```bash
-npm install --prefer-offline --no-audit --no-fund
+npm ci
 npm run dev
 npm run build
 npm test
