@@ -1,9 +1,18 @@
 # Small TLJH on Google Cloud
 
-This is intentionally a small workshop setup on one `e2-medium`. One script
-creates the VM; TLJH configuration, Clerk, and the Admin UI handle the rest.
-There is no configured user-count limit; available CPU and memory are the
-practical limits when several notebooks run at once.
+The live Hub uses one `e2-small` (2 GB RAM) during private, single-user
+conference preparation. It uses FirstUse username/password authentication,
+allows only `npatta01`, and limits HTTPS to the confirmed home IP. The initial
+bootstrap uses `e2-medium` (4 GB RAM), then the VM is resized after installation.
+
+Use the [operations runbook](OPERATIONS.md) for the exact `gcloud` and IAP
+commands to resize or roll back, reapply login/firewall settings, update the
+home IP, preserve certificate renewal, reopen conference access, and verify
+the running Hub. It also records the measured preparation workload used for
+the sizing decision.
+
+The 2 GB preparation size is not a classroom capacity estimate. Size conference
+capacity from representative notebook memory and expected concurrent users.
 
 The deployment project is `np-public-training`. The existing hostname remains
 `search-workshop.np-training.dev`; a DNS name is independent of the GCP
@@ -20,9 +29,9 @@ ADMIN_USER=gh-npatta01 \
 ./create.sh
 ```
 
-Defaults are `us-east4-c`, VM name `tljh`, Ubuntu 24.04, `e2-medium`, and a 40-GB balanced disk. Override the first two with `GCP_ZONE` and `HUB_NAME`. The VM has no service account; web traffic is public on 80/443 and SSH is restricted to Google's IAP range.
+Bootstrap defaults are `us-east4-c`, VM name `tljh`, Ubuntu 24.04, `e2-medium`, and a 40-GB balanced disk. Override the first two with `GCP_ZONE` and `HUB_NAME`. The VM has no service account. The base script allows web traffic on 80/443 and adds an IAP SSH rule; apply the additional rules in the [operations runbook](OPERATIONS.md#create-or-update-preparation-firewall-rules) to override the default network's broader SSH access and restrict preparation HTTPS.
 
-Create a DNS `A` record for `search-workshop.np-training.dev` pointing to the static IP printed by the script. Installation takes several minutes. Log in once as `gh-npatta01` before changing authentication. Daily disk snapshots are optional but recommended.
+Create a DNS `A` record for `search-workshop.np-training.dev` pointing to the static IP printed by the script. Installation takes several minutes. Wait for bootstrap to finish, then configure HTTPS and authentication over IAP SSH. Daily disk snapshots are optional.
 
 Recreating this VM in another GCP project assigns a new static IP. Update the
 Squarespace `A` record to that new IP before enabling HTTPS; the Clerk callback
@@ -30,7 +39,7 @@ URL does not change because the hostname stays the same.
 
 ## 2. Enable HTTPS
 
-Run these commands in an administrator terminal inside JupyterHub, replacing the two values:
+Run these commands on the VM over IAP SSH, replacing the contact email:
 
 ```bash
 sudo tljh-config set https.enabled true
@@ -43,11 +52,36 @@ sudo tljh-config reload hub
 DNS must already resolve before Let's Encrypt can issue the certificate. Reload
 the proxy first so Traefik creates its HTTPS entrypoint before JupyterHub starts
 using it. Confirm `https://search-workshop.np-training.dev` works before
-configuring Clerk.
+configuring login. Install the [HTTP certificate override](OPERATIONS.md#preserve-certificate-renewal-with-private-https) before limiting HTTPS to the home IP.
 
-## 3. Configure Clerk
+## 3. Configure authentication
 
-Clerk is the only identity provider. Enable Google and GitHub in the Clerk
+The live deployment uses `firstuseauthenticator.FirstUseAuthenticator`.
+Returning users supply the password they chose on their first login. The
+[owner-only login](OPERATIONS.md#apply-owner-only-login) and
+[workshop-opening](OPERATIONS.md#reopen-for-the-workshop) commands are in the
+operations runbook.
+
+On a fresh deployment, first establish HTTPS and the home-IP firewall. Then,
+over IAP, temporarily enable FirstUse registration while keeping the bootstrap
+administrator blocked:
+
+```bash
+sudo tljh-config set auth.type firstuseauthenticator.FirstUseAuthenticator
+sudo tljh-config add-item auth.FirstUseAuthenticator.blocked_users gh-npatta01
+sudo tljh-config set auth.FirstUseAuthenticator.min_password_length 8
+sudo tljh-config set auth.FirstUseAuthenticator.create_users true
+sudo tljh-config set auth.FirstUseAuthenticator.allow_all true
+sudo tljh-config reload hub
+```
+
+Create the normal `npatta01` account from the allowed home connection, then
+apply the runbook's guarded owner-only command. Do not grant administrator
+privileges to an unclaimed username.
+
+### Optional: switch to Clerk OIDC
+
+Clerk is an alternative to the current FirstUse flow. Enable Google and GitHub in the Clerk
 application, and add this redirect URL:
 
 ```text
@@ -182,15 +216,18 @@ These commands do not delete user homes, notebooks, or repository checkouts.
 
 ## 6. Manage users
 
-Clerk controls who can authenticate. With the Clerk waitlist enabled, approve a
-person in the Clerk dashboard; the Hub user is created automatically on their
-first successful sign-in. For a short open enrollment period, temporarily
-enable Clerk sign-ups and disable them again afterward. No JupyterHub user
-needs to be pre-created.
+With the current FirstUse flow, registration and the owner allowlist are
+managed through `tljh-config` using the operations runbook. To block an account,
+add its exact username to `auth.FirstUseAuthenticator.blocked_users` and reload
+the Hub.
+
+If the optional Clerk flow is enabled, Clerk controls authentication: approve
+people through its dashboard or waitlist and limit its sign-up window. Hub
+accounts are created on the first permitted sign-in.
 
 Use **Hub Control Panel → Admin** to manage admin status and running servers.
-To revoke access, block or delete the identity in Clerk, then stop and delete
-the Hub user. Stock TLJH deliberately leaves the Unix account and home
+To revoke access, block the account in the active authenticator, then stop and
+delete the Hub user. Stock TLJH deliberately leaves the Unix account and home
 directory in place, so removing the Hub record alone does not remove the
 user's files.
 
@@ -219,15 +256,15 @@ test "$HOME_DIR" = "/home/$SYSTEM_USER" || {
 sudo userdel --remove "$SYSTEM_USER"
 ```
 
-Afterward, the same Clerk identity can sign in again and TLJH will create a
+Afterward, an allowed user can sign in again and TLJH will create a
 new home. Deleting only `~/search-agent-study-group` is less destructive: the
 next server start will clone/sync that repository again. Deleting an entire
 home while leaving its Unix account in place is not supported; remove the
 account with the procedure above so TLJH can recreate it.
 
-That is the whole operating model: GCP Console for the VM, Clerk for sign-in
-and access approval, `tljh-config` for Hub settings, and `/hub/admin` for
-servers and Hub administrators.
+Use `gcloud` and IAP for the VM and Hub configuration. FirstUse is the current
+login method; Clerk applies only if explicitly enabled. The existing owner is
+a normal user, while `/hub/admin` is available only to configured administrators.
 
 ## 7. Teardown
 
@@ -244,3 +281,7 @@ GCP_PROJECT=np-public-training ./teardown.sh --confirm
 ```
 
 This permanently deletes Hub configuration, notebooks, and user homes on the boot disk. It does not delete the default network, DNS, Clerk configuration, or snapshots.
+
+The base script manages its two original firewall rules. Follow the
+[additional cleanup commands](OPERATIONS.md#full-teardown-cleanup) for the
+SSH deny rule and any remaining preparation HTTPS rules.

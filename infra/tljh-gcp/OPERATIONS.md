@@ -1,0 +1,256 @@
+# Operate the workshop Hub
+
+Run these commands from `infra/tljh-gcp`. VM commands name the project and zone;
+global commands name the project. Keep private deployment evidence separately
+from this portable runbook.
+
+## Current preparation configuration
+
+| Setting | Value |
+| --- | --- |
+| Project / VM / zone | `np-public-training` / `tljh` / `us-east4-c` |
+| Runtime size | `e2-small`, 2 GB RAM, 0.5 sustained shared CPU |
+| Boot disk | Existing 40 GB balanced persistent disk |
+| Reserved IP / hostname | `136.70.187.63` / `search-workshop.np-training.dev` |
+| Login | FirstUse; only the existing `npatta01` account |
+| Registration | Disabled |
+| HTTPS source | Operator-supplied home IPv4 (`/32`) |
+| SSH recovery | Google IAP and OS Login |
+| Certificate validation | HTTP-01 on public port 80 |
+
+The IAP API is already enabled in this project. If a fresh project's IAP
+connection reports that `iap.googleapis.com` is disabled, enable it once:
+
+```bash
+gcloud services enable iap.googleapis.com --project=np-public-training
+```
+
+## Size the VM, resize it, or roll back
+
+`e2-small` is the smallest reasonable standard size for the measured single-user
+preparation workload. On the resized VM, an isolated JupyterLab server and real
+kernel imported the workshop packages and evaluated Python successfully. Peak
+system memory use was about 720 MiB, with about 1,240 MiB still available.
+`e2-micro` has only 1 GB RAM, leaving a much smaller margin for notebook data,
+imports, and later package updates. This is a preparation sizing decision,
+not a classroom capacity estimate.
+
+Both shared-core sizes expose two vCPUs: `e2-small` sustains 0.5 CPU and
+`e2-medium` sustains 1 CPU. See [Google's E2 shared-core table](https://docs.cloud.google.com/compute/docs/general-purpose-machines#e2_shared-core).
+
+`create.sh` bootstraps on `e2-medium` (4 GB RAM); the original installation
+reached about 2.3 GB peak memory. After bootstrap completes, remove its one-time
+startup metadata and resize the existing VM. The disk and reserved IP persist.
+Leave the 40 GB disk in place: reducing an existing boot disk requires a
+separate migration.
+
+Check the owner's process count before restarting:
+
+```bash
+gcloud compute ssh tljh \
+  --project=np-public-training --zone=us-east4-c --tunnel-through-iap \
+  --command='sudo pgrep -c -u jupyter-npatta01 || true'
+```
+
+Expect `0`. If it is nonzero, save work and stop the user's server before
+resizing. Set the target to `e2-medium` to roll back or grow again:
+
+```bash
+WORKSHOP_MACHINE_TYPE=e2-small  # Change to e2-medium to roll back or grow.
+
+# Run only after the first bootstrap has completed successfully.
+gcloud compute instances remove-metadata tljh \
+  --project=np-public-training --zone=us-east4-c --keys=startup-script
+gcloud compute instances stop tljh \
+  --project=np-public-training --zone=us-east4-c
+gcloud compute instances set-machine-type tljh \
+  --project=np-public-training --zone=us-east4-c \
+  --machine-type="$WORKSHOP_MACHINE_TYPE"
+gcloud compute instances start tljh \
+  --project=np-public-training --zone=us-east4-c
+gcloud compute instances describe tljh \
+  --project=np-public-training --zone=us-east4-c \
+  --format='table(name,status,machineType.basename())'
+```
+
+The startup metadata is already removed on the live VM. This prevents later
+starts from reinstalling TLJH or Python packages. Systemd still starts the
+installed Hub and proxy normally.
+
+Before conference access, measure a representative notebook and expected
+concurrent users, then include 20–40% memory headroom as described in the
+[TLJH sizing guide](https://tljh.jupyter.org/en/latest/howto/admin/resource-estimation.html).
+
+## Apply owner-only login
+
+This command targets the existing Hub. It refuses to reserve an owner username
+without an initialized password. No password value is printed or changed.
+The allowed list must contain only `npatta01`; remove any other explicit
+`users.allowed` entries before applying this policy.
+
+```bash
+gcloud compute ssh tljh \
+  --project=np-public-training --zone=us-east4-c --tunnel-through-iap \
+  --command='sudo bash -se' <<'REMOTE'
+set -euo pipefail
+/opt/tljh/hub/bin/python - <<'PY'
+import dbm
+from pathlib import Path
+import yaml
+with dbm.open('/opt/tljh/state/passwords.dbm', 'r') as passwords:
+    assert b'npatta01' in passwords, 'Initialize the owner password from home first.'
+config = yaml.safe_load(Path('/opt/tljh/config/config.yaml').read_text())
+assert not (set(config.get('users', {}).get('allowed', [])) - {'npatta01'}), 'Remove other allowed usernames first.'
+PY
+tljh-config set auth.type firstuseauthenticator.FirstUseAuthenticator
+tljh-config add-item users.allowed npatta01
+tljh-config add-item auth.FirstUseAuthenticator.blocked_users gh-npatta01
+tljh-config set auth.FirstUseAuthenticator.min_password_length 8
+tljh-config set auth.FirstUseAuthenticator.allow_all false
+tljh-config set auth.FirstUseAuthenticator.allow_existing_users false
+tljh-config set auth.FirstUseAuthenticator.create_users false
+tljh-config reload hub
+REMOTE
+```
+
+`allow_existing_users=false` prevents old workshop accounts from bypassing the
+allowlist. The owner remains a normal Hub user; administer the VM over IAP.
+
+## Create or update preparation firewall rules
+
+`create.sh` creates `tljh-web` and `tljh-iap-ssh`. The three additional rules
+below are already present on the live VM. The guards create only missing
+rules; use the update command below when the home IP changes. Each rule
+targets only `tljh-server`, preserving unrelated VMs.
+
+```bash
+WORKSHOP_HOME_CIDR=YOUR_CURRENT_HOME_PUBLIC_IP/32
+
+if ! gcloud compute firewall-rules describe tljh-deny-other-ssh \
+  --project=np-public-training >/dev/null 2>&1; then
+  gcloud compute firewall-rules create tljh-deny-other-ssh \
+    --project=np-public-training --network=default --direction=INGRESS \
+    --priority=1100 --action=DENY --rules=tcp:22 \
+    --source-ranges=0.0.0.0/0 --target-tags=tljh-server
+fi
+if ! gcloud compute firewall-rules describe tljh-home-https \
+  --project=np-public-training >/dev/null 2>&1; then
+  gcloud compute firewall-rules create tljh-home-https \
+    --project=np-public-training --network=default --direction=INGRESS \
+    --priority=900 --action=ALLOW --rules=tcp:443 \
+    --source-ranges="$WORKSHOP_HOME_CIDR" --target-tags=tljh-server
+fi
+if ! gcloud compute firewall-rules describe tljh-deny-other-https \
+  --project=np-public-training >/dev/null 2>&1; then
+  gcloud compute firewall-rules create tljh-deny-other-https \
+    --project=np-public-training --network=default --direction=INGRESS \
+    --priority=950 --action=DENY --rules=tcp:443 \
+    --source-ranges=0.0.0.0/0 --target-tags=tljh-server
+fi
+```
+
+The home allow at 900 beats the HTTPS deny at 950, which beats the original
+public web allow at 1000. The IAP SSH allow at 1000 beats the SSH deny at 1100;
+the deny overrides the default network's public SSH allowance.
+
+When the home IP changes, update the existing allow rule using the confirmed
+new public address:
+
+```bash
+WORKSHOP_HOME_CIDR=YOUR_CURRENT_HOME_PUBLIC_IP/32
+gcloud compute firewall-rules update tljh-home-https \
+  --project=np-public-training --source-ranges="$WORKSHOP_HOME_CIDR"
+```
+
+Do not substitute an unconfirmed VPN or mobile-data address. IAP remains
+available to repair an IP lockout.
+
+## Preserve certificate renewal with private HTTPS
+
+Keep port 80 public for redirects and HTTP-01 validation. TLJH's default
+TLS-ALPN-01 challenge uses port 443 and would be blocked by the home filter.
+The supported [`http-acme.toml`](http-acme.toml) override selects HTTP-01.
+
+`tlsChallenge = false` disables TLJH's generated TLS-ALPN-01 challenge. The
+installed Traefik 3.1.4 accepted this override in an isolated startup check;
+its decoded configuration had HTTP-01 enabled and TLS-ALPN-01 absent.
+
+```bash
+gcloud compute scp http-acme.toml tljh:/tmp/workshop-http-acme.toml \
+  --project=np-public-training --zone=us-east4-c --tunnel-through-iap
+gcloud compute ssh tljh \
+  --project=np-public-training --zone=us-east4-c --tunnel-through-iap \
+  --command='sudo bash -se' <<'REMOTE'
+set -euo pipefail
+install -d -m 0700 /opt/tljh/config/traefik_config.d
+install -m 0600 /tmp/workshop-http-acme.toml \
+  /opt/tljh/config/traefik_config.d/90-workshop-http-acme.toml
+rm -f /tmp/workshop-http-acme.toml
+tljh-config reload proxy
+tljh-config reload hub
+REMOTE
+```
+
+This retains the existing certificate and ACME storage. Reload the proxy
+before the Hub so the Hub republishes routes after proxy regeneration.
+
+## Reopen for the workshop
+
+Run this at the agreed workshop opening time. It removes the temporary home
+filter and lets new users choose a username and password:
+
+```bash
+for WORKSHOP_FIREWALL_RULE in tljh-deny-other-https tljh-home-https; do
+  if gcloud compute firewall-rules describe "$WORKSHOP_FIREWALL_RULE" \
+    --project=np-public-training >/dev/null 2>&1; then
+    gcloud compute firewall-rules delete "$WORKSHOP_FIREWALL_RULE" \
+      --project=np-public-training
+  fi
+done
+gcloud compute ssh tljh \
+  --project=np-public-training --zone=us-east4-c --tunnel-through-iap \
+  --command='sudo bash -se' <<'REMOTE'
+set -euo pipefail
+tljh-config set auth.FirstUseAuthenticator.create_users true
+tljh-config set auth.FirstUseAuthenticator.allow_all true
+tljh-config reload hub
+REMOTE
+```
+
+Keep the bootstrap administrator blocked and the HTTP certificate override in
+place. Verify a fresh login and notebook server after opening. Afterward,
+recreate the two HTTPS rules and reapply owner-only login. Reopening has not
+been scheduled automatically.
+
+## Verify the running Hub
+
+```bash
+gcloud compute instances network-interfaces get-effective-firewalls tljh \
+  --project=np-public-training --zone=us-east4-c --network-interface=nic0
+gcloud compute ssh tljh \
+  --project=np-public-training --zone=us-east4-c --tunnel-through-iap \
+  --command='systemctl is-active jupyterhub traefik'
+curl --fail --silent --show-error \
+  https://search-workshop.np-training.dev/hub/api
+```
+
+From home, expect both services to be `active` and the API to return HTTP 200
+with the Hub version. From another connection, HTTPS is blocked during prep.
+
+## Full teardown cleanup
+
+`teardown.sh --confirm` deletes the VM, boot disk, reserved IP, and its two base
+firewall rules. After an explicitly authorized full teardown, remove any
+remaining additional rules:
+
+```bash
+for WORKSHOP_FIREWALL_RULE in tljh-deny-other-ssh tljh-home-https tljh-deny-other-https; do
+  if gcloud compute firewall-rules describe "$WORKSHOP_FIREWALL_RULE" \
+    --project=np-public-training >/dev/null 2>&1; then
+    gcloud compute firewall-rules delete "$WORKSHOP_FIREWALL_RULE" \
+      --project=np-public-training
+  fi
+done
+```
+
+The two HTTPS rules may already be absent if workshop access was reopened.
