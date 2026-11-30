@@ -1,0 +1,23 @@
+{
+  "source": "content/closing-and-references-outline.md",
+  "outline_sha256": "062cb647ab9cd04cbf1b748b2dc4b96934bbbadf11c45e04cc810cdbc91ee438",
+  "slides": [
+    {
+      "id": "closing-transition",
+      "title": "Conclusion"
+    },
+    {
+      "id": "closing-recap",
+      "title": "What we covered"
+    },
+    {
+      "id": "closing-references",
+      "title": "Further reading"
+    },
+    {
+      "id": "closing-questions",
+      "title": "Thank you!"
+    }
+  ],
+  "status": "accepted closing section, saved independently"
+}
