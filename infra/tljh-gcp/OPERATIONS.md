@@ -56,7 +56,7 @@ Expect `0`. If it is nonzero, save work and stop the user's server before
 resizing. Set the target to `e2-medium` to roll back or grow again:
 
 ```bash
-WORKSHOP_MACHINE_TYPE=e2-small
+WORKSHOP_MACHINE_TYPE=e2-small  # Change to e2-medium to roll back or grow.
 
 # Run only after the first bootstrap has completed successfully.
 gcloud compute instances remove-metadata tljh \
@@ -119,24 +119,34 @@ allowlist. The owner remains a normal Hub user; administer the VM over IAP.
 ## Create or update preparation firewall rules
 
 `create.sh` creates `tljh-web` and `tljh-iap-ssh`. The three additional rules
-below are already present on the live VM. On a fresh deployment, create only
-missing rules. Each targets only `tljh-server`, preserving unrelated VMs.
+below are already present on the live VM. The guards create only missing
+rules; use the update command below when the home IP changes. Each rule
+targets only `tljh-server`, preserving unrelated VMs.
 
 ```bash
 WORKSHOP_HOME_CIDR=YOUR_CURRENT_HOME_PUBLIC_IP/32
 
-gcloud compute firewall-rules create tljh-deny-other-ssh \
-  --project=np-public-training --network=default --direction=INGRESS \
-  --priority=1100 --action=DENY --rules=tcp:22 \
-  --source-ranges=0.0.0.0/0 --target-tags=tljh-server
-gcloud compute firewall-rules create tljh-home-https \
-  --project=np-public-training --network=default --direction=INGRESS \
-  --priority=900 --action=ALLOW --rules=tcp:443 \
-  --source-ranges="$WORKSHOP_HOME_CIDR" --target-tags=tljh-server
-gcloud compute firewall-rules create tljh-deny-other-https \
-  --project=np-public-training --network=default --direction=INGRESS \
-  --priority=950 --action=DENY --rules=tcp:443 \
-  --source-ranges=0.0.0.0/0 --target-tags=tljh-server
+if ! gcloud compute firewall-rules describe tljh-deny-other-ssh \
+  --project=np-public-training >/dev/null 2>&1; then
+  gcloud compute firewall-rules create tljh-deny-other-ssh \
+    --project=np-public-training --network=default --direction=INGRESS \
+    --priority=1100 --action=DENY --rules=tcp:22 \
+    --source-ranges=0.0.0.0/0 --target-tags=tljh-server
+fi
+if ! gcloud compute firewall-rules describe tljh-home-https \
+  --project=np-public-training >/dev/null 2>&1; then
+  gcloud compute firewall-rules create tljh-home-https \
+    --project=np-public-training --network=default --direction=INGRESS \
+    --priority=900 --action=ALLOW --rules=tcp:443 \
+    --source-ranges="$WORKSHOP_HOME_CIDR" --target-tags=tljh-server
+fi
+if ! gcloud compute firewall-rules describe tljh-deny-other-https \
+  --project=np-public-training >/dev/null 2>&1; then
+  gcloud compute firewall-rules create tljh-deny-other-https \
+    --project=np-public-training --network=default --direction=INGRESS \
+    --priority=950 --action=DENY --rules=tcp:443 \
+    --source-ranges=0.0.0.0/0 --target-tags=tljh-server
+fi
 ```
 
 The home allow at 900 beats the HTTPS deny at 950, which beats the original
@@ -159,7 +169,11 @@ available to repair an IP lockout.
 
 Keep port 80 public for redirects and HTTP-01 validation. TLJH's default
 TLS-ALPN-01 challenge uses port 443 and would be blocked by the home filter.
-The supported [`http-acme.toml`](http-acme.toml) override selects HTTP-01:
+The supported [`http-acme.toml`](http-acme.toml) override selects HTTP-01.
+
+`tlsChallenge = false` disables TLJH's generated TLS-ALPN-01 challenge. The
+installed Traefik 3.1.4 accepted this override in an isolated startup check;
+its decoded configuration had HTTP-01 enabled and TLS-ALPN-01 absent.
 
 ```bash
 gcloud compute scp http-acme.toml tljh:/tmp/workshop-http-acme.toml \
@@ -186,8 +200,13 @@ Run this at the agreed workshop opening time. It removes the temporary home
 filter and lets new users choose a username and password:
 
 ```bash
-gcloud compute firewall-rules delete tljh-deny-other-https tljh-home-https \
-  --project=np-public-training
+for WORKSHOP_FIREWALL_RULE in tljh-deny-other-https tljh-home-https; do
+  if gcloud compute firewall-rules describe "$WORKSHOP_FIREWALL_RULE" \
+    --project=np-public-training >/dev/null 2>&1; then
+    gcloud compute firewall-rules delete "$WORKSHOP_FIREWALL_RULE" \
+      --project=np-public-training
+  fi
+done
 gcloud compute ssh tljh \
   --project=np-public-training --zone=us-east4-c --tunnel-through-iap \
   --command='sudo bash -se' <<'REMOTE'
@@ -225,8 +244,13 @@ firewall rules. After an explicitly authorized full teardown, remove any
 remaining additional rules:
 
 ```bash
-gcloud compute firewall-rules delete tljh-deny-other-ssh tljh-home-https \
-  tljh-deny-other-https --project=np-public-training
+for WORKSHOP_FIREWALL_RULE in tljh-deny-other-ssh tljh-home-https tljh-deny-other-https; do
+  if gcloud compute firewall-rules describe "$WORKSHOP_FIREWALL_RULE" \
+    --project=np-public-training >/dev/null 2>&1; then
+    gcloud compute firewall-rules delete "$WORKSHOP_FIREWALL_RULE" \
+      --project=np-public-training
+  fi
+done
 ```
 
 The two HTTPS rules may already be absent if workshop access was reopened.
