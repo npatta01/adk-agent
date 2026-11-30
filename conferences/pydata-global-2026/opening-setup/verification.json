@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "slides": 10,
+  "checkedSlides": [
+    "opening-title",
+    "opening-speaker",
+    "opening-audience",
+    "opening-outcomes",
+    "opening-agenda",
+    "setup",
+    "setup-open",
+    "setup-ready",
+    "basics-prerequisites",
+    "part0-transition"
+  ],
+  "checks": 150,
+  "issues": [],
+  "runtimeErrors": [],
+  "externalRequests": [],
+  "offline": true,
+  "navigation": "arrows, Home, overview, reloadable deep links",
+  "viewports": [
+    1440,
+    1366,
+    696,
+    390,
+    320
+  ],
+  "themes": [
+    "storybook",
+    "light",
+    "dark"
+  ],
+  "reproducible_build": true,
+  "approved_rendering_identical_excluding_provenance": true,
+  "approved_artwork_bytes_identical": true,
+  "original_speaker_photo_bytes_identical": true,
+  "host_specific_paths_or_secret_patterns": false,
+  "html_sha256": "6d6829e4d81019ef2e6bd87db8f84bf95e101b88931b05d4303552d9ef581e35",
+  "html_bytes": 3261869
+}
