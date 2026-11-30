@@ -3,9 +3,10 @@
 from datetime import date
 from typing import Annotated, TypedDict
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import Field
+from starlette.applications import Starlette
 
 from animal_facts_service import AnimalFact, AnimalFactsService
 from orders_service import OrdersService
@@ -85,16 +86,8 @@ def create_mcp_server(
     products: ProductService,
     orders: OrdersService,
     animal_facts: AnimalFactsService,
-) -> FastMCP:
-    mcp = FastMCP(
-        "Ecommerce Teaching Demo",
-        stateless_http=True,
-        json_response=True,
-        transport_security=TransportSecuritySettings(
-            enable_dns_rebinding_protection=False
-        ),
-    )
-    mcp.settings.streamable_http_path = "/"
+) -> MCPServer:
+    mcp = MCPServer("Ecommerce Teaching Demo")
 
     @mcp.tool()
     async def search_products(
@@ -148,8 +141,20 @@ def create_mcp_server(
     return mcp
 
 
+def create_mcp_http_app(server: MCPServer) -> Starlette:
+    """Configure the stateless transport separately from the MCP 2.x server."""
+    return server.streamable_http_app(
+        streamable_http_path="/",
+        stateless_http=True,
+        json_response=True,
+        transport_security=TransportSecuritySettings(
+            enable_dns_rebinding_protection=False
+        ),
+    )
+
+
 class CanonicalMcpPath:
-    """Map public `/mcp` to FastMCP's internal root route."""
+    """Map public MCP endpoints to each server's internal root route."""
 
     def __init__(self, child):
         self.child = child

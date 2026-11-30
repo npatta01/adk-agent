@@ -28,6 +28,8 @@ Cloud Run is configured to **scale to zero** when idle and to run at most one in
 
 Python 3.12 is required; any 3.12 patch release is supported. The project and container intentionally reject Python 3.13 so local development matches the hosted workshop runtime.
 
+The dependency baseline uses MCP Python SDK 2.3.0 and FastMCP 4.2.6. The direct server uses the SDK's `MCPServer`; HTTP transport options are applied by `create_mcp_http_app`. MCP test clients use `httpx2`, as required by SDK 2.x.
+
 ```bash
 uv sync
 cp .env.example .env

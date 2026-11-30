@@ -1,11 +1,13 @@
 # Python >=3.12,<3.13
-google-adk[mcp]==2.6.3
-mcp==1.29.0
-arize-phoenix-otel==0.17.0
-openinference-instrumentation-google-adk==0.1.19
-openinference-instrumentation-google-genai==1.4.0
-google-genai==2.17.0
-httpx==0.28.1
-rich==14.2.0
-python-dotenv==1.1.0
-nbformat==5.10.4
+google-adk[mcp]==2.15.1
+mcp==2.3.0
+arize-phoenix-otel==0.17.3
+openinference-instrumentation-google-adk==1.1.9
+openinference-instrumentation-google-genai==1.6.7
+# ADK 2.15.1 requires google-genai<3.
+google-genai==2.34.0
+httpx==0.29.0
+rich==15.0.0
+python-dotenv==1.2.4
+nbformat==5.11.1
+ipython==9.19.1
