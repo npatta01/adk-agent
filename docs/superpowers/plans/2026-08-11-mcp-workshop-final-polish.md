@@ -30,11 +30,11 @@
 ### Task 1: Genericize and harden the live MCP contract
 
 **Files:**
-- Modify: `services/walmart-demo-api/test_app.py`
-- Modify: `services/walmart-demo-api/mcp_server.py`
-- Modify: `services/walmart-demo-api/code_mode_mcp_server.py`
-- Modify: `services/walmart-demo-api/app.py`
-- Modify: `services/walmart-demo-api/README.md`
+- Modify: `services/ecommerce-demo-api/test_app.py`
+- Modify: `services/ecommerce-demo-api/mcp_server.py`
+- Modify: `services/ecommerce-demo-api/code_mode_mcp_server.py`
+- Modify: `services/ecommerce-demo-api/app.py`
+- Modify: `services/ecommerce-demo-api/README.md`
 
 **Interfaces:**
 - Produces: direct MCP tools `search_products(query: str)` and `product_details(product_id: str)`.
@@ -63,7 +63,7 @@ Add a title assertion against `await session.initialize()` metadata where availa
 Run:
 
 ```bash
-cd services/walmart-demo-api
+cd services/ecommerce-demo-api
 USE_MEMORY_STORE=true uv run pytest -q test_app.py -k 'mcp_routes or code_mode or product_contract'
 ```
 
@@ -114,7 +114,7 @@ Expected: all service tests pass and the existing sandbox, timeout, memory, call
 Document the generic surface and explicit return requirement, then commit only service files:
 
 ```bash
-git add services/walmart-demo-api/{mcp_server.py,code_mode_mcp_server.py,app.py,test_app.py,README.md}
+git add services/ecommerce-demo-api/{mcp_server.py,code_mode_mcp_server.py,app.py,test_app.py,README.md}
 git commit -m "feat(mcp): genericize ecommerce product tools"
 ```
 
@@ -388,7 +388,7 @@ git commit -m "feat(deck): teach MCP boundaries in fifteen slides"
 Run:
 
 ```bash
-cd services/walmart-demo-api
+cd services/ecommerce-demo-api
 USE_MEMORY_STORE=true uv run pytest -q test_app.py
 cd ../..
 pytest -q tests/test_mcp_skill_workshop_notebooks.py tests/test_mcp_agent_skills.py tests/test_adk_workshop_versions.py tests/test_store_hours_tool.py
@@ -398,14 +398,14 @@ npm test
 npm run test:sites
 npm run verify:browser
 cd ../..
-! rg -n 'search_walmart_products|get_walmart_product' services/walmart-demo-api notebooks/mcp_workshop notebooks/product_takehome skills README.md scripts/build_mcp_skill_workshop_notebooks.py presentations/mcp-skills-subagents-intro/src presentations/mcp-skills-subagents-intro/README.md
+! rg -n 'search_walmart_products|get_walmart_product' services/ecommerce-demo-api notebooks/mcp_workshop notebooks/product_takehome skills README.md scripts/build_mcp_skill_workshop_notebooks.py presentations/mcp-skills-subagents-intro/src presentations/mcp-skills-subagents-intro/README.md
 ```
 
 Expected: every command exits 0. Historical specs/plans are outside the active-identifier scan.
 
 - [x] **Step 2: Redeploy the existing Cloud Run service**
 
-Run `services/walmart-demo-api/deploy.sh`. Record the immutable image digest and latest ready revision without printing credentials. Do not create a new service.
+Run `services/ecommerce-demo-api/deploy.sh`. Record the immutable image digest and latest ready revision without printing credentials. Do not create a new service.
 
 - [x] **Step 3: Verify live generic MCP contracts**
 

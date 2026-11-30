@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-11  
 **Status:** Approved concept; awaiting written-spec review  
-**Artifacts:** `services/walmart-demo-api/`, `notebooks/`, and `presentations/mcp-skills-subagents-intro/`
+**Artifacts:** `services/ecommerce-demo-api/`, `notebooks/`, and `presentations/mcp-skills-subagents-intro/`
 
 ## Objective
 

@@ -25,8 +25,8 @@ The service project declares `requires-python = ">=3.12,<3.13"`. The service int
 
 - `notebooks/.python-version`: select Python 3.12 without a patch pin.
 - `notebooks/requirements.txt`: document the supported Python range; dependency versions remain unchanged unless verification fails.
-- `services/walmart-demo-api/pyproject.toml`: enforce `>=3.12,<3.13`.
-- `services/walmart-demo-api/Dockerfile`: build from `ghcr.io/astral-sh/uv:python3.12-bookworm-slim`.
+- `services/ecommerce-demo-api/pyproject.toml`: enforce `>=3.12,<3.13`.
+- `services/ecommerce-demo-api/Dockerfile`: build from `ghcr.io/astral-sh/uv:python3.12-bookworm-slim`.
 - `README.md` and service documentation: state the Python 3.12 runtime requirement.
 - Compatibility tests: assert the declared Python range, Docker base, and minor-only notebook selector.
 

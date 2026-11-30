@@ -1,5 +1,5 @@
 [project]
-name = "walmart-demo-api"
+name = "ecommerce-demo-api"
 version = "0.2.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [

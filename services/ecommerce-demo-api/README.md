@@ -1,4 +1,4 @@
-# Walmart teaching demo API
+# Ecommerce teaching demo API
 
 A compact public Python service for teaching REST and MCP tool use with ecommerce data.
 
@@ -14,11 +14,19 @@ A compact public Python service for teaching REST and MCP tool use with ecommerc
 | MCP `get_random_animal_fact` | One randomly selected fact from the packaged dataset |
 | `POST /mcp` | The five operations above as MCP tools |
 | `POST /mcp-code` | Ecommerce Code Mode through one `execute` tool |
+| `GET /health` | Typed service health status |
 | `GET /docs` | Swagger UI |
+
+Every REST route declares a JSON response model, including nested product,
+order, item, and address fields. Product and order models are shared with the
+MCP tools. The generated `/openapi.json` documents success responses, expected
+business/provider errors, and validation errors; Swagger displays their schemas
+at `/docs`. The MCP transports publish tool input/output schemas through
+`tools/list`.
 
 MCP clients discover the available tools automatically by initializing a session and calling `tools/list` on `POST /mcp`; no separately maintained tool registry is required. Each listed tool includes a description of when to use it, documented input fields, and a structured output schema so clients can select and call it correctly.
 
-The direct `/mcp` surface remains the compatibility and teaching baseline with five visible tools. The separate `/mcp-code` surface is an experimental FastMCP Code Mode demo: clients see only `execute`, while its generated Python may call four prepared ecommerce tools inside a Monty sandbox: `search_products`, `product_details`, `list_orders`, and `get_order`. Each program is limited to 10 seconds, 50 MB, and six tool calls; it receives no filesystem, environment, subprocess, or arbitrary network capability. A generated program must end with a JSON-serializable `return` value; `print()` output is not returned to the agent.
+The direct `/mcp` surface remains the compatibility and teaching baseline with five visible tools. The separate `/mcp-code` surface is an experimental FastMCP Code Mode demo: clients see `search` and `execute`, while its generated Python may call four prepared ecommerce tools inside a Monty sandbox: `search_products`, `product_details`, `list_orders`, and `get_order`. Each program is limited to 10 seconds, 50 MB, and six tool calls; it receives no filesystem, environment, subprocess, or arbitrary network capability. A generated program must end with a JSON-serializable `return` value; `print()` output is not returned to the agent.
 
 Only an uncached Bright Data attempt increments the atomic Firestore counter. The hard lifetime ceiling is 1,000 calls; cached products and fake orders continue working after exhaustion.
 
@@ -71,6 +79,11 @@ Cloud Run ultimately stores these as service environment variables, visible to p
 
 ## Deploy to Cloud Run
 
+The Cloud Run service is named `ecommerce-demo-api`. Its public API documentation
+is at <https://ecommerce-demo-api-222609509207.us-east1.run.app/docs>; direct MCP
+uses `/mcp`, and Code Mode uses `/mcp-code` on the same host. See the
+[deployment record](DEPLOYMENT-2026-11-29.md) for current verification evidence.
+
 The checked-in script builds with Cloud Build, captures that build's immutable image digest, asks SOPS to expose decrypted values only to `envsubst`, renders `service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit. Pinning the build result ensures Cloud Run deploys the intended image rather than treating the unchanged `latest` tag name as unchanged configuration:
 
 ```bash
@@ -101,8 +114,8 @@ spec:
 Equivalent manual deployment steps:
 
 ```bash
-export SERVICE=walmart-demo-api
-export IMAGE_REPOSITORY=us-east1-docker.pkg.dev/np-public-training/walmart-demo/walmart-demo-api
+export SERVICE=ecommerce-demo-api
+export IMAGE_REPOSITORY=us-east1-docker.pkg.dev/np-public-training/walmart-demo/ecommerce-demo-api
 export IMAGE_TAG="${IMAGE_REPOSITORY}:latest"
 export RENDERED_SERVICE="$(mktemp)"
 trap 'rm -f "${RENDERED_SERVICE}"' EXIT

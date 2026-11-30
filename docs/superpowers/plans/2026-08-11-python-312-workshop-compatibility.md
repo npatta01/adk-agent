@@ -22,9 +22,9 @@
 - `tests/test_python_312_runtime_contract.py`: source contract for the notebook selector, service range, and container base.
 - `notebooks/.python-version`: minor-only notebook interpreter selector.
 - `notebooks/requirements.txt`: existing package list plus a human-readable Python range comment.
-- `services/walmart-demo-api/pyproject.toml`: enforce the Python range.
-- `services/walmart-demo-api/Dockerfile`: use the uv Python 3.12 Bookworm slim base.
-- `README.md` and `services/walmart-demo-api/README.md`: document the supported runtime.
+- `services/ecommerce-demo-api/pyproject.toml`: enforce the Python range.
+- `services/ecommerce-demo-api/Dockerfile`: use the uv Python 3.12 Bookworm slim base.
+- `README.md` and `services/ecommerce-demo-api/README.md`: document the supported runtime.
 
 ---
 
@@ -53,9 +53,9 @@ def test_notebook_runtime_selects_python_312_minor():
 
 
 def test_service_runtime_is_python_312_only():
-    project = tomllib.loads((ROOT / "services/walmart-demo-api/pyproject.toml").read_text())
+    project = tomllib.loads((ROOT / "services/ecommerce-demo-api/pyproject.toml").read_text())
     assert project["project"]["requires-python"] == ">=3.12,<3.13"
-    dockerfile = (ROOT / "services/walmart-demo-api/Dockerfile").read_text()
+    dockerfile = (ROOT / "services/ecommerce-demo-api/Dockerfile").read_text()
     assert dockerfile.startswith("FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim\n")
 ```
 
@@ -74,10 +74,10 @@ Expected: failure because `notebooks/.python-version` is absent, the service all
 **Files:**
 - Create: `notebooks/.python-version`
 - Modify: `notebooks/requirements.txt`
-- Modify: `services/walmart-demo-api/pyproject.toml`
-- Modify: `services/walmart-demo-api/Dockerfile`
+- Modify: `services/ecommerce-demo-api/pyproject.toml`
+- Modify: `services/ecommerce-demo-api/Dockerfile`
 - Modify: `README.md`
-- Modify: `services/walmart-demo-api/README.md`
+- Modify: `services/ecommerce-demo-api/README.md`
 
 **Interfaces:**
 - Consumes: the runtime contract from Task 1.
@@ -119,7 +119,7 @@ Run:
 uv sync --python 3.12
 ```
 
-from `services/walmart-demo-api`. Expected: resolution succeeds under Python 3.12. The generated `uv.lock` remains ignored, matching the service's existing build policy.
+from `services/ecommerce-demo-api`. Expected: resolution succeeds under Python 3.12. The generated `uv.lock` remains ignored, matching the service's existing build policy.
 
 - [ ] **Step 4: Document the runtime**
 
@@ -186,8 +186,8 @@ Expected: no matches in distributed workshop notebooks.
 ### Task 4: Prove service compatibility under Python 3.12
 
 **Files:**
-- Read: `services/walmart-demo-api/pyproject.toml`
-- Read: `services/walmart-demo-api/test_app.py`
+- Read: `services/ecommerce-demo-api/pyproject.toml`
+- Read: `services/ecommerce-demo-api/test_app.py`
 
 **Interfaces:**
 - Consumes: service runtime configuration from Task 2.
@@ -195,7 +195,7 @@ Expected: no matches in distributed workshop notebooks.
 
 - [ ] **Step 1: Sync the locked environment with Python 3.12**
 
-Run from `services/walmart-demo-api`:
+Run from `services/ecommerce-demo-api`:
 
 ```bash
 uv sync --python 3.12
@@ -239,7 +239,7 @@ pytest -q tests/test_python_312_runtime_contract.py
 USE_MEMORY_STORE=true uv run --no-sync pytest -q test_app.py
 ```
 
-Run the second command from `services/walmart-demo-api`. Re-run the disposable notebook Python 3.12 import and test commands from Task 3.
+Run the second command from `services/ecommerce-demo-api`. Re-run the disposable notebook Python 3.12 import and test commands from Task 3.
 
 - [ ] **Step 2: Stage only compatibility files**
 
@@ -248,9 +248,9 @@ git add \
   README.md \
   notebooks/.python-version \
   notebooks/requirements.txt \
-  services/walmart-demo-api/Dockerfile \
-  services/walmart-demo-api/README.md \
-  services/walmart-demo-api/pyproject.toml \
+  services/ecommerce-demo-api/Dockerfile \
+  services/ecommerce-demo-api/README.md \
+  services/ecommerce-demo-api/pyproject.toml \
   tests/test_python_312_runtime_contract.py \
   docs/superpowers/plans/2026-08-11-python-312-workshop-compatibility.md
 ```

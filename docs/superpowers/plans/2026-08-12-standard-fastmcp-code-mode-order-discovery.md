@@ -21,7 +21,7 @@ Jupyter/nbconvert, Cloud Run.
 ## Task 1: Lock the two-call contract in tests
 
 **Files:**
-- Modify: `services/walmart-demo-api/test_app.py`
+- Modify: `services/ecommerce-demo-api/test_app.py`
 - Modify: `tests/test_workshop_mcp.py`
 
 1. Replace execute-only assertions with `search` + `execute` assertions.
@@ -35,7 +35,7 @@ Jupyter/nbconvert, Cloud Run.
 ## Task 2: Replace the custom server with standard Code Mode
 
 **Files:**
-- Modify: `services/walmart-demo-api/code_mode_mcp_server.py`
+- Modify: `services/ecommerce-demo-api/code_mode_mcp_server.py`
 
 1. Register `search_products` and `product_details` with the `products` tag.
 2. Register `list_orders` and `get_order` with the `orders` tag.

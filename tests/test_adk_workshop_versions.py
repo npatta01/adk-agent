@@ -50,7 +50,7 @@ def test_fastmcp_code_mode_remains_a_server_only_dependency() -> None:
         encoding="utf-8"
     )
     service_project = (
-        ROOT / "services" / "walmart-demo-api" / "pyproject.toml"
+        ROOT / "services" / "ecommerce-demo-api" / "pyproject.toml"
     ).read_text(encoding="utf-8")
 
     assert "fastmcp" not in notebook_requirements.casefold()

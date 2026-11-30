@@ -21,9 +21,9 @@
 ### Task 1: JSONL-backed animal facts service
 
 **Files:**
-- Create: `services/walmart-demo-api/animal_facts_service.py`
-- Create: `services/walmart-demo-api/animal_facts.jsonl`
-- Create: `services/walmart-demo-api/test_animal_facts_service.py`
+- Create: `services/ecommerce-demo-api/animal_facts_service.py`
+- Create: `services/ecommerce-demo-api/animal_facts.jsonl`
+- Create: `services/ecommerce-demo-api/test_animal_facts_service.py`
 
 **Interfaces:**
 - Produces: `AnimalFactsService(fixture: Path | None = None)`
@@ -57,7 +57,7 @@ Parameterized invalid fixtures must cover an empty file, malformed JSON, a missi
 Run:
 
 ```bash
-cd services/walmart-demo-api
+cd services/ecommerce-demo-api
 uv run pytest -q test_animal_facts_service.py
 ```
 
@@ -82,17 +82,17 @@ Expected: all service tests pass.
 - [ ] **Step 5: Commit the animal facts service**
 
 ```bash
-git add services/walmart-demo-api/animal_facts_service.py services/walmart-demo-api/animal_facts.jsonl services/walmart-demo-api/test_animal_facts_service.py
+git add services/ecommerce-demo-api/animal_facts_service.py services/ecommerce-demo-api/animal_facts.jsonl services/ecommerce-demo-api/test_animal_facts_service.py
 git commit -m "feat: add JSONL animal facts service"
 ```
 
 ### Task 2: Rich MCP metadata and fifth tool
 
 **Files:**
-- Modify: `services/walmart-demo-api/pyproject.toml`
-- Modify: `services/walmart-demo-api/mcp_server.py`
-- Modify: `services/walmart-demo-api/app.py`
-- Modify: `services/walmart-demo-api/test_app.py`
+- Modify: `services/ecommerce-demo-api/pyproject.toml`
+- Modify: `services/ecommerce-demo-api/mcp_server.py`
+- Modify: `services/ecommerce-demo-api/app.py`
+- Modify: `services/ecommerce-demo-api/test_app.py`
 
 **Interfaces:**
 - Consumes: `AnimalFactsService.random_fact() -> dict[str, str]`
@@ -116,7 +116,7 @@ Update the discovery assertion to require exactly five names, including `get_ran
 Run:
 
 ```bash
-cd services/walmart-demo-api
+cd services/ecommerce-demo-api
 uv run pytest -q test_app.py::test_mcp_exposes_five_documented_public_tools
 ```
 
@@ -147,16 +147,16 @@ Expected: the discovery and invocation assertions pass.
 - [ ] **Step 6: Commit the MCP contract changes**
 
 ```bash
-git add services/walmart-demo-api/pyproject.toml services/walmart-demo-api/mcp_server.py services/walmart-demo-api/app.py services/walmart-demo-api/test_app.py
+git add services/ecommerce-demo-api/pyproject.toml services/ecommerce-demo-api/mcp_server.py services/ecommerce-demo-api/app.py services/ecommerce-demo-api/test_app.py
 git commit -m "feat: document MCP tools and add animal facts"
 ```
 
 ### Task 3: Packaging, user documentation, and regression verification
 
 **Files:**
-- Modify: `services/walmart-demo-api/Dockerfile`
-- Modify: `services/walmart-demo-api/README.md`
-- Modify: `services/walmart-demo-api/test_app.py`
+- Modify: `services/ecommerce-demo-api/Dockerfile`
+- Modify: `services/ecommerce-demo-api/README.md`
+- Modify: `services/ecommerce-demo-api/test_app.py`
 
 **Interfaces:**
 - Consumes: `animal_facts.jsonl` at `/app/animal_facts.jsonl` in the container.
@@ -175,23 +175,23 @@ Add `get_random_animal_fact` to the route/tool table and list `animal_facts_serv
 
 - [ ] **Step 4: Run complete verification**
 
-From `services/walmart-demo-api`, run:
+From `services/ecommerce-demo-api`, run:
 
 ```bash
 uv run pytest -q
 uv run python -m compileall -q .
-docker build -t walmart-demo-api:verification .
+docker build -t ecommerce-demo-api:verification .
 ```
 
 Expected: all tests pass, compilation exits zero, and the container image builds successfully. If Docker is unavailable, report that limitation explicitly after completing the first two checks.
 
 - [ ] **Step 5: Review the final diff**
 
-Run `git diff --check` and inspect `git diff -- services/walmart-demo-api` for accidental unrelated changes, secrets, quota/cost language in MCP descriptions, and missing dataset packaging.
+Run `git diff --check` and inspect `git diff -- services/ecommerce-demo-api` for accidental unrelated changes, secrets, quota/cost language in MCP descriptions, and missing dataset packaging.
 
 - [ ] **Step 6: Commit packaging and documentation**
 
 ```bash
-git add services/walmart-demo-api/Dockerfile services/walmart-demo-api/README.md services/walmart-demo-api/test_app.py
+git add services/ecommerce-demo-api/Dockerfile services/ecommerce-demo-api/README.md services/ecommerce-demo-api/test_app.py
 git commit -m "docs: package and describe animal facts tool"
 ```
