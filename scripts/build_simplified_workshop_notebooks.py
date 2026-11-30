@@ -32,6 +32,8 @@ def setup_cell(workshop_imports: str, app_name: str, adk_imports: str = ""):
     adk_import_block = dedent(adk_imports).strip()
     adk_imports_source = f"{adk_import_block}\n" if adk_import_block else ""
     return code(
+        "import helper\n"
+        "helper.setup()\n\n"
         "from google.adk.agents import Agent\n"
         f"{adk_imports_source}"
         f"{import_block}\n\n"
@@ -43,9 +45,11 @@ def attached_trace(title: str, image_path: Path, notes: str, takeaway: str):
     filename = image_path.name
     cell = md(
         f"""
-        #### 🔎 {title}
+        #### 🔎 {title} · reference trace
 
         ![{title}](attachment:{filename})
+
+        **Reference capture:** This screenshot comes from the earlier Gemini run. Your OpenRouter run creates a new trace and may use different calls or token counts.
 
         **What to notice**
 
@@ -96,9 +100,9 @@ def fundamentals():
                 dependable pattern at a time.
                 """
             ),
-            md("## 🧰 Setup\n\nOne import cell prepares Gemini and Phoenix tracing."),
+            md("## 🧰 Setup\n\nOne import cell prepares OpenRouter and Phoenix tracing."),
             setup_cell(
-                "from workshop import MODEL, get_store_hours, run_agent, setup_workshop, show_json, show_source, show_text",
+                "from workshop import get_store_hours, run_agent, setup_workshop, show_json, show_source, show_text",
                 "adk-fundamentals",
             ),
             md(
@@ -143,7 +147,7 @@ def fundamentals():
                 """
                 store_agent = Agent(
                     name="store_agent",
-                    model=MODEL,
+                    model=workshop.model,
                     instruction=STORE_INSTRUCTION,
                     tools=[get_store_hours],
                 )
@@ -195,6 +199,9 @@ def fundamentals():
                 """
                 ## Trace-reading recap
 
+                These counts describe the earlier reference screenshots. The live OpenRouter
+                counts are printed by your run above.
+
                 - **Calls:** 2 LLM calls and 1 tool call
                 - **Model call 1:** 174 total tokens = 143 prompt + 31 completion
                 - **Model call 2:** 249 total tokens = 236 prompt + 13 completion
@@ -230,7 +237,7 @@ def local_orders():
             ),
             md("## 🧰 Setup\n\nThe workshop helper keeps credentials and tracing out of the lesson."),
             setup_cell(
-                "from workshop import MODEL, get_order, list_orders, run_agent, setup_workshop, show_source, show_text",
+                "from workshop import get_order, list_orders, run_agent, setup_workshop, show_source, show_text",
                 "order-agent-local-tools",
             ),
             md(
@@ -269,7 +276,7 @@ def local_orders():
                 """
                 order_agent = Agent(
                     name="order_agent",
-                    model=MODEL,
+                    model=workshop.model,
                     instruction=BASE_INSTRUCTION,
                     tools=[list_orders, get_order],
                 )
@@ -333,6 +340,9 @@ def local_orders():
             ),
             md(
                 """
+                The table describes the earlier reference capture; your live OpenRouter
+                token counts can differ.
+
                 | Step | Boundary | Evidence | Tokens |
                 | --- | --- | --- | --- |
                 | 1 | LLM call | Chooses `list_orders` | 283 total |
@@ -381,7 +391,6 @@ def optimized_orders():
             md("## 🧰 Setup\n\nWe import the small pieces used in this comparison."),
             setup_cell(
                 "from workshop import (\n"
-                "    MODEL,\n"
                 "    ORDER_SKILL,\n"
                 "    close_mcp_tools,\n"
                 "    get_order,\n"
@@ -436,7 +445,7 @@ def optimized_orders():
                 # Build the local baseline with the two focused Order procedures.
                 local_agent = Agent(
                     name="local_order_agent",
-                    model=MODEL,
+                    model=workshop.model,
                     instruction=BASE_INSTRUCTION,
                     tools=[list_orders, get_order],
                 )
@@ -501,7 +510,7 @@ def optimized_orders():
                 # Build the agent around the filtered MCP toolset.
                 direct_mcp_agent = Agent(
                     name="direct_mcp_order_agent",
-                    model=MODEL,
+                    model=workshop.model,
                     instruction=BASE_INSTRUCTION,
                     tools=[mcp_order_tools],
                 )
@@ -528,7 +537,7 @@ def optimized_orders():
             md(
                 """
                 **What changed?** The Local and Direct MCP agents perform the same work and
-                return the same grounded answer. In these captured traces, Local tools total
+                return the same grounded answer. In the earlier reference captures, Local tools total
                 **2,073 model tokens**, while Direct MCP totals **5,621**. MCP is reusable
                 across clients; the trade-off here is that its richer remote schemas are more
                 verbose than the small local function definitions.
@@ -589,7 +598,7 @@ def optimized_orders():
                 # Build an agent that sees only search and execute—not the catalog tools directly.
                 code_agent = Agent(
                     name="order_code_agent",
-                    model=MODEL,
+                    model=workshop.model,
                     instruction=CODE_INSTRUCTION,
                     tools=[order_code_tools],
                 )
@@ -686,7 +695,7 @@ def optimized_orders():
                 # Give the agent reusable guidance that it can load on demand.
                 skill_agent = Agent(
                     name="skill_order_agent",
-                    model=MODEL,
+                    model=workshop.model,
                     instruction=BASE_INSTRUCTION,
                     tools=[order_skill_toolset],
                 )
@@ -816,7 +825,6 @@ def architectures():
             md("## 🧰 Setup\n\nThe same customer request will be used for both designs."),
             setup_cell(
                 "from workshop import (\n"
-                "    MODEL,\n"
                 "    ORDER_SKILL,\n"
                 "    STORE_SKILL,\n"
                 "    close_mcp_tools,\n"
@@ -926,7 +934,7 @@ def architectures():
                 # Give one agent ownership of the conversation and both procedures.
                 ecommerce_skills_agent = Agent(
                     name="ecommerce_skills_agent",
-                    model=MODEL,
+                    model=workshop.model,
                     instruction=SKILLS_INSTRUCTION,
                     tools=[ecommerce_skill_tools],
                 )
@@ -979,7 +987,7 @@ def architectures():
                 subagent_order_tools = order_tools_from_mcp()
                 order_specialist = Agent(
                     name="order_specialist",
-                    model=MODEL,
+                    model=workshop.model,
                     mode="single_turn",
                     instruction=ORDER_SPECIALIST_INSTRUCTION,
                     tools=[subagent_order_tools],
@@ -991,7 +999,7 @@ def architectures():
                 # Build the Store specialist with only the local store-hours tool.
                 store_information_specialist = Agent(
                     name="store_information_specialist",
-                    model=MODEL,
+                    model=workshop.model,
                     mode="single_turn",
                     instruction=STORE_SPECIALIST_INSTRUCTION,
                     tools=[get_store_hours],
@@ -1003,7 +1011,7 @@ def architectures():
                 # Give the parent both specialists; ADK exposes each one as a callable tool.
                 ecommerce_parent = Agent(
                     name="ecommerce_agent",
-                    model=MODEL,
+                    model=workshop.model,
                     instruction=PARENT_INSTRUCTION,
                     sub_agents=[order_specialist, store_information_specialist],
                 )

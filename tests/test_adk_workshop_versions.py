@@ -13,12 +13,11 @@ EXPECTED_WORKSHOP_PACKAGES = {
     "google-genai": "2.34.0",
     "arize-phoenix-otel": "0.17.3",
     "openinference-instrumentation-google-adk": "1.1.9",
-    "openinference-instrumentation-google-genai": "1.6.7",
+    "litellm": "1.111.1",
+    "filelock": "4.3.2",
 }
 DEFERRED_NOTEBOOK_PACKAGES = (
     "langfuse",
-    "litellm",
-    "openai",
     "ipywidgets",
 )
 
