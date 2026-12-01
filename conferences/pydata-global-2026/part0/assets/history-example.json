@@ -1,0 +1,15 @@
+{
+  "instruction": "You are a helpful ecommerce assistant.",
+  "question": "What does 4K mean?",
+  "answer": "For TVs, 4K typically means 3840 × 2160 pixels.",
+  "followup": "How does that compare with 1080p?",
+  "call1": {
+    "input": 20,
+    "output": 30
+  },
+  "call2": {
+    "input": 60
+  },
+  "new_message": 10,
+  "provenance": "Round teaching values requested by the user; not measured usage or exact tokenization."
+}

@@ -1,0 +1,74 @@
+{
+  "source": "content/part0-outline.md",
+  "discussion_source": "../slides/content/part0-outline.md",
+  "outline_sha256": "71a43ea51103bfe8d9ca55084fff065998502559c1e18567818241449687e0c6",
+  "css_sources": [
+    "src/base.css",
+    "src/workshop-theme.css",
+    "src/part0.css"
+  ],
+  "art_sha256": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
+  "art_source": "Approved opening-setup/assets/shopping-crew-associate-v4.png; unchanged copy",
+  "slides": [
+    {
+      "id": "part0-call",
+      "title": "One LLM call",
+      "outline_section": "0.1",
+      "speaker_target": "0:30"
+    },
+    {
+      "id": "part0-request",
+      "title": "What goes into a model call?",
+      "outline_section": "0.2",
+      "speaker_target": "0:30"
+    },
+    {
+      "id": "part0-code",
+      "title": "The same call in Python",
+      "outline_section": "0.3",
+      "speaker_target": "0:30"
+    },
+    {
+      "id": "part0-history",
+      "title": "Turn 1: the first exchange",
+      "outline_section": "0.4a",
+      "speaker_target": "0:20"
+    },
+    {
+      "id": "part0-history-turn2",
+      "title": "Turn 2: send the history again",
+      "outline_section": "0.4b",
+      "speaker_target": "0:25"
+    },
+    {
+      "id": "part0-notebook",
+      "title": "Notebook: LLM calls and traces",
+      "outline_section": "Notebook handoff",
+      "speaker_target": "4:00 activity"
+    }
+  ],
+  "code": {
+    "part0-code": "from litellm import completion\n\nmessages = [\n    {\"role\": \"system\", \"content\": \"You are a helpful ecommerce assistant.\"},\n    {\"role\": \"user\", \"content\": \"What does 4K mean?\"},\n]\nresponse = completion(\n    model=workshop.model.model,\n    messages=messages,\n)\nprint(response.choices[0].message.content)"
+  },
+  "transferred_slides": {
+    "part0-agent": "Part 1; transfers/part1-outline.md and transfers/part1-slides.html",
+    "part0-loop": "Part 1; transfers/part1-outline.md and transfers/part1-slides.html"
+  },
+  "notebook_scope": "LLM-only: direct call, follow-up with retained history, separate input/output tokens and trace inspection; no ADK activity.",
+  "example_token_counts": {
+    "call1": {
+      "input": 20,
+      "output": 30
+    },
+    "call2": {
+      "input": 60
+    },
+    "new_message": 10,
+    "provenance": "Round teaching values requested by the user; not measured usage or exact tokenization."
+  },
+  "history_format": "Two static turn slides; no embedded media, animation or playback controls.",
+  "animations": [],
+  "revision": "2026-12-01 six-frame Part 0: transferred agent/tool slides and LLM-only notebook handoff",
+  "status": "User authorized the standalone slide preview after text discussion; visual review pending.",
+  "scope": "Part 0 only; no main-deck integration, notebook implementation, model/catalog request or public publication."
+}
