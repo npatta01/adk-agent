@@ -1,0 +1,120 @@
+{
+  "copied_assets": {
+    "src/base.css": {
+      "source": "part1/src/base.css",
+      "sha256": "0bf10f65b7e4a8ca50a5ada75b3ab34321089fd2d82c3ea9d4b6f55aa51d82c4"
+    },
+    "src/workshop-theme.css": {
+      "source": "opening-setup/src/workshop-theme.css",
+      "sha256": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec"
+    },
+    "src/deck.js": {
+      "source": "part1/src/deck.js",
+      "sha256": "41634ed9f6c0daf26211fd90b544b5d31ced75baaa1ab9e02f98d005ab7a6bd1",
+      "adaptation": "Part 2 aliases and capture-free navigation; original theme/controls retained",
+      "bundled_sha256": "d9396b94355fd05353b26b71ece130a56e5b5ffe3396f4aa6b6ec242789f0f27"
+    },
+    "assets/shopping-crew-associate-v4.png": {
+      "source": "opening-setup/assets/shopping-crew-associate-v4.png",
+      "sha256": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
+      "status": "Historical local reference, not packaged in part2; canonical approved source remains in opening-setup/assets."
+    },
+    "assets/teaching-icons.json": {
+      "source": "opening-setup/assets/teaching-icons.json",
+      "sha256": "73392c1511ec3dda33121316dba7e52734350dfb8eb6fece5e6bfc9811568f3c"
+    }
+  },
+  "scope": "Seven-slide local walkthrough with source-checked teaching examples and a dedicated ADK code slide. No agent model, catalog, MCP or evaluator execution.",
+  "mechanism_sources": [
+    "future/product/skills/product-shopping/scripts/product_catalog.py:13-66",
+    "services/ecommerce-demo-api/mcp_server.py:85-134",
+    "future/product/skills/product-shopping/SKILL.md",
+    "future/product/skills/product-shopping-code/SKILL.md",
+    "notebooks/03_order_agent_optimizations.ipynb:cells28-30"
+  ],
+  "references": {
+    "mcp": "https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture",
+    "skills": "https://agentskills.io/specification"
+  },
+  "limitations": "Teaching examples have not been imported or executed in a Product runner. The existing Product direct-MCP exercise/helper gaps, Code Mode difference, provider setup and session/cleanup rehearsal remain preparation work. No invented result or successful run is displayed.",
+  "portable_rebuild": "byte-identical from a temporary directory outside the repository",
+  "revision": "Simplified slide 4 to discovery, printed tool names and a manual call inside an initialized session; complete setup in Notes. Other six sections unchanged.",
+  "generated_assets": {
+    "assets/capability-playbook-tools-v1.png": {
+      "tool": "Built-in image_gen.imagegen",
+      "created": "2026-12-04",
+      "sha256": "275bd97b5034d3b002ccb1848b2e6a210836a84d02cc0805a458907c67880d11",
+      "reference": "slides/assets/workshop/remote-tools.png",
+      "reference_role": "Earlier proposed Workshop Trail character/rendering reference, not an approved final section image.",
+      "prompt": "assets/capability-playbook-tools-v1-prompt.md",
+      "transparent_background": true,
+      "status": "Superseded divider metaphor; retained unchanged as character/reference artwork.",
+      "packaged": false
+    },
+    "assets/divider-agent-v1.png": {
+      "tool": "Built-in image_gen.imagegen",
+      "created": "2026-12-04",
+      "sha256": "e164b69133b89de9e898d160f48a0eebf1de06472ed5a430b8de4c0d01419f09",
+      "reference": "assets/capability-playbook-tools-v1.png",
+      "reference_role": "Workshop Trail robot identity and painted rendering; isolate the character.",
+      "prompt": "assets/divider-agent-v1-prompt.md",
+      "transparent_background": true,
+      "status": "Superseded character; retained unchanged. User requested the approved retail-associate robot instead.",
+      "packaged": false
+    },
+    "assets/divider-agent-associate-v2.png": {
+      "tool": "Built-in image_gen.imagegen",
+      "created": "2026-12-04",
+      "sha256": "9fbcb874a3180343286e73ff46dcd54b4043b663a2a23fb78c75d91463d69537",
+      "reference": "opening-setup/assets/shopping-crew-associate-v4.png",
+      "reference_sha256": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
+      "reference_role": "Strict approved robot identity, blue staff vest, pale collared polo and khaki trousers.",
+      "prompt": "assets/divider-agent-associate-v2-prompt.md",
+      "transparent_background": true,
+      "status": "New isolated rendering from approved character; user review pending.",
+      "packaged": true
+    }
+  },
+  "origin_inspection": {
+    "origin_main": "e5f539d813dfe282808451348b8289362b509dd7",
+    "approved_reference_matches_local": true,
+    "working_tree_pulled_or_merged": false
+  },
+  "code_sources": {
+    "content/examples/mcp_client.py": {
+      "origin": "services/ecommerce-demo-api/test_app.py:592-599,752-758",
+      "adaptation": "Configured network endpoint, printed discovery names and actual query-only Product call. Setup retained in the complete function and Notes. Not executed."
+    },
+    "content/examples/product-research/SKILL.md": {
+      "origin": [
+        "future/product/skills/product-shopping/SKILL.md",
+        "future/product/skills/product-shopping-code/SKILL.md",
+        "skills/order-support/SKILL.md"
+      ],
+      "adaptation": "New slide teaching Skill for direct Product MCP tools; not notebook integration."
+    },
+    "content/examples/adk_product_agent.py": {
+      "origin": [
+        "workshop/mcp.py:30-43",
+        "notebooks/03_order_agent_optimizations.ipynb:cells28-30"
+      ],
+      "adaptation": "Actual constructors/composition adapted to Product names. New function; syntax checked, not run."
+    }
+  },
+  "library_pins": {
+    "mcp": "2.3.0",
+    "google-adk[mcp]": "2.15.1",
+    "source": "notebooks/requirements.txt; service pyproject.toml"
+  },
+  "approval": {
+    "date": "2026-12-04",
+    "scope": "Seven-slide standalone section",
+    "user_request": "perfect. create pr and send to main thread"
+  },
+  "packaging": {
+    "included": "Current source, active assets, reviewed HTML, verification and compact review receipts",
+    "excluded": "Full local historical previews/captures and superseded rasters",
+    "approved_source_hashes": "content/review-baseline.json",
+    "main_deck_integration": false
+  }
+}

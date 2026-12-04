@@ -1,0 +1,32 @@
+{
+  "mcp-client": {
+    "language": "python",
+    "text": "available = await session.list_tools()\nprint([tool.name for tool in available.tools])\n\nresult = await session.call_tool(\n    \"search_products\",\n    {\"query\": \"55-inch 4K TV under $400\"},\n)",
+    "source": "content/examples/mcp_client.py; MCP 2.3.0 client API from service test source"
+  },
+  "skill-file": {
+    "language": "markdown",
+    "text": "---\nname: product-research\ndescription: Find and compare products from catalog evidence.\n---\n\n# Procedure\n\n1. Put the user's constraints into one search query.\n2. Keep only matching candidates and their returned IDs.\n3. When asked to compare, fetch each candidate's full details.\n4. Use returned fields; state what is missing.",
+    "source": "Selected fields and complete Procedure from content/examples/product-research/SKILL.md; ADK metadata omitted on slide"
+  },
+  "adk-wiring": {
+    "language": "python",
+    "text": "mcp_tools = McpToolset(\n    connection_params=connection,\n    tool_filter=[\"search_products\", \"product_details\"],\n)\nskill = load_skill_from_dir(skill_dir)\n\nshopping_tools = SkillToolset(\n    skills=[skill],\n    additional_tools=[mcp_tools],\n)\nagent = Agent(name=\"shopping_agent\", model=model,\n              tools=[shopping_tools])",
+    "source": "content/examples/adk_product_agent.py; workshop/mcp.py and Order notebook cells 28\u201330 pattern"
+  },
+  "adk-setup": {
+    "language": "python",
+    "text": "connection = StreamableHTTPConnectionParams(url=mcp_url)",
+    "source": "content/examples/adk_product_agent.py"
+  },
+  "client-imports": {
+    "language": "python",
+    "text": "from mcp import ClientSession\nfrom mcp.client.streamable_http import streamable_http_client",
+    "source": "content/examples/mcp_client.py"
+  },
+  "client-setup": {
+    "language": "python",
+    "text": "async with streamable_http_client(mcp_url) as (read, write):\n    async with ClientSession(read, write) as session:\n        await session.initialize()",
+    "source": "Connection context and initialization from content/examples/mcp_client.py"
+  }
+}

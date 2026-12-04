@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-04",
+  "authorization": "User accepted six slides: divider, problem, MCP definition, Python client, Skill, ADK composition.",
+  "preserve_combined_map_sha256": "f964dc75f0892e3de82390d87ddada744db7d4e5867794518258e3d79c751797",
+  "preserve_slides": [
+    "part2-section",
+    "part2-implementation",
+    "part2-mcp"
+  ]
+}
