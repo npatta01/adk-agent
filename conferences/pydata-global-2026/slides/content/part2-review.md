@@ -11,6 +11,8 @@
 
 The user approved this section and explicitly authorized creating its PR and messaging the main slides chat (`01a22866-0498-70a1-9943-d2f25dcf2bb0`). This supersedes the earlier local-only/no-PR/no-message boundary for this scoped delivery. No merge or publication is requested.
 
+[PR #29](https://github.com/npatta01/adk-agent/pull/29) is open and unmerged on `codex/pydata-part2-slides-20261204`. The verified PR/handoff was sent to the main slides chat on 2026-12-04.
+
 The PR packages only the current part2/ bundle and the two owned content records. The shared dirty checkout and concurrent work remain intact. A managed checkout based on origin/main is used for the PR. [HANDOFF.md](../../part2/HANDOFF.md) records accepted IDs, integration requirements and notebook boundaries. Approved HTML bytes are frozen in content/review-baseline.json; clean-checkout verification uses that compact source-hash receipt rather than historical HTML/screenshots. Historical review-context receipts remain packaged; full local previews and superseded rasters are excluded.
 
 ## Earlier simpler Python client with visible discovery — 2026-12-04

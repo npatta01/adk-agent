@@ -1,5 +1,7 @@
 # Part 2 handoff
 
+[PR #29](https://github.com/npatta01/adk-agent/pull/29) · branch `codex/pydata-part2-slides-20261204`
+
 The user approved the seven-slide section on 2026-12-04 and requested its PR
 and handoff to the main slides chat. Approval covers this standalone section;
 the PR does not integrate the full deck or certify notebook execution.
