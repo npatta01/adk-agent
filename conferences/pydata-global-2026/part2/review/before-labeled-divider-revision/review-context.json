@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-04",
+  "feedback": "The divider metaphor does not clearly tie to MCP and Skills; show multiple Skills or make roles clearer.",
+  "preserve_slides": [
+    "part2-implementation",
+    "part2-mcp",
+    "part2-skills",
+    "part2-skill-mcp"
+  ],
+  "baseline_source_sha256": "1549eb6c558eaee8397ab029cafc6855c196e946c9ca7a521fdce5f57ca770fb"
+}
