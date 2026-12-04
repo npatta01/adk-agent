@@ -1,0 +1,102 @@
+<!-- Editable audience copy. The introduction is split into smaller visual steps. -->
+{{introduction}}
+
+<section class="slide p1-slide" id="part1-frameworks" data-time="Client and framework">
+  <header class="slide-header"><h1>Do we need an agent framework?</h1></header>
+  <div class="content">
+    <div class="p1-framework-columns">
+      <article><div class="p1-framework-heading">{{icon:braces}}<h2>Use a model client</h2></div><p>Our code manages the loop:</p><ol><li>Call the model with tool definitions.</li><li>Execute the requested functions.</li><li>Send results into the next call.</li></ol></article>
+      <article><div class="p1-framework-heading"><span class="p1-adk-mark">{{logo:adk}}</span><h2>Use an agent framework</h2></div><p class="p1-adk-definition"><strong>ADK — Agent Development Kit</strong><span>Google’s framework, used in this workshop.</span></p><p>Configure the model, instructions and tools. Its runner manages the loop and conversation history.</p><p class="p1-key">Both approaches can implement the same agent loop.</p><div class="p1-framework-landscape"><p>Other agent frameworks</p><div class="p1-framework-options">{{framework_options}}</div></div></article>
+    </div>
+  </div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>Introduce the name before using its acronym: Google's Agent Development Kit, or ADK. We use it for this workshop. The five alternatives below show that this is one choice in a larger ecosystem. The OpenAI Agents SDK is distinct from the regular model client on the left; it provides an agent layer around model calls. Continue with the same ADK implementation rather than adding alternative notebooks.</p><h3>Source and preparation</h3><p>Official sources checked 2026-12-04: <a href="https://adk.dev/" target="_blank" rel="noopener noreferrer">Agent Development Kit</a>, <a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener noreferrer">LangGraph</a>, <a href="https://openai.github.io/openai-agents-python/" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK</a>, <a href="https://learn.microsoft.com/en-us/agent-framework/overview" target="_blank" rel="noopener noreferrer">Microsoft Agent Framework</a>, <a href="https://docs.crewai.com/en/introduction" target="_blank" rel="noopener noreferrer">CrewAI</a> and <a href="https://ai.pydantic.dev/" target="_blank" rel="noopener noreferrer">Pydantic AI</a>. Unmodified framework and company logos are saved in assets/framework-logos/ with exact source URLs and hashes in assets/framework-logos.json. OpenAI and Microsoft use their company marks; each offering is named explicitly. All logos are embedded for offline use. The <a href="https://developers.openai.com/api/docs/guides/function-calling#the-tool-calling-flow" target="_blank" rel="noopener noreferrer">function-calling guide</a> supports the model-client loop. This is an orientation to alternatives, not a feature comparison or performance claim. Historical notebook/provider evidence remains unchanged.</p></template>
+</section>
+
+<section class="slide p1-slide p1-walkthrough-overview" id="part1-walkthrough" data-time="Working example overview">
+  <header class="slide-header"><h1>Define, run and trace the shopping agent</h1></header>
+  <div class="content">
+    <p class="p1-lead">Follow one conversation from the agent definition to its execution trace.</p>
+    <ol class="p1-walkthrough-route"><li><span class="p1-route-number">1</span>{{icon:braces}}<h2>Define</h2><p>Model + tools</p></li><li><span class="p1-route-number">2</span>{{icon:shopping-cart}}<h2>Search</h2><p>Find candidates</p></li><li><span class="p1-route-number">3</span>{{icon:messages-square}}<h2>Shortlist</h2><p>First answer</p></li><li><span class="p1-route-number">4</span>{{icon:database}}<h2>Details</h2><p>Read full records</p></li><li><span class="p1-route-number">5</span>{{icon:file-text}}<h2>Compare</h2><p>Second answer</p></li><li><span class="p1-route-number">6</span>{{icon:eye}}<h2>Trace</h2><p>Inspect the exchange</p></li></ol>
+    <blockquote class="p1-shopper">“Find two highly rated 55-inch 4K TVs under $400.”</blockquote>
+  </div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>We have explained the mechanism and selected ADK. Now follow the concrete example through six stages. The same numbered route remains visible on each following slide, with the current step highlighted.</p><h3>Source and preparation</h3><p>Added for browser comment 5 on 2026-12-04. Definition is source code; the following search/comparison outputs and Phoenix captures are historical saved notebook evidence. The second user turn asks for details and comparison using the retained runner/session. No new run or final hosted notebook URL is claimed.</p></template>
+</section>
+
+<section class="slide p1-slide" id="part1-agent" data-time="The actual ADK agent">
+  <header class="slide-header"><h1>Define the shopping agent</h1></header>
+  <div class="content">
+    <div class="p1-agent-layout">
+      {{code:agent}}
+      <div class="p1-instruction"><h2>Our instruction</h2><blockquote>“You are a helpful shopping assistant. Use the available tools when needed and base your answer on their results.”</blockquote><p>Two ordinary Python functions supply the catalog capabilities.</p></div>
+    </div>
+    <div class="p1-config-labels"><span><b>model</b> → makes the next decision</span><span><b>instruction</b> → guides the task</span><span><b>tools</b> → available operations</span></div>
+  </div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>Connect the code to the preceding pictures. Point to the instruction, then to the function objects in tools. ADK creates tool definitions and uses its runner to coordinate the loop.</p><h3>Source and preparation</h3><p>Exact Agent configuration and instruction from zero-based cell 15 of future/product/notebooks/02_product_function_tools_phoenix.ipynb. That source uses GOOGLE_MODEL and direct Gemini instrumentation. Shared-workshop OpenRouter alignment remains a preparation dependency; this preview changes no provider. The notebook constructs one function_tools_runner and reuses it across both turns.</p></template>
+</section>
+
+<section class="slide p1-slide" id="part1-search" data-time="Recorded search">
+  <header class="slide-header"><h1>Search returns candidate products</h1></header>
+  <div class="content">
+    <span class="p1-recorded">Recorded notebook output · Turn 1</span>
+    <blockquote class="p1-shopper">“{{first_prompt}}”</blockquote>
+    {{code:search_call}}
+    <div class="p1-result-shape"><div><strong>query</strong><p>{{search_query}}</p></div><div><strong>count</strong><p>{{search_count}} candidates</p></div><div><strong>products</strong><p>Candidate records with IDs and product fields</p></div></div>
+  </div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>The model translated the shopper's request into a search query. Our program ran that function. The next model call receives the result; it can use the candidates to answer.</p><h3>Source and preparation</h3><p>Historical call from cell 17 stdout. Selected saved tool-response fields query/count come from its execute_result; the candidate dictionaries are truncated in that saved representation. Product-field names are documented by the ordinary-function preview in cell 11. Do not imply complete returned candidate values have been recovered or that the service was run for these slides. Tool call is shown in Python notation, not provider wire format.</p></template>
+</section>
+
+<section class="slide p1-slide" id="part1-shortlist" data-time="Recorded model answer">
+  <header class="slide-header"><h1>The next model call writes a shortlist</h1></header>
+  <div class="content">
+    <span class="p1-recorded">Saved model answer · historical example</span>
+    <div class="p1-shortlist">
+      <article><div class="p1-tv" aria-hidden="true"><span>55″</span></div><h2>{{product1:short_name}}</h2><dl><div><dt>Price</dt><dd>${{product1:price}}</dd></div><div><dt>Rating</dt><dd>{{product1:rating}} / 5</dd></div><div><dt>Reviews</dt><dd>{{product1:reviews}}</dd></div></dl></article>
+      <article><div class="p1-tv" aria-hidden="true"><span>55″</span></div><h2>{{product2:short_name}}</h2><dl><div><dt>Price</dt><dd>${{product2:price}}</dd></div><div><dt>Rating</dt><dd>{{product2:rating}} / 5</dd></div><div><dt>Reviews</dt><dd>{{product2:reviews}}</dd></div></dl></article>
+    </div>
+    <p class="p1-key">The function returns data. The model composes the answer.</p>
+  </div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>These are the two products named by the saved model answer. Compare the role of the function result with the role of this response: retrieving data and composing a recommendation are different operations.</p><h3>Source and preparation</h3><p>Names, prices, ratings and review counts are extracted from the recorded model answer in cell 17 stdout. They are not current catalog claims or an independently verified reproduction of every returned product field. The direct preview's first result is a 43-inch TV and is not used as a qualifying 55-inch example here. A future run may choose differently. Model numbers are shortened from the captured names for readability.</p></template>
+</section>
+
+<section class="slide p1-slide" id="part1-details" data-time="The comparison follow-up">
+  <header class="slide-header"><h1>Product IDs connect search to details</h1></header>
+  <div class="content">
+    <span class="p1-recorded">Recorded notebook output · Turn 2</span>
+    <blockquote class="p1-shopper">“{{second_prompt_opening}}”</blockquote>
+    <div class="p1-id-links"><div><strong>{{product1:short_name}}</strong><span>product_id <code>{{product1:id}}</code></span></div><div><strong>{{product2:short_name}}</strong><span>product_id <code>{{product2:id}}</code></span></div></div>
+    {{code:detail_calls}}
+    <p class="p1-key">“Those two” refers to the retained conversation.</p>
+  </div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>Separate this follow-up from the first user turn. The agent requests a detail lookup for each selected ID. The same runner and session carry the earlier exchange forward; these are not two independent run_agent helper calls.</p><p>Full follow-up: “{{second_prompt}}”</p><h3>Source and preparation</h3><p>The visible prompt is the exact first sentence of SECOND_PROMPT; its full text above and two observed call arguments come from the bounded cell 20 snapshot. IDs are historical call evidence, not hard-coded IDs for executable teaching cells. The live operation must take IDs dynamically from search. Both turns retain function_tools_runner and session_id='product-function-tools-session'. Generic history is not named ADK session.state or durable preferences. Full saved tool-result records are unavailable in the printed representation.</p></template>
+</section>
+
+<section class="slide p1-slide" id="part1-answer" data-time="Recorded comparison">
+  <header class="slide-header"><h1>The model builds a comparison</h1></header>
+  <div class="content">
+    <span class="p1-recorded">Recorded model answer · selected rows</span>
+    <table class="p1-table"><thead><tr><th scope="col">Field</th><th scope="col">{{product1:short_name}}</th><th scope="col">{{product2:short_name}}</th></tr></thead><tbody>{{comparison_rows}}</tbody></table>
+    <p class="p1-key">Check the answer’s claims against the returned records.</p>
+  </div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>The model writes another response after the detail calls. Point to a concrete comparison and the field the tool record would need to support. “Not specified” is what this saved answer reported, not a fresh check of the catalog.</p><h3>Source and preparation</h3><p>Selected comparison rows are copied from cell 20's historical model answer, not reconstructed as tool output. The saved printed detail responses are truncated; this preview does not certify the answer's grounding, missing-field judgments or recommendation. The actual trace shows where to inspect the returned data. Keep full diagnosis and evaluation in the later section.</p></template>
+</section>
+
+<section class="slide p1-slide" id="part1-trace" data-time="Trace inspection">
+  <header class="slide-header"><h1>Read the exchange in the trace</h1></header>
+  <div class="content">
+    <span class="p1-recorded">Recorded Phoenix traces · two separate user turns</span>
+    <div class="p1-trace-layout">
+      <div class="p1-trace-paths"><div><h2>Turn 1</h2><p>Model request</p><code>search_products(query)</code><p>Tool result → next model call → answer</p></div><div><h2>Turn 2</h2><p>Model requests and function execution</p><code>get_product_details(product_id)</code><code>get_product_details(product_id)</code><p>Tool results → next model calls → comparison</p></div></div>
+      <figure class="p1-trace-capture"><img src="{{trace_first}}" alt="Saved Phoenix Turn 1 trace showing the model's search request, the executed search_products tool and the next model call."><figcaption>Turn 1: inspect the query and returned result.</figcaption><div class="p1-capture-buttons"><button data-capture="turn-1-tool-call">Open Turn 1 capture</button><button data-capture="turn-2-detail-calls">Open Turn 2 capture</button></div></figure>
+    </div>
+  </div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>Tracing began in Part 0. Now the trace also includes tool operations. Match the function name and arguments to what the program executed, then inspect the result entering the next call. Use the capture buttons for the original screenshots.</p><h3>Source and preparation</h3><p>Original embedded notebook PNG attachments turn-1-tool-call.png and turn-2-detail-calls.png, visually inspected before reuse. They show separate traces and historical provider/version/timing information. No live Phoenix visit or new telemetry is claimed. The simplified paths are explanations of those saved operations, not a promise of the exact same call count on future runs. Raw event/signature fields are not embedded in the deck.</p></template>
+</section>
+
+<section class="slide p1-slide" id="part1-notebook" data-time="Notebook handoff">
+  <header class="slide-header"><h1>Your turn: follow the shopping agent</h1></header>
+  <div class="content">
+    <div class="p1-handoff"><div class="p1-handoff-steps"><div>{{icon:shopping-cart}}<h2>Run the supplied conversation</h2><p>Search for TVs, then ask for a comparison.</p></div><div>{{icon:eye}}<h2>Inspect the calls and results</h2><p>Follow one product ID into its detail lookup.</p></div><div>{{icon:circle-check}}<h2>Explain the boundary</h2><p>What did the model request? What did Python execute?</p></div></div><figure class="p1-crew"><img src="{{crew}}" alt="The approved fox shopper and teal robot store associate compare two televisions." width="1536" height="1024"></figure></div>
+    <p class="p1-key">Next: keep this agent pattern, change how its capabilities are supplied.</p>
+  </div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>Participants run complete supplied cells; no live coding is expected. Keep tracing on. Use the same function_tools_runner and session for the follow-up. Invite a short explanation of the function boundary before moving to MCP and Skills.</p><h3>Source and preparation</h3><p>Existing source: future/product/notebooks/02_product_function_tools_phoenix.ipynb. The parent/notebook owner owns final attendee paths, provider alignment and validation; no unverified workshop URL is added here. No live notebook run was performed for this preview. Artwork is the exact approved shopping-crew-associate-v4.png from opening-setup/, used once without modification. Main-deck integration stays with the parent chat.</p></template>
+</section>

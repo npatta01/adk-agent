@@ -1,0 +1,71 @@
+{
+  "usage": "Unmodified official framework/company logos. Company marks identify OpenAI and Microsoft offerings. Names remain selectable; all images are embedded for offline use.",
+  "logos": [
+    {
+      "id": "adk",
+      "label": "Google ADK",
+      "href": "https://adk.dev/",
+      "asset": "adk.png",
+      "source_url": "https://raw.githubusercontent.com/google/adk-python/main/assets/agent-development-kit.png",
+      "kind": "framework logo",
+      "sha256": "7b3a16ca4417a134f1463ae3722ac0a437467fdbf3f7d7c9f29a08fc0cff0fbf",
+      "bytes": 11976,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "id": "langgraph",
+      "label": "LangGraph",
+      "href": "https://docs.langchain.com/oss/python/langgraph/overview",
+      "asset": "langgraph.svg",
+      "source_url": "https://raw.githubusercontent.com/langchain-ai/langgraph/main/.github/images/logo-light.svg",
+      "kind": "framework wordmark",
+      "sha256": "ae233ae698ba70f316ca6ded63d7d6e7707ab84bc3ccc75c6a5e5a732fb3988f",
+      "bytes": 4817,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI Agents SDK",
+      "href": "https://openai.github.io/openai-agents-python/",
+      "asset": "openai.svg",
+      "source_url": "https://openai.github.io/openai-agents-python/assets/logo.svg",
+      "kind": "company logo used by SDK documentation",
+      "sha256": "b94ea61d860fae6f82f43571f36f17111fcf5d348e8e9cc22ae4b441c7560011",
+      "bytes": 2961,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "id": "microsoft",
+      "label": "Microsoft Agent Framework",
+      "href": "https://learn.microsoft.com/en-us/agent-framework/overview",
+      "asset": "microsoft.png",
+      "source_url": "https://learn.microsoft.com/en-us/media/logos/logo-ms-social.png",
+      "kind": "company logo",
+      "sha256": "2d59b358c254d5467046e6f341825949aafecfe46af27b541fae72850c9fc41f",
+      "bytes": 449,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "id": "crewai",
+      "label": "CrewAI",
+      "href": "https://docs.crewai.com/en/introduction",
+      "asset": "crewai.png",
+      "source_url": "https://raw.githubusercontent.com/crewAIInc/crewAI/main/docs/images/crewai_logo.png",
+      "kind": "framework wordmark",
+      "sha256": "e8c11b6ef65c2480e8f4139589fdb738aec72a083ec183c221e15da776885cdb",
+      "bytes": 14642,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "id": "pydantic",
+      "label": "Pydantic AI",
+      "href": "https://ai.pydantic.dev/",
+      "asset": "pydantic.svg",
+      "source_url": "https://pydantic.dev/docs/ai/img/pydantic-ai-light.svg",
+      "kind": "framework wordmark",
+      "sha256": "69cabcfffd162a229b512129a854dbd4afc80165b2175e2790b068494932d41e",
+      "bytes": 4779,
+      "retrieved": "2026-12-04"
+    }
+  ]
+}

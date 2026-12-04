@@ -1,0 +1,275 @@
+{
+  "status": "Local preview revised from 2026-12-04 browser comments; user visual review pending",
+  "slides": [
+    {
+      "id": "part1-title",
+      "title": "Agents and function tools"
+    },
+    {
+      "id": "part1-llm-agent",
+      "title": "From an LLM call to an agent"
+    },
+    {
+      "id": "part1-tool",
+      "title": "What is a tool?"
+    },
+    {
+      "id": "part0-agent",
+      "title": "An LLM agent runs a loop"
+    },
+    {
+      "id": "part1-ecommerce",
+      "title": "Tools for an ecommerce assistant"
+    },
+    {
+      "id": "part1-python-tool",
+      "title": "Our search tool is a Python function"
+    },
+    {
+      "id": "part1-definitions",
+      "title": "What does the model receive?",
+      "sequence": {
+        "id": "tool-exchange",
+        "step": 1,
+        "total": 4
+      }
+    },
+    {
+      "id": "part1-tool-request",
+      "title": "The model requests a tool call",
+      "sequence": {
+        "id": "tool-exchange",
+        "step": 2,
+        "total": 4
+      }
+    },
+    {
+      "id": "part1-tool-execution",
+      "title": "Our program runs the function",
+      "sequence": {
+        "id": "tool-exchange",
+        "step": 3,
+        "total": 4
+      }
+    },
+    {
+      "id": "part0-loop",
+      "title": "Return the result to the model",
+      "sequence": {
+        "id": "tool-exchange",
+        "step": 4,
+        "total": 4
+      }
+    },
+    {
+      "id": "part1-framework-transition",
+      "title": "Who manages this loop?"
+    },
+    {
+      "id": "part1-frameworks",
+      "title": "Do we need an agent framework?"
+    },
+    {
+      "id": "part1-walkthrough",
+      "title": "Define, run and trace the shopping agent"
+    },
+    {
+      "id": "part1-agent",
+      "title": "Define the shopping agent",
+      "sequence": {
+        "id": "shopping-walkthrough",
+        "step": 1,
+        "total": 6
+      }
+    },
+    {
+      "id": "part1-search",
+      "title": "Search returns candidate products",
+      "sequence": {
+        "id": "shopping-walkthrough",
+        "step": 2,
+        "total": 6
+      }
+    },
+    {
+      "id": "part1-shortlist",
+      "title": "The next model call writes a shortlist",
+      "sequence": {
+        "id": "shopping-walkthrough",
+        "step": 3,
+        "total": 6
+      }
+    },
+    {
+      "id": "part1-details",
+      "title": "Product IDs connect search to details",
+      "sequence": {
+        "id": "shopping-walkthrough",
+        "step": 4,
+        "total": 6
+      }
+    },
+    {
+      "id": "part1-answer",
+      "title": "The model builds a comparison",
+      "sequence": {
+        "id": "shopping-walkthrough",
+        "step": 5,
+        "total": 6
+      }
+    },
+    {
+      "id": "part1-trace",
+      "title": "Read the exchange in the trace",
+      "sequence": {
+        "id": "shopping-walkthrough",
+        "step": 6,
+        "total": 6
+      }
+    },
+    {
+      "id": "part1-notebook",
+      "title": "Your turn: follow the shopping agent"
+    }
+  ],
+  "code": {
+    "interface": "def search_products(query: str) -> dict[str, Any]:\n    \"\"\"Search products matching a concise natural-language query.\n\n    Args:\n        query: Product keywords and constraints such as size, features, or budget.\n    \"\"\"",
+    "agent": "shopping_agent = Agent(\n    name=\"product_function_tools_agent\",\n    model=GOOGLE_MODEL,\n    instruction=SYSTEM_INSTRUCTION,\n    tools=[search_products, get_product_details],\n)",
+    "search_call": "search_products(query=\"55-inch 4K TV under $400\")",
+    "detail_calls": "get_product_details(product_id=\"14566603957\")\nget_product_details(product_id=\"19117160038\")"
+  },
+  "notebook_sha256": "e903f561a33341ea69519d0550ab98e542186c156a4faa795d896ee88ba63cea",
+  "source_sha256": "985795bbb687c8176f0a7371b637b4ad3913065ba927bb3096aee85e66a4eeb2",
+  "art_sha256": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
+  "historical_evidence": true,
+  "model_calls_made": 0,
+  "preview_sha256": "e81db1413bf393c93c18af155c22ed6fd8136d5f456efc296aa3b813f31badab",
+  "sequences": [
+    {
+      "id": "tool-exchange",
+      "label": "One tool exchange",
+      "steps": [
+        {
+          "slide": "part1-definitions",
+          "label": "Send inputs"
+        },
+        {
+          "slide": "part1-tool-request",
+          "label": "Request a tool"
+        },
+        {
+          "slide": "part1-tool-execution",
+          "label": "Run the function"
+        },
+        {
+          "slide": "part0-loop",
+          "label": "Return the result"
+        }
+      ]
+    },
+    {
+      "id": "shopping-walkthrough",
+      "label": "Shopping agent",
+      "steps": [
+        {
+          "slide": "part1-agent",
+          "label": "Define"
+        },
+        {
+          "slide": "part1-search",
+          "label": "Search"
+        },
+        {
+          "slide": "part1-shortlist",
+          "label": "Shortlist"
+        },
+        {
+          "slide": "part1-details",
+          "label": "Details"
+        },
+        {
+          "slide": "part1-answer",
+          "label": "Compare"
+        },
+        {
+          "slide": "part1-trace",
+          "label": "Trace"
+        }
+      ]
+    }
+  ],
+  "framework_logos": [
+    {
+      "id": "adk",
+      "label": "Google ADK",
+      "href": "https://adk.dev/",
+      "asset": "adk.png",
+      "source_url": "https://raw.githubusercontent.com/google/adk-python/main/assets/agent-development-kit.png",
+      "kind": "framework logo",
+      "sha256": "7b3a16ca4417a134f1463ae3722ac0a437467fdbf3f7d7c9f29a08fc0cff0fbf",
+      "bytes": 11976,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "id": "langgraph",
+      "label": "LangGraph",
+      "href": "https://docs.langchain.com/oss/python/langgraph/overview",
+      "asset": "langgraph.svg",
+      "source_url": "https://raw.githubusercontent.com/langchain-ai/langgraph/main/.github/images/logo-light.svg",
+      "kind": "framework wordmark",
+      "sha256": "ae233ae698ba70f316ca6ded63d7d6e7707ab84bc3ccc75c6a5e5a732fb3988f",
+      "bytes": 4817,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI Agents SDK",
+      "href": "https://openai.github.io/openai-agents-python/",
+      "asset": "openai.svg",
+      "source_url": "https://openai.github.io/openai-agents-python/assets/logo.svg",
+      "kind": "company logo used by SDK documentation",
+      "sha256": "b94ea61d860fae6f82f43571f36f17111fcf5d348e8e9cc22ae4b441c7560011",
+      "bytes": 2961,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "id": "microsoft",
+      "label": "Microsoft Agent Framework",
+      "href": "https://learn.microsoft.com/en-us/agent-framework/overview",
+      "asset": "microsoft.png",
+      "source_url": "https://learn.microsoft.com/en-us/media/logos/logo-ms-social.png",
+      "kind": "company logo",
+      "sha256": "2d59b358c254d5467046e6f341825949aafecfe46af27b541fae72850c9fc41f",
+      "bytes": 449,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "id": "crewai",
+      "label": "CrewAI",
+      "href": "https://docs.crewai.com/en/introduction",
+      "asset": "crewai.png",
+      "source_url": "https://raw.githubusercontent.com/crewAIInc/crewAI/main/docs/images/crewai_logo.png",
+      "kind": "framework wordmark",
+      "sha256": "e8c11b6ef65c2480e8f4139589fdb738aec72a083ec183c221e15da776885cdb",
+      "bytes": 14642,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "id": "pydantic",
+      "label": "Pydantic AI",
+      "href": "https://ai.pydantic.dev/",
+      "asset": "pydantic.svg",
+      "source_url": "https://pydantic.dev/docs/ai/img/pydantic-ai-light.svg",
+      "kind": "framework wordmark",
+      "sha256": "69cabcfffd162a229b512129a854dbd4afc80165b2175e2790b068494932d41e",
+      "bytes": 4779,
+      "retrieved": "2026-12-04"
+    }
+  ],
+  "source_files": {
+    "content/slides.html": "985795bbb687c8176f0a7371b637b4ad3913065ba927bb3096aee85e66a4eeb2",
+    "content/introduction.html": "8c6da9dc4fb0b0ef7c94e585fff4f51beb9f1a01e10947915eb3c2899327785a",
+    "content/sequences.json": "98e89e22c8ba843ccbe7b8939c678ecefa867f04611895f3e618168589326b7b",
+    "assets/framework-logos.json": "611ecaacd06c013fa5a556ec20024b170aa6b2f879c43f22e4337c9821bdabcc"
+  }
+}
