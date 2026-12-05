@@ -30,7 +30,7 @@ The direct `/mcp` surface remains the compatibility and teaching baseline with f
 
 Only an uncached Bright Data attempt increments the atomic Firestore counter. The hard lifetime ceiling is 1,000 calls; cached products and fake orders continue working after exhaustion.
 
-Cloud Run is configured to **scale to zero** when idle and to run at most one instance. These settings, the 240-second timeout, image, concurrency, and environment variables are declared in `service.yaml`.
+Cloud Run is configured to **scale to zero** when idle and to run at most one instance. These settings, the 660-second request timeout, image, concurrency, and environment variables are declared in `service.yaml`. The encrypted deployment configuration allows Bright Data jobs up to 600 seconds; an uncached search can take several minutes, while cached results return immediately.
 
 ## Run with uv
 
@@ -82,7 +82,7 @@ Cloud Run ultimately stores these as service environment variables, visible to p
 The Cloud Run service is named `ecommerce-demo-api`. Its public API documentation
 is at <https://ecommerce-demo-api-222609509207.us-east1.run.app/docs>; direct MCP
 uses `/mcp`, and Code Mode uses `/mcp-code` on the same host. See the
-[deployment record](DEPLOYMENT-2026-11-29.md) for current verification evidence.
+[deployment record](DEPLOYMENT-2026-12-05.md) for current verification evidence.
 
 The checked-in script builds with Cloud Build, captures that build's immutable image digest, asks SOPS to expose decrypted values only to `envsubst`, renders `service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit. Pinning the build result ensures Cloud Run deploys the intended image rather than treating the unchanged `latest` tag name as unchanged configuration:
 
