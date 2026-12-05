@@ -1,0 +1,719 @@
+{
+  "revision": "2026-12-05-section-contents",
+  "status": "Review assembly; memory and evaluation are in progress; timings are not rehearsed",
+  "main_slides": 55,
+  "appendix_slides": 0,
+  "target_minutes": 90,
+  "minutes": null,
+  "sections": [
+    {
+      "key": "opening-setup",
+      "label": "Welcome and setup",
+      "source": "../opening-setup",
+      "preview": "preview/opening-setup-preview.html",
+      "frames": 10,
+      "status": "approved",
+      "first_slide": 1,
+      "last_slide": 11
+    },
+    {
+      "key": "part0",
+      "label": "Part 0 \u2014 LLM calls and context",
+      "source": "../part0",
+      "preview": "preview/part0-preview.html",
+      "frames": 6,
+      "status": "reviewed",
+      "first_slide": 12,
+      "last_slide": 17
+    },
+    {
+      "key": "part1",
+      "label": "Part 1 \u2014 Agents and function tools",
+      "source": "../part1",
+      "preview": "preview/part1-preview.html",
+      "frames": 20,
+      "status": "reviewed",
+      "first_slide": 18,
+      "last_slide": 38
+    },
+    {
+      "key": "part2",
+      "label": "Part 2 \u2014 MCP and Skills",
+      "source": "../part2",
+      "preview": "preview/part2-preview.html",
+      "frames": 7,
+      "status": "approved",
+      "first_slide": 39,
+      "last_slide": 46
+    },
+    {
+      "key": "part3",
+      "label": "Part 3 \u2014 Memory and personalization",
+      "pending_id": "part3-in-progress",
+      "status": "in-progress",
+      "first_slide": 47,
+      "last_slide": 48
+    },
+    {
+      "key": "part4",
+      "label": "Part 4 \u2014 Diagnose and evaluate",
+      "pending_id": "part4-in-progress",
+      "status": "in-progress",
+      "first_slide": 49,
+      "last_slide": 50
+    },
+    {
+      "key": "closing",
+      "label": "Conclusion and questions",
+      "source": "../closing",
+      "preview": "preview/closing-preview.html",
+      "frames": 4,
+      "status": "approved",
+      "first_slide": 51,
+      "last_slide": 55
+    }
+  ],
+  "slides": [
+    {
+      "id": "opening-title",
+      "title": "Build, Trace, and Evaluate a Personalized Shopping Agent",
+      "section": "opening-setup",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "setup",
+      "number": 1
+    },
+    {
+      "id": "opening-speaker",
+      "title": "Nidhin Pattaniyil",
+      "section": "opening-setup",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "setup",
+      "number": 2
+    },
+    {
+      "id": "opening-audience",
+      "title": "Who this tutorial is for",
+      "section": "opening-setup",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "setup",
+      "number": 3
+    },
+    {
+      "id": "opening-outcomes",
+      "title": "What you\u2019ll learn",
+      "section": "opening-setup",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "setup",
+      "number": 4
+    },
+    {
+      "id": "opening-agenda",
+      "title": "Workshop contents \u2014 Setup",
+      "section": "opening-setup",
+      "status": "navigation",
+      "kind": "contents",
+      "contents_key": "setup",
+      "number": 5
+    },
+    {
+      "id": "setup",
+      "title": "Setup",
+      "section": "opening-setup",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "setup",
+      "number": 6
+    },
+    {
+      "id": "setup-open",
+      "title": "Open the workshop",
+      "section": "opening-setup",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "setup",
+      "number": 7
+    },
+    {
+      "id": "setup-ready",
+      "title": "Run setup and check you\u2019re ready",
+      "section": "opening-setup",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "setup",
+      "number": 8
+    },
+    {
+      "id": "basics-prerequisites",
+      "title": "Basics / prerequisites",
+      "section": "opening-setup",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "setup",
+      "number": 9
+    },
+    {
+      "id": "contents-part0",
+      "title": "Workshop contents \u2014 LLM calls and context",
+      "section": "opening-setup",
+      "status": "navigation",
+      "kind": "contents",
+      "contents_key": "part0",
+      "number": 10
+    },
+    {
+      "id": "part0-transition",
+      "title": "Part 0 \u2014 LLM calls and agents",
+      "section": "opening-setup",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "part0",
+      "number": 11
+    },
+    {
+      "id": "part0-call",
+      "title": "One LLM call",
+      "section": "part0",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part0",
+      "number": 12
+    },
+    {
+      "id": "part0-request",
+      "title": "What goes into a model call?",
+      "section": "part0",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part0",
+      "number": 13
+    },
+    {
+      "id": "part0-code",
+      "title": "The same call in Python",
+      "section": "part0",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part0",
+      "number": 14
+    },
+    {
+      "id": "part0-history",
+      "title": "Turn 1: the first exchange",
+      "section": "part0",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part0",
+      "number": 15
+    },
+    {
+      "id": "part0-history-turn2",
+      "title": "Turn 2: send the history again",
+      "section": "part0",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part0",
+      "number": 16
+    },
+    {
+      "id": "part0-notebook",
+      "title": "Notebook: LLM calls and traces",
+      "section": "part0",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part0",
+      "number": 17
+    },
+    {
+      "id": "contents-part1",
+      "title": "Workshop contents \u2014 Agents and function tools",
+      "section": "part1",
+      "status": "navigation",
+      "kind": "contents",
+      "contents_key": "part1",
+      "number": 18
+    },
+    {
+      "id": "part1-title",
+      "title": "Agents and function tools",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 19
+    },
+    {
+      "id": "part1-llm-agent",
+      "title": "From an LLM call to an agent",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 20
+    },
+    {
+      "id": "part1-tool",
+      "title": "What is a tool?",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 21
+    },
+    {
+      "id": "part0-agent",
+      "title": "An LLM agent runs a loop",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 22
+    },
+    {
+      "id": "part1-ecommerce",
+      "title": "Tools for an ecommerce assistant",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 23
+    },
+    {
+      "id": "part1-python-tool",
+      "title": "Our search tool is a Python function",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 24
+    },
+    {
+      "id": "part1-definitions",
+      "title": "What does the model receive?",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 25
+    },
+    {
+      "id": "part1-tool-request",
+      "title": "The model requests a tool call",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 26
+    },
+    {
+      "id": "part1-tool-execution",
+      "title": "Our program runs the function",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 27
+    },
+    {
+      "id": "part0-loop",
+      "title": "Return the result to the model",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 28
+    },
+    {
+      "id": "part1-framework-transition",
+      "title": "Who manages this loop?",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 29
+    },
+    {
+      "id": "part1-frameworks",
+      "title": "Do we need an agent framework?",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 30
+    },
+    {
+      "id": "part1-walkthrough",
+      "title": "Define, run and trace the shopping agent",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 31
+    },
+    {
+      "id": "part1-agent",
+      "title": "Define the shopping agent",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 32
+    },
+    {
+      "id": "part1-search",
+      "title": "Search returns candidate products",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 33
+    },
+    {
+      "id": "part1-shortlist",
+      "title": "The next model call writes a shortlist",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 34
+    },
+    {
+      "id": "part1-details",
+      "title": "Product IDs connect search to details",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 35
+    },
+    {
+      "id": "part1-answer",
+      "title": "The model builds a comparison",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 36
+    },
+    {
+      "id": "part1-trace",
+      "title": "Read the exchange in the trace",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 37
+    },
+    {
+      "id": "part1-notebook",
+      "title": "Your turn: follow the shopping agent",
+      "section": "part1",
+      "status": "reviewed",
+      "kind": "section",
+      "contents_key": "part1",
+      "number": 38
+    },
+    {
+      "id": "contents-part2",
+      "title": "Workshop contents \u2014 MCP and Skills",
+      "section": "part2",
+      "status": "navigation",
+      "kind": "contents",
+      "contents_key": "part2",
+      "number": 39
+    },
+    {
+      "id": "part2-section",
+      "title": "MCP and Skills",
+      "section": "part2",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "part2",
+      "number": 40
+    },
+    {
+      "id": "part2-implementation",
+      "title": "Two problems to solve",
+      "section": "part2",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "part2",
+      "number": 41
+    },
+    {
+      "id": "part2-mcp",
+      "title": "Model Context Protocol (MCP)",
+      "section": "part2",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "part2",
+      "number": 42
+    },
+    {
+      "id": "part2-mcp-python",
+      "title": "Discover and call tools from Python",
+      "section": "part2",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "part2",
+      "number": 43
+    },
+    {
+      "id": "part2-skills",
+      "title": "Give the agent a reusable procedure",
+      "section": "part2",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "part2",
+      "number": 44
+    },
+    {
+      "id": "part2-skill-mcp",
+      "title": "Use the Skill with MCP tools",
+      "section": "part2",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "part2",
+      "number": 45
+    },
+    {
+      "id": "part2-adk",
+      "title": "Give ADK the Skill and the MCP tools",
+      "section": "part2",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "part2",
+      "number": 46
+    },
+    {
+      "id": "contents-part3",
+      "title": "Workshop contents \u2014 Memory and personalization",
+      "section": "part3",
+      "status": "navigation",
+      "kind": "contents",
+      "contents_key": "part3",
+      "number": 47
+    },
+    {
+      "id": "part3-in-progress",
+      "title": "Memory and personalization",
+      "section": "part3",
+      "status": "in-progress",
+      "kind": "pending",
+      "contents_key": "part3",
+      "number": 48
+    },
+    {
+      "id": "contents-part4",
+      "title": "Workshop contents \u2014 Diagnose and evaluate",
+      "section": "part4",
+      "status": "navigation",
+      "kind": "contents",
+      "contents_key": "part4",
+      "number": 49
+    },
+    {
+      "id": "part4-in-progress",
+      "title": "Diagnose and evaluate",
+      "section": "part4",
+      "status": "in-progress",
+      "kind": "pending",
+      "contents_key": "part4",
+      "number": 50
+    },
+    {
+      "id": "contents-closing",
+      "title": "Workshop contents \u2014 Conclusion and questions",
+      "section": "closing",
+      "status": "navigation",
+      "kind": "contents",
+      "contents_key": "closing",
+      "number": 51
+    },
+    {
+      "id": "closing-transition",
+      "title": "Conclusion",
+      "section": "closing",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "closing",
+      "number": 52
+    },
+    {
+      "id": "closing-recap",
+      "title": "What we covered",
+      "section": "closing",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "closing",
+      "number": 53
+    },
+    {
+      "id": "closing-references",
+      "title": "Further reading",
+      "section": "closing",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "closing",
+      "number": 54
+    },
+    {
+      "id": "closing-questions",
+      "title": "Thank you!",
+      "section": "closing",
+      "status": "approved",
+      "kind": "section",
+      "contents_key": "closing",
+      "number": 55
+    }
+  ],
+  "source_digest": "9b633d1b01030f63feee9562be919334073e049937acc81067824044858f0559",
+  "source_files": {
+    "opening-setup/build_preview.py": "8e48b12bcaf7aaa216b303fc3a7a916f2272261ac657d290e02924f0ad33b097",
+    "opening-setup/src/workshop-theme.css": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec",
+    "opening-setup/src/deck.css": "0bf10f65b7e4a8ca50a5ada75b3ab34321089fd2d82c3ea9d4b6f55aa51d82c4",
+    "opening-setup/content/opening-and-setup-outline.md": "0c183f34ce3d4fea307cdc411d190fc067ed4dfffd434d92f159ce487e2b8d64",
+    "opening-setup/assets/teaching-icons.json": "73392c1511ec3dda33121316dba7e52734350dfb8eb6fece5e6bfc9811568f3c",
+    "opening-setup/assets/shopping-crew-associate-v4-prompt.md": "9d871767d4863725e47c34328fa8229a1f266e4964db5c32ea7654d928cda41e",
+    "opening-setup/assets/shopping-crew-associate-v4.png": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
+    "opening-setup/assets/nidhin-pydata-2025.jpg": "324c2bcbeacd027abab15fe73a6e28b35991c20a4efc6bfd552533e78780b7a0",
+    "opening-setup/assets/nidhin-pydata-2025-provenance.md": "cee0a74d59cc1966eaa57c67ea515910d46f75d5617f86cd2eadac189c15c6f1",
+    "part0/build_preview.py": "fd6ad47f40f98532b78efe9591b51360667bbd7254c799b9d523d51e8c69f22f",
+    "part0/src/workshop-theme.css": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec",
+    "part0/src/deck.js": "ecced0edf5ef1b3d7b0f172eba4b14496cad2b68e1defb4674a6179f81f25457",
+    "part0/src/part0.css": "b89006b242242f660ec23efd60d9e3bdcc06fb9ae0bbd9f6a23f62e042534777",
+    "part0/src/base.css": "0bf10f65b7e4a8ca50a5ada75b3ab34321089fd2d82c3ea9d4b6f55aa51d82c4",
+    "part0/content/part0-outline.md": "71a43ea51103bfe8d9ca55084fff065998502559c1e18567818241449687e0c6",
+    "part0/assets/history-example.json": "0af0d403ee9870a6bbf8a47ee6b054c83f0e7a48baa7098bcdc89fc2c4192622",
+    "part0/assets/teaching-icons.json": "73392c1511ec3dda33121316dba7e52734350dfb8eb6fece5e6bfc9811568f3c",
+    "part0/assets/shopping-crew-associate-v4.png": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
+    "part0/assets/PROVENANCE.md": "ba1f37c0e1ec0823d14e0824b9496d06afb222c46394963351563ee7be47add1",
+    "part1/build_preview.py": "9b461ba55a8969fa19ed1b747af5116ff518ebb3b4fd39c282e349d0e47234c9",
+    "part1/src/workshop-theme.css": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec",
+    "part1/src/transferred.css": "7e53262110b5320ee9a29272c4e41ef2fc1415dae2b94c01b2be06727df6f1b0",
+    "part1/src/deck.js": "dec1475b1fb760be347f4ab352e03da682363a691b3b5539f450d6a87c5ead7a",
+    "part1/src/part1.css": "45272b9149dca892e085a629558f38bcf0dc4701f74f425690550a71241e6f90",
+    "part1/src/base.css": "0bf10f65b7e4a8ca50a5ada75b3ab34321089fd2d82c3ea9d4b6f55aa51d82c4",
+    "part1/content/sequences.json": "98e89e22c8ba843ccbe7b8939c678ecefa867f04611895f3e618168589326b7b",
+    "part1/content/slides.html": "985795bbb687c8176f0a7371b637b4ad3913065ba927bb3096aee85e66a4eeb2",
+    "part1/content/transferred-slides.html": "741a5df47fac1d162cc6c906cd809074faf42adb2dd126739e2d345e34a10c88",
+    "part1/content/introduction.html": "8c6da9dc4fb0b0ef7c94e585fff4f51beb9f1a01e10947915eb3c2899327785a",
+    "part1/assets/teaching-icons.json": "73392c1511ec3dda33121316dba7e52734350dfb8eb6fece5e6bfc9811568f3c",
+    "part1/assets/shopping-crew-associate-v4.png": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
+    "part1/assets/source-provenance.json": "904e1c36cb20f862f77246fda0cb98961b8511129e6be3fc67c7f73a00addf60",
+    "part1/assets/framework-logos.json": "611ecaacd06c013fa5a556ec20024b170aa6b2f879c43f22e4337c9821bdabcc",
+    "part1/assets/code-excerpts.json": "d83e7d8e056fcbdef4eeaccda8ec39d58eed0d4269b06e9bbd748c0ccbb5be39",
+    "part1/assets/evidence/turn-1-tool-call.png": "7b5ed18132db8093e5a13937fde8484afd3a6f802a304463bbb528028366d8c9",
+    "part1/assets/evidence/turn-2-detail-calls.png": "2d1d5c8cad64d49b0aa26c0052f29ecfb6c6229fe62313c4648f97a35e18fe40",
+    "part1/assets/evidence/notebook-evidence.json": "11c270044a1e979feb4e1254cbfd99b93d0c0bb80e708184dc2f6695e2346661",
+    "part1/assets/framework-logos/crewai.png": "e8c11b6ef65c2480e8f4139589fdb738aec72a083ec183c221e15da776885cdb",
+    "part1/assets/framework-logos/openai.svg": "b94ea61d860fae6f82f43571f36f17111fcf5d348e8e9cc22ae4b441c7560011",
+    "part1/assets/framework-logos/microsoft.png": "2d59b358c254d5467046e6f341825949aafecfe46af27b541fae72850c9fc41f",
+    "part1/assets/framework-logos/pydantic.svg": "69cabcfffd162a229b512129a854dbd4afc80165b2175e2790b068494932d41e",
+    "part1/assets/framework-logos/langgraph.svg": "ae233ae698ba70f316ca6ded63d7d6e7707ab84bc3ccc75c6a5e5a732fb3988f",
+    "part1/assets/framework-logos/adk.png": "7b3a16ca4417a134f1463ae3722ac0a437467fdbf3f7d7c9f29a08fc0cff0fbf",
+    "part2/build_preview.py": "ad1ce65e465e5ad9f3e27f230561889c7c9a0bc7209be6ed3ced9a5d93d94b98",
+    "part2/src/workshop-theme.css": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec",
+    "part2/src/deck.js": "d9396b94355fd05353b26b71ece130a56e5b5ffe3396f4aa6b6ec242789f0f27",
+    "part2/src/part2.css": "cef82caea8f43991f4a7ba42bebef1bfa9b6d95f66938fd7e3972dcd6dd40fd0",
+    "part2/src/base.css": "0bf10f65b7e4a8ca50a5ada75b3ab34321089fd2d82c3ea9d4b6f55aa51d82c4",
+    "part2/content/snippets.json": "4379331ffc9f0f6174affbbf6db1b923eb24c44973a50efbe3540286a5f52d91",
+    "part2/content/slides.html": "9cbf0ae0790638243f612fc1bf3d1c2ed385dc4d08b9c44c698e54ac7e5c3f13",
+    "part2/content/review-baseline.json": "e74b5f8e5a095a695faf18f624378ecb6c6fb41329e97cf9620cdbca5273ca47",
+    "part2/content/examples/README.md": "88c26fce545e6eec3a17b521aa302cea628851955d7d54ee7ec95ac4ea5b5c3b",
+    "part2/content/examples/mcp_client.py": "01f10682e9ad940220b173592e270821a83b688ae860952b979920475707d442",
+    "part2/content/examples/adk_product_agent.py": "7f8e8c6317b9b218405f66543ab1d6afa0de7c58fbe98a401513c035b314514f",
+    "part2/content/examples/product-research/SKILL.md": "098394231bf37b2c74f928c4f289c6b240507c2d63402855d6f91e00299ce763",
+    "part2/assets/teaching-icons.json": "73392c1511ec3dda33121316dba7e52734350dfb8eb6fece5e6bfc9811568f3c",
+    "part2/assets/capability-playbook-tools-v1-prompt.md": "1e66fa1b2e6814059c4a5304d78ed276a63c501e1874796d6013468f8d3033b4",
+    "part2/assets/divider-agent-associate-v2.png": "9fbcb874a3180343286e73ff46dcd54b4043b663a2a23fb78c75d91463d69537",
+    "part2/assets/divider-agent-v1-prompt.md": "1e96fc1f2d5328f1c6b10c369a757af4de3c04dce2786da90844470f8b668bb2",
+    "part2/assets/divider-agent-associate-v2-prompt.md": "58740ad6686d39f3a507c06bb3dbba3ec0eb305bbff8e30bd14cd2fc2f1758e0",
+    "closing/build_preview.py": "afc716c61f75ef367bc7a94a5593d3e358e4c76a2ef7b486f99ee30af506a308",
+    "closing/src/deck.js": "85f029b72d7d09cfb08d181dcc79d3af5ab42b573601e192549229fbe5b16ea7",
+    "closing/src/closing.css": "a92c46067064a5926e742433550dc51ff71eab01a2e41fbc8c6250c9ecde3b2e",
+    "closing/content/closing-and-references-review.md": "a6f90818fb7854747262ebbacea3082d6d433cd56c10fa2601e879eca6d626ea",
+    "closing/content/closing-and-references-outline.md": "062cb647ab9cd04cbf1b748b2dc4b96934bbbadf11c45e04cc810cdbc91ee438",
+    "closing/assets/teaching-icons.json": "6831d8bac72ca3b770d595b4a3bb92d369fe803dec7d71321003369695bc5091",
+    "closing/assets/workshop/shopping-crew-associate-v4.png": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
+    "closing/assets/workshop/PROVENANCE.md": "dc09dc4b639c0c336ba54e92410ddb47f1d5711db03324193ab02806de673d3a",
+    "slides/assembly.json": "11780f07e70b0cd7caa1707bfca2033320ff81bea653ecc52d9d6b7d6d5148a3",
+    "slides/content/in-progress.html": "54410d5491ec86db6614c7cc6da89587f57f082ef78f5d02b7546f810e9a5fec",
+    "slides/src/current_deck.py": "03e44418dc542c85fd22dee994dd4ce661d209af9c36e6d5e4bdaa813b580d5c",
+    "slides/src/current-deck.js": "12edb215c70e1a44edbb3dfc41a77a247044063dfbc79a9e4b5e76569523ecad",
+    "slides/src/current-deck.css": "69055e4deac695a57d3031c8159743e957a2a85e0581458ad917489d765646b1",
+    "slides/src/opening_setup.py": "ee23b080e645d9704d05d5221ed20f3c592cb8fc7e6bc6c74e0072d5ec6738a5"
+  },
+  "preview_sha256": "650db16087324990a912d19f32e9500fc494105f2763453cd11400f8a75b516e",
+  "model_tool_calls_made": 0,
+  "responsive_adjustments": {
+    "part1-llm-agent": {
+      "max_width": 360,
+      "reason": "Fit Context / LLM / Response within the narrow phone frame"
+    },
+    "part2-skill-mcp": {
+      "max_width": 360,
+      "reason": "Keep complete MCP signatures within the narrow phone diagram"
+    }
+  },
+  "contents": {
+    "title": "Workshop contents",
+    "initial_id": "opening-agenda",
+    "items": [
+      {
+        "key": "setup",
+        "kicker": "Start",
+        "label": "Setup",
+        "target": "setup",
+        "icon": "book-open"
+      },
+      {
+        "key": "part0",
+        "kicker": "Part 0",
+        "label": "LLM calls and context",
+        "target": "part0-transition",
+        "icon": "messages-square"
+      },
+      {
+        "key": "part1",
+        "kicker": "Part 1",
+        "label": "Agents and function tools",
+        "target": "part1-title",
+        "icon": "wrench"
+      },
+      {
+        "key": "part2",
+        "kicker": "Part 2",
+        "label": "MCP and Skills",
+        "target": "part2-section",
+        "icon": "network"
+      },
+      {
+        "key": "part3",
+        "kicker": "Part 3",
+        "label": "Memory and personalization",
+        "target": "part3-in-progress",
+        "icon": "database",
+        "pending": true
+      },
+      {
+        "key": "part4",
+        "kicker": "Part 4",
+        "label": "Diagnose and evaluate",
+        "target": "part4-in-progress",
+        "icon": "eye",
+        "pending": true
+      },
+      {
+        "key": "closing",
+        "kicker": "Finish",
+        "label": "Conclusion and questions",
+        "target": "closing-transition",
+        "icon": "circle-check"
+      }
+    ]
+  }
+}
