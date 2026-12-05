@@ -14,7 +14,7 @@ spec:
         run.googleapis.com/startup-cpu-boost: "true"
     spec:
       containerConcurrency: 80
-      timeoutSeconds: 240
+      timeoutSeconds: 660
       containers:
         - image: ${IMAGE}
           env:
