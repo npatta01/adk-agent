@@ -18,6 +18,10 @@ The package contains the integration renderer, route model, controls/styles, ope
 
 The reviewed deck has 55 frames: 46 section-owned frames, seven contents frames and two in-progress slots. The clean package passed 990 offline layout checks, 414 section-reference comparisons, all 49 on-slide section links and nine additional menu cases. A source-only rebuild outside the repository reproduces its HTML and manifest byte-for-byte. Its render matches the reviewed deck; the HTML differs only in source-fingerprint metadata and a Notes-title fallback for frames without timing labels. All 108 snapshotted shared-checkout files remain byte-identical. Exact receipts are in review/current-assembly/. VERIFICATION.md distinguishes rendering checks from workshop execution.
 
+## Review follow-up
+
+The read-only integration review found no remaining implementation blockers after the Notes-title fallback. The independently owned opening divider still says “Part 0 — LLM calls and agents”, while the current lesson and navigation are LLM-only calls/context. Preserve that merged source copy in this save-point PR; reconcile the label in the next owning-section/cohesion pass. See review/current-assembly/review.json.
+
 ## Next action
 
 Review and merge this save point. Continue the memory/evaluation lessons in their owning chats, then integrate the accepted sections and reconcile agenda/recap and the 90-minute budget. Prepare and rehearse the notebooks and attendee environment separately. No merge, deployment or live model/tool/evaluator run is part of this PR request.

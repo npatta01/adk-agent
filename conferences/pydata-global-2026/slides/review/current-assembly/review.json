@@ -1,0 +1,13 @@
+{
+  "read_only_review": "complete",
+  "implementation_verdict": "ready for focused PR after Notes-title fallback fix",
+  "critical_findings": 0,
+  "remaining_implementation_blockers": 0,
+  "content_follow_up": {
+    "scope": "owning opening section and later cohesion pass",
+    "file": "opening-setup/content/opening-and-setup-outline.md:161",
+    "issue": "Part 0 divider retains LLM calls and agents, while the current lesson/navigation is LLM calls and context",
+    "decision": "Preserve independently owned merged copy in this package; reconcile in later content pass"
+  },
+  "notes_title_fix": "verified on six frame types; full offline checks rerun"
+}
