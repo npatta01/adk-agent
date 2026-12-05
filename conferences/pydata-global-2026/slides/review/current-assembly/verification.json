@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "slides": 55,
+  "pending": 2,
+  "contents_frames": 7,
+  "contents_links_checked": 49,
+  "layout_checks": 990,
+  "reference_comparisons": 414,
+  "responsive_adjustments": [
+    {
+      "id": "part1-llm-agent",
+      "width": 320,
+      "theme": "storybook",
+      "reason": "Fit Context / LLM / Response within the narrow phone frame"
+    },
+    {
+      "id": "part1-llm-agent",
+      "width": 320,
+      "theme": "light",
+      "reason": "Fit Context / LLM / Response within the narrow phone frame"
+    },
+    {
+      "id": "part1-llm-agent",
+      "width": 320,
+      "theme": "dark",
+      "reason": "Fit Context / LLM / Response within the narrow phone frame"
+    },
+    {
+      "id": "part2-skill-mcp",
+      "width": 320,
+      "theme": "storybook",
+      "reason": "Keep complete MCP signatures within the narrow phone diagram"
+    },
+    {
+      "id": "part2-skill-mcp",
+      "width": 320,
+      "theme": "light",
+      "reason": "Keep complete MCP signatures within the narrow phone diagram"
+    },
+    {
+      "id": "part2-skill-mcp",
+      "width": 320,
+      "theme": "dark",
+      "reason": "Keep complete MCP signatures within the narrow phone diagram"
+    }
+  ],
+  "issues": [],
+  "fidelity": [],
+  "errors": [],
+  "requests": [],
+  "controls": "section contents/highlights, toolbar jump, All slides, keyboard, Notes, code copy/select, recorded captures, phone code scrolling and print checked"
+}
