@@ -1,0 +1,119 @@
+.memory-slide {--memory-brand-tint:color-mix(in srgb,var(--surface) 78%,#69b9e0)}
+.memory-slide .memory-content {
+  display:flex; flex-direction:column; justify-content:center; gap:25px;
+  font-size:24px; line-height:1.3;
+}
+.memory-slide h2,.memory-slide figcaption {font-size:27px; font-weight:750; margin:0 0 9px}
+.memory-icon {display:inline-flex; width:1.3em; height:1.3em; flex:none; color:var(--teal); vertical-align:-.23em}
+.memory-icon svg {width:100%; height:100%}
+.memory-context {display:block; border-top:1px solid var(--line); padding-top:16px; font-size:22px}
+.memory-context .memory-icon {margin-right:.3em}
+.memory-shopper {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+.memory-shopper::before,.memory-shopper::after {content:"";flex:1;border-top:1px solid var(--line)}
+.memory-id {display:inline-flex;align-items:center;gap:7px;font-size:18px;font-weight:500;color:var(--muted)}
+.memory-id code {font-size:inherit}
+.memory-id strong {padding:3px 8px;border-radius:6px;background:var(--code);color:var(--ink)}
+.memory-shopper .memory-id strong,.new-session .memory-id strong {background:var(--tint)}
+.memory-chat-grid {display:grid;grid-template-columns:minmax(0,1fr) 118px minmax(0,1fr);gap:14px}
+.memory-chat-transition {display:flex;flex-direction:column;align-items:center;align-self:center;gap:3px;text-align:center;font-size:18px;font-weight:700;color:var(--teal)}
+.memory-chat-transition .memory-icon {transform:rotate(-90deg);font-size:30px}
+.memory-chat {min-width:0; padding:22px 26px; border:1px solid var(--line); border-radius:16px; background:var(--surface)}
+.memory-chat.new-session {border-color:var(--teal)}
+.memory-chat figcaption {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.memory-bubble {width:fit-content; max-width:100%; border-radius:14px; padding:11px 16px; margin:9px 0}
+.memory-bubble.prior {background:var(--code); border-bottom-left-radius:2px}
+.memory-bubble.ask {margin-left:auto; background:var(--tint); border-bottom-right-radius:2px}
+.memory-thread-result {font-size:20px; padding-top:9px}
+.memory-source {display:flex;align-items:center;gap:12px;font-size:18px}
+.memory-source img {display:block;width:46px;height:46px;padding:7px;border-radius:10px;background:#fff;object-fit:contain}
+.memory-source a {color:var(--blue); text-decoration:underline; text-underline-offset:.16em}
+#part3-section {text-align:center}
+#part3-section .slide-header {margin-top:auto}
+#part3-section .slide-header h1 {font-size:clamp(34px,5vw,64px)}
+#part3-section .content {min-height:0;flex:0 0 auto;align-items:center;margin-bottom:auto}
+#part3-section .memory-icon {font-size:64px}
+
+.memory-request {align-self:center;max-width:980px;background:var(--tint);border-radius:12px;padding:12px 24px;text-align:center;font-size:27px;font-weight:700}
+.memory-scopes {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:22px}
+.memory-scope {padding:20px 23px;border-top:4px solid var(--teal);background:var(--surface);border-radius:0 0 14px 14px}
+.memory-scope.today {border-top-color:var(--warm);background:var(--warm-bg)}
+.memory-scope h2 {font-size:34px;margin-bottom:18px}
+.memory-signal-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.memory-signal .memory-icon {display:grid;place-items:center;width:76px;height:76px;border-radius:16px;background:var(--tint);padding:14px;margin-bottom:10px}
+.memory-scope.today .memory-icon {background:var(--surface);color:var(--warm)}
+.memory-signal.stated .memory-icon {background:var(--memory-brand-tint);color:var(--blue)}
+.memory-signal h3 {font-size:24px;margin:0 0 4px}
+.memory-signal p {font-size:22px}
+
+.memory-lifecycle,.memory-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px}
+.memory-lifecycle article {border-top:3px solid var(--teal);padding-top:17px}
+.memory-lifecycle h2 {display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:32px}
+.memory-lifecycle h2 code {font-size:18px;font-weight:600;background:var(--code);padding:3px 7px;border-radius:6px}
+.memory-lifecycle .memory-bubble {margin:14px 0;background:var(--surface);border:1px solid var(--line)}
+.memory-record {display:flex;align-items:center;gap:16px;background:var(--memory-brand-tint);border-radius:12px;padding:17px 20px}
+.memory-record > .memory-icon {font-size:43px}
+.memory-record p {font-size:19px}
+.memory-record p > span,.memory-record strong {display:block}
+.memory-record strong {font-size:28px}
+.memory-record img {width:64px;height:64px;margin-left:auto;border-radius:10px;object-fit:contain}
+.memory-action {font-size:20px;color:var(--muted);margin:0 0 10px}
+.memory-action .memory-icon {margin-right:.18em}
+#part3-compare .memory-content {gap:18px}
+.memory-prompt {padding:12px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.memory-prompt figcaption {margin:0 0 8px;font-size:23px}
+.memory-prompt dl {margin:0;display:grid;gap:3px;font-size:20px}
+.memory-prompt dl div {display:grid;grid-template-columns:170px minmax(0,1fr);column-gap:12px;padding:4px 8px}
+.memory-prompt dt {font-weight:700;color:var(--muted)}
+.memory-prompt dd {margin:0}
+.memory-prompt-recall {border-radius:7px;background:var(--memory-brand-tint)}
+.memory-prompt-recall span {display:inline-block;padding:2px 7px;margin-left:8px;border-radius:6px;background:var(--surface);font-size:.8em}
+.memory-pick {display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.memory-pick-copy {align-self:center;padding:20px}
+.memory-pick-copy h2 {font-size:24px}
+.memory-product-name {margin-top:16px;font-size:36px;font-weight:750;line-height:1.1}
+.memory-pick-art {display:grid;place-items:center;min-height:226px;overflow:hidden;background:radial-gradient(ellipse at center,#fff5d6,#ffd080)}
+.memory-pick-art img {grid-area:1/1;width:100%;height:226px;object-fit:contain}
+.memory-pick.with-memory .memory-pick-art {background:radial-gradient(ellipse at center,#effbff,#8bd0e7)}
+.memory-pick.with-memory .memory-pick-art img {transform:scale(1.17)}
+@media(max-width:799px) {
+ .memory-slide .memory-content {gap:15px; font-size:17px}
+ .memory-slide h2,.memory-slide figcaption {font-size:20px; margin-bottom:5px}
+ .memory-chat-grid,.memory-scopes,.memory-signal-pair,.memory-results,.memory-lifecycle {grid-template-columns:minmax(0,1fr);gap:12px}
+ .memory-chat-grid {gap:8px}
+ .memory-chat {padding:10px 12px}
+ .memory-chat figcaption {padding-bottom:6px}
+ .memory-id {font-size:15px}
+ .memory-chat-transition {flex-direction:row;justify-content:center;font-size:15px}
+ .memory-chat-transition .memory-icon {transform:none;font-size:17px}
+ .memory-bubble {padding:6px 9px; margin:5px 0}
+ .memory-thread-result,.memory-context {font-size:16px; padding-top:6px}
+ .memory-request {max-width:100%;padding-inline:14px;font-size:19px;overflow-wrap:anywhere}
+ .memory-scope {padding:10px 12px}
+ .memory-scope h2 {font-size:24px;margin-bottom:9px}
+ .memory-signal {display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;column-gap:9px}
+ .memory-signal .memory-icon {width:42px;height:42px;border-radius:9px;padding:8px;margin:0;grid-row:span 2}
+ .memory-signal h3 {font-size:17px;margin:0}
+ .memory-signal p,.memory-action {font-size:16px}
+ .memory-source {gap:8px;font-size:15px}
+ .memory-source img {width:36px;height:36px;padding:5px}
+ .memory-lifecycle article {padding-top:8px}
+ .memory-lifecycle h2 code {font-size:15px}
+ .memory-lifecycle .memory-bubble {margin:5px 0 7px}
+ .memory-record {padding:8px 10px;gap:10px}
+ .memory-record > .memory-icon {font-size:25px}
+ .memory-record p {font-size:16px}
+ .memory-record strong {font-size:22px}
+ .memory-record img {width:42px;height:42px;border-radius:6px}
+ #part3-compare .memory-content {gap:12px}
+ .memory-prompt {padding:8px 10px}
+ .memory-prompt figcaption {font-size:19px}
+ .memory-prompt dl {font-size:15px}
+ .memory-prompt dl div {grid-template-columns:84px minmax(0,1fr);column-gap:6px;padding:3px 4px}
+ .memory-prompt-recall span {margin:2px 0 0}
+ .memory-pick {grid-template-columns:minmax(0,1fr) clamp(100px,34vw,205px)}
+ .memory-pick-copy {padding:12px 9px 12px 13px}
+ .memory-pick-copy h2 {font-size:19px}
+ .memory-product-name {margin-top:9px;font-size:23px}
+ .memory-pick-art {min-height:118px}
+ .memory-pick-art img {height:118px}
+}

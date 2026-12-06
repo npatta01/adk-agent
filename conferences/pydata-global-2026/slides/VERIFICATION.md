@@ -1,23 +1,13 @@
-# Current assembly verification — 2026-12-05
+# Memory integration package verification — 2026-12-06
 
-Artifact: [pydata-shopping-agent.html](pydata-shopping-agent.html). 55 frames: 46 unchanged section-owned frames, seven contents frames and two in-progress slots. HTML SHA-256: `650db16087324990a912d19f32e9500fc494105f2763453cd11400f8a75b516e`. Source digest: `9b633d1b01030f63feee9562be919334073e049937acc81067824044858f0559`.
+Artifact: [editable HTML](pydata-shopping-agent.html). 59 frames: 51 section-owned frames, seven contents frames and one evaluation marker. HTML SHA-256: `758134e28af62c7db97d1978b0d0851416a69f85041f12a59f95a4f8d0f2371e`. Source digest: `47cb6e35783408e671c91dd4f283ce3e7d82ee580d702002fd11bd35b117a06d`.
 
-The user requested a clickable contents page before Setup and repeated contents with the current topic highlighted. The original opening-agenda frame is the intentional parent-owned navigation override. Six further contents frames precede the other section starts. All links use the real section IDs. Independently owned section sources, diagrams, code, art and notes remain intact.
+This PR is stacked on source PR #32 at `9e38940daefef8b0517632ca3b0e29998c3e2c42`. Its five approved memory frames replace the placeholder and preserve their Notes, artwork, copy, IDs and Illustrative comparison footer. Merge #32 first and retarget the integration PR to main. Canonical section sources and unfinished evaluation work are outside this diff.
 
-Slide content and rendering match the reviewed HTML. The only HTML differences are source-fingerprint metadata and a Notes-title fallback that shows the slide heading when a frame has no timing label. The package uses the merged Part 0 provenance note instead of the shared checkout's local note revision, without editing that section. A source-only rebuild outside the repository reproduces the packaged HTML and manifest byte-for-byte. The Notes-title fallback is checked on six frame types.
+The clean checkout matches the reviewed assembly after excluding only source-fingerprint metadata. Local-only provenance notes and retired assets from the shared checkout are not packaged. Repeated and source-only portable builds reproduce this HTML and manifest byte-for-byte; all 86 source fingerprints match.
 
-## Browser evidence
+The exact clean package passed 1,062 offline layout cases, 459 standalone-reference comparisons, all 49 contents links and nine menu cases, including Notes, images, the two retired bookmarks, copy/select, captures, phone keyboard scrolling and print. No layout/fidelity issues, runtime errors or external requests were observed. The memory contact sheet and phone history/dark-comparison views were visually inspected.
 
-- 990 layout checks: 55 frames × three themes × widths 1440, 1366, 813, 696, 390 and 320.
-- 414 reference comparisons: 46 unchanged section frames × three themes × widths 1440, 390 and 320. Text/images match; the two previously documented <=360px adaptations account for six intentional phone geometry/type comparisons.
-- All 49 on-slide section links checked. Each of the seven contents pages has exactly one correct active topic.
-- Toolbar current-section highlighting, section jump/close, All slides focus, keyboard links, overview, Notes, code copying/selection, real transferred IDs, recorded captures, phone code scrolling and all 55 printed frames checked.
-- Nine additional section-menu cases passed at 813×889, 390×889 and 320×889 across three themes, without horizontal dialog overflow or runtime errors.
-- No layout issues, source-fidelity regressions or external requests observed.
-- Contents/current-topic views inspected at the annotated viewport; the dark phone menu was also visually inspected.
+Receipts: [portable package](review/current-assembly/part3-integration.json), [full browser checks](review/current-assembly/verification.json), [menu checks](review/current-assembly/contents-verification.json). Views: [memory section](review/current-assembly/part3-contact-sheet.png), [full deck](review/current-assembly/contact-sheet.png), [phone comparison](review/current-assembly/part3-compare-390-dark.png).
 
-Receipts: [full verification](review/current-assembly/verification.json), [contents verification](review/current-assembly/contents-verification.json). The package receipt records the clean-checkout rebuild and reviewed-render comparison; historical drafts remain local and are excluded from this package.
-
-## Scope
-
-This verifies local HTML navigation and rendering. Memory/evaluation remain in-progress slots. No notebook/model/catalog/MCP/memory/evaluator call or hosting change was made. The session target is 90 minutes including questions; timing is not reconciled or rehearsed. The final workshop-materials destination remains a delivery dependency.
+The Oatly inputs and choices are illustrative. Before a live demo, fix request/catalog/instructions/model across two fresh chats for the same shopper, toggle retrieval and inspect the supplied fact and selected item. Both runs may choose Oatly. No model/catalog/memory/evaluator run, notebook/service change or timing rehearsal is certified by these HTML checks.

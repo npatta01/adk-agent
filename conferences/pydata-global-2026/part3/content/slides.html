@@ -1,0 +1,123 @@
+<section class="slide memory-slide" id="part3-section">
+<header class="slide-header"><h1>Memory and personalization</h1></header>
+<div class="content memory-content">{{icon:database}}</div>
+<footer class="slide-footer"><span>Part 3</span><span>1</span></footer>
+<template class="speaker-notes"><p>We’ve seen an agent continue a conversation. Now we’ll look at what it can remember on a return visit.</p></template>
+</section>
+
+<section class="slide memory-slide" id="part3-context">
+<header class="slide-header"><h1>Each chat has its own history</h1></header>
+<div class="content memory-content">
+<p class="memory-shopper"><strong>Same shopper</strong> <span class="memory-id"><code>user_id</code> <strong><code>shopper-1</code></strong></span></p>
+<div class="memory-chat-grid">
+  <figure class="memory-chat">
+    <figcaption>Original chat <span class="memory-id"><code>session_id</code> <strong><code>chat-a</code></strong></span></figcaption>
+    <p class="memory-bubble prior">“Here are two options.”</p>
+    <p class="memory-bubble ask">“Compare those two.”</p>
+    <p class="memory-thread-result"><strong>Earlier messages</strong> give “those two” a meaning.</p>
+  </figure>
+  <p class="memory-chat-transition">Open a new chat {{icon:arrow-down}}</p>
+  <figure class="memory-chat new-session">
+    <figcaption>New chat <span class="memory-id"><code>session_id</code> <strong><code>chat-b</code></strong></span></figcaption>
+    <p class="memory-bubble ask">“Compare those two.”</p>
+    <p class="memory-bubble prior">“Which two?”</p>
+    <p class="memory-thread-result">A new session starts with <strong>its own history</strong>.</p>
+  </figure>
+</div>
+<p class="memory-context">{{icon:layers}} <strong>LLMs are stateless between calls.</strong> ADK uses the session ID to load chat history and send it with the new message.</p>
+</div>
+<footer class="slide-footer"><span>Memory and personalization</span><span>2</span></footer>
+<template class="speaker-notes"><p>The model sees the context supplied for this call. A framework or hosted API can store prior turns and supply them again. Point to the shared <code>user_id</code>, then follow <code>chat-a</code> to <code>chat-b</code>. ADK looks up a session by app, user, and session ID. Conversation history records messages. Session state tracks task data, such as current filters.</p><p><a href="https://adk.dev/sessions/session/">ADK session guide</a></p></template>
+</section>
+
+<section class="slide memory-slide" id="part3-persistence">
+<header class="slide-header"><h1>What should carry across visits?</h1></header>
+<div class="content memory-content">
+<blockquote class="memory-request">“I need two cartons of oat milk for brunch today. I usually buy Oatly.”</blockquote>
+<div class="memory-scopes">
+  <article class="memory-scope today">
+    <h2>Today only</h2>
+    <div class="memory-signal">
+      {{icon:shopping-cart}}
+      <h3>Current trip</h3>
+      <p>Two cartons for brunch</p>
+    </div>
+  </article>
+  <article class="memory-scope">
+    <h2>Future visits</h2>
+    <div class="memory-signal-pair">
+      <div class="memory-signal stated">
+        {{icon:messages}}
+        <h3>Stated preference</h3>
+        <p>Usually buys Oatly</p>
+      </div>
+      <div class="memory-signal">
+        {{icon:receipt}}
+        <h3>Inferred from past orders</h3>
+        <p>Often buys unsweetened oat milk</p>
+      </div>
+    </div>
+  </article>
+</div>
+<p class="memory-source">{{image:doordash.svg|}} <a href="https://careersatdoordash.com/blog/building-ask-doordash-part-two-intelligence/">How Ask DoorDash uses these signals</a></p>
+</div>
+<footer class="slide-footer"><span>Memory and personalization</span><span>3</span></footer>
+<template class="speaker-notes"><p>Point to “today” and “usually” in the same message. The quantity applies to this trip. The usual brand is a candidate for the shopper profile. Prior orders can separately suggest a variety such as unsweetened. These are illustrative shopping details. Ask DoorDash describes the three sources in its engineering write-up. Follow the stated brand preference on the next two slides.</p><p><a href="https://careersatdoordash.com/blog/doordash-unified-consumer-memory-for-personalization-at-scale/">DoorDash long-term memory pipeline</a></p></template>
+</section>
+
+<section class="slide memory-slide" id="part3-save-recall">
+<header class="slide-header"><h1>A preference follows the shopper</h1></header>
+<div class="content memory-content">
+<p class="memory-shopper"><strong>Same shopper</strong> <span class="memory-id"><code>user_id</code> <strong><code>shopper-1</code></strong></span></p>
+<div class="memory-lifecycle">
+  <article>
+    <h2>First chat <code>chat-a</code></h2>
+    <blockquote class="memory-bubble ask">“I usually buy Oatly.”</blockquote>
+    <p class="memory-action">{{icon:arrow-down}} Save after the reply</p>
+    <div class="memory-record">{{icon:database}}<p><span>Saved to shopper profile</span><strong>Prefers Oatly oat milk</strong></p>{{image:oatly-wordmark.webp|}}</div>
+  </article>
+  <article>
+    <h2>New chat <code>chat-b</code></h2>
+    <blockquote class="memory-bubble ask">“Add oat milk to my list.”</blockquote>
+    <p class="memory-action">{{icon:arrow-down}} Look up this shopper’s preferences</p>
+    <div class="memory-record">{{icon:context}}<p><span>Added to the model’s context</span><strong>Prefers Oatly oat milk</strong></p>{{image:oatly-wordmark.webp|}}</div>
+  </article>
+</div>
+</div>
+<footer class="slide-footer"><span>Memory and personalization</span><span>4</span></footer>
+<template class="speaker-notes"><p>Point to the same fact in both chats. In this example, the app saves a stated preference after the reply. The chat ID changes. The shopper ID stays the same and scopes the memory lookup. The relevant fact goes into the model’s context for the new request.</p><p><a href="https://adk.dev/sessions/memory/">ADK memory guide</a> · <a href="https://docs.mem0.ai/integrations/google-ai-adk">Mem0 ADK adapter</a></p></template>
+</section>
+
+<section class="slide memory-slide" id="part3-compare">
+<header class="slide-header"><h1>Use the saved brand to pick a product</h1></header>
+<div class="content memory-content">
+<figure class="memory-prompt">
+  <figcaption>Example model input</figcaption>
+  <dl>
+    <div><dt>Instruction</dt><dd>Pick a matching item. Prefer the saved brand if it’s available.</dd></div>
+    <div><dt>Request</dt><dd>Add oat milk to my list.</dd></div>
+    <div><dt>Catalog</dt><dd>Oat milk, Oatly oat milk</dd></div>
+    <div class="memory-prompt-recall"><dt>Saved preference</dt><dd><strong>Prefers Oatly oat milk</strong> <span>With memory</span></dd></div>
+  </dl>
+</figure>
+<div class="memory-results">
+  <article class="memory-pick">
+    <div class="memory-pick-copy">
+      <h2>Without memory</h2>
+      <p class="memory-product-name">Oat milk</p>
+    </div>
+    <div class="memory-pick-art">{{image:generic-oat-milk.webp|}}</div>
+  </article>
+  <article class="memory-pick with-memory">
+    <div class="memory-pick-copy">
+      <h2>With memory</h2>
+      <p class="memory-product-name">Oatly oat milk</p>
+    </div>
+    <div class="memory-pick-art">{{image:oatly-original-carton.webp|}}</div>
+  </article>
+</div>
+<p class="memory-context">{{icon:eye}} <strong>In the notebook,</strong> trace the saved fact to the item selected.</p>
+</div>
+<footer class="slide-footer"><span>Illustrative comparison</span><span>5</span></footer>
+<template class="speaker-notes"><p>This is a simplified example of model input. The first three lines are shared. The memory lookup adds the fourth line for the with-memory run. Oatly is an available match, so the instruction gives the model a reason to choose it. In the notebook, hold the model, instructions, request, and catalog fixed, then inspect the fact and item in each trace.</p><p><a href="https://www.oatly.com/en-us/products/oatmilk/oatmilk-32-oz">Oatly carton image</a></p></template>
+</section>
