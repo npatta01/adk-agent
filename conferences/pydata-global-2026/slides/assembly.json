@@ -1,7 +1,7 @@
 {
-  "revision": "2026-12-05-section-contents",
+  "revision": "2026-12-05-approved-part3",
   "target_minutes": 90,
-  "status": "Review assembly; memory and evaluation are in progress; timings are not rehearsed",
+  "status": "Review assembly with approved memory slides; diagnosis/evaluation remains in progress; timings are not rehearsed",
   "sections": [
     {
       "key": "opening-setup",
@@ -38,8 +38,13 @@
     {
       "key": "part3",
       "label": "Part 3 \u2014 Memory and personalization",
-      "pending_id": "part3-in-progress",
-      "status": "in-progress"
+      "status": "approved",
+      "source": "../part3",
+      "preview": "preview/part3-preview.html",
+      "frames": 5,
+      "source_pr": 32,
+      "source_commit": "9e38940daefef8b0517632ca3b0e29998c3e2c42",
+      "approved_preview_sha256": "c167e499284ec2c7a423c3a12908d7a0fbf939fe0a22afa44e183a1b95611c8a"
     },
     {
       "key": "part4",
@@ -89,13 +94,15 @@
     "mcp-filter": "part2-adk",
     "skill-wiring": "part2-adk",
     "skill-loading": "part2-skills",
-    "memory-map": "part3-in-progress",
-    "conversation": "part3-in-progress",
-    "state": "part3-in-progress",
-    "user-boundary": "part3-in-progress",
+    "memory-map": "part3-section",
+    "conversation": "part3-section",
+    "state": "part3-section",
+    "user-boundary": "part3-section",
     "judge-example": "part4-in-progress",
     "production": "part4-in-progress",
-    "sources": "closing-references"
+    "sources": "closing-references",
+    "part3-in-progress": "part3-section",
+    "part3-doordash": "part3-persistence"
   },
   "contents": {
     "title": "Workshop contents",
@@ -133,9 +140,8 @@
         "key": "part3",
         "kicker": "Part 3",
         "label": "Memory and personalization",
-        "target": "part3-in-progress",
-        "icon": "database",
-        "pending": true
+        "target": "part3-section",
+        "icon": "database"
       },
       {
         "key": "part4",

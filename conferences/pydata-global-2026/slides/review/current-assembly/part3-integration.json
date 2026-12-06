@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "base_dependency": {
+    "pr": 32,
+    "branch": "codex/pydata-part3-slides-20261205",
+    "commit": "9e38940daefef8b0517632ca3b0e29998c3e2c42",
+    "merge_order": "Merge #32 first; retarget this integration PR to main afterward"
+  },
+  "slides": 59,
+  "section_frames": 51,
+  "contents_frames": 7,
+  "pending_sections": 1,
+  "pending_section": "evaluation",
+  "preview_sha256": "758134e28af62c7db97d1978b0d0851416a69f85041f12a59f95a4f8d0f2371e",
+  "source_digest": "47cb6e35783408e671c91dd4f283ce3e7d82ee580d702002fd11bd35b117a06d",
+  "approved_part3_preview_sha256": "c167e499284ec2c7a423c3a12908d7a0fbf939fe0a22afa44e183a1b95611c8a",
+  "matches_reviewed_render_except_source_digest": true,
+  "portable_html_manifest_byte_identical": true,
+  "repeat_build_byte_identical": true,
+  "source_fingerprints_checked": 86,
+  "live_model_tool_memory_evaluator_calls": 0,
+  "offline_browser_checks": {
+    "layout_cases": 1062,
+    "source_comparisons": 459,
+    "contents_links": 49,
+    "menu_cases": 9,
+    "runtime_errors": [],
+    "external_requests": []
+  },
+  "read_only_review": {
+    "verdict": "ready for PR",
+    "critical_findings": 0,
+    "important_findings": 0,
+    "deferred_scope": [
+      "Live memory/backend, notebook, evaluator and timing rehearsal",
+      "Owning Part 0 divider wording follow-up",
+      "Merge source PR32 before retargeting integration to main"
+    ]
+  }
+}
