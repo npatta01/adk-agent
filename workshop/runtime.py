@@ -21,6 +21,7 @@ from .models import DEFAULT_MODEL, create_model
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 MODEL = DEFAULT_MODEL
+DEFAULT_PHOENIX_URL = "https://phoenix.np-training.dev"
 
 
 @dataclass
@@ -63,11 +64,19 @@ def setup_workshop(app_name: str) -> WorkshopRuntime:
         return _runtime_state
 
     _quiet_teaching_warnings()
-    environment = load_workshop_env(repository_root=REPOSITORY_ROOT)
+    environment = load_workshop_env(
+        repository_root=REPOSITORY_ROOT,
+        required=("OPENROUTER_API_KEY", "PHOENIX_API_KEY"),
+    )
     project_name = os.getenv("JUPYTERHUB_USER") or getuser()
-    collector = os.getenv(
-        "PHOENIX_COLLECTOR_ENDPOINT",
-        "https://app.phoenix.arize.com/s/adk-demo-search",
+    base = (os.getenv("PHOENIX_BASE_URL", "").strip() or DEFAULT_PHOENIX_URL).rstrip("/")
+    explicit_collector = os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "").strip()
+    collector = explicit_collector or f"{base}/v1/traces"
+    if "app.phoenix.arize.com" in collector:
+        raise ValueError("The old Phoenix Cloud endpoint is retired. Update PHOENIX_BASE_URL and PHOENIX_COLLECTOR_ENDPOINT using .env.example.")
+    viewer = os.getenv("PHOENIX_UI_URL", "").strip() or (
+        base if os.getenv("PHOENIX_BASE_URL") or not explicit_collector
+        else collector.removesuffix("/v1/traces").rstrip("/")
     )
     os.environ["PHOENIX_PROJECT_NAME"] = project_name
     os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = collector
@@ -76,6 +85,8 @@ def setup_workshop(app_name: str) -> WorkshopRuntime:
     from phoenix.otel import register
 
     tracer_provider = register(
+        endpoint=collector,
+        api_key=os.environ["PHOENIX_API_KEY"],
         project_name=project_name,
         batch=True,
         protocol="http/protobuf",
@@ -88,7 +99,7 @@ def setup_workshop(app_name: str) -> WorkshopRuntime:
         app_name=app_name,
         project_name=project_name,
         tracer_provider=tracer_provider,
-        phoenix_url=os.getenv("PHOENIX_UI_URL", collector),
+        phoenix_url=viewer,
         environment=environment,
         model=create_model(),
     )

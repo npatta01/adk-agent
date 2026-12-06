@@ -27,6 +27,15 @@ def code(text: str):
     return new_code_cell(dedent(text).strip())
 
 
+def setup_note(text: str):
+    return md(text + "\n\n" + dedent("""
+        Open [the workshop Phoenix viewer](https://phoenix.np-training.dev) with the
+        shared viewer login supplied by the instructor. Hosted tracing uses the configured
+        workshop writer key; you do not need a Phoenix account or a key in a notebook cell.
+        Use only the supplied examples: workshop traces are visible to the whole class.
+        """).strip())
+
+
 def setup_cell(workshop_imports: str, app_name: str, adk_imports: str = ""):
     import_block = dedent(workshop_imports).strip()
     adk_import_block = dedent(adk_imports).strip()
@@ -100,7 +109,7 @@ def fundamentals():
                 dependable pattern at a time.
                 """
             ),
-            md("## 🧰 Setup\n\nOne import cell prepares OpenRouter and Phoenix tracing."),
+            setup_note("## 🧰 Setup\n\nOne import cell prepares OpenRouter and Phoenix tracing."),
             setup_cell(
                 "from workshop import get_store_hours, run_agent, setup_workshop, show_json, show_source, show_text",
                 "adk-fundamentals",
@@ -235,7 +244,7 @@ def local_orders():
                 a multi-step request moves through the agent loop.
                 """
             ),
-            md("## 🧰 Setup\n\nThe workshop helper keeps credentials and tracing out of the lesson."),
+            setup_note("## 🧰 Setup\n\nThe workshop helper keeps credentials and tracing out of the lesson."),
             setup_cell(
                 "from workshop import get_order, list_orders, run_agent, setup_workshop, show_source, show_text",
                 "order-agent-local-tools",
@@ -388,7 +397,7 @@ def optimized_orders():
                 changes the customer task—the architecture is the only variable.
                 """
             ),
-            md("## 🧰 Setup\n\nWe import the small pieces used in this comparison."),
+            setup_note("## 🧰 Setup\n\nWe import the small pieces used in this comparison."),
             setup_cell(
                 "from workshop import (\n"
                 "    ORDER_SKILL,\n"
@@ -822,7 +831,7 @@ def architectures():
                 one agent, or delegate work to specialist subagents.
                 """
             ),
-            md("## 🧰 Setup\n\nThe same customer request will be used for both designs."),
+            setup_note("## 🧰 Setup\n\nThe same customer request will be used for both designs."),
             setup_cell(
                 "from workshop import (\n"
                 "    ORDER_SKILL,\n"

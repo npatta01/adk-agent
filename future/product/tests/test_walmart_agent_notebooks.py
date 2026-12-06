@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 import nbformat
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,7 +84,6 @@ def test_both_notebooks_use_phoenix_and_the_same_conversation() -> None:
         source = _source(notebook)
         assert "$400" in source
         for fragment in (
-            "GoogleGenAIInstrumentor",
             "GoogleADKInstrumentor",
             "from phoenix.otel import register",
             "PHOENIX_PROJECT_NAME",
@@ -101,19 +101,68 @@ def test_notebook_copy_stays_focused_on_the_agent_demo() -> None:
         assert "cloud run" not in source
         assert "/health" not in source
         assert "missing = [" not in source
-        assert "raise runtimeerror" not in source
         assert "walmart" not in source
 
 
-def test_setup_writes_a_placeholder_env_file() -> None:
+def test_setup_reads_external_credentials_without_writing_env() -> None:
     for notebook in (_read(FUNCTION_NOTEBOOK), _read(SKILL_NOTEBOOK)):
         source = _source(notebook)
-        assert "%%writefile .env" in source
-        assert "GOOGLE_API_KEY=your-google-api-key" in source
-        assert "PHOENIX_API_KEY=your-phoenix-api-key" in source
-        assert "PHOENIX_PROJECT_NAME=your-name" in source
-        assert "PHOENIX_COLLECTOR_ENDPOINT=https://app.phoenix.arize.com/s/adk-demo-search" in source
+        assert "%%writefile .env" not in source
+        assert "PHOENIX_API_KEY=your-phoenix-api-key" not in source
+        assert "https://app.phoenix.arize.com/s/adk-demo-search" not in source
+        assert 'load_dotenv(override=False)' in source
+        assert 'https://phoenix.np-training.dev/v1/traces' in source
         assert "REPLACE THIS CELL" not in source
+
+
+def test_external_setup_preserves_existing_settings_and_creates_no_file(monkeypatch, tmp_path) -> None:
+    import dotenv
+    import os
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(dotenv, "load_dotenv", lambda *args, **kwargs: False)
+    monkeypatch.setenv("PHOENIX_API_KEY", "synthetic-member-key")
+    monkeypatch.setenv("PHOENIX_BASE_URL", "https://other.example")
+    monkeypatch.delenv("PHOENIX_COLLECTOR_ENDPOINT", raising=False)
+    monkeypatch.delenv("PHOENIX_UI_URL", raising=False)
+    monkeypatch.setenv("PHOENIX_PROJECT_NAME", "existing-project")
+
+    exec(_read(FUNCTION_NOTEBOOK).cells[3].source, {})
+
+    assert os.environ["PHOENIX_API_KEY"] == "synthetic-member-key"
+    assert os.environ["PHOENIX_COLLECTOR_ENDPOINT"] == "https://other.example/v1/traces"
+    assert os.environ["PHOENIX_PROJECT_NAME"] == "existing-project"
+    assert not list(tmp_path.iterdir())
+
+
+def test_external_setup_requires_writer_key(monkeypatch) -> None:
+    import dotenv
+    monkeypatch.setattr(dotenv, "load_dotenv", lambda *args, **kwargs: False)
+    for name in ("PHOENIX_BASE_URL", "PHOENIX_COLLECTOR_ENDPOINT", "PHOENIX_UI_URL", "PHOENIX_PROJECT_NAME"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.delenv("PHOENIX_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="MEMBER writer key"):
+        exec(_read(FUNCTION_NOTEBOOK).cells[3].source, {})
+
+
+def test_tracing_setup_runs_with_the_shared_workshop_dependencies(monkeypatch) -> None:
+    import os
+    import phoenix.otel
+    from openinference.instrumentation.google_adk import GoogleADKInstrumentor
+
+    calls = []
+    provider = object()
+    monkeypatch.setenv("PHOENIX_API_KEY", "synthetic-member-key")
+    monkeypatch.setenv("PHOENIX_COLLECTOR_ENDPOINT", "https://phoenix.example/v1/traces")
+    monkeypatch.setattr(phoenix.otel, "register", lambda **kwargs: calls.append(kwargs) or provider)
+    instrumented = []
+    monkeypatch.setattr(GoogleADKInstrumentor, "instrument", lambda self, **kwargs: instrumented.append(kwargs))
+
+    exec(_read(FUNCTION_NOTEBOOK).cells[7].source, {"os": os, "PROJECT_NAME": "setup-test"})
+
+    assert calls[0]["api_key"] == "synthetic-member-key"
+    assert calls[0]["endpoint"] == "https://phoenix.example/v1/traces"
+    assert instrumented == [{"tracer_provider": provider}]
 
 
 def test_function_notebook_uses_direct_tools_only() -> None:

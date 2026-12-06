@@ -1,9 +1,10 @@
 # Small TLJH on Google Cloud
 
-The live Hub uses one `e2-small` (2 GB RAM) during private, single-user
-conference preparation. It uses FirstUse username/password authentication,
-allows only `npatta01`, and limits HTTPS to the confirmed home IP. The initial
-bootstrap uses `e2-medium` (4 GB RAM), then the VM is resized after installation.
+The Hub uses one `e2-medium` (4 GB RAM), verified on December 6, 2026. It uses
+FirstUse username/password authentication, allows only `npatta01` during private
+preparation, and limits HTTPS to the confirmed home IP. Phoenix runs on a separate
+VM at [phoenix.np-training.dev](https://phoenix.np-training.dev), with HTTPS and a
+shared viewer login. See the [Phoenix setup guide](phoenix/README.md).
 
 Use the [operations runbook](OPERATIONS.md) for the exact `gcloud` and IAP
 commands to resize or roll back, reapply login/firewall settings, update the
@@ -11,8 +12,9 @@ home IP, preserve certificate renewal, reopen conference access, and verify
 the running Hub. It also records the measured preparation workload used for
 the sizing decision.
 
-The 2 GB preparation size is not a classroom capacity estimate. Size conference
-capacity from representative notebook memory and expected concurrent users.
+The earlier 2 GB preparation size ran out of memory during concurrent evaluation.
+The subsequent two-user check on 4 GB is not a classroom capacity estimate. Size
+conference capacity from representative notebook memory and concurrent users.
 
 The deployment project is `np-public-training`. The existing hostname remains
 `search-workshop.np-training.dev`; a DNS name is independent of the GCP
@@ -152,12 +154,17 @@ The shared environment pins **ADK 2.15.1** with **MCP 2.3.0** and **Google GenAI
 
 The active workshop routes model calls through OpenRouter using LiteLLM 1.111.1 with filelock 4.3.2. The ADK OpenInference instrumentor captures its model calls as well as agent/tool spans. Fill in `OPENROUTER_API_KEY`; `OPENROUTER_MODEL` defaults to `google/gemini-3.1-flash-lite`. Set `ORDER_API_BASE_URL` to a working teaching API and configure the Phoenix collector independently.
 
-`create.sh` also creates one shared `/srv/search-workshop/.env`. Fill it in once
-over SSH:
+`create.sh` also creates one shared `/srv/search-workshop/.env`, readable by the
+`jupyterhub-users` group. Fill in the model/API settings once over SSH:
 
 ```bash
 sudo nano /srv/search-workshop/.env
 ```
+
+For Phoenix, use the [SOPS/IAP configuration helper](phoenix/README.md#configure-the-existing-hub)
+to validate a dedicated MEMBER writer key and merge only the Phoenix settings.
+It supports a read-only dry run, keeps other credentials, and restarts no users.
+The viewer password belongs in the browser login, never in the notebook env.
 
 TLJH's `/etc/skel` creates this link in each new user's home directory:
 

@@ -90,12 +90,18 @@ LANGFUSE_PUBLIC_KEY=""
 LANGFUSE_SECRET_KEY=""
 LANGFUSE_BASE_URL="https://us.cloud.langfuse.com"
 OPENROUTER_MODEL="google/gemini-3.1-flash-lite"
+PHOENIX_API_KEY=""
+PHOENIX_BASE_URL="https://phoenix.np-training.dev"
+PHOENIX_COLLECTOR_ENDPOINT="https://phoenix.np-training.dev/v1/traces"
+PHOENIX_UI_URL="https://phoenix.np-training.dev"
 ENV
   chmod 0644 /srv/search-workshop/.env
 fi
 ln -sfn /srv/search-workshop/.env /etc/skel/.env
 curl -fsSL https://tljh.jupyter.org/bootstrap.py -o /tmp/tljh-bootstrap.py
 python3 /tmp/tljh-bootstrap.py --admin "$ADMIN_USER"
+chgrp jupyterhub-users /srv/search-workshop/.env
+chmod 0640 /srv/search-workshop/.env
 cat >/tmp/workshop-requirements.txt <<'REQUIREMENTS'
 EOF
   cat "$workshop_requirements" >>"$startup_script"
