@@ -184,26 +184,40 @@ def _setup_cells() -> list[nbformat.NotebookNode]:
             ### 1. Use the hosted workshop environment
 
             Hosted JupyterLab already contains the dependencies from
-            notebooks/requirements.txt, including ADK 2.6.3 with MCP 1.29.0.
+            notebooks/requirements.txt, including ADK 2.15.1 with MCP 2.3.0.
             Continue directly to the environment cell.
             """
         ),
         markdown(
             """
-            ### 2. Create the environment file
+            ### 2. Load the environment
 
-            Replace the placeholder values below, then run the cell. The `.env` file is ignored by Git, so credentials stay out of the notebook itself.
+            Hosted notebooks use the operator-configured workshop writer key. For local use,
+            configure credentials in a private `.env` file outside the notebook; this future
+            Google-model example also needs its original `GOOGLE_API_KEY`. Never type real
+            keys into a cell or a saved output.
 
-            Use your name or another unique value for `PHOENIX_PROJECT_NAME` so your traces are easy to find.
+            Open [the workshop Phoenix viewer](https://phoenix.np-training.dev) using the shared
+            viewer login. It is separate from the MEMBER API key used to send traces. Workshop
+            data is visible to the class; use only synthetic classroom prompts.
             """
         ),
         code(
             """
-            %%writefile .env
-            GOOGLE_API_KEY=your-google-api-key
-            PHOENIX_API_KEY=your-phoenix-api-key
-            PHOENIX_PROJECT_NAME=your-name
-            PHOENIX_COLLECTOR_ENDPOINT=https://app.phoenix.arize.com/s/adk-demo-search
+            import os
+            from getpass import getuser
+            from dotenv import load_dotenv
+
+            load_dotenv(override=False)
+            load_dotenv("/etc/skel/.env", override=False)
+            os.environ.setdefault("PHOENIX_BASE_URL", "https://phoenix.np-training.dev")
+            os.environ.setdefault("PHOENIX_COLLECTOR_ENDPOINT", os.environ["PHOENIX_BASE_URL"].rstrip("/") + "/v1/traces")
+            os.environ.setdefault("PHOENIX_UI_URL", os.environ["PHOENIX_BASE_URL"])
+            os.environ.setdefault("PHOENIX_PROJECT_NAME", os.getenv("JUPYTERHUB_USER") or getuser())
+            if not os.getenv("PHOENIX_API_KEY", "").strip():
+                raise RuntimeError("Ask the operator to configure the workshop MEMBER writer key outside this notebook.")
+            if "app.phoenix.arize.com" in os.environ["PHOENIX_COLLECTOR_ENDPOINT"]:
+                raise RuntimeError("Update the retired Phoenix Cloud endpoint using .env.example.")
             """
         ),
         markdown(
@@ -236,7 +250,7 @@ def _setup_cells() -> list[nbformat.NotebookNode]:
             """
             ### 4. Enable Phoenix tracing
 
-            A **span** records one operation, such as a model request or tool execution. Related spans form a **trace**. The instrumentors below automatically connect Google GenAI and Google ADK operations to Phoenix.
+            A **span** records one operation, such as a model request or tool execution. Related spans form a **trace**. The ADK instrumentor connects the agent's model and tool operations to Phoenix.
 
             Run this cell once per kernel. The guard prevents duplicate instrumentation when a cell is rerun.
             """
@@ -244,23 +258,23 @@ def _setup_cells() -> list[nbformat.NotebookNode]:
         code(
             """
             from openinference.instrumentation.google_adk import GoogleADKInstrumentor
-            from openinference.instrumentation.google_genai import GoogleGenAIInstrumentor
             from phoenix.otel import register
 
             os.environ["PHOENIX_PROJECT_NAME"] = PROJECT_NAME
             os.environ.setdefault(
                 "PHOENIX_COLLECTOR_ENDPOINT",
-                "https://app.phoenix.arize.com/s/adk-demo-search",
+                "https://phoenix.np-training.dev/v1/traces",
             )
             os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
 
             if "_PHOENIX_TRACER_PROVIDER" not in globals():
                 _PHOENIX_TRACER_PROVIDER = register(
                     project_name=PROJECT_NAME,
+                    endpoint=os.environ["PHOENIX_COLLECTOR_ENDPOINT"],
+                    api_key=os.environ["PHOENIX_API_KEY"],
+                    protocol="http/protobuf",
+                    verbose=False,
                     batch=True,
-                )
-                GoogleGenAIInstrumentor().instrument(
-                    tracer_provider=_PHOENIX_TRACER_PROVIDER
                 )
                 GoogleADKInstrumentor().instrument(
                     tracer_provider=_PHOENIX_TRACER_PROVIDER

@@ -2,6 +2,8 @@
 google-adk[mcp]==2.15.1
 mcp==2.3.0
 arize-phoenix-otel==0.17.3
+arize-phoenix-client==3.8.0
+arize-phoenix-evals==3.10.0
 openinference-instrumentation-google-adk==1.1.9
 # Validated live with ADK 2.15.1; older LiteLLM pins an affected filelock 3.x.
 litellm==1.111.1

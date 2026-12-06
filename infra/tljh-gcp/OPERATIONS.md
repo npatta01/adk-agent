@@ -9,7 +9,7 @@ from this portable runbook.
 | Setting | Value |
 | --- | --- |
 | Project / VM / zone | `np-public-training` / `tljh` / `us-east4-c` |
-| Runtime size | `e2-small`, 2 GB RAM, 0.5 sustained shared CPU |
+| Runtime size | `e2-medium`, 4 GB RAM; verified December 6, 2026 |
 | Boot disk | Existing 40 GB balanced persistent disk |
 | Reserved IP / hostname | `136.70.187.63` / `search-workshop.np-training.dev` |
 | Login | FirstUse; only the existing `npatta01` account |
@@ -17,6 +17,7 @@ from this portable runbook.
 | HTTPS source | Operator-supplied home IPv4 (`/32`) |
 | SSH recovery | Google IAP and OS Login |
 | Certificate validation | HTTP-01 on public port 80 |
+| Phoenix viewer / collector | Separate authenticated HTTPS service; [setup and rollout](phoenix/README.md) |
 
 The IAP API is already enabled in this project. If a fresh project's IAP
 connection reports that `iap.googleapis.com` is disabled, enable it once:
@@ -27,20 +28,17 @@ gcloud services enable iap.googleapis.com --project=np-public-training
 
 ## Size the VM, resize it, or roll back
 
-`e2-small` is the smallest reasonable standard size for the measured single-user
-preparation workload. On the resized VM, an isolated JupyterLab server and real
-kernel imported the workshop packages and evaluated Python successfully. Peak
-system memory use was about 720 MiB, with about 1,240 MiB still available.
-`e2-micro` has only 1 GB RAM, leaving a much smaller margin for notebook data,
-imports, and later package updates. This is a preparation sizing decision,
-not a classroom capacity estimate.
+The earlier `e2-small` single-user preparation check used about 720 MiB at peak,
+with about 1,240 MiB still available. Concurrent evaluation later exhausted that
+2 GB VM. The current Hub is `e2-medium` (4 GB); do not use the earlier import-only
+measurement as a classroom capacity estimate or a reason to downsize.
 
 Both shared-core sizes expose two vCPUs: `e2-small` sustains 0.5 CPU and
 `e2-medium` sustains 1 CPU. See [Google's E2 shared-core table](https://docs.cloud.google.com/compute/docs/general-purpose-machines#e2_shared-core).
 
 `create.sh` bootstraps on `e2-medium` (4 GB RAM); the original installation
 reached about 2.3 GB peak memory. After bootstrap completes, remove its one-time
-startup metadata and resize the existing VM. The disk and reserved IP persist.
+startup metadata. Resize only for an explicitly chosen capacity change. The disk and reserved IP persist.
 Leave the 40 GB disk in place: reducing an existing boot disk requires a
 separate migration.
 
@@ -53,10 +51,10 @@ gcloud compute ssh tljh \
 ```
 
 Expect `0`. If it is nonzero, save work and stop the user's server before
-resizing. Set the target to `e2-medium` to roll back or grow again:
+resizing. The example retains the current `e2-medium` target:
 
 ```bash
-WORKSHOP_MACHINE_TYPE=e2-small  # Change to e2-medium to roll back or grow.
+WORKSHOP_MACHINE_TYPE=e2-medium  # Choose another size only after a capacity decision.
 
 # Run only after the first bootstrap has completed successfully.
 gcloud compute instances remove-metadata tljh \
