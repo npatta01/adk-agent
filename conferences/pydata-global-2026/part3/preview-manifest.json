@@ -1,0 +1,26 @@
+{
+  "status": "Part 3 review draft",
+  "preview_sha256": "c167e499284ec2c7a423c3a12908d7a0fbf939fe0a22afa44e183a1b95611c8a",
+  "slides": [
+    {
+      "id": "part3-section",
+      "title": "Memory and personalization"
+    },
+    {
+      "id": "part3-context",
+      "title": "Each chat has its own history"
+    },
+    {
+      "id": "part3-persistence",
+      "title": "What should carry across visits?"
+    },
+    {
+      "id": "part3-save-recall",
+      "title": "A preference follows the shopper"
+    },
+    {
+      "id": "part3-compare",
+      "title": "Use the saved brand to pick a product"
+    }
+  ]
+}
