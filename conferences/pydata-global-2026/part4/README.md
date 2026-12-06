@@ -34,3 +34,5 @@ Only part4/ and the two owned Part 4 outline/review files change. The parent ret
 ## Requested save point — 2026-12-06
 
 The user requested a scoped PR and handoff to the main slides chat. See [HANDOFF.md](HANDOFF.md) for the five main IDs, optional-support boundary and remaining evaluator preparation. This authorizes saving the section in the existing private repository; it does not request a merge or main-deck integration here. Current sources/previews and the two selected review notes are packaged. Historical preview snapshots and advisor logs remain local under ignored review/ paths.
+
+[PR #34](https://github.com/npatta01/adk-agent/pull/34) is open and unmerged. Its 29-file scope was checked against the package, and the isolated worktree reproduces the source previews exactly.

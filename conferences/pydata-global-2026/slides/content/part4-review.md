@@ -1,5 +1,11 @@
 # Part 4 review and evidence record
 
+## Scoped PR save point — 2026-12-06
+
+The user requested a PR and handoff to the main slides chat. Created [PR #34](https://github.com/npatta01/adk-agent/pull/34) from codex/pydata-part4-slides-20261206 against main in an isolated worktree, preserving the shared checkout and unrelated edits. The package contains 29 owned files: five main frames, eight separate supporting frames, editable sources, bounded evidence, previews, source notes and the two owned outline/review records. Historical preview snapshots and advisor logs remain local and ignored.
+
+Fresh build/source/label/hash/portable checks and JavaScript syntax pass in the clean worktree. Three invalid Python controls fail as intended; reordered independent calls pass. The exact remote PR file list matches the scoped package. Browser rendering remains unverified; the actual notebook LLM evaluator remains preparation. The PR saves the current section and does not merge or integrate the main deck. Integration guidance is part4/HANDOFF.md.
+
 ## Five-slide core; optional supporting walkthrough — 2026-12-06
 
 The user now explicitly questions the need for slides 6–13 and considers stopping the story at slide 5, with perhaps framework support or an industry example afterward. This is a scope request, distinct from the earlier clarification that only text density was excessive.

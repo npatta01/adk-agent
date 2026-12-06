@@ -1,5 +1,7 @@
 # Part 4 handoff
 
+[PR #34](https://github.com/npatta01/adk-agent/pull/34) · branch `codex/pydata-part4-slides-20261206` · open and unmerged.
+
 The user requested a scoped PR and handoff to the main slides chat on 2026-12-06. This saves the current section; it does not merge or integrate the full deck.
 
 ## Main sequence
