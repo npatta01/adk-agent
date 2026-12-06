@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+
+# Historical preview snapshots and advisor logs stay local.
+/review/*
+!/review/industry-evaluation-sources.md
+!/review/five-slide-core-revision.json
