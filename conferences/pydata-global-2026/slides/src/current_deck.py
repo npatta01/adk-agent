@@ -97,7 +97,7 @@ def render_source(entry):
             for path in (source/folder).rglob('*'):
                 if not path.is_file() or '__pycache__' in path.parts:
                     continue
-                if folder == 'assets' and path.suffix not in ('.json', '.png', '.jpg', '.svg', '.md'):
+                if folder == 'assets' and path.suffix not in ('.json', '.png', '.jpg', '.svg', '.webp', '.md'):
                     continue
                 paths.append(path)
         for path in paths:
@@ -111,6 +111,8 @@ def render_source(entry):
         page = (copy/entry['preview']).read_text()
         manifest = json.loads((copy/'preview-manifest.json').read_text())
     reference = (source/entry['preview']).read_text()
+    if entry.get('approved_preview_sha256'):
+        assert sha(reference.encode()) == entry['approved_preview_sha256'], 'Approved section preview changed: ' + entry['key']
     assert sha(page.encode()) == sha(reference.encode()), 'Section source/preview drift: ' + entry['key']
     for path in paths:
         assert sha(path.read_bytes()) == fingerprints[str(path.relative_to(ROOT.parent))], 'Section changed during build'
@@ -177,7 +179,7 @@ def contents_frame(sid, active, contents, icons):
             '<div class="content"><nav aria-label="Workshop sections">'+contents_links(contents['items'],active,icons)+'</nav></div>'
             '<footer class="slide-footer"><span>0</span></footer>'
             '<template class="speaker-notes"><p>Briefly orient the audience. The highlighted topic is the section we are about to begin. Every row is a working section link.</p>'
-            '<p>The Contents toolbar button opens the same section menu from any slide. Memory and evaluation remain in-progress slots in this review copy.</p></template></section>')
+            '<p>The Contents toolbar button opens the same section menu from any slide. Sections still being prepared are labelled In progress.</p></template></section>')
 
 
 def build():
@@ -189,6 +191,7 @@ def build():
     cues = opening_notes()
     frames, records, styles, inputs, sections = [], [], [], {}, []
     contents=config['contents']
+    pending_count=sum(entry['status']=='in-progress' for entry in config['sections'])
     routes={item['target']:item for item in contents['items']}
     def append_frame(frame, entry, kind='section', contents_key=None):
         sid = re.search(r'\bid="([^"]+)"', frame).group(1)
@@ -255,7 +258,7 @@ def build():
     css = common + '\n' + '\n'.join(styles) + '\n' + (ROOT/'src/current-deck.css').read_text()
     inputs.update({str(path.relative_to(ROOT.parent)):sha(path.read_bytes()) for path in [ROOT/'assembly.json', ROOT/'content/in-progress.html', ROOT/'src/current_deck.py', ROOT/'src/current-deck.js', ROOT/'src/current-deck.css', ROOT/'src/opening_setup.py']})
     source_digest = sha(json.dumps(inputs, sort_keys=True).encode())
-    page = '''<!doctype html><html lang="en" data-theme="storybook"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Current PyData workshop review deck; memory and evaluation are in progress."><meta name="source-digest" content="''' + source_digest + '''"><title>PyData · Current workshop deck</title><style>''' + css + '''</style></head><body>
+    page = '''<!doctype html><html lang="en" data-theme="storybook"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Current PyData workshop review deck."><meta name="source-digest" content="''' + source_digest + '''"><title>PyData · Current workshop deck</title><style>''' + css + '''</style></head><body>
 <a class="skip-link" href="#stage">Skip to slide</a>
 <nav class="toolbar" aria-label="Presentation controls"><span class="toolbar-title">Workshop review</span><div class="toolbar-actions"><button id="previous" aria-label="Previous slide">←</button><span id="counter"></span><button id="next" aria-label="Next slide">→</button><button id="show-overview">Contents</button><button id="show-notes">Notes</button><label class="theme-label">Theme <select id="theme"><option value="storybook">Workshop</option><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></label></div></nav>
 <main id="stage" tabindex="-1" aria-label="Workshop slides"><div id="slides">''' + ''.join(frames) + '''</div></main>
@@ -266,10 +269,10 @@ def build():
     assert len(parser.ids) == len(set(parser.ids)), 'Duplicate document IDs'
     assert not re.search(r'\{\{[^}]+\}\}', page), 'Unresolved source token'
     target=ROOT/'pydata-shopping-agent.html'; target.write_text(page)
-    manifest={'revision':config['revision'], 'status':config['status'], 'main_slides':len(records), 'appendix_slides':0, 'target_minutes':config['target_minutes'], 'minutes':None, 'sections':sections, 'slides':records, 'source_digest':source_digest, 'source_files':inputs, 'preview_sha256':sha(page.encode()), 'model_tool_calls_made':0}
+    manifest={'revision':config['revision'], 'status':config['status'], 'main_slides':len(records), 'appendix_slides':0, 'target_minutes':config['target_minutes'], 'minutes':None, 'sections':sections, 'slides':records, 'source_digest':source_digest, 'source_files':inputs, 'preview_sha256':sha(page.encode()), 'model_tool_calls_made':0, 'in_progress_sections':pending_count}
     manifest['responsive_adjustments'] = config.get('responsive_adjustments', {})
     manifest['contents'] = contents
     (ROOT/'deck-config.json').write_text(json.dumps(manifest, indent=2)+'\n')
-    (ROOT/'TIMING.md').write_text(f'# Current review sequence\n\n{len(records)} frames, including seven contents frames and two in-progress section markers. The session target is 90 minutes including questions. Section timings are not reconciled or rehearsed.\n\n| Slides | Source section | Status |\n| --- | --- | --- |\n'+''.join(f'| {s["first_slide"]}–{s["last_slide"]} | {s["label"]} | {s["status"]} |\n' for s in sections))
-    print(json.dumps({'output':str(target), 'slides':len(records), 'in_progress':2, 'source_digest':source_digest, 'sha256':manifest['preview_sha256']}))
+    (ROOT/'TIMING.md').write_text(f'# Current review sequence\n\n{len(records)} frames, including {len(contents["items"])} contents frames and {pending_count} in-progress section marker'+('' if pending_count==1 else 's')+'. The session target is 90 minutes including questions. Section timings are not reconciled or rehearsed.\n\n| Slides | Source section | Status |\n| --- | --- | --- |\n'+''.join(f'| {s["first_slide"]}–{s["last_slide"]} | {s["label"]} | {s["status"]} |\n' for s in sections))
+    print(json.dumps({'output':str(target), 'slides':len(records), 'in_progress':pending_count, 'source_digest':source_digest, 'sha256':manifest['preview_sha256']}))
     return manifest

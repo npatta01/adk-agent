@@ -1,27 +1,21 @@
-# Combined PyData deck save point — 2026-12-05
+# Integrate approved Part 3 memory slides — 2026-12-06
 
 ## Objective and scope
 
-Save the requested assembled deck with the clickable contents navigation. The user requested a PR after reviewing the local preview. Base this package on current main; preserve the shared checkout and independent section work.
+The user requested a PR for the reviewed memory integration. Stack it on open source PR #32, commit 9e38940daefef8b0517632ca3b0e29998c3e2c42. Merge #32 first, then retarget this PR to main. Keep its diff limited to the parent slides/ package; canonical section sources, notebooks, infrastructure and other chats' work remain unchanged.
 
-The package contains the integration renderer, route model, controls/styles, opening presenter-cue data, two in-progress markers, generated offline HTML/configuration, logical deck map, focused documentation, verification scripts and compact review evidence. Section-owned sources already merged on main are reused without edits. Older drafts, research archives, other chats' unfinished lesson files, notebooks, runtime/services and infrastructure are excluded.
+## Result
 
-## Decisions
+The combined deck has 59 frames: 51 section-owned frames, seven clickable contents pages and one in-progress evaluation marker. The five approved memory slides follow contents-part3 and replace part3-in-progress. Preserve their source copy, styling, assets, Notes and Illustrative comparison footer. Retired memory/DoorDash bookmarks resolve to real memory frames.
 
-- Keep the current opening, Parts 0–2 and closing in sequence. Memory and diagnosis/evaluation have one clearly marked review slot each.
-- Replace the opening agenda in the combined deck with clickable contents before Setup. Insert matching contents before each later section, highlighting that topic. Preserve existing section dividers and real IDs.
-- Keep one shared toolbar with Contents, All slides, Notes, themes, copy/selection and recorded-capture controls. Preserve accepted section geometry and code/art; document the two narrow-phone adjustments.
-- Build from editable section sources in temporary copies and check against each standalone preview. Do not turn rendered HTML into canonical source or mutate owning sections during assembly.
-- Package the current build entry point only; historical local rendering modes are outside this PR.
+The renderer copies referenced WebP assets, pins the approved Part 3 preview hash, and derives pending counts from configuration. Contents links, the full slide index, Notes, copy/select, recorded captures, themes, keyboard navigation and print remain available.
 
-## Status and evidence
+## Validation
 
-The reviewed deck has 55 frames: 46 section-owned frames, seven contents frames and two in-progress slots. The clean package passed 990 offline layout checks, 414 section-reference comparisons, all 49 on-slide section links and nine additional menu cases. A source-only rebuild outside the repository reproduces its HTML and manifest byte-for-byte. Its render matches the reviewed deck; the HTML differs only in source-fingerprint metadata and a Notes-title fallback for frames without timing labels. All 108 snapshotted shared-checkout files remain byte-identical. Exact receipts are in review/current-assembly/. VERIFICATION.md distinguishes rendering checks from workshop execution.
+The reviewed shared assembly passed 1,062 offline layout cases, 459 standalone-section comparisons, all 49 contents links and nine additional menu cases. The clean PR package also passed the full browser/menu checks, source-only portability and equality with the reviewed render apart from source-fingerprint metadata. Exact receipts and visual checks live in review/current-assembly/ and VERIFICATION.md.
 
-## Review follow-up
+## Delivery boundaries and next action
 
-The read-only integration review found no remaining implementation blockers after the Notes-title fallback. The independently owned opening divider still says “Part 0 — LLM calls and agents”, while the current lesson and navigation are LLM-only calls/context. Preserve that merged source copy in this save-point PR; reconcile the label in the next owning-section/cohesion pass. See review/current-assembly/review.json.
+The Oatly comparison is illustrative. Before a live demo, fix the request, catalog, instructions and model across fresh chats for the same shopper, toggle retrieval, and inspect the fact sent to the model and selected item. Either run may select Oatly. No live memory/model/evaluator run or notebook/runtime/service change is part of this PR. Evaluation and the 90-minute rehearsal remain preparation work. The Part 0 divider wording follow-up from PR #31 remains with its owning section.
 
-## Next action
-
-Review and merge this save point. Continue the memory/evaluation lessons in their owning chats, then integrate the accepted sections and reconcile agenda/recap and the 90-minute budget. Prepare and rehearse the notebooks and attendee environment separately. No merge, deployment or live model/tool/evaluator run is part of this PR request.
+Review the integration after source PR #32; merge in that order. Keep the isolated checkout for feedback and preserve the shared checkout's local review history and legacy render modes.

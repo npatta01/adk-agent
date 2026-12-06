@@ -4,6 +4,9 @@ const path = require('node:path');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '..');
 const config = JSON.parse(fs.readFileSync(path.join(root, 'deck-config.json')));
+const pendingCount=config.sections.filter(s=>s.status==='in-progress').length;
+const memory=config.sections.find(s=>s.key==='part3'&&s.source);
+const memoryIDs=memory?config.slides.filter(s=>s.section==='part3'&&s.kind==='section').map(s=>s.id):[];
 const quick = process.argv.includes('--quick');
 const output = path.join(root, 'review', 'current-assembly');
 fs.mkdirSync(output, {recursive:true});
@@ -64,7 +67,7 @@ async function signature(page, id) {
   await settle(page);
   check(await page.locator('#slides > .slide').count()===config.main_slides,'Expected configured assembled frames');
   const quickIDs=['opening-title','opening-agenda','contents-part0','contents-part1','contents-part2','contents-part3','contents-part4','contents-closing','part0-code','part0-history-turn2','part0-agent','part0-loop','part1-frameworks','part1-answer','part2-implementation','part2-adk','part3-in-progress','part4-in-progress','closing-references'];
-  const targets=quick?config.slides.filter(s=>quickIDs.includes(s.id)):config.slides;
+  const targets=quick?config.slides.filter(s=>quickIDs.includes(s.id)||memoryIDs.includes(s.id)):config.slides;
   const widths=quick?[813,320]:[1440,1366,813,696,390,320];
   for(const width of widths) {
     await page.setViewportSize({width,height:width<800?889:900});
@@ -118,7 +121,7 @@ async function signature(page, id) {
   await page.keyboard.press('ArrowRight');check(await page.locator('html').getAttribute('data-slide')==='opening-speaker','Arrow navigation');
   await page.click('#show-overview');check(await page.locator('#overview').evaluate(e=>e.open),'Overview opens');
   check(await page.locator('#overview-list button').count()===config.main_slides,'Overview lists all slides');
-  check(await page.locator('#overview-list .overview-pending').count()===2,'Only two pending markers');await page.keyboard.press('Escape');
+  check(await page.locator('#overview-list .overview-pending').count()===pendingCount,'Only configured pending markers');await page.keyboard.press('Escape');
   const contentsSlides=config.slides.filter(s=>s.kind==='contents');
   check(contentsSlides.length===7,'Contents before all seven sections');
   for(const slide of contentsSlides) {
@@ -132,6 +135,19 @@ async function signature(page, id) {
       check(await page.locator('html').getAttribute('data-slide')===item.target,'Contents link '+slide.id+' → '+item.target);
     }
   }
+  if(memory) {
+    for(const id of memoryIDs) {
+      await go(page,id,'storybook');
+      const images=page.locator('#'+id+' img');
+      for(const img of await images.all())check(await img.evaluate(e=>e.complete&&e.naturalWidth>0),'Memory image decoded: '+id);
+      await page.click('#show-notes');check((await page.locator('#notes-body').innerText()).length>30,'Memory Notes: '+id);await page.keyboard.press('Escape');
+    }
+    check(/Illustrative comparison/.test(await page.locator('#part3-compare footer').innerText()),'Memory comparison remains illustrative');
+    await go(page,'part3-in-progress','storybook');check(await page.locator('html').getAttribute('data-slide')==='part3-section','Retired memory placeholder bookmark');
+    await go(page,'part3-doordash','storybook');check(await page.locator('html').getAttribute('data-slide')==='part3-persistence','Retired DoorDash bookmark');
+    await go(page,'contents-part3','storybook');
+    check(await page.locator('#contents-part3 a[data-contents-key="part3"] .contents-progress').count()===0,'Memory is no longer marked in progress');
+  }
   await go(page,'part1-answer','storybook');await page.click('#show-overview');
   check(await page.locator('#section-contents a[aria-current="step"]').getAttribute('data-contents-key')==='part1','Toolbar highlights current section');
   await page.locator('#section-contents a[data-contents-key="part2"]').click();await settle(page);
@@ -144,7 +160,7 @@ async function signature(page, id) {
   await go(page,'part0-agent','storybook');check(await page.locator('html').getAttribute('data-slide')==='part0-agent','Real transferred agent ID');
   await go(page,'part0-loop','storybook');check(await page.locator('html').getAttribute('data-slide')==='part0-loop','Real transferred result ID');
   await page.click('#show-notes');check((await page.locator('#notes-body').innerText()).length>30,'Notes populated');await page.keyboard.press('Escape');
-  for(const id of ['opening-title','opening-agenda','contents-part2','part2-section','part3-in-progress','closing-transition']) {
+  for(const id of ['opening-title','opening-agenda','contents-part2','part2-section',memory?memoryIDs[0]:'part3-in-progress','closing-transition']) {
     await go(page,id,'storybook');await page.click('#show-notes');
     const title=await page.locator('#notes-title').innerText();
     check(/^Slide \d+ · .+/.test(title)&&!title.includes('undefined'),'Meaningful Notes title: '+id);
@@ -159,7 +175,7 @@ async function signature(page, id) {
   check(await pre.evaluate(e=>e.scrollLeft)>before,'Phone code scrolls with keyboard');
   await page.emulateMedia({media:'print'});check(await page.locator('.slide:visible').count()===config.main_slides,'All frames print');await page.emulateMedia({media:'screen'});
   check(errors.length===0,'No runtime errors: '+errors.join('; '));check(requests.length===0,'No external requests');
-  const receipt={ok:!issues.length&&!fidelity.length,slides:config.main_slides,pending:2,contents_frames:contentsSlides.length,contents_links_checked:contentsSlides.length*config.contents.items.length,layout_checks:checks,reference_comparisons:comparisons,responsive_adjustments:responsiveAdjustments,issues,fidelity,errors,requests,controls:'section contents/highlights, toolbar jump, All slides, keyboard, Notes, code copy/select, recorded captures, phone code scrolling and print checked'};
+  const receipt={ok:!issues.length&&!fidelity.length,slides:config.main_slides,pending:pendingCount,contents_frames:contentsSlides.length,contents_links_checked:contentsSlides.length*config.contents.items.length,layout_checks:checks,reference_comparisons:comparisons,responsive_adjustments:responsiveAdjustments,issues,fidelity,errors,requests,controls:'section contents/highlights, toolbar jump, All slides, keyboard, Notes, code copy/select, recorded captures, phone code scrolling and print checked'};
   fs.writeFileSync(path.join(output,quick?'quick-verification.json':'verification.json'),JSON.stringify(receipt,null,2)+'\n');
   console.log(JSON.stringify({ok:receipt.ok,layout_checks:checks,reference_comparisons:comparisons,issues:issues.length,fidelity:fidelity.length}));
   await browser.close();if(!receipt.ok)process.exitCode=1;

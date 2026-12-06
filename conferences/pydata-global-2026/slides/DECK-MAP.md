@@ -1,6 +1,6 @@
 # Current deck and section navigation
 
-55 frames, including seven clickable contents pages and two in-progress section markers. The first contents page precedes Setup; each later section has a matching page with its topic highlighted. The toolbar Contents menu provides the same links plus All slides. Final timing remains unrehearsed.
+59 frames: 51 section-owned frames, seven clickable contents pages and one in-progress evaluation marker. The five approved memory frames replace the former placeholder and retain their exact slide IDs, copy, Notes and illustrative comparison label. Final timing remains unrehearsed.
 
 | Slides | Section | Contents frame |
 | --- | --- | --- |
@@ -8,11 +8,11 @@
 | 10–17 | Part 0 — LLM calls and context | 10 |
 | 18–38 | Part 1 — Agents and function tools | 18 |
 | 39–46 | Part 2 — MCP and Skills | 39 |
-| 47–48 | Part 3 — Memory and personalization | 47 |
-| 49–50 | Part 4 — Diagnose and evaluate | 49 |
-| 51–55 | Finish — Conclusion and questions | 51 |
+| 47–52 | Part 3 — Memory and personalization | 47 |
+| 53–54 | Part 4 — Diagnose and evaluate | 53 |
+| 55–59 | Conclusion and questions | 55 |
 
-Section-owned sources remain unchanged; the original opening-agenda frame is intentionally replaced by parent-owned navigation.
+Part 3 is approved in open [PR #32](https://github.com/npatta01/adk-agent/pull/32), pinned to 9e38940. This integration PR is stacked on #32; merge that source PR first. [Integration handoff](https://github.com/npatta01/adk-agent/blob/9e38940daefef8b0517632ca3b0e29998c3e2c42/conferences/pydata-global-2026/part3/HANDOFF.md).
 
 ## Welcome and setup
 
@@ -75,17 +75,23 @@ Section-owned sources remain unchanged; the original opening-agenda frame is int
 ## Part 3 — Memory and personalization
 
 47. **Workshop contents — Memory and personalization** — `contents-part3`
-48. **Memory and personalization** — `part3-in-progress`
+48. **Memory and personalization** — `part3-section`
+49. **Each chat has its own history** — `part3-context`
+50. **What should carry across visits?** — `part3-persistence`
+51. **A preference follows the shopper** — `part3-save-recall`
+52. **Use the saved brand to pick a product** — `part3-compare`
 
 ## Part 4 — Diagnose and evaluate
 
-49. **Workshop contents — Diagnose and evaluate** — `contents-part4`
-50. **Diagnose and evaluate** — `part4-in-progress`
+53. **Workshop contents — Diagnose and evaluate** — `contents-part4`
+54. **Diagnose and evaluate** — `part4-in-progress`
 
-## Finish — Conclusion and questions
+## Conclusion and questions
 
-51. **Workshop contents — Conclusion and questions** — `contents-closing`
-52. **Conclusion** — `closing-transition`
-53. **What we covered** — `closing-recap`
-54. **Further reading** — `closing-references`
-55. **Thank you!** — `closing-questions`
+55. **Workshop contents — Conclusion and questions** — `contents-closing`
+56. **Conclusion** — `closing-transition`
+57. **What we covered** — `closing-recap`
+58. **Further reading** — `closing-references`
+59. **Thank you!** — `closing-questions`
+
+The preceding 55-frame save point is retained in Git history at PR #31.

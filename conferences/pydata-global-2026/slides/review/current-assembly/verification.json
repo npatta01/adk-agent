@@ -1,11 +1,11 @@
 {
   "ok": true,
-  "slides": 55,
-  "pending": 2,
+  "slides": 59,
+  "pending": 1,
   "contents_frames": 7,
   "contents_links_checked": 49,
-  "layout_checks": 990,
-  "reference_comparisons": 414,
+  "layout_checks": 1062,
+  "reference_comparisons": 459,
   "responsive_adjustments": [
     {
       "id": "part1-llm-agent",
