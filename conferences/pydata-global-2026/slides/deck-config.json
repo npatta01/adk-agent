@@ -1,7 +1,7 @@
 {
-  "revision": "2026-12-05-approved-part3",
-  "status": "Review assembly with approved memory slides; diagnosis/evaluation remains in progress; timings are not rehearsed",
-  "main_slides": 59,
+  "revision": "2026-12-06-part4-five-slide-core",
+  "status": "Review assembly with the five-slide Part 4 core; browser rendering unverified; actual notebook evaluator and timing remain preparation",
+  "main_slides": 63,
   "appendix_slides": 0,
   "target_minutes": 90,
   "minutes": null,
@@ -62,10 +62,21 @@
     {
       "key": "part4",
       "label": "Part 4 \u2014 Diagnose and evaluate",
-      "pending_id": "part4-in-progress",
-      "status": "in-progress",
+      "status": "review-draft",
+      "source": "../part4",
+      "preview": "preview/part4-preview.html",
+      "frames": 5,
+      "source_pr": 34,
+      "source_commit": "9721f3b1679a26a693864a644aa83a71c2ca7bc5",
+      "expected_preview_sha256": "854f9fe476b70448010361ac441e047be48f42c3367bf05fc579ebeed22e6eb1",
+      "build_helpers": [
+        "verify_sources.py"
+      ],
+      "supporting_preview": "../part4/preview/supporting-walkthrough.html",
+      "supporting_frames_excluded": 8,
+      "browser_verification": "unverified following source chat local-file policy rejection; no alternate route attempted",
       "first_slide": 53,
-      "last_slide": 54
+      "last_slide": 58
     },
     {
       "key": "closing",
@@ -74,8 +85,8 @@
       "preview": "preview/closing-preview.html",
       "frames": 4,
       "status": "approved",
-      "first_slide": 55,
-      "last_slide": 59
+      "first_slide": 59,
+      "last_slide": 63
     }
   ],
   "slides": [
@@ -557,13 +568,49 @@
       "number": 53
     },
     {
-      "id": "part4-in-progress",
+      "id": "part4-section",
       "title": "Diagnose and evaluate",
       "section": "part4",
-      "status": "in-progress",
-      "kind": "pending",
+      "status": "review-draft",
+      "kind": "section",
       "contents_key": "part4",
       "number": 54
+    },
+    {
+      "id": "part4-evaluation",
+      "title": "Different agent answers can be valid",
+      "section": "part4",
+      "status": "review-draft",
+      "kind": "section",
+      "contents_key": "part4",
+      "number": 55
+    },
+    {
+      "id": "part4-variation",
+      "title": "Different agent trajectories can be valid",
+      "section": "part4",
+      "status": "review-draft",
+      "kind": "section",
+      "contents_key": "part4",
+      "number": 56
+    },
+    {
+      "id": "part4-evidence",
+      "title": "An agent answer can still be incomplete",
+      "section": "part4",
+      "status": "review-draft",
+      "kind": "section",
+      "contents_key": "part4",
+      "number": 57
+    },
+    {
+      "id": "part4-criteria",
+      "title": "Choose a check for each requirement",
+      "section": "part4",
+      "status": "review-draft",
+      "kind": "section",
+      "contents_key": "part4",
+      "number": 58
     },
     {
       "id": "contents-closing",
@@ -572,7 +619,7 @@
       "status": "navigation",
       "kind": "contents",
       "contents_key": "closing",
-      "number": 55
+      "number": 59
     },
     {
       "id": "closing-transition",
@@ -581,7 +628,7 @@
       "status": "approved",
       "kind": "section",
       "contents_key": "closing",
-      "number": 56
+      "number": 60
     },
     {
       "id": "closing-recap",
@@ -590,7 +637,7 @@
       "status": "approved",
       "kind": "section",
       "contents_key": "closing",
-      "number": 57
+      "number": 61
     },
     {
       "id": "closing-references",
@@ -599,7 +646,7 @@
       "status": "approved",
       "kind": "section",
       "contents_key": "closing",
-      "number": 58
+      "number": 62
     },
     {
       "id": "closing-questions",
@@ -608,10 +655,10 @@
       "status": "approved",
       "kind": "section",
       "contents_key": "closing",
-      "number": 59
+      "number": 63
     }
   ],
-  "source_digest": "47cb6e35783408e671c91dd4f283ce3e7d82ee580d702002fd11bd35b117a06d",
+  "source_digest": "bce9facf9d083ed07e2f438060f7364c9145790439722bc7a19ef5d3e2c7d2a9",
   "source_files": {
     "opening-setup/build_preview.py": "8e48b12bcaf7aaa216b303fc3a7a916f2272261ac657d290e02924f0ad33b097",
     "opening-setup/src/workshop-theme.css": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec",
@@ -685,6 +732,21 @@
     "part3/assets/PROVENANCE.md": "1073ef651cb4a16f9182dd03df130efb437ede6176b6a51a3d2d18aaa6b33f21",
     "part3/assets/oatly-wordmark.webp": "61a41585e8e7b1f945f70672cdee9514036d36cd123e45cf40209b5b7f9dcf7a",
     "part3/assets/generic-oat-milk.webp": "650f25e8e433226558086969863b56dcea5a1c5c4c9d856ceaaaee3fca4e6482",
+    "part4/build_preview.py": "ddca2b88c11f9543a25f47d158add263993cfd35b649c66347feb4479e7b14ae",
+    "part4/verify_sources.py": "af628789ae729e71fc286180d95720d994f3545b165b36a3ce5c746d349833ec",
+    "part4/src/workshop-theme.css": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec",
+    "part4/src/evaluation.css": "3bc97bb07714bef3275bd085fe978bc8fc0d325b60035706960e57fdc6966134",
+    "part4/src/deck.js": "b91fad851450aab3138ff11b1e49cb1e2efe8842c32718a825f11b329cba91a3",
+    "part4/src/base.css": "0bf10f65b7e4a8ca50a5ada75b3ab34321089fd2d82c3ea9d4b6f55aa51d82c4",
+    "part4/content/snippets.json": "372fc0a6e9f0b6855d5f2a2d235fd9f2a88679635e3a3d16d57b241348b8db56",
+    "part4/content/supporting-slides.html": "13fac655d1690056998968e51c31d94abf1b5da1eff885f59a54acd8aaff3e8a",
+    "part4/content/slides.html": "aa1db01a781effe2d19bf7eac0344a15aafeb86259fac38d95defbdcf7802cfe",
+    "part4/content/evidence/historical-shopping.json": "11c270044a1e979feb4e1254cbfd99b93d0c0bb80e708184dc2f6695e2346661",
+    "part4/content/evidence/code-check.json": "fd36610f26f54eded4e2f84721995216098d26ff8faba00cc878e06f490ae309",
+    "part4/content/examples/validate_detail_call.py": "baa3a9d637b77a1a422f804776522f58840bc55f9da00b7520d765324c76a228",
+    "part4/assets/teaching-icons.json": "73392c1511ec3dda33121316dba7e52734350dfb8eb6fece5e6bfc9811568f3c",
+    "part4/assets/PROVENANCE.md": "d427dd1011550d413fdc24755a852da55f5e9d8e6fde2056e2fd24d322c83d34",
+    "part4/assets/divider-agent-associate-v2.png": "9fbcb874a3180343286e73ff46dcd54b4043b663a2a23fb78c75d91463d69537",
     "closing/build_preview.py": "afc716c61f75ef367bc7a94a5593d3e358e4c76a2ef7b486f99ee30af506a308",
     "closing/src/deck.js": "85f029b72d7d09cfb08d181dcc79d3af5ab42b573601e192549229fbe5b16ea7",
     "closing/src/closing.css": "a92c46067064a5926e742433550dc51ff71eab01a2e41fbc8c6250c9ecde3b2e",
@@ -693,16 +755,16 @@
     "closing/assets/teaching-icons.json": "6831d8bac72ca3b770d595b4a3bb92d369fe803dec7d71321003369695bc5091",
     "closing/assets/workshop/shopping-crew-associate-v4.png": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
     "closing/assets/workshop/PROVENANCE.md": "dc09dc4b639c0c336ba54e92410ddb47f1d5711db03324193ab02806de673d3a",
-    "slides/assembly.json": "dfa6c05ac89ea7caeaa5c5ed325308820c0b10aeedde37f5e33619b6a40fd2c5",
-    "slides/content/in-progress.html": "a6b29b11e72b917056c3309802e4b84da2d8e2dc2bc1571648b0d1f3de7a6708",
-    "slides/src/current_deck.py": "1f9fc066c730e5fdab1ea5b63c38c2ee11ee0a70d0dfc6c8c85c7ad4398e9969",
+    "slides/assembly.json": "8411e268b9c2ae754cdce5ee131b673a84f2327c9604f380db88c3d3b6b95287",
+    "slides/content/in-progress.html": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "slides/src/current_deck.py": "df0535ee726874ccd1d57e9408975894ca6986810ec58ba50034e1c3b8286116",
     "slides/src/current-deck.js": "12edb215c70e1a44edbb3dfc41a77a247044063dfbc79a9e4b5e76569523ecad",
     "slides/src/current-deck.css": "69055e4deac695a57d3031c8159743e957a2a85e0581458ad917489d765646b1",
     "slides/src/opening_setup.py": "ee23b080e645d9704d05d5221ed20f3c592cb8fc7e6bc6c74e0072d5ec6738a5"
   },
-  "preview_sha256": "758134e28af62c7db97d1978b0d0851416a69f85041f12a59f95a4f8d0f2371e",
+  "preview_sha256": "379d9559b0d81966bfe730547d2bf1acd4c209753f7114499bc8f170447c2532",
   "model_tool_calls_made": 0,
-  "in_progress_sections": 1,
+  "in_progress_sections": 0,
   "responsive_adjustments": {
     "part1-llm-agent": {
       "max_width": 360,
@@ -756,9 +818,8 @@
         "key": "part4",
         "kicker": "Part 4",
         "label": "Diagnose and evaluate",
-        "target": "part4-in-progress",
-        "icon": "eye",
-        "pending": true
+        "target": "part4-section",
+        "icon": "eye"
       },
       {
         "key": "closing",

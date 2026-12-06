@@ -1,7 +1,7 @@
 {
-  "revision": "2026-12-05-approved-part3",
+  "revision": "2026-12-06-part4-five-slide-core",
   "target_minutes": 90,
-  "status": "Review assembly with approved memory slides; diagnosis/evaluation remains in progress; timings are not rehearsed",
+  "status": "Review assembly with the five-slide Part 4 core; browser rendering unverified; actual notebook evaluator and timing remain preparation",
   "sections": [
     {
       "key": "opening-setup",
@@ -49,8 +49,19 @@
     {
       "key": "part4",
       "label": "Part 4 \u2014 Diagnose and evaluate",
-      "pending_id": "part4-in-progress",
-      "status": "in-progress"
+      "status": "review-draft",
+      "source": "../part4",
+      "preview": "preview/part4-preview.html",
+      "frames": 5,
+      "source_pr": 34,
+      "source_commit": "9721f3b1679a26a693864a644aa83a71c2ca7bc5",
+      "expected_preview_sha256": "854f9fe476b70448010361ac441e047be48f42c3367bf05fc579ebeed22e6eb1",
+      "build_helpers": [
+        "verify_sources.py"
+      ],
+      "supporting_preview": "../part4/preview/supporting-walkthrough.html",
+      "supporting_frames_excluded": 8,
+      "browser_verification": "unverified following source chat local-file policy rejection; no alternate route attempted"
     },
     {
       "key": "closing",
@@ -98,11 +109,13 @@
     "conversation": "part3-section",
     "state": "part3-section",
     "user-boundary": "part3-section",
-    "judge-example": "part4-in-progress",
-    "production": "part4-in-progress",
+    "judge-example": "part4-criteria",
+    "production": "part4-section",
     "sources": "closing-references",
     "part3-in-progress": "part3-section",
-    "part3-doordash": "part3-persistence"
+    "part3-doordash": "part3-persistence",
+    "part4-in-progress": "part4-section",
+    "part4-tests": "part4-criteria"
   },
   "contents": {
     "title": "Workshop contents",
@@ -147,9 +160,8 @@
         "key": "part4",
         "kicker": "Part 4",
         "label": "Diagnose and evaluate",
-        "target": "part4-in-progress",
-        "icon": "eye",
-        "pending": true
+        "target": "part4-section",
+        "icon": "eye"
       },
       {
         "key": "closing",

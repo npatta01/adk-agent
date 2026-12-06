@@ -93,6 +93,10 @@ def render_source(entry):
     with tempfile.TemporaryDirectory(prefix='pydata-section-') as temporary:
         copy = Path(temporary) / entry['key']; copy.mkdir()
         paths = [source/'build_preview.py']
+        for relative in entry.get('build_helpers', []):
+            helper = (source/relative).resolve()
+            assert helper.is_relative_to(source) and helper.is_file(), 'Invalid section build helper: ' + relative
+            paths.append(helper)
         for folder in ('src', 'content', 'assets'):
             for path in (source/folder).rglob('*'):
                 if not path.is_file() or '__pycache__' in path.parts:
@@ -111,8 +115,9 @@ def render_source(entry):
         page = (copy/entry['preview']).read_text()
         manifest = json.loads((copy/'preview-manifest.json').read_text())
     reference = (source/entry['preview']).read_text()
-    if entry.get('approved_preview_sha256'):
-        assert sha(reference.encode()) == entry['approved_preview_sha256'], 'Approved section preview changed: ' + entry['key']
+    reference_digest = entry.get('approved_preview_sha256') or entry.get('expected_preview_sha256')
+    if reference_digest:
+        assert sha(reference.encode()) == reference_digest, 'Section reference preview changed: ' + entry['key']
     assert sha(page.encode()) == sha(reference.encode()), 'Section source/preview drift: ' + entry['key']
     for path in paths:
         assert sha(path.read_bytes()) == fingerprints[str(path.relative_to(ROOT.parent))], 'Section changed during build'
@@ -179,7 +184,7 @@ def contents_frame(sid, active, contents, icons):
             '<div class="content"><nav aria-label="Workshop sections">'+contents_links(contents['items'],active,icons)+'</nav></div>'
             '<footer class="slide-footer"><span>0</span></footer>'
             '<template class="speaker-notes"><p>Briefly orient the audience. The highlighted topic is the section we are about to begin. Every row is a working section link.</p>'
-            '<p>The Contents toolbar button opens the same section menu from any slide. Sections still being prepared are labelled In progress.</p></template></section>')
+            '<p>The Contents toolbar button opens the same section menu from any slide. Placeholder sections, when present, are labelled In progress. Notebook and rehearsal status stays in the project plan.</p></template></section>')
 
 
 def build():

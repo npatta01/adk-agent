@@ -1,6 +1,6 @@
 # Current deck and section navigation
 
-59 frames: 51 section-owned frames, seven clickable contents pages and one in-progress evaluation marker. The five approved memory frames replace the former placeholder and retain their exact slide IDs, copy, Notes and illustrative comparison label. Final timing remains unrehearsed.
+63 frames: 56 section-owned frames and seven clickable contents pages. All lesson sections are represented. Part 4 is the current five-slide review draft, not a final delivery certification. Its eight supporting frames remain outside normal main-deck navigation.
 
 | Slides | Section | Contents frame |
 | --- | --- | --- |
@@ -9,10 +9,10 @@
 | 18–38 | Part 1 — Agents and function tools | 18 |
 | 39–46 | Part 2 — MCP and Skills | 39 |
 | 47–52 | Part 3 — Memory and personalization | 47 |
-| 53–54 | Part 4 — Diagnose and evaluate | 53 |
-| 55–59 | Conclusion and questions | 55 |
+| 53–58 | Part 4 — Diagnose and evaluate | 53 |
+| 59–63 | Conclusion and questions | 59 |
 
-Part 3 is approved in open [PR #32](https://github.com/npatta01/adk-agent/pull/32), pinned to 9e38940. This integration PR is stacked on #32; merge that source PR first. [Integration handoff](https://github.com/npatta01/adk-agent/blob/9e38940daefef8b0517632ca3b0e29998c3e2c42/conferences/pydata-global-2026/part3/HANDOFF.md).
+Part 4 comes from [PR #34](https://github.com/npatta01/adk-agent/pull/34), pinned to 9721f3b and preview 854f9fe4…. [Handoff](../part4/HANDOFF.md). Browser rendering/interactions remain unverified after the recorded source-chat local-file rejection. No alternate browser route was attempted.
 
 ## Welcome and setup
 
@@ -84,14 +84,18 @@ Part 3 is approved in open [PR #32](https://github.com/npatta01/adk-agent/pull/3
 ## Part 4 — Diagnose and evaluate
 
 53. **Workshop contents — Diagnose and evaluate** — `contents-part4`
-54. **Diagnose and evaluate** — `part4-in-progress`
+54. **Diagnose and evaluate** — `part4-section`
+55. **Different agent answers can be valid** — `part4-evaluation`
+56. **Different agent trajectories can be valid** — `part4-variation`
+57. **An agent answer can still be incomplete** — `part4-evidence`
+58. **Choose a check for each requirement** — `part4-criteria`
 
 ## Conclusion and questions
 
-55. **Workshop contents — Conclusion and questions** — `contents-closing`
-56. **Conclusion** — `closing-transition`
-57. **What we covered** — `closing-recap`
-58. **Further reading** — `closing-references`
-59. **Thank you!** — `closing-questions`
+59. **Workshop contents — Conclusion and questions** — `contents-closing`
+60. **Conclusion** — `closing-transition`
+61. **What we covered** — `closing-recap`
+62. **Further reading** — `closing-references`
+63. **Thank you!** — `closing-questions`
 
-The preceding 55-frame save point is retained in Git history at PR #31.
+The [supporting walkthrough](../part4/preview/supporting-walkthrough.html) is optional and separate; the main criteria slide links to it in Notes. Its return link opens the five-slide section preview. The preceding 59-frame assembly and browser evidence remain in Git history at PR #33.
