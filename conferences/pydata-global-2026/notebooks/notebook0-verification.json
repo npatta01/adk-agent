@@ -1,0 +1,83 @@
+{
+  "version": "typed-services-and-utils",
+  "validated_at_utc": "2026-12-06T18:51:36.611099+00:00",
+  "notebook": "00_setup.ipynb",
+  "utility": "notebook0_utils.py",
+  "code_cells": 4,
+  "visible_code_lines": 17,
+  "execution": "passed",
+  "environment": "Fresh kernel on existing Hub shared Python; temporary author snapshot",
+  "elapsed_seconds": 13.15,
+  "checks": {
+    "imports": "passed",
+    "typed_catalog_service": "passed: 9 Product objects returned; one example printed",
+    "adk_and_openrouter": "passed: one configured OpenRouter model call replied Hello, workshop!",
+    "phoenix_tracing": "passed: final notebook cell confirmed the exact setup trace and an LLM span; author readback confirmed 4 spans"
+  },
+  "typed_interfaces": [
+    "get_openrouter_model() -> LiteLlm",
+    "get_catalog_service() -> CatalogService",
+    "CatalogService.search_products(query: str) -> list[Product]",
+    "run_agent(agent: Agent, prompt: str) -> RunResult",
+    "confirm_setup(products: list[Product], result: RunResult) -> None"
+  ],
+  "trace_url": "https://phoenix.np-training.dev/redirects/traces/ad93e0d3f67fe81a4b4ca1a9ed1eede3",
+  "configured_model": "openai/gpt-4.1-mini",
+  "requests": {
+    "catalog_search": 1,
+    "model_calls": 1,
+    "max_output_tokens": 32
+  },
+  "final_cell_output": "\u2705 If you got this far, your setup is ready!\n",
+  "artifact_sha256": {
+    "00_setup.ipynb": "ecd9f574ab1ec7a6427038b6f157213021812afb8b8434466a007d7201d8f641",
+    "notebook0_utils.py": "5cbfd5f7afc955b0b219c548813e23d40d9447edab52508de1329a7e4e7b819a"
+  },
+  "source_sha256": {
+    "workshop/__init__.py": "68fea2aaca894c918f4e90b3638eaea03040100a71946bdd266e992a95183a2f",
+    "workshop/display.py": "06b7c62dec6583d2c4e093a80166dd80efc4f46ebea2e3bfab460a267f363e71",
+    "workshop/environment.py": "b56b986f80127763efed593db8ee718eb9d9da53e8b154d9d12506191c79112a",
+    "workshop/tools.py": "2a2757843579d1aa9b1227ad1e6839a80828e8289e374d4cf628e51a82f36c75",
+    "workshop/mcp.py": "ff16e1c3259b6e0c77af228fd96417fc0a0ee93f001fdd06db68c5e728964368",
+    "workshop/models.py": "601a3868c4f3e0f33854c1b913bbc1f70d39eb99c4b296351060561ea8fad72e",
+    "workshop/runtime.py": "da0c2877eff3047eb29e3f6dfe2fb288d4e8a275d27de48b9b42dbab14a231cf"
+  },
+  "scope": "Notebook 0, its task-scoped utility and its own documentation/receipt only. Shared runtime, teaching notebooks and infrastructure unchanged.",
+  "credential_handling": "Existing hosted environment used; returned outputs checked against actual API-key values before transfer. No key values copied or printed.",
+  "temporary_snapshot_removed": true,
+  "deployment_performed": false,
+  "browser_used": false,
+  "remaining_step": "Include notebook0_utils.py with Notebook 0 when integrating; run it from its notebook folder in the actual attendee kernel.",
+  "historical_evidence": "Previous 7/8, 8/8 and three-cell results describe replaced versions; parent history is retained in NOTEBOOK0.md.",
+  "presentation_update": {
+    "checked_at_utc": "2026-12-06T18:41:44.122582+00:00",
+    "changes": [
+      "More conversational descriptions",
+      "Shorter paragraphs with blank lines",
+      "Linked contents list with four explicit section anchors"
+    ],
+    "code_and_saved_outputs_unchanged": true,
+    "notebook_schema": "passed",
+    "contents_targets": "all four matched explicit section anchors",
+    "runtime_rerun": "not needed: all executable cells and saved outputs are unchanged",
+    "rendered_browser_inspection": "not run; browser boundary preserved"
+  },
+  "pr_validation": {
+    "base_branch": "main",
+    "base_commit": "59f29e90bc167d1e07dc9d6bb74ec57a3e51e8ae",
+    "isolated_worktree": true,
+    "fresh_kernel": true,
+    "code_cells_passed": 4,
+    "exact_trace_spans_confirmed": 4,
+    "root_tests_passed": 72,
+    "root_test_warnings": 3,
+    "warning_type": "Pydantic ReadOnly TypedDict warnings",
+    "test_command": "python -B -m pytest -p no:cacheprovider tests -q",
+    "only_packaged_files": [
+      "00_setup.ipynb",
+      "notebook0_utils.py",
+      "NOTEBOOK0.md",
+      "notebook0-verification.json"
+    ]
+  }
+}
