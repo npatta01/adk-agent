@@ -2,6 +2,8 @@
 const fs=require('node:fs'), path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..'), out=path.join(root,'review/current-assembly');
+const config=JSON.parse(fs.readFileSync(path.join(root,'deck-config.json'),'utf8'));
+const evaluationTarget=config.contents.items.find(s=>s.key==='part4').target;
 const assert=(ok,why)=>{if(!ok)throw Error(why);};
 let browser;
 (async()=>{
@@ -28,7 +30,7 @@ let browser;
     if(theme==='storybook'||(width===320&&theme==='dark'))await page.screenshot({path:path.join(out,`contents-menu-${width}-${theme}.png`)});
     await page.locator('#section-contents a[data-contents-key="part4"]').click();
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));
-    assert(await page.locator('html').getAttribute('data-slide')==='part4-in-progress','Phone menu reaches pending evaluation');
+    assert(await page.locator('html').getAttribute('data-slide')===evaluationTarget,'Phone menu reaches current evaluation section');
     assert(!await page.locator('#overview').evaluate(d=>d.open),'Phone menu closes');checks++;
   }
   assert(!errors.length,errors.join('; '));

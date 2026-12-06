@@ -1,0 +1,8 @@
+{
+  "source": "content/examples/validate_detail_call.py",
+  "source_sha256": "baa3a9d637b77a1a422f804776522f58840bc55f9da00b7520d765324c76a228",
+  "stdout": "PASS: selected IDs have detail calls",
+  "model_calls": 0,
+  "network_calls": 0,
+  "input_basis": "authored returned/selected ID sets plus both exact saved detail calls"
+}

@@ -1,0 +1,41 @@
+# Part 4 handoff
+
+[PR #34](https://github.com/npatta01/adk-agent/pull/34) · branch `codex/pydata-part4-slides-20261206` · open and unmerged.
+
+The user requested a scoped PR and handoff to the main slides chat on 2026-12-06. This saves the current section; it does not merge or integrate the full deck.
+
+## Main sequence
+
+| Order | Stable ID | Title |
+| --- | --- | --- |
+| 1 | part4-section | Diagnose and evaluate |
+| 2 | part4-evaluation | Different agent answers can be valid |
+| 3 | part4-variation | Different agent trajectories can be valid |
+| 4 | part4-evidence | An agent answer can still be incomplete |
+| 5 | part4-criteria | Choose a check for each requirement |
+
+Use only these five frames for the main sequence. The user explicitly considered ending at slide 5. Former slides 6–13 remain in content/supporting-slides.html and preview/supporting-walkthrough.html for optional reference; do not append them to the main lesson automatically. Final wording, integration and timing remain subject to the main review.
+
+## Preserve during integration
+
+- Use content/slides.html, src/evaluation.css, build_preview.py and preview-manifest.json as the source package. The HTML preview is a derived offline viewing copy.
+- Preserve the matched visual pair at slides 2–3, the historical coverage example at slide 4, and the three example criterion/grader rows at slide 5. The unit-test detour is removed.
+- Keep the Workshop shell, approved robot artwork, selectable text/code, themes, Notes, stable IDs and navigation. Supporting preview links and bookmark redirects are section-relative and need deliberate handling in the combined deck.
+- Slide 5’s Notes contain short DoorDash/Spotify examples and official ADK/DeepEval/Phoenix documentation links. The compact source matrix is review/industry-evaluation-sources.md; no extra framework survey slide is required.
+- Keep the selected two-turn TV request and local/MCP tool names distinct. Alternative independent lookup order is valid. An empty result alone does not establish agent failure.
+
+## Validation and remaining preparation
+
+python3 build_preview.py and python3 verify_sources.py check five main/eight supporting frames, source/preview hashes, labels, offline resources and portable identical builds. node --check src/deck.js checks JavaScript syntax. The offline Python grader rejects wrong tools, missing required calls and unreturned IDs; reversing the two valid independent calls passes.
+
+Those checks do not certify browser appearance or interactions. Browser rendering remains unverified following the earlier local-file policy rejection; no alternate route was attempted.
+
+The historical answer supports the narrow finding that requested availability was omitted from the complete saved comparison. Its full tool payloads are abbreviated; do not imply a verified grounding pass. Authored fixtures, illustrative judge outputs and historical output retain distinct labels.
+
+The submitted tutorial still promises a small actual LLM evaluator. Its notebook case/input/rubric/verdict/reason remains preparation outside this content chat. Shortening the slides does not fulfill that demonstration. No live shopping-agent, catalog, judge or telemetry call was performed. ADK Web/TLJH testing remains in its separate chat.
+
+## PR scope and local history
+
+Only part4/ and slides/content/part4-outline.md plus part4-review.md belong in this PR. The main chat retains shared-deck integration, notebook allocation and timing. Other section sources, notebooks, runtime, services and dependencies are unchanged.
+
+Current sources, four preview entries, bounded evidence, verification and two selected review notes are packaged. Superseded preview snapshots and advisor logs stay local under the ignored review/ paths; references to them in the chronological review record describe local history, not packaged files. No merge or public-site publication is requested.

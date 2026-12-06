@@ -7,6 +7,8 @@ const config = JSON.parse(fs.readFileSync(path.join(root, 'deck-config.json')));
 const pendingCount=config.sections.filter(s=>s.status==='in-progress').length;
 const memory=config.sections.find(s=>s.key==='part3'&&s.source);
 const memoryIDs=memory?config.slides.filter(s=>s.section==='part3'&&s.kind==='section').map(s=>s.id):[];
+const evaluation=config.sections.find(s=>s.key==='part4'&&s.source);
+const evaluationIDs=evaluation?config.slides.filter(s=>s.section==='part4'&&s.kind==='section').map(s=>s.id):[];
 const quick = process.argv.includes('--quick');
 const output = path.join(root, 'review', 'current-assembly');
 fs.mkdirSync(output, {recursive:true});
@@ -67,7 +69,7 @@ async function signature(page, id) {
   await settle(page);
   check(await page.locator('#slides > .slide').count()===config.main_slides,'Expected configured assembled frames');
   const quickIDs=['opening-title','opening-agenda','contents-part0','contents-part1','contents-part2','contents-part3','contents-part4','contents-closing','part0-code','part0-history-turn2','part0-agent','part0-loop','part1-frameworks','part1-answer','part2-implementation','part2-adk','part3-in-progress','part4-in-progress','closing-references'];
-  const targets=quick?config.slides.filter(s=>quickIDs.includes(s.id)||memoryIDs.includes(s.id)):config.slides;
+  const targets=quick?config.slides.filter(s=>quickIDs.includes(s.id)||memoryIDs.includes(s.id)||evaluationIDs.includes(s.id)):config.slides;
   const widths=quick?[813,320]:[1440,1366,813,696,390,320];
   for(const width of widths) {
     await page.setViewportSize({width,height:width<800?889:900});
@@ -147,6 +149,13 @@ async function signature(page, id) {
     await go(page,'part3-doordash','storybook');check(await page.locator('html').getAttribute('data-slide')==='part3-persistence','Retired DoorDash bookmark');
     await go(page,'contents-part3','storybook');
     check(await page.locator('#contents-part3 a[data-contents-key="part3"] .contents-progress').count()===0,'Memory is no longer marked in progress');
+  }
+  if(evaluation) {
+    check(evaluationIDs.length===5,'Only five main evaluation frames');
+    await go(page,'part4-in-progress','storybook');check(await page.locator('html').getAttribute('data-slide')==='part4-section','Retired evaluation placeholder bookmark');
+    await go(page,'part4-tests','storybook');check(await page.locator('html').getAttribute('data-slide')==='part4-criteria','Retired unit-test bookmark');
+    await go(page,'contents-part4','storybook');
+    check(await page.locator('#contents-part4 a[data-contents-key="part4"] .contents-progress').count()===0,'Evaluation has real section frames');
   }
   await go(page,'part1-answer','storybook');await page.click('#show-overview');
   check(await page.locator('#section-contents a[aria-current="step"]').getAttribute('data-contents-key')==='part1','Toolbar highlights current section');
