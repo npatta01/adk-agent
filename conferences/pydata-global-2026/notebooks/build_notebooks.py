@@ -2,7 +2,7 @@
 
 Run from the repository root or this directory with a Python environment that
 contains ``nbformat``. This command writes source notebooks.
-The checked-in Notebook 1 also contains saved outputs from the Hub rehearsal.
+The checked-in Notebooks 1 and 3 also contain outputs from their Hub rehearsals.
 """
 
 from __future__ import annotations
@@ -200,8 +200,225 @@ Next, we’ll use an ADK agent with Python tools to search for and compare TVs."
     return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
 
 
+def notebook_03() -> nbf.NotebookNode:
+    trace_assets = HERE / "assets" / "notebook_03"
+    trace_images = (
+        trace_assets / "03-phoenix-tv-skill-20261207.jpg",
+        trace_assets / "03-phoenix-tv-search-20261207.jpg",
+    )
+    cells = [
+        md("""# Notebook 3 · MCP tools and Skills
+
+In Notebook 2, our shopping agent used Python functions to find and compare TVs. Now we’ll give it access to the same kind of catalog tools through MCP and add a reusable product-research Skill.
+
+Run the cells in order in the workshop Hub to get your own answers and trace links.
+
+## What you’ll learn
+
+- Connect an agent to product tools provided by an MCP server.
+- Give the agent a Skill with instructions for researching products.
+- Inspect a live run to see the tools and Skill the agent used.
+
+## Contents
+
+1. [Load the workshop settings](#settings)
+2. [Connect to MCP tools](#mcp)
+3. [Add the product-research Skill](#skill)
+4. [Find two TVs](#tv)
+5. [Inspect the trace](#traces)
+6. [What we did](#recap)"""),
+        md("""<a id="settings"></a>
+## Load the workshop settings
+
+Load the model and tracing settings from Notebook 0. The output names your Phoenix project."""),
+        code("""from pydata_course.live import load_workshop_settings
+
+runtime, _ = load_workshop_settings()"""),
+        md("""<a id="mcp"></a>
+## Connect to MCP tools
+
+FastMCP uses the function signature to describe a tool’s inputs. Here, `@server.tool()` exposes a search function that takes one string, `query`, and calls the catalog service.
+
+```python
+from fastmcp import FastMCP
+
+server = FastMCP("Product catalog")
+
+@server.tool()
+async def search_products(query: str) -> dict:
+    "Search the catalog for matching products."
+    return await products.search(query)
+```
+
+Run the next cell to discover the tools on the workshop server."""),
+        code("""from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+from workshop.mcp import _direct_endpoint
+
+mcp_url = _direct_endpoint()
+async with streamable_http_client(mcp_url) as (read, write):
+    async with ClientSession(read, write) as session:
+        await session.initialize()
+        available = await session.list_tools()
+        print("Available MCP tools:", [tool.name for tool in available.tools])"""),
+        md("""> **What to notice**
+>
+> Find `search_products` and `product_details` in the output of `list_tools()`. This is tool discovery. We’ll make the catalog request below."""),
+        md("""<a id="skill"></a>
+## Add the product-research Skill
+
+A Skill is a reusable set of instructions. Read the procedure from the `SKILL.md` file we’ll load. It starts with a broad query, keeps the shopper’s constraints, and explains when to refine the search."""),
+        code("""from pathlib import Path
+from workshop import show_skill
+
+skill_dir = Path("assets/notebook_03/product-research")
+show_skill(skill_dir / "SKILL.md")"""),
+        md("""Give the agent the Skill. After the agent loads it, ADK offers the two MCP catalog tools and the tool that displays product cards."""),
+        code("""from uuid import uuid4
+
+from google.adk.agents import Agent
+from google.adk.skills import load_skill_from_dir
+from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
+from google.adk.tools.skill_toolset import SkillToolset
+
+from assets.notebook_03.ui_tools import (
+    ShoppingRunner, present_search_results, remember_retrieval_result,
+    run_adk_turn_live, show_shopping_turn,
+)
+
+mcp_tools = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(url=mcp_url),
+    tool_filter=["search_products", "product_details"],
+)
+product_skill = load_skill_from_dir(skill_dir)
+shopping_tools = SkillToolset(
+    skills=[product_skill],
+    additional_tools=[mcp_tools, present_search_results],
+)
+agent = Agent(
+    name="shopping_agent", model=runtime.model,
+    instruction="Help the shopper research products. Use the presentation tool to show a shortlist when useful.",
+    tools=[shopping_tools], after_tool_callback=remember_retrieval_result,
+)
+runner = ShoppingRunner(agent=agent, app_name="pydata-tv-mcp-skill")"""),
+        md("""> **Takeaway**
+>
+> MCP supplies the operations. The Skill gives the agent a procedure for using them."""),
+        md("""<a id="tv"></a>
+## Find two TVs
+
+Start with Notebook 2’s TV search and ask the agent to fetch details for both matches before showing them."""),
+        code("""tv_prompt = (
+    "Find two highly rated 55-inch 4K TVs under $400. Show me the two strongest "
+    "matches, prioritizing rating and number of reviews. "
+    "Fetch details for both before showing them."
+)
+try:
+    tv = await run_adk_turn_live(
+        runtime, runner, tv_prompt, session_id=uuid4().hex, trace_name="pydata-03-tv-search",
+    )
+    show_shopping_turn(runner.events, tv)
+finally:
+    await mcp_tools.close()"""),
+        md("""> **What to notice**
+>
+> Look for `search_products` and `product_details` above the cards. The agent searches for matches, then uses the returned IDs to fetch details."""),
+        md("""<a id="traces"></a>
+## Inspect the trace
+
+Open the Phoenix link under the cards and expand the agent. The tool spans show what the agent called. To see which tools the model was offered, open a `call_llm` span and look at its tool definitions.
+
+- **Skill.** If you see `load_skill`, open it and check whether its input names `product-research`.
+- **Search and details.** Open `search_products` to see the query and returned product IDs. Match those IDs to the inputs of `product_details`.
+- **Cards.** If `present_search_results` appears, check which of those IDs the agent chose to display."""),
+        nbf.v4.new_markdown_cell(
+            """### A TV search in Phoenix
+
+In the December 7, 2026 Hub run, the `load_skill` input names `product-research`. Farther down the tree, `MCP send tools/list` shows tool discovery and `MCP send tools/call search_products` shows the search request. The `product_details` spans show the subsequent lookups. [Open this trace in Phoenix](https://phoenix.np-training.dev/redirects/traces/1cc529b8fdb5f60c8d83e4b9571bcf26)
+
+![Phoenix trace tree showing Skill loading, MCP tool discovery, a product search, two detail lookups, and the presentation tool. The selected load_skill input names product-research.](attachment:03-phoenix-tv-skill-20261207.jpg)
+
+#### Tools offered after the Skill loads
+
+Open the first `call_llm` span after `load_skill`. Under **Input**, select **Tools** to see what the model could call.
+
+| MCP tool | Required input | Called in this run? |
+| --- | --- | --- |
+| `search_products` | `query` (string) | Yes |
+| `product_details` | `product_id` (string) | Yes, once per TV |
+
+The notebook’s local `present_search_results` tool was also available. The agent called it to display the two cards.
+
+<details>
+<summary>Recorded MCP input definitions</summary>
+
+```json
+[
+  {
+    "name": "search_products",
+    "description": "Search for products first; retry with broader keywords if no matches appear.",
+    "parameters_json_schema": {
+      "properties": {
+        "query": {
+          "description": "Natural-language keywords describing products to find.",
+          "title": "Query",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object",
+      "title": "search_productsArguments"
+    }
+  },
+  {
+    "name": "product_details",
+    "description": "Fetch full product details after search; search again if the item is not found.",
+    "parameters_json_schema": {
+      "properties": {
+        "product_id": {
+          "description": "Catalog product ID returned by search results.",
+          "title": "Product Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "product_id"
+      ],
+      "type": "object",
+      "title": "product_detailsArguments"
+    }
+  }
+]
+```
+
+</details>
+
+Open `execute_tool search_products` to see the query the agent sent. The `present_search_results` call chose product IDs `533225197` and `20258610909` from that search. The agent fetched details for both IDs before displaying the cards.
+
+![Phoenix search_products span showing the exact query sent to the MCP catalog.](attachment:03-phoenix-tv-search-20261207.jpg)""",
+            attachments={
+                image.name: {"image/jpeg": b64encode(image.read_bytes()).decode("ascii")}
+                for image in trace_images
+            },
+            id="nb3-phoenix-tv-rehearsal",
+        ),
+        md("""<a id="recap"></a>
+## What we did
+
+- Discovered tools offered by the workshop MCP server and connected two to an agent.
+- Loaded a product-research Skill that guides the agent’s use of those tools.
+- Followed the TV search, the detail lookups, and the call that displayed the two cards in Phoenix.
+
+Next, we’ll explore how an agent can remember a shopper’s preference across fresh chats."""),
+    ]
+    return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
+
+
 NOTEBOOKS = {
     "01_llm_calls.ipynb": notebook_01,
+    "03_tv_mcp_skills.ipynb": notebook_03,
 }
 
 
