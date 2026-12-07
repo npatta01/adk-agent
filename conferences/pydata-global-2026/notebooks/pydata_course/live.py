@@ -7,7 +7,8 @@ import os
 import sys
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
-from typing import Any, Callable, Iterator
+from types import ModuleType
+from typing import Any, Callable, Iterable, Iterator
 
 
 def _workshop_model_options(runtime: Any) -> dict[str, Any]:
@@ -16,21 +17,35 @@ def _workshop_model_options(runtime: Any) -> dict[str, Any]:
     return {name: adapter_options[name] for name in ("api_base", "max_tokens")}
 
 
-def load_workshop_settings() -> tuple[Any, dict[str, Any]]:
-    """Start Notebook 1 with the shared model and the learner’s Phoenix project."""
+def _workshop_root() -> Path:
     for directory in Path(__file__).resolve().parents:
         if (directory / "workshop" / "runtime.py").is_file():
-            if str(directory) not in sys.path:
-                sys.path.insert(0, str(directory))
-            break
-    else:
-        raise RuntimeError("Open Notebook 1 from the workshop checkout.")
+            return directory
+    raise RuntimeError("Open the notebook from the workshop checkout.")
+
+
+def load_workshop_settings(app_name: str = "pydata-01-llm-calls") -> tuple[Any, dict[str, Any]]:
+    """Load the shared model and configure the learner’s Phoenix project."""
+    root = str(_workshop_root())
+    if root not in sys.path:
+        sys.path.insert(0, root)
 
     from workshop.runtime import setup_workshop
 
-    runtime = setup_workshop("pydata-01-llm-calls")
+    runtime = setup_workshop(app_name)
     print("Phoenix project ·", runtime.project_name)
     return runtime, _workshop_model_options(runtime)
+
+
+def load_catalog_tools() -> ModuleType:
+    """Load the Python module that provides catalog search and product details."""
+    scripts = str(_workshop_root() / "future/product/skills/product-shopping/scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+
+    import product_catalog
+
+    return product_catalog
 
 
 @contextmanager
@@ -177,3 +192,94 @@ def show_direct_model_result(result: dict[str, Any], trace_label: str) -> None:
     if not result["phoenix_flush_ok"]:
         print("The trace exporter reported a problem.")
     display(Markdown(f"[{trace_label}]({trace_url})"))
+
+
+async def run_adk_turn_live(
+    runtime: Any,
+    runner: Any,
+    prompt: str,
+    *,
+    session_id: str,
+    trace_name: str,
+) -> dict[str, Any]:
+    """Run one turn on a preserved runner and expose its trace receipt."""
+
+    tracer = runtime.tracer_provider.get_tracer("pydata-course")
+    with tracer.start_as_current_span(trace_name) as span:
+        span.set_attribute("openinference.span.kind", "CHAIN")
+        span.set_attribute("input.value", prompt)
+        span.set_attribute("input.mime_type", "text/plain")
+        span.set_attribute("session.id", session_id)
+        events = await runner.run_debug(prompt, session_id=session_id, verbose=False)
+        observation = summarize_adk_events(events)
+        span.set_attribute("output.value", observation.get("answer", ""))
+        span.set_attribute("output.mime_type", "text/plain")
+        trace_id = format(span.get_span_context().trace_id, "032x")
+    flush_ok = False
+    try:
+        flush_ok = bool(runtime.tracer_provider.force_flush())
+    except Exception:
+        flush_ok = False
+    observation["trace_url"] = (
+        f"{runtime.phoenix_url.rstrip('/')}/redirects/traces/{trace_id}"
+    )
+    observation["phoenix_flush_ok"] = flush_ok
+    observation["evidence_label"] = (
+        "LIVE EXECUTION — configured ADK run; Phoenix flush succeeded"
+        if flush_ok
+        else "LIVE EXECUTION — configured ADK run; Phoenix flush failed"
+    )
+    return observation
+
+
+async def call_agent(runtime: Any, runner: Any, prompt: str, *, session_id: str) -> None:
+    """Send a message on the supplied runner and display its Phoenix link."""
+    from IPython.display import Markdown, display
+
+    turn = await run_adk_turn_live(
+        runtime,
+        runner,
+        prompt,
+        session_id=session_id,
+        trace_name=runtime.app_name,
+    )
+    display(Markdown(f'[Open this turn in Phoenix]({turn["trace_url"]})'))
+
+
+def summarize_adk_events(events: Iterable[Any]) -> dict[str, Any]:
+    """Join the final model response; retain per-call usage and explicit turn totals."""
+
+    calls: list[dict[str, Any]] = []
+    final_texts: list[str] = []
+    usage: list[dict[str, Any]] = []
+    for event in events or []:
+        content = getattr(event, "content", None)
+        visible_text = []
+        for part in getattr(content, "parts", None) or []:
+            text = getattr(part, "text", None)
+            if text and not getattr(part, 'thought', False):
+                visible_text.append(text)
+            call = getattr(part, "function_call", None)
+            if call is not None:
+                calls.append({"name": call.name, "arguments": dict(call.args or {})})
+        final = getattr(event, 'is_final_response', None)
+        is_final = bool(final()) if callable(final) else False
+        if is_final and getattr(content, 'role', None) == 'model' and visible_text:
+            final_texts.append(''.join(visible_text))
+        metadata = getattr(event, "usage_metadata", None)
+        if metadata is not None:
+            usage.append(
+                {
+                    "input_tokens": getattr(metadata, "prompt_token_count", None),
+                    "output_tokens": getattr(metadata, "candidates_token_count", None),
+                    "total_tokens": getattr(metadata, "total_token_count", None),
+                }
+            )
+    return {
+        "evidence_label": "LIVE EXECUTION — configured ADK run; inspect Phoenix for full trace",
+        "tool_calls": calls,
+        "answer": final_texts[-1] if final_texts else "",
+        "usage": {key: sum(v[key] for v in usage if v.get(key) is not None) if any(v.get(key) is not None for v in usage) else None for key in ('input_tokens', 'output_tokens', 'total_tokens')},
+        "usage_scope": "Sum of provider-reported model-call usage for this turn",
+        "model_call_usage": usage,
+    }
