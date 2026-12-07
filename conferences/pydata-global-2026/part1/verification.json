@@ -78,14 +78,19 @@
   "preview_sha256": "e81db1413bf393c93c18af155c22ed6fd8136d5f456efc296aa3b813f31badab",
   "portable_rebuild": "byte-identical standalone rebuild in a temporary directory from the isolated PR bundle",
   "official_logo_assets": 6,
+  "visual_review": [
+    "framework takeaway and all five logo options in the right column at 1268x889",
+    "phone layout",
+    "dark theme",
+    "updated contact sheet",
+    "unchanged HTML bytes match the desktop/phone/dark views reviewed in the shared checkout",
+    "current contact sheet and representative views included"
+  ],
+  "scope": "Local Part 1 bundle and owned outline/review only",
   "preflight": {
     "local_markdown_links": "pass",
     "host_paths_and_secret_patterns": "no matches",
     "scope": "part1 bundle and two owned outline/review files"
   },
-  "visual_review": [
-    "unchanged HTML bytes match the desktop/phone/dark views reviewed in the shared checkout",
-    "current contact sheet and representative views included"
-  ],
   "reviewed_preview_byte_match": true
 }

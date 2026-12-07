@@ -1,6 +1,6 @@
 {
   "status": "Part 3 review draft",
-  "preview_sha256": "c167e499284ec2c7a423c3a12908d7a0fbf939fe0a22afa44e183a1b95611c8a",
+  "preview_sha256": "9ea339e5a7e0e05d9aae04ae29733b1c62979eb3d4dd896e1cc241f7f5b8d279",
   "slides": [
     {
       "id": "part3-section",
@@ -16,7 +16,7 @@
     },
     {
       "id": "part3-save-recall",
-      "title": "A preference follows the shopper"
+      "title": "Bring a saved preference into a new chat"
     },
     {
       "id": "part3-compare",

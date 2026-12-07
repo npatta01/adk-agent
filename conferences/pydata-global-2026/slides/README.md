@@ -1,38 +1,36 @@
-# PyData workshop — current review deck
+# PyData workshop review deck
 
-Open [the editable HTML deck](pydata-shopping-agent.html). The combined deck now has **63 frames: 56 section-owned frames and seven contents pages**. It includes the current opening, Parts 0–4 and closing. The proposed five-slide Part 4 core replaces its placeholder; its eight supporting frames stay separate.
+Open [the latest 65-slide compact preview](pydata-shopping-agent-20261206-feedback-6.html#opening-title) (4.57 MB). [Canonical compact copy](pydata-shopping-agent-preview.html#opening-title) has the same bytes; [full-quality current HTML](pydata-shopping-agent.html#opening-title) retains the original image resolution.
 
-| Slides | Section | Contents frame |
+| Slides | Chapter | Contents |
 | --- | --- | --- |
-| 1–9 | Welcome and setup | 5 |
-| 10–17 | Part 0 — LLM calls and context | 10 |
-| 18–38 | Part 1 — Agents and function tools | 18 |
-| 39–46 | Part 2 — MCP and Skills | 39 |
-| 47–52 | Part 3 — Memory and personalization | 47 |
-| 53–58 | Part 4 — Diagnose and evaluate | 53 |
-| 59–63 | Conclusion and questions | 59 |
+| 1–8 | Setup | 5 |
+| 9–16 | LLM calls and context | 9 |
+| 17–29 | Agents and function tools | 17 |
+| 30–39 | Agent flow · TV journey | 30 |
+| 40–48 | MCP and Skills | 40 |
+| 49–54 | Memory and personalization | 49 |
+| 55–60 | Diagnose and evaluate | 55 |
+| 61–65 | Conclusion and questions | 61 |
 
-Use Contents to jump between sections or open All slides for the full main index. Notes retains the presenter/source cues. The current shell keeps Workshop/Light/Dark/System themes, selectable highlighted code and recorded captures. **Rendering and interactions for this 63-frame artifact are unverified.** Source-chat local-file navigation was rejected by browser policy; this integration uses source checks and does not attempt an alternate browser route.
+This three-comment revision replaces the human with an expert fox on the audience slide and returns to that fox for Q&A. The requested advisor critique led to a new MCP/Skills composition: one open editable Search guidance card beside the familiar robot on a shared workbench, with separate server/tool-call/result lanes. The handheld book is removed. The large Conclusion checkout remains intact. The other 62 slides, code, evidence, stable IDs and reference URLs are preserved.
 
-See [the logical deck map](DECK-MAP.md), [current verification](VERIFICATION.md) and [work plan](PLAN.md). The earlier 59-frame HTML and browser evidence remain in Git history at [the prior save point](https://github.com/npatta01/adk-agent/pull/33). Existing PNGs in review/current-assembly/ describe that older artifact, not this new assembly.
+See [the feedback map and artwork prompts](FEEDBACK-REVISION-6.md), [advisor critique](review/feedback-6-20261206/advisor-synthesis.md), [the complete outline](DECK-MAP.md), [verification](VERIFICATION.md) and [workshop materials](WORKSHOP-MATERIALS.md). Earlier dated files remain historical reviews. Original source artwork stays intact; large illustrations are compressed only in the compact delivery copy. Automated browser rendering remains unverified under the existing local-deck boundary.
 
-## Edit and build
+## Source and build
 
-The sibling opening-setup/, part0/, part1/, part2/, part3/, part4/ and closing/ directories remain canonical for their sections. The parent owns [assembly.json](assembly.json), [the integration renderer](src/current_deck.py), shared controls and global numbering. The builder uses temporary section copies and verifies preview drift; it does not modify owning sources. The original agenda remains an intentional parent-owned clickable contents override.
+Sibling section directories own the editable copy, code, CSS and art. assembly.json owns routes, counts and source pins. Rendered HTML and dated review copies are derived. Original section approvals and earlier art remain historical; this is a new review revision.
 
-    python3 build.py
+    python3 build.py --compact
     python3 scripts/verify_assembly_sources.py
+    python3 scripts/verify_two_story.py
 
-The source-only verifier checks all main frame IDs, content and source Notes, resources, seven contents pages, relative supporting links, input hashes, exclusion of supporting frames, and repeated/portable builds. It does not launch a browser. Existing browser scripts are not run for this update; their prior receipts describe older artifacts.
+The compact option uses Pillow for image encoding; the normal full-quality build remains available with `python3 build.py`.
 
-The current Part 4 package is saved in [PR #34](https://github.com/npatta01/adk-agent/pull/34), commit 9721f3b. Its [handoff](../part4/HANDOFF.md) governs the five main/eight supporting boundary, illustrative/historical labels and remaining preparation. The Notes link opens [the separate supporting preview](../part4/preview/supporting-walkthrough.html); its return target is the standalone five-slide section. These links require the repository alongside the self-contained main HTML.
+The deck keeps Notes, all eight chapter routes, themes, highlighted/selectable code and recorded captures. The removed basics-prerequisites bookmark redirects to opening-audience. Part 4 keeps five main and eight separate supporting frames.
 
-## Delivery status
+## Notebook 0 handoff
 
-The requested small actual LLM evaluator remains notebook preparation: choose the case, capture the real input/rubric/verdict/reason and check it against the record. The supporting verdict is illustrative. Historical tool dictionaries remain abbreviated, so a coverage omission is not a verified grounding pass. Tracing begins in Part 0 and is used throughout.
+The approved current Notebook 0 comes from [PR #37](https://github.com/npatta01/adk-agent/pull/37): four cells, 17 visible code lines, with notebook0_utils.py beside it. Its main-based snapshot ran in 13.15 seconds and confirmed the exact model trace before printing the final green check. The earlier eight-check scores describe retired versions. PR #37 is merged and synced locally at 9b41133. The four tracked Notebook 0 files match main; deployment remains separate. Teaching notebooks 01–05 and their execution receipts belong to the separate notebook review workstream; see ../WORKSTREAMS.md.
 
-Memory/backend and evaluator execution, provider/helper alignment, attendee setup, the final materials destination and the 90-minute rehearsal remain separate preparation. No live agent/catalog/model/judge/telemetry call or public deployment was made during assembly.
-
-## PR scope
-
-This PR targets main directly and includes the unchanged source commits from PR #34 plus the parent integration. Other section sources, notebooks, runtime/services, infrastructure, historical local archives and the shared checkout's legacy builder extensions are excluded.
+Browser appearance/interactions remain unverified under the existing local-file policy boundary. No alternate browser route or headless workaround was attempted. Actual attendee launch/access, deployment and whole-session pacing remain separate workshop preparation.

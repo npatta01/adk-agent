@@ -1,30 +1,20 @@
 <section class="slide p2-slide p2-section" id="part2-section" data-time="MCP and Skills section">
   <header class="slide-header"><h1>MCP and Skills</h1></header>
   <div class="content">
-    <figure class="p2-divider-overview" role="group" aria-label="Several Skills package reusable guidance for the same agent. The agent uses MCP to access tools published by a server. Skill folders guide the agent; the MCP connection links the agent to server tools.">
-      <div class="p2-divider-skills">
-        <h2>Skills</h2><p>Reusable guidance</p>
-        <div class="p2-divider-skill-stack">
-          <div class="p2-divider-skill">{{icon:folder-open}}<h3>Find products</h3><code>SKILL.md</code></div>
-          <div class="p2-divider-skill">{{icon:folder-open}}<h3>Compare options</h3><code>SKILL.md</code></div>
-          <div class="p2-divider-skill">{{icon:folder-open}}<h3>Check orders</h3><code>SKILL.md</code></div>
-        </div>
+    <figure class="p2-skills-server-map" role="group" aria-label="On a shared workbench, the open Search Skill provides reusable guidance to the agent. Separately, the application's MCP client carries tool calls and results between the agent application and the MCP server.">
+      <div class="p2-guidance-workspace">
+        <div class="p2-skill-library"><h2>Skills</h2><p>Reusable guidance</p><div class="p2-closed-skill-tabs"><span>Compare</span><span>Recommend</span></div><article class="p2-skill-open" aria-label="Open Skill: Search guidance"><div class="p2-open-skill-heading">{{icon:folder-open}}<h3>Search</h3><span>Open</span></div><ul><li>Put constraints in one query.</li><li>Fetch full details to compare.</li></ul></article></div>
+        <div class="p2-skill-guidance-arrow" aria-hidden="true"><span>guides</span><i></i></div>
+        <div class="p2-search-reader"><img src="{{section_art}}" alt="The familiar smiling robot leans attentively toward the open guidance card, with relaxed arms behind the workbench and no handheld book."><h2>Agent</h2></div>
       </div>
-      <div class="p2-divider-guide" aria-hidden="true"><span>guide</span><i></i></div>
-      <div class="p2-divider-agent"><img src="{{section_art}}" alt="The familiar teal robot associate in a blue STAFF vest, pale collared polo and khaki trousers, matching the approved deck character."><h2>Agent</h2></div>
-      <div class="p2-divider-mcp" aria-label="MCP connection for tool access"><strong>MCP</strong><div aria-hidden="true"><i></i><i class="p2-reverse"></i></div><p>Tool access</p></div>
-      <div class="p2-divider-server">
-        <div class="p2-node-heading">{{icon:server}}<h2>MCP server</h2></div>
-        <p>Server-provided tools</p>
-        <ul><li>{{icon:shopping-cart}}Search</li><li>{{icon:file-text}}Details</li><li>{{icon:database}}Orders</li></ul>
-      </div>
+      <div class="p2-server-access" aria-label="MCP via the application's client: tool calls go to the server and results return"><strong>MCP</strong><span class="p2-call-lane">tool call<i aria-hidden="true"></i></span><span class="p2-result-lane">result<i aria-hidden="true"></i></span><small>via app client</small></div>
+      <div class="p2-server-toolbox"><h2>{{icon:server}}MCP server</h2><p>Publishes tools</p><ul><li><code>search_products</code></li><li><code>product_details</code></li><li><code>get_order</code></li></ul></div>
     </figure>
   </div>
   <template class="speaker-notes">
     <h3>Presenter cue</h3>
-    <p>Orient briefly: several Skills can guide the same agent; MCP is its connection to server-provided tools. Then move to the two design problems. Do not repeat the tool-definition lesson.</p>
-    <h3>Sources</h3>
-    <p>Folder labels, file names, roles and connections are editable HTML; only the isolated agent is raster art. The latest character correction uses the approved shopping-crew-associate-v4.png as its strict identity reference: blue staff vest, pale collared polo and khaki trousers. The approved asset was checked against updated origin/main; its bytes match the local source. Prompt and provenance: assets/divider-agent-associate-v2-prompt.md. The three Skill names illustrate possible task packages, not three implemented or loaded Skills in the Product notebook. A Skill may use several tools, and several Skills may share tools; this drawing does not prescribe one Skill per tool. The agent represents the application/runtime, which handles MCP through its client. Dashed purple guidance and solid teal tool access are distinct relationships. The detailed client/server mechanism follows later.</p>
+    <p>Read left to right: Skills provide reusable guidance; the agent consults the open procedure; the app's MCP client carries tool calls and results. The dashed purple guidance arrow differs from the solid teal call/result lanes. The shared workbench groups the Skill with its reader; the separate server provides operations. Then move to the two design problems. Do not repeat the tool-definition lesson.</p>
+    <h3>Sources</h3><p>The character-only robot-consults-guidance-v5.png restores the familiar arc eyes and removes the handheld book. The open card, workbench, arrows and server tools are editable HTML/CSS. The two short guidance lines paraphrase steps 1 and 3 of content/examples/product-research/SKILL.md. Search is a teaching label; the actual notebook loads product-research. Compare and Recommend are illustrative possible Skill packages, not additional loaded Skills. The model requests calls; the application handles MCP through its client. get_order is a broader server capability; the TV activity uses search and details. This diagram is illustrative, not a captured Skill load or MCP exchange. The parent feedback-6 receipt records the text-only advisor critique, independent source checks and artwork prompt.</p>
   </template>
 </section>
 
@@ -53,7 +43,8 @@
         <div class="p2-guidance-gap">
           <div class="p2-search-operation">{{icon:shopping-cart}}<code><span class="py-call">search_products</span>(<span class="py-parameter">query</span>)</code></div>
           <h3>What does “search” involve?</h3>
-          <ul class="p2-search-decisions"><li>Explore a broad request</li><li>Identify facets: budget, features</li><li>Break into smaller queries</li></ul>
+          <p class="p2-search-preparation">Clarify the need, budget and features. Choose useful queries.</p>
+          <dl class="p2-search-result-cases"><div><dt>Too many matches</dt><dd>Narrow the query</dd></div><div><dt>No matches</dt><dd>Broaden or clarify</dd></div><div><dt>Unclear request</dt><dd>Ask a question</dd></div><div><dt>Unavailable item</dt><dd>Offer alternatives</dd></div></dl>
         </div>
         <p class="p2-problem-takeaway">We need reusable guidance for the task.</p>
       </div>
@@ -61,7 +52,7 @@
   </div>
   <template class="speaker-notes">
     <h3>Presenter cues</h3>
-    <ul><li>Continue from the working agent the audience has just seen. Point to two responsibilities: integration code in the client and domain know-how for a useful capability.</li><li>On the left, API paths, validation and errors are integration work we maintain. MCP offers a standard server-provided tool interface; server implementations and client connection/configuration still need maintenance.</li><li>On the right, a search operation does not by itself define the search strategy. A broad request may need exploration, identification of relevant facets (attributes such as budget and features), or decomposition into narrower queries. A Skill can package this domain guidance and relevant context, as well as how to combine calls.</li><li>These are possible search strategies suggested by the user, not an executed trajectory or a claim that the existing Product Skill implements query decomposition. The actual search_products function accepts query only. Budget and features are facets to reason about and express in query text or inspect in results; no structured facet/filter arguments are added.</li><li>Individual tool descriptions, the baseline agent instruction and the user prompt already supply some hints. The issue is packaging richer reusable guidance for the task. Guidance does not guarantee that the model follows the approach.</li><li>MCP addresses the integration boundary; Skills package the wider procedure and supporting context. The next two slides introduce these separately before composing them. These are design motivations, not measured failures or quality improvements.</li></ul>
+    <ul><li>Continue from the working agent the audience has just seen. Point to two responsibilities: integration code in the client and domain know-how for a useful capability.</li><li>On the left, API paths, validation and errors are integration work we maintain. MCP offers a standard server-provided tool interface; server implementations and client connection/configuration still need maintenance.</li><li>On the right, a search operation does not by itself define the search strategy. A broad request may need exploration, identification of relevant facets (attributes such as budget and features), or decomposition into narrower queries. A Skill can package this domain guidance and relevant context, as well as how to combine calls.</li><li>These are possible search strategies and result-handling cases suggested by the user, not four observed notebook runs or a claim that the existing Product Skill implements every branch. Availability must come from tool evidence; do not invent stock status. The actual search_products function accepts query only. Budget and features are facets to reason about and express in query text or inspect in results; no structured facet/filter arguments are added.</li><li>Individual tool descriptions, the baseline agent instruction and the user prompt already supply some hints. The issue is packaging richer reusable guidance for the task. Guidance does not guarantee that the model follows the approach.</li><li>MCP addresses the integration boundary; Skills package the wider procedure and supporting context. The next two slides introduce these separately before composing them. These are design motivations, not measured failures or quality improvements.</li></ul>
     <h3>Sources</h3>
     <ul><li>future/product/skills/product-shopping/scripts/product_catalog.py, lines 13–66: hosted base URL, HTTP timeout and error handling, query normalization, numeric-ID validation and API paths. The visible search interface accepts query only.</li><li>future/product/notebooks/02_product_function_tools_phoenix.ipynb, cells 9 and 15: the application imports and registers its two product functions.</li><li>presentations/mcp-skills-subagents-intro/src/SlideVisual.jsx, McpTransition, supplied the existing app-owned-wrapper/server-boundary teaching mechanism. This diagram is illustrative, not a runtime capture.</li></ul>
     <p>future/product/skills/product-shopping/SKILL.md, Procedure and Grounding: reusable guidance for search, returned IDs, full details, comparison criteria and missing information. Product notebook 02's instruction and two user turns show that some guidance already exists outside tool definitions.</p>
@@ -212,4 +203,13 @@
     <h3>Sources and preparation</h3>
     <ul><li>services/ecommerce-demo-api/mcp_server.py, lines 92–110, defines the exact product interfaces. workshop/mcp.py supplies the real McpToolset connection/filter pattern.</li><li>notebooks/03_order_agent_optimizations.ipynb, cells 28–30, provides the actual load_skill_from_dir → SkillToolset(skills, additional_tools) → Agent pattern. The displayed Product adaptation is new teaching source, syntax-checked but not executed. The host supplies tools; Skill metadata alone does not create access.</li><li>Skill metadata in the example declares search_products and product_details for ADK activation. The direct-tool Product exercise/helper gaps and the separate Code Mode solution still need notebook-owner preparation. This slide creates no notebook/runtime changes and certifies no Product runner.</li><li>Preserve the original separate find-candidates and compare-details turns in any future comparison. No Product model, catalog, MCP or evaluator run was performed for these slides.</li></ul>
   </template>
+</section>
+
+<section class="slide p2-slide p2-notebook" id="part2-notebook" data-time="Notebook activity">
+  <header class="slide-header"><p class="eyebrow">Your turn</p><h1>Run the agent with MCP and a Skill</h1></header>
+  <div class="content"><div class="p2-activity-layout"><div>
+    <p class="p2-activity-file">Open <code>03_tv_mcp_skills.ipynb</code></p>
+    <ol class="p2-activity-steps"><li><strong>Run the supplied cells.</strong><span>Search for TVs, then ask for the follow-up comparison.</span></li><li><strong>Open the trace.</strong><span>Find Skill loading and the catalog tool calls.</span></li><li><strong>Compare with Python tools.</strong><span>What stayed the same? What now comes through MCP?</span></li></ol>
+  </div><figure><img src="{{activity_art}}" alt="The fox shopper uses a laptop while the upright agent consults Search guidance beside the shopping results."><figcaption>Same shopper and request · guidance + MCP tools</figcaption></figure></div></div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>Pause here for the notebook session. Participants run complete supplied cells; no live coding. Use the same two shopping requests as Notebook 2. Inspect actual Skill loading, tool names and returned-ID dependencies; do not require one rigid sequence of calls per turn.</p><p>The MCP detail operation is product_details. The prior notebook used get_product_details. The notebook closes its MCP connection. Live and constructed replay outputs remain clearly labelled.</p></template>
 </section>

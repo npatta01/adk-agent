@@ -1,5 +1,8 @@
 # Part 3 visuals
 
+- `workshop-memory-file.png` was generated for this section with ImageGen, using the approved Part 2 associate illustration as the character reference.
+- `adk.png` is the Google ADK mark reused from the approved Part 1 framework slide.
+- `mem0.svg` is the light wordmark from the [Mem0 documentation](https://docs.mem0.ai/integrations/google-ai-adk).
 - `doordash.svg` is the [DoorDash mark from Simple Icons](https://github.com/simple-icons/simple-icons/blob/develop/icons/doordash.svg), rendered in DoorDash red.
 - `oatly-wordmark.webp` is the [official Oatly wordmark](https://www.oatly.com/images/oatly-logo.png), resized for the memory records.
 - `oatly-original-carton.webp` is the packshot from [Oatly’s Original Oatmilk product page](https://www.oatly.com/en-us/products/oatmilk/oatmilk-32-oz), resized for the illustrative comparison.

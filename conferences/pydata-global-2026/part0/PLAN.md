@@ -26,8 +26,8 @@ The removed frames are preserved references for Part 1, not a newly implemented 
 Review the six-slide HTML with the user. The already-authorized parent chat has received the updated preview status and transfer paths. Notebook implementation/captures, final entry point, rehearsal and main integration remain with their owners. Do not retry the previously blocked in-app file-tab access; deliver the verified local HTML for normal reload/reopen.
 
 
-## PR save point — 2026-12-01
+## PR created — 2026-12-01
 
-The user explicitly requested a PR for the current Part 0 preview and a link sent to the main chat. Package this directory plus the two owned outline/review files. Retired animation files and unrelated concurrent changes are excluded. Verify the clean checkout before committing and opening the private-repository PR. Main-deck integration, actual notebook work and Part 1 review remain separate.
+At the user's explicit request, [PR #27](https://github.com/npatta01/adk-agent/pull/27) saves the six-slide Part 0 bundle, the owned outline/review files and the Part 1 transfer references. Branch `codex/pydata-part0-slides-20261201`, commit `8b4d406822fe795f6d619532b1787294a95b07a2`, based on main `4429a275ae87bd6587cbec50aecfb59efdebf09f`. The clean checkout passes all 126 offline checks and reproduces the reviewed HTML. The PR is open and mergeable/CLEAN; no merge was performed. The main chat has received the link and scope/validation handoff.
 
-The clean PR checkout rebuilds byte-identical HTML and passes all 126 offline browser checks. Accepted theme/art bytes, source alignment, syntax and the scoped credential-pattern scan pass. Base: `4429a275ae87bd6587cbec50aecfb59efdebf09f`; branch: `codex/pydata-part0-slides-20261201`.
+The isolated clean checkout is `.worktrees/part0-pr-checkout`; managed-worktree creation stalled before checkout, so a local clean clone was used. Shared working files and staging were not changed. Retired media and unrelated concurrent work are excluded from the PR. Reconcile the original untracked copies before syncing a future merge.

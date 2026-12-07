@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 SLIDES = HERE
 OUTLINE = SLIDES / 'content/opening-and-setup-outline.md'
 OUTPUT = HERE / 'preview/opening-setup-preview.html'
-ART = HERE / 'assets/shopping-crew-associate-v4.png'
+ART = HERE / 'assets/shopping-crew-retail-v5.png'
 SPEAKER_PHOTO = HERE / 'assets/nidhin-pydata-2025.jpg'
 source = OUTLINE.read_text()
 icons = json.loads((SLIDES / 'assets/teaching-icons.json').read_text())
@@ -43,7 +43,17 @@ def title(identifier):
 def image():
     path = ART
     data = base64.b64encode(path.read_bytes()).decode()
-    return '<img src="data:image/png;base64,' + data + '" alt="A smiling fox shopper looks toward a teal robot associate while pointing at a TV. The associate wears a blue vest, collared shirt, khaki trousers and STAFF badge." width="1536" height="1024">'
+    return '<img src="data:image/png;base64,' + data + '" alt="A fox shopper holds a phone with a natural grip and points toward two wall-mounted televisions in a retail display. A friendly teal robot associate presents the choices." width="1536" height="1024">'
+
+
+def robot_portrait():
+    data = base64.b64encode((HERE / 'assets/warm-model-portrait-v1.png').read_bytes()).decode()
+    return '<img class="warm-robot-portrait" src="data:image/png;base64,' + data + '" width="1312" height="1199" alt="">'
+
+
+def audience_team():
+    data = base64.b64encode((HERE / 'assets/audience-expert-fox-v2.png').read_bytes()).decode()
+    return '<img class="audience-team-art" src="data:image/png;base64,' + data + '" alt="The familiar fox, now an experienced agent builder, confidently coordinates two friendly assistant robots from a laptop at a workbench.">'
 
 
 def speaker_photo():
@@ -74,8 +84,8 @@ rendered = []
 heading = block('W.1').split('**On-slide title**', 1)[1].split('**Visible text**', 1)[0].strip()
 section('opening-title', heading, '', cls='cover', overlay='<figure class="lesson-art">' + image() + '</figure>', footer=paragraph(visible('W.1'), 'byline'))
 
-role = visible('W.2')
-section('opening-speaker', title('W.2'), '<div class="speaker-layout"><div class="speaker-copy">' + paragraph(role, 'speaker-role') + '</div>' + speaker_photo() + '</div>')
+name, role = visible('W.2').split('\n\n', 1)
+section('opening-speaker', title('W.2'), '<div class="speaker-layout"><div class="speaker-copy">' + paragraph(name, 'speaker-name') + paragraph(role, 'speaker-role') + '</div>' + speaker_photo() + '</div>')
 
 audience = visible('W.2a')
 level = audience.split('\n\n', 1)[0]
@@ -83,18 +93,18 @@ fit = audience.split('**Good fit**', 1)[1].split('**How we’ll work**', 1)[0]
 fit_items = re.findall(r'^- (.+)$', fit, re.M)
 how = audience.split('**How we’ll work**', 1)[1].split('**May be too introductory if**', 1)[0].strip()
 less = audience.split('**May be too introductory if**', 1)[1].strip()
-audience_body = paragraph(level, 'audience-level') + '<div class="audience-layout"><div class="audience-fit"><h2>Good fit</h2><ul>' + ''.join('<li>' + inline(text) + '</li>' for text in fit_items) + '</ul><h2>How we’ll work</h2>' + paragraph(how) + '</div><div class="audience-advanced">' + icon('gauge') + '<h2>May be too introductory if</h2>' + paragraph(less) + '</div></div>'
+audience_body = paragraph(level, 'audience-level') + '<div class="audience-layout"><div class="audience-fit"><h2>Good fit</h2><ul>' + ''.join('<li>' + inline(text) + '</li>' for text in fit_items) + '</ul><h2>How we’ll work</h2>' + paragraph(how) + '</div><div class="audience-advanced">' + '<figure class="audience-mentor">' + audience_team() + '</figure><h2>May be too introductory if</h2>' + paragraph(less) + '</div></div>'
 section('opening-audience', title('W.2a'), audience_body)
 
 outcomes = visible('W.3')
 items = re.findall(r'^- (.+)$', outcomes, re.M)
 small_match = re.search(r'Small caption: “(.*?)”', outcomes)
-rows = ''.join('<li>' + icon(symbol) + paragraph(text) + '</li>' for symbol, text in zip(['wrench', 'eye', 'database', 'circle-check'], items))
+rows = ''.join('<li>' + icon(symbol) + paragraph(text) + '</li>' for symbol, text in zip(['messages-square', 'eye', 'network', 'database', 'circle-check'], items))
 section('opening-outcomes', title('W.3'), '<ul class="opening-outcomes">' + rows + '</ul>' + (caption(small_match.group(1)) if small_match else ''))
 
 agenda = visible('W.4')
 items = re.findall(r'^\d+\. (.+)$', agenda, re.M)
-agenda_icons = ['book-open', 'messages-square', 'wrench', 'network', 'database', 'eye', 'messages-square']
+agenda_icons = ['book-open', 'messages-square', 'wrench', 'eye', 'network', 'database', 'circle-check', 'messages-square']
 rows = ''.join('<li>' + icon(symbol) + paragraph(text) + '</li>' for symbol, text in zip(agenda_icons, items))
 section('opening-agenda', title('W.4'), '<ol class="opening-route">' + rows + '</ol>')
 
@@ -104,23 +114,19 @@ section('setup', title('S.1'), '', cls='section-transition setup-divider', art=f
 setup = visible('S.2')
 items = re.findall(r'^\d+\. (.+)$', setup, re.M)
 small = re.search(r'Small caption: “(.*?)”', setup).group(1)
+username = re.search(r'Username guidance: “(.*?)”', setup).group(1)
 steps = '<ol class="setup-steps">' + ''.join('<li>' + inline(text) + '</li>' for text in items) + '</ol>'
 notebook = '<figure class="notebook-picture" aria-label="Illustration of the JupyterHub entry point and Notebook 0; not an application screenshot"><div class="browser-bar"><i></i><i></i><i></i><span>JupyterHub</span></div><div class="notebook-file">' + icon('book-open') + '<strong>Notebook 0</strong></div><div class="notebook-run" aria-hidden="true"><span>▶</span></div></figure>'
-section('setup-open', title('S.2'), '<div class="setup-layout"><div class="setup-copy">' + steps + '<div class="url-placeholder" aria-label="Placeholder: attendee JupyterHub link is still to be added">[JupyterHub link]</div>' + caption(small) + '</div>' + notebook + '</div>', chapter='Setup')
+section('setup-open', title('S.2'), '<div class="setup-layout"><div class="setup-copy">' + steps + paragraph(username, 'username-guidance') + '<a class="workshop-url" href="https://search-workshop.np-training.dev/" target="_blank" rel="noopener noreferrer">search-workshop.np-training.dev ↗</a>' + caption(small) + '</div>' + notebook + '</div>', chapter='Setup')
 
 ready = visible('S.3').split('\n\n')
 section('setup-ready', title('S.3'), '<div class="ready-layout"><div class="ready-copy">' + paragraph(ready[0], 'ready-instruction') + paragraph(ready[1], 'ready-help') + '</div><div class="ready-symbol" aria-hidden="true">' + icon('circle-check') + '</div></div>', chapter='Setup')
 
-basics = visible('B.1')
-rows = []
-for label, symbol in [('Python', 'braces'), ('LLM calls', 'messages-square'), ('New today', 'book-open')]:
-    text = basics.split('**' + label + '**', 1)[1].split('**', 1)[0].strip()
-    rows.append('<li>' + icon(symbol) + '<div><h2>' + esc(label) + '</h2>' + paragraph(text) + '</div></li>')
-section('basics-prerequisites', title('B.1'), '<ul class="basics-list">' + ''.join(rows) + '</ul>')
+# The audience slide already states the prerequisites; B.1 is retired.
 
 transition = source.split('## Transition into Part 0', 1)[1].split('## Items to settle', 1)[0]
 heading = transition.split('**Section title**', 1)[1].split('**Visible text**', 1)[0].strip()
-section('part0-transition', heading, '', cls='section-transition part0-handoff', art='<div class="handoff-symbol">' + icon('messages-square') + '</div>')
+section('part0-transition', heading, '', cls='section-transition part0-handoff', art='<div class="context-divider-art"><div class="context-divider-inputs"><span>Earlier messages</span><span>New question</span></div><span class="context-divider-arrow">→</span><figure>' + robot_portrait() + '<figcaption>LLM</figcaption></figure><span class="context-divider-arrow">→</span><span class="context-divider-output">Response</span></div>')
 
 # Preserve the stylesheet separator in the accepted preview.
 base_css = (SLIDES / 'src/deck.css').read_text() + '\n' + (SLIDES / 'src/workshop-theme.css').read_text() + '\n\n\n'
@@ -142,7 +148,7 @@ custom_css = r'''
 .speaker-layout { display:grid;grid-template-columns:minmax(0,1fr) 250px;align-items:center;gap:65px; }
 .speaker-photo { width:250px;margin:0; }
 .speaker-photo img { display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line); }
-.speaker-name { font-family:Georgia,serif;font-size:64px;line-height:1.12;color:var(--ink); }
+.speaker-name { font-family:Georgia,serif;font-size:44px;line-height:1.12;color:var(--ink); }
 .speaker-role { font-size:31px;color:var(--teal); }
 #opening-speaker .slide-header h1 { font-size:58px; }
 .speaker-symbol { position:absolute;right:85px;top:235px;display:flex;align-items:center;gap:12px;color:var(--teal); }
@@ -161,12 +167,12 @@ custom_css = r'''
 .audience-advanced>.teaching-icon { align-self:flex-start;color:var(--warm); }
 .audience-advanced h2 { color:var(--warm); }
 .outcome-lead { font-size:26px;color:var(--muted); }
-.opening-outcomes { list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:32px 42px; }
+.opening-outcomes { list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:24px 42px; }
 .opening-outcomes li { display:grid;grid-template-columns:50px 1fr;gap:17px;align-items:start;padding-top:20px;border-top:1px solid var(--line); }
 .opening-outcomes li>.teaching-icon { background:var(--tint);color:var(--teal);border-radius:12px;width:49px;height:49px; }
 .opening-outcomes li:nth-child(3)>.teaching-icon { background:var(--warm-bg);color:var(--warm); }
 .opening-outcomes li:nth-child(4)>.teaching-icon { color:var(--purple);background:var(--code); }
-.opening-outcomes p { font-size:26px;line-height:1.4; }
+.opening-outcomes p { font-size:25px;line-height:1.35; }
 #opening-outcomes .content { gap:30px; }
 #opening-outcomes .caption { max-width:1000px;font-size:19px;line-height:1.5; }
 .opening-route { list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px; }
@@ -195,7 +201,8 @@ custom_css = r'''
 .setup-steps li+li { margin-top:22px; }
 .setup-steps li::marker { color:var(--teal);font-weight:600; }
 .setup-copy .caption { font-size:18px;line-height:1.5; }
-.url-placeholder { align-self:flex-start;border:1px dashed var(--line);border-radius:9px;padding:10px 16px;font-size:20px;font-family:ui-monospace,monospace;color:var(--blue); }
+.workshop-url { align-self:flex-start;border:1px solid var(--line);border-radius:9px;padding:10px 16px;font-size:20px;color:var(--blue);overflow-wrap:anywhere;text-underline-offset:.2em; }
+.audience-wizard { font-size:48px;line-height:1.2;letter-spacing:.08em; }
 .notebook-picture { background:var(--surface);border:2px solid var(--line);border-radius:16px;overflow:hidden;min-height:285px;transform:rotate(2deg);box-shadow:10px 12px 0 var(--tint); }
 .browser-bar { padding:17px 18px;display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);background:var(--code); }
 .browser-bar i { width:7px;height:7px;border-radius:50%;background:var(--line); }
@@ -293,7 +300,7 @@ custom_css = r'''
  .setup-steps { font-size:23px;padding-left:26px; }
  .setup-copy { gap:25px; }
  .setup-copy .caption { font-size:17px; }
- .url-placeholder { max-width:100%;font-size:18px; }
+ .workshop-url { max-width:100%;font-size:18px; }
  .notebook-picture { min-height:240px;width:calc(100% - 15px);margin:0 8px 15px 0; }
  .notebook-file { font-size:24px;padding-top:28px; }
  .ready-layout { grid-template-columns:minmax(0,1fr);gap:40px; }
@@ -332,12 +339,32 @@ custom_css = r'''
  .part0-handoff .slide-header h1 { font-size:32px; }
 }
 @media print { .view-status,.preview-tag { display:none!important; } }
+.audience-mentor {display:block;width:min(100%,290px);height:auto;margin:0 0 20px;}
+.audience-team-art {display:block;width:100%;height:auto;max-height:200px;object-fit:contain;}
+.warm-robot-portrait {display:block;width:100%;height:100%;object-fit:contain;}
+.username-guidance {font-size:20px;line-height:1.45;max-width:620px;color:var(--muted);padding:12px 0;border-top:1px solid var(--line);}
+.username-guidance strong {color:var(--teal);}
+.username-guidance code {font-size:.95em;white-space:nowrap;color:var(--ink);}
+.part0-handoff .transition-band {position:static;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:30px;flex:1;width:100%;}
+.part0-handoff .transition-text {position:static;transform:none;width:100%;}
+.part0-handoff .transition-art {position:static;transform:none;order:-1;width:100%;max-width:760px;}
+.context-divider-art {display:grid;grid-template-columns:minmax(0,1fr) 28px 140px 28px minmax(0,1fr);align-items:center;gap:15px;width:100%;font-size:24px;}
+.context-divider-art figure {margin:0;text-align:center;color:var(--teal);font-weight:700;}
+.context-divider-art img {width:140px;height:128px;}
+.context-divider-art figcaption {font-size:23px;margin-top:6px;}
+.context-divider-inputs {display:grid;gap:12px;}
+.context-divider-inputs span,.context-divider-output {padding:15px 17px;border:1px solid var(--line);border-radius:14px;background:var(--tint);text-align:center;line-height:1.25;}
+.context-divider-inputs span:first-child {background:var(--code);}
+.context-divider-arrow {color:var(--teal);text-align:center;font-size:30px;}
+@media(max-width:799px){.username-guidance{font-size:18px;}.context-divider-art{grid-template-columns:minmax(0,1fr) 14px 80px 14px minmax(0,1fr);gap:6px;font-size:16px;}.context-divider-art img{width:80px;height:73px;}.context-divider-art figcaption{font-size:17px;}.context-divider-inputs span,.context-divider-output{padding:10px 5px;}.context-divider-arrow{font-size:22px;}.part0-handoff .transition-band{gap:28px;}}
+
 '''
 
 script = r'''
 (() => {
  'use strict';
- const slides = [...document.querySelectorAll('.slide')];
+ if (location.hash === '#basics-prerequisites') history.replaceState(null, '', '#opening-audience');
+const slides = [...document.querySelectorAll('.slide')];
  const ids = slides.map(s => s.id);
  const $ = id => document.getElementById(id);
  const overview = $('overview');
@@ -411,8 +438,8 @@ manifest = {
     'speaker_photo_source': 'deep-research-2025.pdf, page 2, embedded image object 22; unchanged JPEG',
     'original_art_source': 'Existing repository asset: conferences/pydata-global-2026/slides/assets/workshop/shopping-crew.png',
     'scope': 'Opening and setup preview only; no main-deck or teaching-content changes.',
-    'review_status': 'User accepted this opening/setup version for main-chat integration on 2026-11-30.',
-    'provisional': ['JupyterHub attendee URL', 'Exact Notebook 0 filename', 'Notebook 0 validation output'],
+    'review_status': 'Current revision from thirteen browser comments; original 2026-11-30 approval is historical.',
+    'provisional': ['Actual attendee access after deployment', 'Visual review of this revision'],
     'slides': len(rendered),
 }
 page = '''<!doctype html><html lang="en" data-theme="storybook"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Local review preview of the PyData Global 2026 tutorial opening and follow-along setup."><title>PyData · Opening and setup preview</title><style>''' + base_css + '\n' + custom_css + '''</style></head><body>

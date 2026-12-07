@@ -12,7 +12,7 @@ css = (ROOT / 'src/closing.css').read_text()
 js = (ROOT / 'src/deck.js').read_text()
 
 def image(name,alt):
-    data=base64.b64encode((slides/'assets/workshop'/name).read_bytes()).decode()
+    data=base64.b64encode((slides/'assets'/name).read_bytes()).decode()
     return f'<figure class="closing-art"><img src="data:image/png;base64,{data}" alt="{html.escape(alt,quote=True)}"></figure>'
 
 def block(number):
@@ -26,7 +26,7 @@ recap_title,recap=block(1)
 refs_title,refs=block(3)
 thanks_title,thanks=block(4)
 icons=json.loads((slides/'assets/teaching-icons.json').read_text())
-recap_icons=['wrench','network','database','eye','circle-check']
+recap_icons=['messages-square','eye','network','database','circle-check']
 recap_topics=[line[2:] for line in recap.splitlines() if line.startswith('- ')]
 recap_body='<ul class="closing-recap-list">'+''.join('<li><span class="teaching-icon" aria-hidden="true">'+icons[symbol]+'</span><span>'+html.escape(topic)+'</span></li>' for symbol,topic in zip(recap_icons,recap_topics))+'</ul>'
 ref_entries=[]
@@ -36,12 +36,12 @@ for line in refs.splitlines():
         escaped=html.escape(resources)
         linked=re.sub(r'\[([^\]]+)\]\((https://[^)]+)\)',lambda m:f'<a href="{m.group(2)}" target="_blank" rel="noopener noreferrer">{m.group(1)}</a>',escaped)
         ref_entries.append(f'<div class="closing-resource"><h2>{html.escape(company)}</h2><p>{linked}</p></div>')
-ref_body='<div class="closing-resources">'+''.join(ref_entries)+'<p class="materials-label">Workshop notebooks + README</p></div>'
+ref_body='<div class="closing-resources">'+''.join(ref_entries)+'<p class="materials-label"><a href="../../slides/WORKSHOP-MATERIALS.md">Workshop notebooks + README</a></p></div>'
 items=[
-    ('closing-transition',transition_title,'<span class="closing-transition-icon teaching-icon" aria-hidden="true">'+icons['circle-check']+'</span>','Introduce the conclusion briefly, then move to what participants learned. The user requested this title-only section transition.'),
+    ('closing-transition',transition_title,image('checkout-tv-oat-milk-v1.png','At checkout, the fox shopper has a boxed television and oat milk in the cart and waves goodbye to the upright robot associate.'),'Close the shopping story: the fox waves goodbye with TV and oat milk, then recap. Checkout is a narrative illustration; the workshop does not place an order or execute payment.'),
     ('closing-recap',recap_title,recap_body,'Outcome-focused recap, replacing the separate generic takeaway. Participants run complete supplied cells; no live coding is implied. Skills is included at the user\'s suggestion but remains conditional on its delivered teaching scope. Simple memory refers to the small shopper-preference path. Tracing starts with the first run.'),
-    ('closing-references',refs_title,ref_body,'DoorDash links are first-party engineering accounts. Anthropic provides a guide and reference blueprint. Workshop notebooks + README has no verified final destination yet and is deliberately plain text.'),
-    ('closing-questions',thanks_title,'<div class="closing-split thanks-split"><p class="closing-question">'+html.escape(thanks)+'</p>'+image('shopping-crew-associate-v4.png','The fox shopper in navy trousers points at a TV while the teal robot store associate in a blue vest, pale polo, khakis and STAFF badge presents the choices.')+'</div>','Thank attendees and invite questions. Reuses the exact approved shopping-crew-associate-v4.png without modifying the artwork or pose.')
+    ('closing-references',refs_title,ref_body,'DoorDash links are first-party engineering accounts. Anthropic provides a guide and reference blueprint. The local materials index links the merged Notebook 0 and identifies the separately reviewed teaching notebooks. This slide save point does not certify attendee deployment.'),
+    ('closing-questions',thanks_title,'<div class="closing-split thanks-split"><p class="closing-question">'+html.escape(thanks)+'</p>'+image('audience-expert-fox-v2.png','The familiar fox confidently coordinates two friendly assistant robots from a laptop at a workbench.')+'</div>','Thank attendees and invite questions. Return to the familiar fox coordinating assistants, connecting to the experienced-builder vignette on the audience slide. This playful bookend does not claim that the workshop certifies expertise. The separate Conclusion checkout still closes the TV and milk shopping story; earlier cover/thanks art remains historical source.')
 ]
 sections=[]
 for n,(sid,title,body,note) in enumerate(items,1):
