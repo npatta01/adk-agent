@@ -242,8 +242,11 @@ def build():
                 capture += ''.join(re.findall(r'<template id="asset-[^"]+".*?</template>', page, re.S))
         else:
             source_frames = [re.search(r'<section\b[^>]*\bid="' + entry['pending_id'] + r'".*?</section>', pending, re.S).group(0)]
+        active_chapter = None
         for frame in source_frames:
             sid = re.search(r'\bid="([^"]+)"', frame).group(1)
+            if sid in routes:
+                active_chapter = routes[sid]['key']
             if sid in routes and routes[sid]['key']!='setup':
                 item=routes[sid]
                 append_frame(contents_frame('contents-'+item['key'],item['key'],contents,icons),entry,'contents',item['key'])
@@ -251,7 +254,7 @@ def build():
                 append_frame(contents_frame(sid,'setup',contents,icons),entry,'contents','setup')
             else:
                 if 'source' in entry: frame=rebase_links(frame,entry)
-                append_frame(frame,entry, 'pending' if entry['status']=='in-progress' else 'section')
+                append_frame(frame,entry, 'pending' if entry['status']=='in-progress' else 'section', active_chapter)
         sections.append({**entry, 'first_slide':start, 'last_slide':len(records)})
     ids = [record['id'] for record in records]
     expected_total=sum(entry.get('frames',1) for entry in config['sections'])+len(contents['items'])-1

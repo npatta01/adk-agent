@@ -44,7 +44,7 @@ checks['prepared_ids_labeled']='Prepared returned IDs' in support_page
 checks['no_extra_provider_or_framework_plumbing']='AgentEvaluator' not in page+support_page and 'OPENAI_API_KEY' not in page+support_page
 checks['supporting_return_link']='href="part4-preview.html#part4-criteria"' in support_page
 checks['main_optional_support_link']='href="supporting-walkthrough.html#part4-invocation"' in page
-checks['actual_judge_demo_gap_preserved']='actual captured judge input and output remain preparation' in page
+checks['notebook_and_illustrative_judge_evidence_separate']='observed live judge run over the complete historical TV answer' in page and 'verdict remains illustrative' in page
 checks['industry_source_links']=all(url in page for url in ('https://careersatdoordash.com/blog/building-ask-doordash-part-three-evaluation/','https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3'))
 code=(ROOT/'content/examples/validate_detail_call.py').read_text()
 observed=io.StringIO()

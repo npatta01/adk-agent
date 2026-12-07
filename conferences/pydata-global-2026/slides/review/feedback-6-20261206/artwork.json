@@ -1,0 +1,39 @@
+{
+  "expert_fox": {
+    "generator": "built-in image_gen",
+    "prompt": "Use case: identity-preserve illustration edit for a technical workshop. Image 1 is the EDIT TARGET: warm storybook vignette of a human with laptop and two tiny teal robot assistants. Image 2 is the strict FOX IDENTITY and PALETTE reference: orange fox shopper with teal glasses, cream cheek fur, bright orange scarf, navy waistcoat with gold buttons, navy trousers. Replace ONLY the human in image 1 with that same recognizable fox, now a confident experienced agent builder, calmly coordinating the two friendly assistant robots. Keep the cozy workshop backdrop and the simple composition: fox central, one small robot on each side holding a search or chat icon card. Fox wears its own scarf and navy waistcoat, NOT the human sweater. A natural seated or waist-up stance, one paw using the laptop, the other resting naturally at its base; laptop supported on a small workbench rather than floating. Fox has two normal arms, friendly intelligent eyes behind its teal glasses, relaxed smile. Keep the assistant robots' familiar teal/navy/gold design and warm white smiling arc eyes. Warm watercolor/gouache on softly textured forms, clear dark outlines, orange/cream/teal/navy/gold palette matching both references. The image needs to read at 280px wide in an adult beginner-friendly workshop deck. No graduation cap, medal, robe, EXPERT label, certificate, magic wand, extra character, robot limbs behind the fox, code, lettering or UI text. Keep existing simple search/chat symbols. Preserve real transparency outside the rounded warm scene; do not paint a fake checkerboard or full rectangular white background. Save as a complete polished illustration.",
+    "references": [
+      {
+        "path": "opening-setup/assets/audience-human-agent-team-v1.png",
+        "role": "edit target"
+      },
+      {
+        "path": "opening-setup/assets/shopping-crew-retail-v5.png",
+        "role": "strict fox identity and palette"
+      }
+    ],
+    "generated_source": "Original generated PNG retained locally; packaged source SHA-256 recorded here.",
+    "workspace_paths": [
+      "opening-setup/assets/audience-expert-fox-v2.png",
+      "closing/assets/audience-expert-fox-v2.png"
+    ],
+    "sha256": "dc074e0ad8fd03ed55fab2baf3c00b1556870da8e6495bd62c5219def5168b96",
+    "status": "New illustration inspected directly; delivered for user review, not separately approved."
+  },
+  "mcp_robot": {
+    "generator": "built-in image_gen",
+    "prompt": "Use case: identity-preserve character illustration edit. The reference is the exact warm teal store-associate robot used in this workshop. Make ONE transparent character-only cutout for a new MCP/Skills diagram. Preserve the teal rounded head and arms, navy face screen, familiar soft WHITE SMILING ARC EYES and small warm smile, gold circular ears and antenna, pale collared polo and blue STAFF vest. Change the pose: waist-up, torso almost facing viewer with at most 15 degrees turn toward viewer-left; head turned about 30 degrees toward viewer-left and gently inclined about 10 degrees down, attentively consulting a separate guidance card that will be placed to its left by editable HTML. It should look engaged and comfortable, not sleepy. NO large white eyeballs or pupils. The robot is holding NOTHING. Both arms relaxed down, with hands low near the waist or partly below the waist crop. Do not raise hands or make a precise pointing or touching gesture. No book, card, tool belt, laptop, tools, desk, table, shelf, server, extra character, or surrounding objects in the image. The HTML will supply the workbench and all labels; avoid painted surfaces so no fragile alignment with hands is needed. Frame from antenna to just below the waist, with little empty padding and the full head/ears visible. Keep rendering as warm watercolor/gouache, subtle painted texture, clear dark navy outlines, readable friendly shapes, matching the reference exactly. Preserve existing small STAFF badge but add no other text or lettering. Real transparent alpha background, clean edges, no fake checkerboard, no colored halo or rectangle. This is a relaxed attentive associate, not a book-reading puppet.",
+    "references": [
+      {
+        "path": "part1/assets/agent-tools-title-v1.png",
+        "role": "strict established robot identity and warm arc-eyed expression"
+      }
+    ],
+    "generated_source": "Original generated PNG retained locally; packaged source SHA-256 recorded here.",
+    "workspace_paths": [
+      "part2/assets/robot-consults-guidance-v5.png"
+    ],
+    "sha256": "9be06f41ef77dbfbec4f0ac431ebbf2cf96dec794ad0f86d0bbb597ece84f75e",
+    "status": "New character art inspected directly; relaxed two-arm pose, no handheld prop, familiar arc eyes. New composition for review; no browser rendering verified."
+  }
+}

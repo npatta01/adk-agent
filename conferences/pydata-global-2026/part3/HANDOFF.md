@@ -1,3 +1,7 @@
+# Parent two-story integration — 2026-12-06
+
+Current source includes the user-requested TV/milk cohesion and relevant action art. Canonical attendee notebooks are in ../notebooks/. The parent rehearsal executed all six notebooks in a disposable Hub snapshot and retrieved exact task traces; see ../notebooks/rehearsal-verification.json. The milk catalog/profile are explicit teaching fixtures, and supporting judge output remains illustrative. Original section-approval records below are historical; browser layout, actual deployment/access and overall pacing are not certified by this integration.
+
 # Part 3 handoff
 
 The five-slide memory section was approved on December 5, 2026. Open the

@@ -1,20 +1,19 @@
 {
   "outline": "content/opening-and-setup-outline.md",
-  "outline_sha256": "0c183f34ce3d4fea307cdc411d190fc067ed4dfffd434d92f159ce487e2b8d64",
+  "outline_sha256": "c0749722f6ab397ba66b6ac615addd4d31baa211b7ea8ce46961ff24f146a281",
   "css_sources": [
     "src/deck.css",
     "src/workshop-theme.css"
   ],
-  "art_source": "assets/shopping-crew-associate-v4.png",
+  "art_source": "assets/shopping-crew-retail-v5.png",
   "speaker_photo": "assets/nidhin-pydata-2025.jpg",
   "speaker_photo_source": "deep-research-2025.pdf, page 2, embedded image object 22; unchanged JPEG",
   "original_art_source": "Existing repository asset: conferences/pydata-global-2026/slides/assets/workshop/shopping-crew.png",
   "scope": "Opening and setup preview only; no main-deck or teaching-content changes.",
-  "review_status": "User accepted this opening/setup version for main-chat integration on 2026-11-30.",
+  "review_status": "Current revision from thirteen browser comments; original 2026-11-30 approval is historical.",
   "provisional": [
-    "JupyterHub attendee URL",
-    "Exact Notebook 0 filename",
-    "Notebook 0 validation output"
+    "Actual attendee access after deployment",
+    "Visual review of this revision"
   ],
-  "slides": 10
+  "slides": 9
 }

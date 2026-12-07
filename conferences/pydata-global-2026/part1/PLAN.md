@@ -60,7 +60,7 @@ The initial 14-frame run had fixed a long function docstring with source-preserv
 
 The accepted opening/closing theme and original artwork remain unchanged. Current source/preview hashes and verification details are in `preview-manifest.json` and `verification.json`.
 
-**Next action:** create the user-requested Part 1 PR from an isolated current-main checkout and send its link, verification and integration notes to the main chat. Parent chat retains full-deck integration. Do not infer full visual approval, a live workshop rehearsal or permission to publish from this delivery.
+**Next action:** parent review of [PR #28](https://github.com/npatta01/adk-agent/pull/28) and eventual full-deck integration. The user-requested PR and main-chat handoff are complete; the PR is open and has not been merged. Do not infer full visual approval, a live workshop rehearsal or permission to publish from this delivery.
 
 ## Rebuild and verify
 
@@ -69,3 +69,7 @@ Commands and the verification receipt are recorded in `README.md` and `verificat
 ## PR save request — 2026-12-04
 
 The user explicitly requested a PR and a handoff to the main chat. Package only this standalone bundle and the two owned Part 1 outline/review files. Base the isolated branch `codex/pydata-part1-slides-20261204` on current `main` (`e4465dfa57b8318617405ced57dcf8a78cd770d4`). Include representative current visual evidence, keep old review archives local, preserve the shared checkout, and do not merge or deploy. See `HANDOFF.md` for the parent integration contract.
+
+## PR receipt — 2026-12-04
+
+Created [PR #28](https://github.com/npatta01/adk-agent/pull/28), branch `codex/pydata-part1-slides-20261204`, content commit `9e4faf50bb3e6896ac76398caae494d97695267d`, based on current main `e4465dfa57b8318617405ced57dcf8a78cd770d4`. GitHub verified open, non-draft, mergeable/clean and exactly 40 scoped changed files. The exact isolated bundle passed 360 offline checks and matched the reviewed HTML and portable rebuild byte-for-byte. Sent the user-authorized PR/verification/integration handoff to main chat `01a22866-0498-70a1-9943-d2f25dcf2bb0`. No merge or deployment was performed. The isolated PR worktree is retained for feedback; shared changes are preserved.

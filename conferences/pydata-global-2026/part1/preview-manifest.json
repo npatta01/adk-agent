@@ -70,8 +70,12 @@
       "title": "Do we need an agent framework?"
     },
     {
+      "id": "part1-request",
+      "title": "Help me choose a TV"
+    },
+    {
       "id": "part1-walkthrough",
-      "title": "Define, run and trace the shopping agent"
+      "title": "Follow the TV shopping journey"
     },
     {
       "id": "part1-agent",
@@ -139,11 +143,11 @@
     "detail_calls": "get_product_details(product_id=\"14566603957\")\nget_product_details(product_id=\"19117160038\")"
   },
   "notebook_sha256": "e903f561a33341ea69519d0550ab98e542186c156a4faa795d896ee88ba63cea",
-  "source_sha256": "985795bbb687c8176f0a7371b637b4ad3913065ba927bb3096aee85e66a4eeb2",
+  "source_sha256": "893e997dbfbc132f1182dfe8f37fef06ca1167854ac0bdaed38fa2379d7f2a06",
   "art_sha256": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
   "historical_evidence": true,
   "model_calls_made": 0,
-  "preview_sha256": "e81db1413bf393c93c18af155c22ed6fd8136d5f456efc296aa3b813f31badab",
+  "preview_sha256": "f28328399ec1cc6fb466329f429f134bd1d27c15d6267864d56afa3c9bd1b266",
   "sequences": [
     {
       "id": "tool-exchange",
@@ -267,8 +271,8 @@
     }
   ],
   "source_files": {
-    "content/slides.html": "985795bbb687c8176f0a7371b637b4ad3913065ba927bb3096aee85e66a4eeb2",
-    "content/introduction.html": "8c6da9dc4fb0b0ef7c94e585fff4f51beb9f1a01e10947915eb3c2899327785a",
+    "content/slides.html": "893e997dbfbc132f1182dfe8f37fef06ca1167854ac0bdaed38fa2379d7f2a06",
+    "content/introduction.html": "5194d17159d36a8f5ca369fdc136c9f7b21f5737e3aabcacc8a4fc91f00aaa47",
     "content/sequences.json": "98e89e22c8ba843ccbe7b8939c678ecefa867f04611895f3e618168589326b7b",
     "assets/framework-logos.json": "611ecaacd06c013fa5a556ec20024b170aa6b2f879c43f22e4337c9821bdabcc"
   }

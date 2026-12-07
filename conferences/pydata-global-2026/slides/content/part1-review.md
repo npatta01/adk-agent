@@ -102,3 +102,5 @@ The revised six-size/theme run passed 324 checks, including 1268×889; no issues
 ## PR and main-chat handoff request — 2026-12-04
 
 The user explicitly requested the Part 1 PR and a message to the main chat. Scope is the standalone `part1/` bundle and these two owned review/outline files. The private repository PR saves the current 20-frame revision; it does not merge, deploy, alter notebooks or integrate the main deck. See [HANDOFF.md](../../part1/HANDOFF.md) for stable IDs, source/sequence helpers, provider/session/evidence boundaries and rebuild verification.
+
+**Completed save point:** [PR #28](https://github.com/npatta01/adk-agent/pull/28), content commit `9e4faf50bb3e6896ac76398caae494d97695267d`, is open and mergeable with 40 scoped files. The isolated bundle passed all 360 offline checks and reproduced the reviewed HTML byte-for-byte. The user-authorized handoff was sent to the main chat with stable-ID, route-helper, provider, session and historical-evidence notes. The PR remains unmerged.

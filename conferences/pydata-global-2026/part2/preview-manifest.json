@@ -1,5 +1,5 @@
 {
-  "status": "Seven-slide walkthrough: ADK wiring has its own slide with larger code; review pending",
+  "status": "Eight-frame walkthrough: large ADK code followed by a dedicated notebook activity; current review revision",
   "slides": [
     {
       "id": "part2-section",
@@ -28,21 +28,26 @@
     {
       "id": "part2-adk",
       "title": "Give ADK the Skill and the MCP tools"
+    },
+    {
+      "id": "part2-notebook",
+      "title": "Run the agent with MCP and a Skill"
     }
   ],
-  "raster_images": 1,
-  "section_art_sha256": "9fbcb874a3180343286e73ff46dcd54b4043b663a2a23fb78c75d91463d69537",
-  "preview_sha256": "8f1100166b0c41955bb50f299656044fd3a2d467d9f05479f5e4139a11759131",
+  "raster_images": 2,
+  "section_art_sha256": "9be06f41ef77dbfbec4f0ac431ebbf2cf96dec794ad0f86d0bbb597ece84f75e",
+  "preview_sha256": "113d4deb68744b77b26485bb7feedaa8d59d3c1a44aac3a04a0aa8dfb62fed7e",
   "agent_model_catalog_mcp_calls": 0,
   "illustrative_flow": true,
   "code_validation": "Syntax and source-contract checks only; no live Product run",
   "source_files": {
-    "content/slides.html": "9cbf0ae0790638243f612fc1bf3d1c2ed385dc4d08b9c44c698e54ac7e5c3f13",
+    "content/slides.html": "480b0c3380ad666ffa9873fb20593a219c935f8b790f5484a4b972a0cab5ec8d",
     "src/base.css": "0bf10f65b7e4a8ca50a5ada75b3ab34321089fd2d82c3ea9d4b6f55aa51d82c4",
     "src/workshop-theme.css": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec",
-    "src/part2.css": "cef82caea8f43991f4a7ba42bebef1bfa9b6d95f66938fd7e3972dcd6dd40fd0",
+    "src/part2.css": "819157b310c201116104d7c13cf809a1b682badae978b8b61e5b0c83b81a2ad3",
     "src/deck.js": "d9396b94355fd05353b26b71ece130a56e5b5ffe3396f4aa6b6ec242789f0f27",
-    "assets/divider-agent-associate-v2.png": "9fbcb874a3180343286e73ff46dcd54b4043b663a2a23fb78c75d91463d69537",
+    "assets/robot-consults-guidance-v5.png": "9be06f41ef77dbfbec4f0ac431ebbf2cf96dec794ad0f86d0bbb597ece84f75e",
+    "assets/fox-mcp-shopping-v1.png": "4072073ce048505cc31d4a70aa39cdad9d61aa26df4cddf7585120f325fd4880",
     "content/snippets.json": "4379331ffc9f0f6174affbbf6db1b923eb24c44973a50efbe3540286a5f52d91",
     "content/examples/README.md": "88c26fce545e6eec3a17b521aa302cea628851955d7d54ee7ec95ac4ea5b5c3b",
     "content/examples/mcp_client.py": "01f10682e9ad940220b173592e270821a83b688ae860952b979920475707d442",

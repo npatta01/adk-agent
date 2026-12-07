@@ -116,15 +116,28 @@ source = re.sub(r'\{\{logo:([^}]+)\}\}', lambda m: logo_image(m.group(1)), sourc
 source = source.replace('{{framework_options}}', framework_options())
 source = re.sub(r'\{\{code:([^}]+)\}\}', lambda m: code_frame(m.group(1)), source)
 source = source.replace('{{first_prompt}}', esc(first_prompt)).replace('{{second_prompt}}', esc(second_prompt))
+request_main, separator, request_preference = first_prompt.partition('. ')
+assert separator and request_preference, 'Expected the recorded two-sentence request'
+request_blocks = ('<p>“' + esc(request_main + '.') + '</p><hr class="p1-request-separator">'
+                  '<p class="p1-request-preference">' + esc(request_preference) + '”</p>')
+source = source.replace('{{first_prompt_blocks}}', request_blocks)
 source = source.replace('{{second_prompt_opening}}', esc(second_prompt.partition('. ')[0].rstrip('.') + '.'))
 source = source.replace('{{search_query}}', esc(query)).replace('{{search_count}}', str(count))
 source = source.replace('{{call_query}}', esc(first_calls[0]['args']['query']))
-source = source.replace('{{crew}}', image_data('shopping-crew-associate-v4.png'))
+source = source.replace('{{crew}}', image_data('fox-notebook-shopping-v2.png'))
+source = source.replace('{{tools_art}}', image_data('agent-tools-title-v1.png'))
+source = source.replace('{{capabilities_art}}', image_data('ecommerce-agent-in-store-v2.png'))
+source = source.replace('{{request_art}}', image_data('fox-tv-request-upright-v2.png'))
 source = source.replace('{{trace_first}}', image_data('evidence/turn-1-tool-call.png'))
 for i, product in enumerate(recorded_products):
     for key, value in product.items():
         source = source.replace('{{product' + str(i+1) + ':' + key + '}}', esc(value))
     source = source.replace('{{product' + str(i+1) + ':id}}', esc(second_calls[i]['args']['product_id']))
+    rating = float(product['rating'])
+    stars = ('<span class="p1-product-rating"><span class="p1-rating-stars" aria-hidden="true">★★★★★'
+             '<span style="width:' + str(rating / 5 * 100) + '%">★★★★★</span></span>'
+             '<strong>' + esc(product['rating']) + '</strong><span class="sr-only"> out of 5 stars</span></span>')
+    source = source.replace('{{product' + str(i+1) + ':stars}}', stars)
 rows = ''.join('<tr><th scope="row">' + esc(row[0]) + '</th>' + ''.join('<td data-label="' + esc(recorded_products[i]['short_name']) + '">' + esc(value) + '</td>' for i, value in enumerate(row[1:])) + '</tr>' for row in comparison)
 source = source.replace('{{comparison_rows}}', rows)
 if re.search(r'\{\{[^}]+\}\}', source):

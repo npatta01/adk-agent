@@ -1,0 +1,13 @@
+{
+  "all_lanes_accounted_for": true,
+  "private_result_and_diagnostics_removed": [
+    "result",
+    ".diagnostics",
+    ".authorized-diagnostics"
+  ],
+  "opencode_lanes_selected": false,
+  "training_use_allowed": false,
+  "data_class": "public",
+  "image_pixels_supplied": false,
+  "packet_sha256": "4697823715e916583f041b65229aee9b8b5f564cf1dac817f450d28fd2f19cb7"
+}

@@ -1,8 +1,12 @@
+# Current browser revision — 2026-12-06
+
+The recap uses generic product-search and grocery-preference goals. The thanks scene returns to the confident fox coordinating two assistants, tying back to the audience vignette. This is a playful connection, not a claim that the workshop certifies expertise. The separate Conclusion checkout still closes the TV and milk shopping story. Four closing frames and their IDs remain; earlier cover/thanks art is historical.
+
 # Closing and references — approved section outline
 
 **Status:** accepted on 2026-11-30. This is the saved four-frame closing section. Approval covers its copy and presentation; later teaching evidence and final delivery links remain integration dependencies.
 
-**Purpose:** introduce the closing with a Conclusion divider, recap the capabilities participants learned from the same TV-shopping story, then offer useful resources and questions. The separate generic takeaway is folded into the recap. The beats below describe the ending's purpose, not a fixed slide-count requirement.
+**Purpose:** introduce the closing with a Conclusion divider, recap the capabilities participants learned from the TV journey and returning milk shopper, then offer useful resources and questions. The separate generic takeaway is folded into the recap. The beats below describe the ending's purpose, not a fixed slide-count requirement.
 
 **Dependencies:** the opening goals and agenda are approved. This draft mirrors their core teaching topics; later teaching and delivery evidence remain under review. Describe only content actually delivered. The final workshop-materials link is still unverified. Evidence, presenter cues and integration notes are kept in [the closing review note](closing-and-references-review.md).
 
@@ -14,7 +18,7 @@ Conclusion
 
 **Exact visible text**
 
-**Visual cue:** center “Conclusion” in the slide, with a separate check icon above it, matching the accepted opening's title-only section dividers. No subtitle or repeated section label.
+**Visual cue:** a large checkout scene above the centered “Conclusion” title. The fox waves goodbye to the upright robot associate, with a boxed TV and oat milk in the cart. Keep the existing normal-flow image/title layout and responsive size. This is narrative art; the workshop does not place an order or take payment.
 
 **Presenter cue, outside visible copy:** pause briefly, then move to what participants learned.
 
@@ -26,15 +30,15 @@ What we covered
 
 **Exact visible text**
 
-- Build a shopping agent with Python tools.
-- Connect tools over MCP and guide the agent with Skills.
-- Add simple memory for shopper preferences.
-- Inspect model and tool calls in a trace.
-- Use an LLM evaluator to assess a recommendation.
+- Explain LLM context and the agent’s tool loop.
+- Trace a product search and follow-up comparison.
+- Connect catalog tools with MCP and a Skill.
+- Recall a shopper’s grocery preferences on a later visit.
+- Check recommendations with Python and an LLM rubric.
 
-**Visual cue:** use the approved agenda/outcome icon treatment: warm-brown wrench, teal network, purple memory/database, teal trace/eye and purple evaluation/check, each on its matching tinted background. Keep one clear, editable list.
+**Visual cue:** use the approved agenda/outcome icon treatment: conversation, trace/eye, network, memory/database and evaluation/check, each on its matching tinted background. Keep one clear, editable list.
 
-**Revision note, outside visible copy:** these verbs describe the intended learning from running supplied complete cells, not an assertion of live coding or building production infrastructure. Tracing begins with the first agent run; keep the removed caption absent. “Add simple memory” refers to the small preference-memory path, not a full extraction/consolidation/persistence system. The user explicitly suggested MCP/Skills here; current teaching records still treat Skills as optional. Keep that wording provisional until the original chat confirms the delivered Skills walkthrough. If Skills remains outside the delivered lesson, use “Connect catalog tools over MCP.”
+**Revision note, outside visible copy:** the current user-authorized integration mirrors the five opening outcomes. Participants run supplied cells; these verbs do not claim live coding or production infrastructure. Part 2 includes the concrete product-research Skill and direct MCP tools. Milk uses the small shopper-scoped preference path across fresh chats. Historical/constructed/live evidence stays labelled in the notebooks; the recap describes the learning path rather than certifying hosted readiness.
 
 ## C.2 — Folded into the recap
 
@@ -55,7 +59,7 @@ Workshop notebooks + README
 
 **Visual cue:** one entry per organization with individually clickable resource labels; keep natural line wrapping and editable text.
 
-**Unresolved destination, outside visible copy:** “Workshop notebooks + README” has no final attendee-accessible destination yet. Do not invent a URL, link an earlier candidate as the final workshop, or show a dead link/QR code. The destination must match the final materials selected by the notebook owner. Framework/protocol/tracing documentation can accompany the notebook or README; its relocation is an integration recommendation, not an edit made by this chat. All four reading destinations were opened and checked on 2026-11-30. Anthropic's repository is a reference blueprint, not the tutorial notebook or evidence that its implementation has been run here.
+**Materials destination, outside visible copy:** this slide save point links to slides/WORKSHOP-MATERIALS.md, which links the merged Notebook 0 and lists teaching notebooks under separate review. Relative source links require the repository alongside the HTML. Do not infer that the updated notebooks have been deployed to the known Hub or add an unverified public URL or QR code. Framework/protocol/tracing documentation can accompany the notebook or README; its relocation is an integration recommendation, not an edit made by this chat. All four reading destinations were opened and checked on 2026-11-30. Anthropic's repository is a reference blueprint, not the tutorial notebook or evidence that its implementation has been run here.
 
 ## C.4 — Thank you!
 
@@ -67,4 +71,4 @@ Thank you!
 
 Questions?
 
-**Visual cue:** reuse the exact approved `shopping-crew-associate-v4.png` in a simple thanks/questions composition, preserving the fox shopper and robot store-associate roles, clothing and expressions. Adapt placement without changing the artwork or inventing a waving pose.
+**Visual cue:** reuse `audience-expert-fox-v2.png` from the audience slide: the familiar fox at a laptop, confidently coordinating two friendly assistant robots. Preserve the established teal glasses, orange scarf, navy waistcoat and warm robot faces. Keep “Thank you!” and “Questions?” as editable text. This closes the visual thread without a graduation or expertise claim.

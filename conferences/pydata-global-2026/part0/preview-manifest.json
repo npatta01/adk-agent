@@ -1,7 +1,7 @@
 {
   "source": "content/part0-outline.md",
   "discussion_source": "../slides/content/part0-outline.md",
-  "outline_sha256": "71a43ea51103bfe8d9ca55084fff065998502559c1e18567818241449687e0c6",
+  "outline_sha256": "1013c7ba90ca5cfaee3576591c693247f178838507a938db64310dd5c5502b67",
   "css_sources": [
     "src/base.css",
     "src/workshop-theme.css",
@@ -42,7 +42,7 @@
     },
     {
       "id": "part0-notebook",
-      "title": "Notebook: LLM calls and traces",
+      "title": "Notebook 1: 01_llm_calls.ipynb",
       "outline_section": "Notebook handoff",
       "speaker_target": "4:00 activity"
     }

@@ -1,15 +1,16 @@
 {
-  "revision": "2026-12-06-part4-five-slide-core",
+  "revision": "2026-12-06-expert-fox-advisor-feedback-6",
   "target_minutes": 90,
-  "status": "Review assembly with the five-slide Part 4 core; browser rendering unverified; actual notebook evaluator and timing remain preparation",
+  "status": "Three-comment visual revision with expert-fox audience/Q&A bookend and advisor-informed MCP/Skills workbench; browser rendering unverified",
   "sections": [
     {
       "key": "opening-setup",
       "label": "Welcome and setup",
       "source": "../opening-setup",
       "preview": "preview/opening-setup-preview.html",
-      "frames": 10,
-      "status": "approved"
+      "frames": 9,
+      "status": "review-draft",
+      "previous_status": "approved"
     },
     {
       "key": "part0",
@@ -17,34 +18,39 @@
       "source": "../part0",
       "preview": "preview/part0-preview.html",
       "frames": 6,
-      "status": "reviewed"
+      "status": "review-draft",
+      "previous_status": "reviewed"
     },
     {
       "key": "part1",
       "label": "Part 1 \u2014 Agents and function tools",
       "source": "../part1",
       "preview": "preview/part1-preview.html",
-      "frames": 20,
-      "status": "reviewed"
+      "frames": 21,
+      "status": "review-draft",
+      "previous_status": "reviewed"
     },
     {
       "key": "part2",
       "label": "Part 2 \u2014 MCP and Skills",
       "source": "../part2",
       "preview": "preview/part2-preview.html",
-      "frames": 7,
-      "status": "approved"
+      "frames": 8,
+      "status": "review-draft",
+      "previous_status": "approved"
     },
     {
       "key": "part3",
       "label": "Part 3 \u2014 Memory and personalization",
-      "status": "approved",
+      "status": "review-draft",
       "source": "../part3",
       "preview": "preview/part3-preview.html",
       "frames": 5,
       "source_pr": 32,
       "source_commit": "9e38940daefef8b0517632ca3b0e29998c3e2c42",
-      "approved_preview_sha256": "c167e499284ec2c7a423c3a12908d7a0fbf939fe0a22afa44e183a1b95611c8a"
+      "previous_status": "approved",
+      "previous_approved_preview_sha256": "c167e499284ec2c7a423c3a12908d7a0fbf939fe0a22afa44e183a1b95611c8a",
+      "expected_preview_sha256": "9ea339e5a7e0e05d9aae04ae29733b1c62979eb3d4dd896e1cc241f7f5b8d279"
     },
     {
       "key": "part4",
@@ -55,13 +61,15 @@
       "frames": 5,
       "source_pr": 34,
       "source_commit": "9721f3b1679a26a693864a644aa83a71c2ca7bc5",
-      "expected_preview_sha256": "854f9fe476b70448010361ac441e047be48f42c3367bf05fc579ebeed22e6eb1",
+      "expected_preview_sha256": "d2600d441da614dacb301a3306f3abd008661a972fa8513e8ba065f64de256bb",
       "build_helpers": [
         "verify_sources.py"
       ],
       "supporting_preview": "../part4/preview/supporting-walkthrough.html",
       "supporting_frames_excluded": 8,
-      "browser_verification": "unverified following source chat local-file policy rejection; no alternate route attempted"
+      "browser_verification": "unverified following source chat local-file policy rejection; no alternate route attempted",
+      "previous_status": "review-draft",
+      "previous_expected_preview_sha256": "854f9fe476b70448010361ac441e047be48f42c3367bf05fc579ebeed22e6eb1"
     },
     {
       "key": "closing",
@@ -69,7 +77,8 @@
       "source": "../closing",
       "preview": "preview/closing-preview.html",
       "frames": 4,
-      "status": "approved"
+      "status": "review-draft",
+      "previous_status": "approved"
     }
   ],
   "responsive_adjustments": {
@@ -115,7 +124,9 @@
     "part3-in-progress": "part3-section",
     "part3-doordash": "part3-persistence",
     "part4-in-progress": "part4-section",
-    "part4-tests": "part4-criteria"
+    "part4-tests": "part4-criteria",
+    "basics-prerequisites": "opening-audience",
+    "mcp-notebook": "part2-notebook"
   },
   "contents": {
     "title": "Workshop contents",
@@ -137,10 +148,17 @@
       },
       {
         "key": "part1",
-        "kicker": "Part 1",
+        "kicker": "Part 1A",
         "label": "Agents and function tools",
         "target": "part1-title",
         "icon": "wrench"
+      },
+      {
+        "key": "part1-flow",
+        "kicker": "Part 1B",
+        "label": "Agent flow \u00b7 TV journey",
+        "target": "part1-request",
+        "icon": "eye"
       },
       {
         "key": "part2",

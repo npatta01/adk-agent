@@ -1,8 +1,8 @@
 <!-- Revised from browser comments 1–5. IDs from the first preview remain stable. -->
 <section class="slide p1-slide p1-section-title" id="part1-title" data-time="Part 1 section title">
-  <header class="slide-header"><p class="p1-section-number">Part 1</p><h1>Agents and function tools</h1></header>
-  <div class="content"></div>
-  <template class="speaker-notes"><h3>Presenter cue</h3><p>Introduce Part 1, then move to the comparison between one LLM call and an agent program.</p><h3>Source and preparation</h3><p>User requested a horizontal section title as the first slide on 2026-12-04. This is a centered landscape divider using the accepted section-title treatment. The existing comparison is now the second slide and keeps its original part1-llm-agent ID.</p></template>
+  <header class="slide-header"><p class="p1-section-number">Part 1A</p><h1>Agents and function tools</h1></header>
+  <div class="content"><figure class="p1-title-art"><img src="{{tools_art}}" alt="The friendly agent has several available tools, shown as search, product information and parcel icons."></figure></div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>Introduce Part 1, then move to the comparison between one LLM call and an agent program.</p><h3>Source and preparation</h3><p>User requested a horizontal section title as the first slide on 2026-12-04. Current feedback simplifies this divider to Part 1A, one title and an agent with several tool choices. The earlier function-console image and code caption are retired. The existing comparison is now the second slide and keeps its original part1-llm-agent ID.</p></template>
 </section>
 
 <section class="slide p1-slide" id="part1-llm-agent" data-time="LLM and agent">
@@ -33,10 +33,10 @@
 <section class="slide p1-slide" id="part1-ecommerce" data-time="Ecommerce capabilities">
   <header class="slide-header"><h1>Tools for an ecommerce assistant</h1></header>
   <div class="content">
-    <div class="p1-capabilities"><article>{{icon:shopping-cart}}<h2>Search</h2><p>“What products match what I want?”</p><code>search_products(query)</code></article><article>{{icon:braces}}<h2>Get item details</h2><p>“Tell me more about this product.”</p><code>get_product_details(product_id)</code></article><article>{{icon:database}}<h2>Order details / status</h2><p>“What’s happening with my order?”</p><span class="p1-subtle">An order-lookup capability</span></article></div>
+    <div class="p1-tools-map"><figure class="p1-tools-map-art"><img src="{{capabilities_art}}" alt="Inside a retail store, the agent connects to three colorful tool choices: search, product details and order status."></figure><div class="p1-tools-list"><article><h2>Search</h2><code>search_products(query)</code></article><article><h2>Product details</h2><code>get_product_details(product_id)</code></article><article><h2>Order status</h2><code>get_order(order_id)</code></article></div></div>
     <p class="p1-key">Our TV-shopping example uses search + item details.</p>
   </div>
-  <template class="speaker-notes"><h3>Presenter cue</h3><p>These are familiar customer questions. Now make the abstract tool examples concrete for ecommerce. Order lookup is a separate customer need; the TV agent uses search and item details.</p><h3>Source and preparation</h3><p>The user supplied these capabilities. The selected notebook registers only search_products and get_product_details. No order API, new tool implementation or live call is introduced.</p></template>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>These are familiar customer questions. Now make the abstract tool examples concrete for ecommerce. Order lookup is a separate customer need; the TV agent uses search and item details.</p><h3>Source and preparation</h3><p>The user supplied these capabilities. get_order(order_id) is the existing synthetic-order function in workshop/tools.py, also published by the hosted MCP server. This is an order lookup example; the TV notebook still registers only search_products and get_product_details. No new function or live order call is introduced.</p></template>
 </section>
 
 <section class="slide p1-slide" id="part1-python-tool" data-time="One concrete Python tool">

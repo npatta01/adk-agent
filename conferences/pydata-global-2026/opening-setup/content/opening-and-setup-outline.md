@@ -1,6 +1,10 @@
+# Current browser revision — 2026-12-06
+
+Nine active frames: audience already supplies the prerequisites, so B.1 below is retired and its bookmark redirects to the audience. The cover uses the corrected retail-wall scene v5, and Part 0 uses the custom model/context illustration. Setup includes unique-username guidance and the approved four-cell Notebook 0 green-check message. Current copy/art is a review revision; earlier approval/source-preparation statements below are historical where superseded.
+
 # Opening and setup — slide text outline
 
-**Status:** the user accepted the current opening/setup version on 2026-11-30 and requested handoff to the main chat for integration. The ten-frame preview is the reviewed visual reference. The attendee JupyterHub URL, exact Notebook 0 filename and actual validation output remain delivery gaps.
+**Status:** the user accepted the current opening/setup version on 2026-11-30 and requested handoff to the main chat for integration. The ten-frame preview is the reviewed visual reference. The current integration revision uses the known Hub URL and Notebook 0 path. Notebook execution and hosted readiness are recorded separately; the 2026-11-30 acceptance is historical, not approval of this revision.
 
 **Review ownership:** this chat owns the reviewed introduction/setup copy and preview. The main chat owns integration into the deck, reconciliation with the detailed teaching material, final pacing and the matching recap. Acceptance here covers the current opening/setup version, not unreviewed later lessons or hosted-workshop readiness.
 
@@ -22,9 +26,11 @@ PyData Global 2026
 
 **Source/preparation note:** use the submitted tutorial title. The subtitle is omitted after the user questioned it. The latest visual feedback removes the speaker-name byline from the title slide and the repeated “Welcome” label from opening slides; retain the speaker's name on W.2. Revise the existing illustration for clothing and clear sightlines, preserving its character identities and style. This remains a local preview until reviewed.
 
-### W.2 — Nidhin Pattaniyil
+### W.2 — About me
 
 **Visible text**
+
+**Nidhin Pattaniyil**
 
 ML engineer, Search · Walmart
 
@@ -32,7 +38,7 @@ ML engineer, Search · Walmart
 
 **Presenter cue:** “I’m Nidhin, an ML engineer in Search at Walmart.” Move straight to the learning outcomes.
 
-**Source/preparation note:** the user supplied this role and employer and asked not to spend much time on the introduction. After the user flagged the repeated name, show the full name once as the slide title and only the role below it. The user requested an existing photo: the cached `references/previous-pydata/deep-research-2025.pdf`, PDF page 2, explicitly labels the right-hand portrait “Nidhin Pattaniyil”. Extracted embedded JPEG object 22, 250 × 250, unchanged, into the local preview assets. No additional bio, project list or contact details are needed.
+**Source/preparation note:** the user supplied this role and employer and asked not to spend much time on the introduction. Current feedback requests “About me” as the title, with the name appearing once in the body beside the photo. The cached `references/previous-pydata/deep-research-2025.pdf`, PDF page 2, explicitly labels the right-hand portrait “Nidhin Pattaniyil”. Extracted embedded JPEG object 22, 250 × 250, unchanged, into the local preview assets. No additional bio, project list or contact details are needed.
 
 ### W.2a — Who this tutorial is for
 
@@ -53,7 +59,7 @@ Run complete supplied cells and inspect outputs and traces. No live coding.
 
 You already build agents and deploy them to production.
 
-**Visual cue:** a clear audience/prerequisite block beside a short “May be too introductory if” block. Keep the level prominent and the text readable.
+**Visual cue:** preserve the audience structure. Beside the advanced-audience note, show the familiar fox as an experienced agent builder, confidently coordinating two friendly robots from a laptop. Keep its teal glasses, orange scarf and navy waistcoat. This represents the already-experienced audience; it does not imply that a short workshop certifies expertise.
 
 **Presenter cue:** briefly establish the expected starting point and pace, then move to the learning outcomes.
 
@@ -63,26 +69,28 @@ You already build agents and deploy them to production.
 
 **Visible text**
 
-- Explain how a model requests a tool and uses its result.
-- Follow Python and MCP tool calls in a trace.
-- Use simple memory to personalize a shopping recommendation.
-- Use an LLM evaluator to assess a recommendation.
+- Explain LLM context and the agent’s tool loop.
+- Trace a product search and follow-up comparison.
+- Connect catalog tools with MCP and guide their use with a Skill.
+- Recall a shopper’s grocery preferences on a later visit.
+- Check recommendations with Python and an LLM rubric.
 
-**Visual cue:** four simple, labeled milestones. These describe learner outcomes, not the detailed running order.
+**Visual cue:** five simple, labeled milestones. These describe learner outcomes, not the detailed running order.
 
-**Presenter/source note:** these are proposed outcomes grounded in the submitted tutorial promise. Participants run supplied code; the outcomes do not imply writing an agent from scratch during the session. The user directly requested a memory-focused third outcome; the context-versus-preferences distinction can remain a teaching detail in the main chat. That chat still owns teaching validation and the matching recap.
+**Presenter/source note:** these current integration outcomes match the five teaching notebooks and the submitted tutorial promise. Participants run supplied code; the outcomes do not imply writing an agent from scratch during the session. The user requested the explicit milk-memory outcome; the context-versus-preferences distinction can remain a teaching detail in the main chat. That chat still owns teaching validation and the matching recap.
 
 ### W.4 — Our route today
 
 **Visible text**
 
 1. Get set up.
-2. Quick refresher: LLM calls and agents.
-3. Run the shopping agent with Python tools.
-4. Connect tools over MCP.
-5. Add memory and user preferences.
-6. Inspect a failure and evaluate the recommendation.
-7. Recap and questions.
+2. LLM calls and context.
+3. Agents and function tools.
+4. Follow the TV agent flow.
+5. Connect catalog tools with MCP and Skills.
+6. Recall a usual milk preference.
+7. Diagnose and evaluate.
+8. Recap and questions.
 
 **Visual cue:** give each agenda item a relevant icon: setup/book, LLM/conversation bubbles, Python tools/wrench, MCP/network, memory/database, diagnosis/eye, questions/messages. Keep the ordered route easy to scan and reuse it at section transitions.
 
@@ -105,22 +113,26 @@ Notebook 0 belongs to the setup check; the learning outcomes describe the main t
 **Visible text**
 
 1. Open JupyterHub using the workshop link.
-2. Open **Notebook 0**.
+2. Open **00_setup.ipynb** (Notebook 0).
 3. Run Notebook 0 to check that your workshop environment is working.
 
-Small caption: “Instructions are also in the README and this presentation.”
+Username guidance: “**Choose a unique username.** Your GitHub handle is fine. This is a separate workshop login, not GitHub sign-in. Use the same username when you return.”
+
+Small caption: “Run the complete supplied cells. Ask for help if a check fails.”
 
 **Visual cue:** the verified JupyterHub link and a clear pointer to Notebook 0.
 
 **Presenter cue:** “Open JupyterHub and run Notebook 0. The instructions are also in the README and this presentation.” Allow attendees to run the validation; do not walk through the notebook's contents or explain its code.
 
-**Source/preparation note:** the user selected JupyterHub and Notebook 0 as the setup path and clarified that Notebook 0 only validates that things work. It is not a teaching walkthrough. The attendee URL, access steps and exact Notebook 0 filename still need verification. No Notebook 0 exists in the inspected active `notebooks/` directory at this review point; its creation/alignment belongs to the notebook owner. Do not substitute a source-file link for a launched workshop environment or claim that the README instructions have already been added.
+**Source/preparation note:** the user selected JupyterHub and Notebook 0 as the setup path and clarified that Notebook 0 only validates that things work. It is not a teaching walkthrough. The Hub is https://search-workshop.np-training.dev/. The conference-local entry is notebooks/00_setup.ipynb. Its separate validation chat owns execution evidence and access limits. A visible Hub link does not certify attendee access or successful model/tool calls.
+
+**Username presenter cue:** “I use my GitHub handle, npatta01, but this workshop account is not connected to GitHub.” Attendees choose their own unique name.
 
 ### S.3 — Run setup and check you’re ready
 
 **Visible text**
 
-Check that **Notebook 0** reports that the workshop checks passed.
+Check that **Notebook 0** finishes with “✅ If you got this far, your setup is ready!”
 
 If a check fails, ask for help before we continue.
 
@@ -158,7 +170,7 @@ Agents, MCP, tracing and evaluation can be new to you.
 
 **Section title**
 
-Part 0 — LLM calls and agents
+Part 0 — LLM calls and context
 
 **Visible text**
 

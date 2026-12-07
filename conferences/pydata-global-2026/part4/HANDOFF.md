@@ -1,3 +1,7 @@
+# Parent two-story integration — 2026-12-06
+
+Current source includes the user-requested TV/milk cohesion and relevant action art. Canonical attendee notebooks are in ../notebooks/. The parent rehearsal executed all six notebooks in a disposable Hub snapshot and retrieved exact task traces; see ../notebooks/rehearsal-verification.json. The milk catalog/profile are explicit teaching fixtures, and supporting judge output remains illustrative. Original section-approval records below are historical; browser layout, actual deployment/access and overall pacing are not certified by this integration.
+
 # Part 4 handoff
 
 [PR #34](https://github.com/npatta01/adk-agent/pull/34) · branch `codex/pydata-part4-slides-20261206` · open and unmerged.

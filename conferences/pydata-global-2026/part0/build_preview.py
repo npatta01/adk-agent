@@ -99,11 +99,16 @@ def code_frame(code, label="Python", cls="", copy=False):
     return f'<figure class="code-block p0-code {cls}"><figcaption><span>{esc(label)}</span>{button}</figcaption><pre tabindex="0" aria-label="{esc(label)}; horizontally scrollable on small screens"><code data-code-sha256="{digest}">{highlight(code)}</code></pre></figure>'
 
 
+def portrait():
+    raw = (ROOT / "assets/warm-model-portrait-v1.png").read_bytes()
+    return '<img class="p0-warm-model" src="data:image/png;base64,' + base64.b64encode(raw).decode() + '" width="1312" height="1199" alt="">'
+
+
 def art():
-    path = ROOT / "assets/shopping-crew-associate-v4.png"
-    data = base64.b64encode(path.read_bytes()).decode()
-    alt = "A fox shopper and a teal robot store associate compare two TVs."
-    return f'<figure class="p0-art"><img src="data:image/png;base64,{data}" width="1536" height="1024" alt="{alt}"></figure>'
+    # An LLM-only activity uses conversation imagery, not the cover's agent/tool scene.
+    return ('<figure class="p0-activity-model" aria-label="Send a TV question, receive an answer, then include the exchange in the next call">'
+            '<span class="p0-activity-bubble">What does 4K mean?</span>' + portrait() +
+            '<strong>LLM</strong><span class="p0-activity-bubble p0-activity-answer">A response to keep in history</span></figure>')
 
 
 def arrow(direction="right", cls=""):
@@ -111,7 +116,7 @@ def arrow(direction="right", cls=""):
 
 
 def model(cls=""):
-    return f'<div class="p0-model {cls}" aria-label="LLM, language model"><div class="p0-model-face"><strong>LLM</strong><span class="p0-model-lines" aria-hidden="true"><i></i><i></i><i></i></span></div><span class="p0-model-name">Language model</span></div>'
+    return f'<div class="p0-model {cls}" aria-label="LLM, language model"><div class="p0-model-face">{portrait()}<strong>LLM</strong></div><span class="p0-model-name">Language model</span></div>'
 
 
 def usage(input_count, output_count=None):
@@ -216,7 +221,7 @@ b = source.split("## Notebook handoff — LLM calls and traces", 1)[1].split("\n
 q = quotes(subsection(b, "Exact visible wording"))
 assert [q[1], q[2], q[4]] == [example["instruction"], example["question"], example["followup"]]
 notebook = paragraph(q[0], "p0-lead") + '<div class="p0-notebook-layout"><ol class="p0-notebook-steps"><li><h2>Make an LLM call</h2><div class="p0-notebook-question"><span>Instruction</span>' + paragraph(q[1]) + '<span>Question</span>' + paragraph(q[2]) + '</div></li><li><h2>Send a follow-up with history</h2>' + paragraph(q[3]) + '<div class="p0-notebook-question p0-notebook-followup"><span>Follow-up</span>' + paragraph(q[4]) + '</div></li><li><h2>Inspect tokens and traces</h2>' + paragraph(q[5]) + '</li></ol><div class="p0-notebook-art">' + art() + '<div class="p0-inspect-icons">' + icon("messages-square") + arrow() + icon("eye") + '</div></div></div><div class="p0-notebook-next"><strong>Next</strong>' + paragraph(q[6]) + '</div>'
-section("part0-notebook", None, notebook, "p0-notebook-slide", "4:00 activity", extra_note="The retained concept targets total 2:15, followed by a provisional four-minute LLM-only activity: 6:15 for this section, subject to rehearsal and parent reconciliation. The transferred agent/tool frames belong to Part 1. No notebook has been created or changed by this slide build; actual trace/usage captures remain preparation work.")
+section("part0-notebook", None, notebook, "p0-notebook-slide", "4:00 activity", extra_note="The retained concept targets total 2:15, followed by a provisional four-minute LLM-only activity: 6:15 for this section, subject to rehearsal and parent reconciliation. The transferred agent/tool frames belong to Part 1. The current attendee activity is 01_llm_calls.ipynb. Notebook execution and trace/usage evidence are recorded in the teaching-suite receipt; the slide response remains illustrative.")
 
 
 

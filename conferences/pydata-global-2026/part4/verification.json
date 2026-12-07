@@ -21,7 +21,7 @@
     "no_extra_provider_or_framework_plumbing": true,
     "supporting_return_link": true,
     "main_optional_support_link": true,
-    "actual_judge_demo_gap_preserved": true,
+    "notebook_and_illustrative_judge_evidence_separate": true,
     "industry_source_links": true,
     "code_check_output": true,
     "reject_wrong_tool": true,

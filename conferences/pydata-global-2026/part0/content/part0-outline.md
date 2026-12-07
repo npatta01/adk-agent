@@ -213,7 +213,7 @@ The diagram describes the stateless model-call interface used for the plain Lite
 
 ### On-slide title
 
-Notebook: LLM calls and traces
+Notebook 1: 01_llm_calls.ipynb
 
 ### Exact visible wording
 
@@ -245,7 +245,7 @@ The earlier Python slide supplies the direct-call example. The notebook supplies
 
 ### Visual cue
 
-Three short activity steps: first call, follow-up with retained history, then token/trace inspection. Keep the same instruction, question and follow-up used by the teaching slides. Retain the approved shopping-crew image and trace-inspection icons. The final Next line points to Part 1. No agent-versus-plain-call comparison and no live coding.
+Three short activity steps: first call, follow-up with retained history, then token/trace inspection. Keep the same instruction, question and follow-up used by the teaching slides. Use the bot/conversation activity visual and trace-inspection icons; do not repeat the cover shopping scene. The final Next line points to Part 1. No agent-versus-plain-call comparison and no live coding.
 
 ### Presenter cue
 

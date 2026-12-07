@@ -45,3 +45,8 @@ The earlier Browser Use attempt to refresh the in-app file tab was blocked by fi
 The retained per-slide targets total 2:15; the notebook activity keeps a provisional 4:00 target, for 6:15 in this section. These targets are unrehearsed. The parent owns reconciliation of the transferred 0:30 and 1:15 material, overall workshop timing, notebook allocation and main-deck integration.
 
 The notebook owner must still supply the final filename/link, complete two-call/history cells, direct-call tracing and separate usage capture. Tracing starts with the first LLM run and continues through the later agent activities. No live model/catalog request, credential access, paid generation, publication or sharing change is part of this update. Only assigned Part 0 sources and its review record are edited.
+
+
+## PR save point — 2026-12-01
+
+The user requested a PR and main-chat handoff. [PR #27](https://github.com/npatta01/adk-agent/pull/27) saves the six-frame source at commit `8b4d406822fe795f6d619532b1787294a95b07a2`. It includes only the Part 0 bundle and this section's two outline/review files, with the preserved Part 1 transfer references; retired media and unrelated edits are excluded. Fresh clean-checkout verification passes all 126 offline checks. The PR is open, non-draft and mergeable/CLEAN, not merged. Its link, exact commit, source paths and validation were sent to the already-authorized main chat.

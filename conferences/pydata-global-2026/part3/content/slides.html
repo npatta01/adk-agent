@@ -1,8 +1,8 @@
 <section class="slide memory-slide" id="part3-section">
 <header class="slide-header"><h1>Memory and personalization</h1></header>
-<div class="content memory-content">{{icon:database}}</div>
+<div class="content memory-content"><figure class="memory-return-art">{{image:milk-preference-recall-v1.png|The returning fox shopper watches the robot retrieve this shopper’s oat-milk preference card.}}</figure><p class="memory-return-caption">A later grocery trip. The same shopper.</p></div>
 <footer class="slide-footer"><span>Part 3</span><span>1</span></footer>
-<template class="speaker-notes"><p>We’ve seen an agent continue a conversation. Now we’ll look at what it can remember on a return visit.</p></template>
+<template class="speaker-notes"><p>We’ve seen this fox ask for TV help in Part 1B. Now follow the same shopper on a later grocery visit: what should carry across chats? The TV request illustration uses this memory scene as the strict face/outfit reference.</p></template>
 </section>
 
 <section class="slide memory-slide" id="part3-context">
@@ -59,33 +59,28 @@
     </div>
   </article>
 </div>
-<p class="memory-source">{{image:doordash.svg|}} <a href="https://careersatdoordash.com/blog/building-ask-doordash-part-two-intelligence/">How Ask DoorDash uses these signals</a></p>
+
 </div>
 <footer class="slide-footer"><span>Memory and personalization</span><span>3</span></footer>
-<template class="speaker-notes"><p>Point to “today” and “usually” in the same message. The quantity applies to this trip. The usual brand is a candidate for the shopper profile. Prior orders can separately suggest a variety such as unsweetened. These are illustrative shopping details. Ask DoorDash describes the three sources in its engineering write-up. Follow the stated brand preference on the next two slides.</p><p><a href="https://careersatdoordash.com/blog/doordash-unified-consumer-memory-for-personalization-at-scale/">DoorDash long-term memory pipeline</a></p></template>
+<template class="speaker-notes"><p>Point to “today” and “usually” in the same message. The quantity applies to this trip. The usual brand is a candidate for the shopper profile. Prior orders can separately suggest a variety such as unsweetened. These are illustrative shopping details. Ask DoorDash describes the three sources in its engineering write-up. Follow the stated brand preference on the next two slides.</p><p><a href="https://careersatdoordash.com/blog/doordash-unified-consumer-memory-for-personalization-at-scale/">DoorDash long-term memory pipeline</a></p><p>Source: <a href="https://careersatdoordash.com/blog/building-ask-doordash-part-two-intelligence/">How Ask DoorDash uses these signals</a></p></template>
 </section>
 
 <section class="slide memory-slide" id="part3-save-recall">
-<header class="slide-header"><h1>A preference follows the shopper</h1></header>
+<header class="slide-header"><h1>Bring a saved preference into a new chat</h1></header>
 <div class="content memory-content">
-<p class="memory-shopper"><strong>Same shopper</strong> <span class="memory-id"><code>user_id</code> <strong><code>shopper-1</code></strong></span></p>
-<div class="memory-lifecycle">
-  <article>
-    <h2>First chat <code>chat-a</code></h2>
-    <blockquote class="memory-bubble ask">“I usually buy Oatly.”</blockquote>
-    <p class="memory-action">{{icon:arrow-down}} Save after the reply</p>
-    <div class="memory-record">{{icon:database}}<p><span>Saved to shopper profile</span><strong>Prefers Oatly oat milk</strong></p>{{image:oatly-wordmark.webp|}}</div>
-  </article>
-  <article>
-    <h2>New chat <code>chat-b</code></h2>
-    <blockquote class="memory-bubble ask">“Add oat milk to my list.”</blockquote>
-    <p class="memory-action">{{icon:arrow-down}} Look up this shopper’s preferences</p>
-    <div class="memory-record">{{icon:context}}<p><span>Added to the model’s context</span><strong>Prefers Oatly oat milk</strong></p>{{image:oatly-wordmark.webp|}}</div>
-  </article>
-</div>
+  <div class="memory-recall-map" role="group" aria-label="The app saves the shopper's stated preference outside chat history. On a later visit it retrieves that same shopper's fact and sends both the new request and retrieved preference to the LLM.">
+    <article class="recall-prior"><h2>Earlier visit</h2><blockquote>“I usually buy Oatly.”</blockquote></article>
+    <p class="recall-save">Save <span aria-hidden="true">→</span></p>
+    <article class="recall-profile"><h2>{{icon:database}} Shopper profile <code>shopper-1</code></h2><strong>Prefers Oatly oat milk</strong><p>Stored outside the chat history.</p></article>
+    <article class="recall-request"><h2>Later visit · new chat</h2><blockquote>“Recommend an oat milk for this trip.”</blockquote></article>
+    <p class="recall-send">New request <span aria-hidden="true">→</span></p>
+    <p class="recall-lookup"><span aria-hidden="true">↓</span> Look up this shopper’s saved fact</p>
+    <article class="recall-input"><h2>What we send to the LLM</h2><div><span>New request</span><p>Recommend an oat milk for this trip.</p></div><div class="recall-retrieved"><span>Retrieved preference</span><p>Prefers Oatly oat milk</p></div></article>
+  </div>
+  <p class="recall-key">The app retrieves the fact. The LLM receives it as context.</p>
 </div>
 <footer class="slide-footer"><span>Memory and personalization</span><span>4</span></footer>
-<template class="speaker-notes"><p>Point to the same fact in both chats. In this example, the app saves a stated preference after the reply. The chat ID changes. The shopper ID stays the same and scopes the memory lookup. The relevant fact goes into the model’s context for the new request.</p><p><a href="https://adk.dev/sessions/memory/">ADK memory guide</a> · <a href="https://docs.mem0.ai/integrations/google-ai-adk">Mem0 ADK adapter</a></p></template>
+<template class="speaker-notes"><p>Follow the top arrow first: the app stores the explicitly stated usual brand under shopper-1. It is outside the chat history. On a later visit the new request enters a new chat, and the app looks up the same shopper. Both the request and retrieved fact enter this model call. The LLM has not independently remembered the previous chat; the app supplied the fact.</p><p>The original trip quantity is not stored as a durable preference or carried to this request. Another shopper does not receive this profile. Notebook 4 exposes the lookup and the two actual inputs; no winner flip is promised.</p><p><a href="https://adk.dev/sessions/memory/">ADK memory guide</a></p></template>
 </section>
 
 <section class="slide memory-slide" id="part3-compare">
@@ -95,7 +90,7 @@
   <figcaption>Example model input</figcaption>
   <dl>
     <div><dt>Instruction</dt><dd>Pick a matching item. Prefer the saved brand if it’s available.</dd></div>
-    <div><dt>Request</dt><dd>Add oat milk to my list.</dd></div>
+    <div><dt>Request</dt><dd>Recommend an oat milk for this trip.</dd></div>
     <div><dt>Catalog</dt><dd>Oat milk, Oatly oat milk</dd></div>
     <div class="memory-prompt-recall"><dt>Saved preference</dt><dd><strong>Prefers Oatly oat milk</strong> <span>With memory</span></dd></div>
   </dl>
@@ -116,8 +111,8 @@
     <div class="memory-pick-art">{{image:oatly-original-carton.webp|}}</div>
   </article>
 </div>
-<p class="memory-context">{{icon:eye}} <strong>In the notebook,</strong> trace the saved fact to the item selected.</p>
+<p class="memory-context">{{icon:eye}} <strong>In <code>04_milk_memory.ipynb</code>,</strong> inspect the recalled fact and selected item.</p>
 </div>
 <footer class="slide-footer"><span>Illustrative comparison</span><span>5</span></footer>
-<template class="speaker-notes"><p>This is a simplified example of model input. The first three lines are shared. The memory lookup adds the fourth line for the with-memory run. Oatly is an available match, so the instruction gives the model a reason to choose it. In the notebook, hold the model, instructions, request, and catalog fixed, then inspect the fact and item in each trace.</p><p><a href="https://www.oatly.com/en-us/products/oatmilk/oatmilk-32-oz">Oatly carton image</a></p></template>
+<template class="speaker-notes"><p>This is a simplified example of model input. The first three lines are shared. The memory lookup adds the fourth line for the with-memory run. Oatly is an available match, so the instruction gives the model a reason to choose it. In the notebook, hold the model, instructions, request, and catalog fixed, then inspect the fact and item in each trace. Use fresh sessions for the same shopper; only preference retrieval changes. The no-memory answer can still choose Oatly by chance: this illustrative pair does not promise a different winner. The app recommends an item; it does not mutate a shopping list.</p><p><a href="https://www.oatly.com/en-us/products/oatmilk/oatmilk-32-oz">Oatly carton image</a></p></template>
 </section>

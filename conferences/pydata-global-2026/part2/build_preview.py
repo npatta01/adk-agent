@@ -92,9 +92,12 @@ def render_snippet(match):
 
 
 source = re.sub(r'\{\{snippet:([^}]+)\}\}', render_snippet, source)
-section_art_path = ROOT / 'assets/divider-agent-associate-v2.png'
+section_art_path = ROOT / 'assets/robot-consults-guidance-v5.png'
 section_art = section_art_path.read_bytes()
 source = source.replace('{{section_art}}', 'data:image/png;base64,' + base64.b64encode(section_art).decode('ascii'))
+activity_art_path = ROOT / 'assets/fox-mcp-shopping-v1.png'
+activity_art = activity_art_path.read_bytes()
+source = source.replace('{{activity_art}}', 'data:image/png;base64,' + base64.b64encode(activity_art).decode('ascii'))
 source = re.sub(r'\{\{icon:([^}]+)\}\}', lambda m: '<span class="teaching-icon" aria-hidden="true">' + icons[m.group(1)] + '</span>', source)
 if re.search(r'\{\{[^}]+\}\}', source):
     raise ValueError('Unresolved template token')
@@ -106,7 +109,7 @@ for index, section in enumerate(re.findall(r'<section\b.*?</section>', source, r
     section = section.replace('<template class="speaker-notes">', f'<footer class="slide-footer"><span>{index}</span></footer><template class="speaker-notes">', 1)
     records.append({'id': sid, 'title': title})
     built.append(section)
-assert [r['id'] for r in records] == ['part2-section', 'part2-implementation', 'part2-mcp', 'part2-mcp-python', 'part2-skills', 'part2-skill-mcp', 'part2-adk']
+assert [r['id'] for r in records] == ['part2-section', 'part2-implementation', 'part2-mcp', 'part2-mcp-python', 'part2-skills', 'part2-skill-mcp', 'part2-adk', 'part2-notebook']
 
 css = '\n'.join((ROOT / 'src' / name).read_text() for name in ['base.css', 'workshop-theme.css', 'part2.css'])
 js = (ROOT / 'src/deck.js').read_text()
@@ -121,9 +124,11 @@ page = '''<!doctype html><html lang="en" data-theme="storybook"><head><meta char
 out = ROOT / 'preview/part2-preview.html'
 out.parent.mkdir(exist_ok=True)
 out.write_text(page)
-manifest = {'status': 'Seven-slide walkthrough: ADK wiring has its own slide with larger code; review pending', 'slides': records, 'raster_images': 1, 'section_art_sha256': sha(section_art), 'preview_sha256': sha(page.encode()), 'agent_model_catalog_mcp_calls': 0, 'illustrative_flow': True, 'code_validation': 'Syntax and source-contract checks only; no live Product run'}
+manifest = {'status': 'Eight-frame walkthrough: large ADK code followed by a dedicated notebook activity; current review revision', 'slides': records, 'raster_images': 1, 'section_art_sha256': sha(section_art), 'preview_sha256': sha(page.encode()), 'agent_model_catalog_mcp_calls': 0, 'illustrative_flow': True, 'code_validation': 'Syntax and source-contract checks only; no live Product run'}
 manifest['source_files'] = {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in [ROOT/'content/slides.html', *[ROOT/'src'/name for name in ['base.css','workshop-theme.css','part2.css','deck.js']]]}
 manifest['source_files'][str(section_art_path.relative_to(ROOT))] = sha(section_art)
+manifest['source_files'][str(activity_art_path.relative_to(ROOT))] = sha(activity_art)
+manifest['raster_images'] = 2
 for path in [ROOT/'content/snippets.json', *(ROOT/'content/examples').rglob('*')]:
     if path.is_file():
         manifest['source_files'][str(path.relative_to(ROOT))] = sha(path.read_bytes())

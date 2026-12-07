@@ -58,31 +58,35 @@
         "title": "Read eval results by criterion and grader"
       }
     ],
-    "sha256": "e3d442881055d90c34978647f1eac03320738f2c50db483fe8b602e19db980c8"
+    "sha256": "6dceaee99a672a1dfd3dec9368cb61d9dcc0554a1ee008e78a18ec87dfb657ea"
   },
   "opening_preview": {
     "path": "preview/opening.html",
     "start_slide": "part4-evaluation",
-    "sha256": "d76053dcba19ab9e324476a7a7a2ca82f5771a0a7b05d6264055cba6fb163c7e"
+    "sha256": "83d70ffab37d27a83a1ef090f8685c1aa6167dd0482cb6a34abadd3c11091419"
   },
   "focused_preview": {
     "path": "preview/slide-03.html",
     "start_slide": "part4-variation",
-    "sha256": "86b136009ecf41811f6aa70a61804423a25806f0cd31a3a7cba2bf8878e17502"
+    "sha256": "dabed42492e47a304361479be0345eacf7d04ed69c20bd5b2f2ce9aaaf603f01"
   },
-  "preview_sha256": "854f9fe476b70448010361ac441e047be48f42c3367bf05fc579ebeed22e6eb1",
-  "section_art_sha256": "9fbcb874a3180343286e73ff46dcd54b4043b663a2a23fb78c75d91463d69537",
+  "preview_sha256": "d2600d441da614dacb301a3306f3abd008661a972fa8513e8ba065f64de256bb",
+  "section_art_sha256": "e4838a33ae3352c4d7256042e2f605577c7c0f3fd7be20858aa04ee1ff7381ee",
   "source_files": {
-    "build_preview.py": "ddca2b88c11f9543a25f47d158add263993cfd35b649c66347feb4479e7b14ae",
-    "verify_sources.py": "af628789ae729e71fc286180d95720d994f3545b165b36a3ce5c746d349833ec",
-    "content/slides.html": "aa1db01a781effe2d19bf7eac0344a15aafeb86259fac38d95defbdcf7802cfe",
+    "build_preview.py": "e0c41adebf189b3ebd82eca3356358b3c453beb60f1d4f3ab534866f1c48a329",
+    "verify_sources.py": "21551f335b2d868591c109a03727140bb1e640484772341087cceced93526b4d",
+    "content/slides.html": "8a507ccba41391f62c31da3ea582ecffcfd1e60eea220f8d072028d01a82c5ab",
     "content/supporting-slides.html": "13fac655d1690056998968e51c31d94abf1b5da1eff885f59a54acd8aaff3e8a",
     "src/workshop-theme.css": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec",
-    "src/evaluation.css": "3bc97bb07714bef3275bd085fe978bc8fc0d325b60035706960e57fdc6966134",
+    "src/evaluation.css": "7a7eac92d52e05b6eabd85dc4d8c5b521d9fb795db423b5eaae2668863e68951",
     "src/deck.js": "b91fad851450aab3138ff11b1e49cb1e2efe8842c32718a825f11b329cba91a3",
     "src/base.css": "0bf10f65b7e4a8ca50a5ada75b3ab34321089fd2d82c3ea9d4b6f55aa51d82c4",
+    "assets/agent-judge-natural-arms-v3.png": "e4838a33ae3352c4d7256042e2f605577c7c0f3fd7be20858aa04ee1ff7381ee",
     "assets/teaching-icons.json": "73392c1511ec3dda33121316dba7e52734350dfb8eb6fece5e6bfc9811568f3c",
+    "assets/agent-submits-criteria-v2.png": "ebe9ab0c836529b29e1bbe2284849c946041fa966ce24177b00601c22af7dec1",
     "assets/PROVENANCE.md": "d427dd1011550d413fdc24755a852da55f5e9d8e6fde2056e2fd24d322c83d34",
+    "assets/robot-evaluation-v1.png": "e7780d97584055c8153429547cb8c62d81d9dc6b586c93cf258ac57cdea251db",
+    "assets/agent-and-robot-judge-v1.png": "5ed96f88935e08e07ab578f52b75cfe03889654db301ba6189b934542c01e463",
     "assets/divider-agent-associate-v2.png": "9fbcb874a3180343286e73ff46dcd54b4043b663a2a23fb78c75d91463d69537",
     "content/examples/validate_detail_call.py": "baa3a9d637b77a1a422f804776522f58840bc55f9da00b7520d765324c76a228",
     "content/snippets.json": "372fc0a6e9f0b6855d5f2a2d235fd9f2a88679635e3a3d16d57b241348b8db56",
@@ -94,5 +98,5 @@
     "judge_verdict": "illustrative, not executed; supporting material only",
     "agent_catalog_model_calls": 0
   },
-  "timing": "unrehearsed; core ends at slide 5; actual LLM evaluator demo remains preparation"
+  "timing": "unrehearsed; core ends at slide 5; actual notebook evaluator rehearsal recorded separately; delivery timing remains unrehearsed"
 }
