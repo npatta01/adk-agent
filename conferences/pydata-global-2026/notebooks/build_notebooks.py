@@ -598,10 +598,170 @@ Next, we’ll explore how an agent can remember a shopper’s preference across 
     return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
 
 
+def notebook_04() -> nbf.NotebookNode:
+    captures = HERE / "assets"
+    trace_images = (
+        "04-phoenix-empty-memory-20261207-0605.jpg",
+        "04-phoenix-empty-search-20261207-0605.jpg",
+        "04-phoenix-empty-cards-20261207-0605.jpg",
+        "04-phoenix-saved-memory-20261207-0605.jpg",
+        "04-phoenix-saved-search-20261207-0605.jpg",
+        "04-phoenix-saved-cards-20261207-0605.jpg",
+    )
+    cells = [
+        md("""# Notebook 4 · Remember a milk preference
+
+A shopper says, “I like Oatly oat-based milk.” On a later visit they ask for plant-based milk. The shopping agent can search the catalog and look up the shopper’s preference.
+
+<img src="assets/04-memory-comparison.webp" width="700" alt="The fox asks for plant-based milk in both panels. The robot checks an empty memory box on the left and lifts a saved Oatly card on the right.">
+
+Run Notebook 0 first, then run these cells in order. We’ll use the same catalog search as Notebook 2 and the product cards from Notebook 3. This time we add ADK memory."""),
+        md("""## 1 · Start with empty memory
+
+Memory is shared by an app and a shopper across chats in this kernel. Stopping or restarting the kernel clears it. Running this cell creates a fresh store."""),
+        code(r'''
+from google.adk.memory import InMemoryMemoryService
+
+APP_NAME = "shopping_assistant"
+SHOPPER_ID = "shopper"
+memory_query = "plant-based milk"
+memory = InMemoryMemoryService()
+
+before = await memory.search_memory(app_name=APP_NAME, user_id=SHOPPER_ID, query=memory_query)
+print(f"Memory search for {memory_query!r} before the visit:", before.memories)
+'''),
+        md("""## 2 · First visit: save the conversation
+
+Use the workshop model and Phoenix setup from Notebook 1. The runner connects the session service and memory store to the agent. After the conversation, save it explicitly. A trip quantity such as two cartons belongs to one visit, so the shopper shares just the preference here."""),
+        code(r'''
+from google.adk.agents import Agent
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+
+from notebook4_utils import run_visit
+from pydata_course.live import load_workshop_settings
+
+runtime, _ = load_workshop_settings()
+sessions = InMemorySessionService()
+
+
+def runner_for(agent, memory_store):
+    return Runner(
+        agent=agent,
+        app_name=APP_NAME,
+        session_service=sessions,
+        memory_service=memory_store,
+    )
+
+
+first_agent = Agent(name="acknowledge_preference", model=runtime.model, instruction="Reply exactly: Got it.")
+preference = "I like Oatly oat-based milk."
+first_runner = runner_for(first_agent, memory)
+print("Shopper:", preference)
+first_session_id = await run_visit(runtime, first_runner, preference, user_id=SHOPPER_ID, visit="first-visit")
+
+session = await sessions.get_session(app_name=APP_NAME, user_id=SHOPPER_ID, session_id=first_session_id)
+await memory.add_session_to_memory(session)
+print("First visit added to memory.")
+'''),
+        md("""## 3 · Search the saved memory
+
+Run the same search again. ADK’s in-memory service matches words in the saved conversation. Look for the shopper’s original sentence."""),
+        code(r'''
+after = await memory.search_memory(app_name=APP_NAME, user_id=SHOPPER_ID, query=memory_query)
+print(f"Memory search for {memory_query!r}:")
+for entry in after.memories:
+    print(" ".join(part.text or "" for part in entry.content.parts))
+'''),
+        md("""## 4 · A later visit: search with and without the saved preference
+
+Send the same prompt to two new chats with the same agent. One starts with empty memory. The other can retrieve the first visit. Compare the search query above each set of cards."""),
+        code(r'''
+from google.adk.tools import load_memory  # ADK’s built-in memory search tool
+from assets.notebook_03.ui_tools import present_search_results, remember_retrieval_result, show_ui_turn
+from notebook4_utils import search_products
+
+shopping_agent = Agent(
+    name="product_finder",
+    model=runtime.model,
+    instruction=(
+        "You're an e-commerce shopping assistant. When a customer asks you to find a "
+        "product, check their saved preferences. Use any relevant preferences to guide "
+        "your search and recommendations. Show your picks as product cards."
+    ),
+    tools=[search_products, load_memory, present_search_results],
+    after_tool_callback=remember_retrieval_result,
+)
+'''),
+        code(r'''
+request = "Find plant-based milk."
+print("Same prompt for both chats:", request)
+
+print("\nChat 1 · Empty memory")
+empty_memory = InMemoryMemoryService()
+without_memory = runner_for(shopping_agent, empty_memory)
+await run_visit(
+    runtime, without_memory, request, user_id=SHOPPER_ID,
+    visit="without-memory", show_turn=show_ui_turn,
+)
+
+print("\nChat 2 · Saved preference")
+with_memory = runner_for(shopping_agent, memory)
+_ = await run_visit(
+    runtime, with_memory, request, user_id=SHOPPER_ID,
+    visit="with-memory", show_turn=show_ui_turn,
+)
+'''),
+        md("""## What to notice
+
+- Did the same request produce different search queries or cards?
+- Open each Phoenix trace. What did `load_memory` return, and did the preference appear in a later model input?"""),
+        nbf.v4.new_markdown_cell(
+            """## Saved Phoenix screenshots
+
+Both chats asked “Find plant-based milk.” These screenshots come from the workshop Hub run at 6:05 a.m. ET on December 7, 2026.
+
+### Empty memory
+
+`load_memory` returned an empty list. [Open this span in Phoenix](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/42b14b63b7c0bcfb3995afef35f97b0f?timeRangeKey=7d&selectedSpanNodeId=U3BhbjoxMTQx)
+
+![Phoenix shows the empty memory response.](attachment:04-phoenix-empty-memory-20261207-0605.jpg)
+
+`search_products` sent `plant-based milk` and returned 10 products. [Open this span in Phoenix](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/42b14b63b7c0bcfb3995afef35f97b0f?timeRangeKey=7d&selectedSpanNodeId=U3BhbjoxMTQz)
+
+![Phoenix shows the plant-based milk catalog query and a count of 10.](attachment:04-phoenix-empty-search-20261207-0605.jpg)
+
+`present_search_results` received the five card IDs in display order. [Open this span in Phoenix](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/42b14b63b7c0bcfb3995afef35f97b0f?timeRangeKey=7d&selectedSpanNodeId=U3BhbjoxMTQ1)
+
+![Phoenix shows the five plant-based milk card IDs, starting with 20478769768.](attachment:04-phoenix-empty-cards-20261207-0605.jpg)
+
+### Saved Oatly preference
+
+`load_memory` returned “I like Oatly oat-based milk.” [Open this span in Phoenix](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/e6761d56dc2f34c4ec132249bc4d56ae?timeRangeKey=7d&selectedSpanNodeId=U3BhbjoxMTUw)
+
+![Phoenix shows the retrieved Oatly preference.](attachment:04-phoenix-saved-memory-20261207-0605.jpg)
+
+`search_products` sent `Oatly oat-based milk` and returned 10 products. [Open this span in Phoenix](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/e6761d56dc2f34c4ec132249bc4d56ae?timeRangeKey=7d&selectedSpanNodeId=U3BhbjoxMTUy)
+
+![Phoenix shows the Oatly oat-based milk catalog query and a count of 10.](attachment:04-phoenix-saved-search-20261207-0605.jpg)
+
+`present_search_results` received the five card IDs in display order. [Open this span in Phoenix](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/e6761d56dc2f34c4ec132249bc4d56ae?timeRangeKey=7d&selectedSpanNodeId=U3BhbjoxMTU0)
+
+![Phoenix shows the five Oatly card IDs, starting with 746999027.](attachment:04-phoenix-saved-cards-20261207-0605.jpg)""",
+            attachments={
+                name: {"image/jpeg": b64encode((captures / name).read_bytes()).decode("ascii")}
+                for name in trace_images
+            },
+        ),
+    ]
+    return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
+
+
 NOTEBOOKS = {
     "01_llm_calls.ipynb": notebook_01,
     "02_tv_agent.ipynb": notebook_02,
     "03_tv_mcp_skills.ipynb": notebook_03,
+    "04_milk_memory.ipynb": notebook_04,
 }
 
 
