@@ -200,6 +200,188 @@ Next, we’ll use an ADK agent with Python tools to search for and compare TVs."
     return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
 
 
+def notebook_02() -> nbf.NotebookNode:
+    def with_images(source: str, mime_type: str, *filenames: str) -> nbf.NotebookNode:
+        return nbf.v4.new_markdown_cell(
+            source.strip(),
+            attachments={
+                filename: {mime_type: b64encode((HERE / "assets" / filename).read_bytes()).decode("ascii")}
+                for filename in filenames
+            },
+        )
+
+    cells = [
+        with_images(
+            """# Notebook 2 · Help a shopper choose a TV
+
+![An orange fox shopper asks a teal robot in a blue staff vest for help choosing a TV.](attachment:02-tv-shopper-illustration.png)
+
+A shopper is looking for a 55-inch 4K TV under $400. “Can you find me two good options?”
+
+Give the agent two catalog tools so it can search for TVs. Then ask it to compare the shortlist and recommend one.
+
+Run the cells in order on the workshop Hub. Each request gives you a reply and a link to its Phoenix trace.
+
+## What you’ll learn
+
+- Give an ADK agent two Python functions as tools.
+- Search for TVs and follow up in the same conversation.
+- Trace the path from a search query to the two shortlisted products.
+
+## Contents
+
+1. [Load the workshop settings](#load-workshop)
+2. [Meet the catalog tools](#tools)
+3. [Build the agent](#agent)
+4. [Find two TVs](#search)
+5. [Compare those two](#compare)
+6. [What we did](#recap)""",
+            "image/png",
+            "02-tv-shopper-illustration.png",
+        ),
+        md("""<a id="load-workshop"></a>
+
+## Load the workshop settings
+
+Use the same model and Phoenix settings you checked in Notebook 0. Look for your Phoenix project in the output."""),
+        code("""from pydata_course.live import call_agent, load_workshop_settings
+
+runtime, _ = load_workshop_settings("pydata-02-tv-agent")"""),
+        with_images(
+            """<a id="tools"></a>
+
+## Meet the catalog tools
+
+![The robot uses a magnifying glass to inspect a TV’s product record.](attachment:02-tv-tools-illustration.png)
+
+The agent needs a way to find TVs and check their full records. `search_products` takes a text query and returns candidates with IDs. `get_product_details` takes one of those IDs.
+
+Run this cell to see the two functions we’ll give the agent. Both call our workshop catalog API. [Catalog source](../../../future/product/skills/product-shopping/scripts/product_catalog.py)""",
+            "image/png",
+            "02-tv-tools-illustration.png",
+        ),
+        code("""from pydata_course.live import load_catalog_tools
+from workshop.display import source_text
+
+catalog_tools = load_catalog_tools()
+print(source_text(catalog_tools.search_products))
+print(source_text(catalog_tools.get_product_details))"""),
+        md("""<a id="agent"></a>
+
+## Build the agent
+
+Give ADK the model, a shopping instruction, and both tools. The runner handles the calls and holds onto the conversation."""),
+        code("""from google.adk.agents import Agent
+from google.adk.runners import InMemoryRunner
+
+shopping_agent = Agent(
+    name="shopping_agent",
+    model=runtime.model,
+    instruction=(
+        "You are a shopping assistant. For a shortlist, use only search_products. "
+        "For comparisons, call get_product_details for each product before answering. "
+        "Say when information is missing."
+    ),
+    tools=[catalog_tools.search_products, catalog_tools.get_product_details],
+)
+runner = InMemoryRunner(agent=shopping_agent)
+session_id = "tv-shopping"
+"""),
+        md("""<a id="search"></a>
+
+## Find two TVs
+
+The shopper wants two strong options. Predict what the agent will send to the search tool, then run the request."""),
+        code("""await call_agent(
+    runtime, runner,
+    "Show me two well-reviewed 55-inch 4K TVs under $400.",
+    session_id=session_id,
+)"""),
+        md("""> **What to notice**
+>
+> Open the Phoenix link under the reply. Follow the first `call_llm` span and then `execute_tool search_products`. Can you match each TV in the shortlist to a returned `product_id`?"""),
+        with_images(
+            """### The search in Phoenix
+
+These screenshots follow one search from the December 6 Hub rehearsal.
+
+**1. What the model receives.** In the first `call_llm` span, choose **Input → Tools**. Search requires a string called `query`. The details tool requires a string called `product_id`. [Open the model span](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/185fedaa763421f00765c05080720935?timeRangeKey=7d&selectedSpanNodeId=U3Bhbjo3NDg%3D)
+
+![Phoenix tool definition for search_products, showing its description and required string argument query.](attachment:02-phoenix-search-definition.jpg)
+
+![Phoenix tool definition for get_product_details, showing its description and required string argument product_id.](attachment:02-phoenix-details-definition.jpg)
+
+**2. What the model requests.** In the same span, **Output → Messages** shows the `search_products` call and the query the model chose.
+
+![Phoenix model output showing one search_products tool call and its 55-inch 4K TV query.](attachment:02-phoenix-model-tool-call.jpg)
+
+**3. What the tool returns.** The matching call ID appears in **Output** on `execute_tool search_products`. This excerpt folds the first three records to show the shortlisted Samsung and its `product_id`, `18211860309`. [Open the tool span](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/185fedaa763421f00765c05080720935?timeRangeKey=7d&selectedSpanNodeId=U3Bhbjo3NDc%3D)
+
+![Phoenix tool output showing the matching call ID, the search response, and Samsung product ID 18211860309.](attachment:02-phoenix-search-result.jpg)""",
+            "image/jpeg",
+            "02-phoenix-search-definition.jpg",
+            "02-phoenix-details-definition.jpg",
+            "02-phoenix-model-tool-call.jpg",
+            "02-phoenix-search-result.jpg",
+        ),
+        md("""<a id="compare"></a>
+
+## Compare those two
+
+Keep the same runner and session ID so the agent knows which two TVs the shopper means."""),
+        code("""await call_agent(
+    runtime, runner,
+    "How do those two compare? Which would you buy?",
+    session_id=session_id,
+)"""),
+        md("""> **What to notice**
+>
+> Open the comparison trace under the reply. Match the two `get_product_details` calls to the shortlist, then check which details the model received."""),
+        with_images(
+            """### The comparison in Phoenix
+
+**1. The shortlist the model received.** In the first `call_llm` span, open **Input → Messages**. The earlier reply lists the Samsung U8000H (`18211860309`) and the onn 55S4V1 (`16112057713`). Each ID appears at the end of its product link. [Open the first model span](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/a69e28f0e40046b6424beb725698be6e?timeRangeKey=7d&selectedSpanNodeId=U3Bhbjo3NTY%3D)
+
+![Phoenix model input showing the previous shortlist with Samsung product ID 18211860309 and onn product ID 16112057713 at the ends of their product links.](attachment:02-phoenix-comparison-shortlist.jpg)
+
+**2. The calls the model made.** In the same span, **Output → Messages** shows two `get_product_details` calls with those IDs.
+
+![Phoenix model output showing two get_product_details calls with product IDs 18211860309 and 16112057713.](attachment:02-phoenix-comparison-calls.jpg)
+
+**3. The records the model received.** Open the next `call_llm` span and expand both `tool: get_product_details` cards in **Input → Messages**. Match each result to its request by call ID. The excerpts show the start of each record, including price, stock, and seller. [Open the next model span](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/a69e28f0e40046b6424beb725698be6e?timeRangeKey=7d&selectedSpanNodeId=U3Bhbjo3NTc%3D)
+
+![The next model input showing the Samsung detail result with its matching call ID, product ID 18211860309, price 298 USD, and in-stock status.](attachment:02-phoenix-comparison-samsung-result.jpg)
+
+![The next model input showing the onn detail result with its matching call ID, product ID 16112057713, price 198 USD, and in-stock status.](attachment:02-phoenix-comparison-onn-result.jpg)
+
+**4. The comparison and recommendation.** In the same span, open **Output → Messages** to read the model’s reply from this run.
+
+![Final Phoenix model reply comparing the $298 Samsung and $198 onn. It recommends the Samsung for gaming and motion features or the onn for a tighter budget.](attachment:02-phoenix-final-answer.jpg)""",
+            "image/jpeg",
+            "02-phoenix-comparison-shortlist.jpg",
+            "02-phoenix-comparison-calls.jpg",
+            "02-phoenix-comparison-samsung-result.jpg",
+            "02-phoenix-comparison-onn-result.jpg",
+            "02-phoenix-final-answer.jpg",
+        ),
+        md("""> **Takeaway**
+>
+> In Notebook 1, we sent the earlier messages ourselves. Here, ADK keeps them in the runner under the session ID.
+>
+> To start a separate conversation, set `session_id` to a new value such as `"tv-shopping-2"` before running the search. Rerun **Build the agent** to start with a fresh runner."""),
+        md("""<a id="recap"></a>
+
+## What we did
+
+- The agent searched our catalog and turned its results into a shortlist.
+- It used the same conversation to look up both TVs and make a recommendation.
+- We checked where the query, product IDs, and replies came from in Phoenix.
+
+Next, keep the shopper’s request and give the agent its tools through MCP and a Skill in Notebook 3."""),
+    ]
+    return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
+
+
 def notebook_03() -> nbf.NotebookNode:
     trace_assets = HERE / "assets" / "notebook_03"
     trace_images = (
@@ -418,6 +600,7 @@ Next, we’ll explore how an agent can remember a shopper’s preference across 
 
 NOTEBOOKS = {
     "01_llm_calls.ipynb": notebook_01,
+    "02_tv_agent.ipynb": notebook_02,
     "03_tv_mcp_skills.ipynb": notebook_03,
 }
 
