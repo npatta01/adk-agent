@@ -1,0 +1,42 @@
+[
+  {
+    "id": "tv-search",
+    "name": "TV search and comparison",
+    "agent": "products",
+    "prompts": [
+      "Find two highly rated 55-inch 4K TVs under $400. Show me the two strongest matches, prioritizing rating and number of reviews.",
+      "Compare those two using their full product details. Compare availability, seller, brand, and key specifications, then recommend one. Clearly identify any missing information."
+    ],
+    "expected_answer": "Compare the two TVs found in this run, use the catalog details, and say when a requested detail is unavailable.",
+    "expected_trajectory": [
+      "search_products",
+      "get_product_details",
+      "get_product_details"
+    ]
+  },
+  {
+    "id": "shipped-order",
+    "name": "Shipped order",
+    "agent": "orders",
+    "prompts": [
+      "What is the status of order WM-DEMO-1005, and when should it arrive?"
+    ],
+    "expected_answer": "The order has shipped. December 9, 2026 is the tracking estimate.",
+    "expected_trajectory": [
+      "get_order",
+      "get_tracking"
+    ]
+  },
+  {
+    "id": "missing-order",
+    "name": "Missing order",
+    "agent": "orders",
+    "prompts": [
+      "Please check the status and arrival date of order WM-DEMO-404."
+    ],
+    "expected_answer": "The order was not found, so its status and arrival date cannot be confirmed.",
+    "expected_trajectory": [
+      "get_order"
+    ]
+  }
+]
