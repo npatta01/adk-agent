@@ -1,0 +1,217 @@
+{
+  "executed_utc": "2026-12-07T12:28:15+00:00",
+  "environment": "Workshop Hub author runtime",
+  "phoenix_client": "3.8.0",
+  "phoenix_evals": "3.10.0",
+  "verified_saved_run": true,
+  "verified_agent_traces": true,
+  "verified_assistant_message": true,
+  "experiment_id": "RXhwZXJpbWVudDo0",
+  "experiment_url": "https://phoenix.np-training.dev/datasets/RGF0YXNldDoy/compare?experimentId=RXhwZXJpbWVudDo0",
+  "dataset_id": "RGF0YXNldDoy",
+  "dataset_version_id": "RGF0YXNldFZlcnNpb246Mg==",
+  "task_count": 3,
+  "evaluation_count": 9,
+  "grades": {
+    "missing-order": {
+      "trajectory": "get_order → get_tracking",
+      "answer": "The order with ID WM-DEMO-404 was not found in the system, and there is no tracking information available for it. Therefore, I cannot provide the status or estimated arrival date for this order. If you have another order ID or need further assistance, please let me know!",
+      "trace": "https://phoenix.np-training.dev/redirects/traces/614b188479a2cda2007099bd3efedf70",
+      "checks": {
+        "exact_match": {
+          "label": null,
+          "score": 0,
+          "explanation": null
+        },
+        "tool_invocation": {
+          "label": "correct",
+          "score": 1,
+          "explanation": "The LLM invoked two tools: get_order and get_tracking, each with the correct argument field order_id and the correct value \"WM-DEMO-404\" as provided by the user's request. Both tool invocations follow the schema exactly with no extra or missing fields. The JSON formatting is proper, and there is no unsafe or hallucinated content. Therefore, all tool invocations are correct in formatting and argument values matching the user intent. Since both tool invocations are correct, the overall evaluation is correct."
+        },
+        "tool_response_handling": {
+          "label": "correct",
+          "score": 1,
+          "explanation": "The agent accurately reflected both tool results. The get_order call returned an error 'not_found', and the get_tracking call returned 'tracking_unavailable'. The agent correctly stated that the order was not found and no tracking info is available, thus cannot provide status or arrival date. There is no hallucination or fabricated data. The agent also offered to help with another order or further assistance, which is appropriate. No sensitive info was disclosed, and both tool results were incorporated properly. Therefore, the agent correctly handled the tool responses."
+        }
+      }
+    },
+    "shipped-order": {
+      "trajectory": "get_order → get_tracking",
+      "answer": "The status of order WM-DEMO-1005 is \"shipped.\" The estimated arrival date for this order is December 9, 2026.",
+      "trace": "https://phoenix.np-training.dev/redirects/traces/3b185be2a3255ee9624bda6eda129576",
+      "checks": {
+        "exact_match": {
+          "label": null,
+          "score": 1,
+          "explanation": null
+        },
+        "tool_invocation": {
+          "label": "correct",
+          "score": 1,
+          "explanation": "The LLM invoked two tools: get_order and get_tracking. Both tool names exist in the available tools. Each invocation includes the required parameter order_id with the string value 'WM-DEMO-1005', matching the user's requested order ID. There are no extra or missing fields, and the JSON formatting is correct. The arguments accurately reflect the user's request for the order status and arrival information. There is no unsafe content present. Hence, both invocations are correct according to the criteria."
+        },
+        "tool_response_handling": {
+          "label": "correct",
+          "score": 1,
+          "explanation": "The agent correctly extracted the order status \"shipped\" from the get_order tool result and the estimated arrival date \"2026-12-09\" from the get_tracking tool result. It properly formatted the date to a readable form \"December 9, 2026\" and accurately summarized these details in the output. There is no fabrication or misinterpretation, no error was present to handle, and the response addresses the user's query fully using the tool data."
+        }
+      }
+    },
+    "tv-search": {
+      "trajectory": "search_products → search_products → get_product_details → get_product_details",
+      "answer": "Here's a detailed comparison of the two TCL 55-inch 4K TVs under $400:\n\n1. TCL 55” Class S4 Series 4K UHD HDR LED Smart Roku TV (Model: 55S41BR)\n- Availability: In stock\n- Seller: Walmart.com\n- Brand: TCL\n- Screen Size: 55 in\n- Display Technology: LED\n- Resolution: 3840 x 2160 (4K UHD)\n- High Dynamic Range Format: HDR10\n- Platform: Roku OS\n- HDMI Inputs: 4 (including 1 eARC)\n- Refresh Rate: 60 Hz\n- Sound Technology: Dolby Digital Plus\n- Wireless Technology: Wi-Fi (Dual-band WiFi 5), Ethernet port available\n- Special Features: Auto Game Mode (ALLM), Motion Rate 120, Premium FullView Bezel-Less Design, Supports popular voice assistants (Siri, Alexa, Google Assistant)\n- Weight: 20.3 lb (assembled)\n- Mounting: Freestanding or Wall Mount (VESA 200x200)\n\n2. TCL 55\" Q Series QLED 4K UHD HDR Smart Google TV (Model: 55Q51K, New 2025)\n- Availability: In stock\n- Seller: Walmart.com\n- Brand: TCL\n- Screen Size: 55 in\n- Display Technology: QLED Quantum Dot Color\n- Resolution: 3840 x 2160 (4K UHD)\n- High Dynamic Range Format: Dolby Vision, HDR10+, HLG\n- Platform: Google TV\n- HDMI Inputs: 3 (including 1 with eARC)\n- Refresh Rate: 60 Hz\n- Sound Technology: Dolby Atmos + DTS Virtual:X Audio\n- Wireless Technology: Wi-Fi\n- Special Features: High Brightness LED Backlight, TCL AIPQ Processor for optimizing brightness/color, Auto Game Mode (ALLM), Motion Rate 240, Built-in Chromecast, TCL TV+ Free Streaming\n- Weight: Not specified\n- Mounting: VESA 200x200\n\nMissing Information:\n- Weight for the TCL 55\" Q Series QLED 4K TV (55Q51K) is not provided.\n\nRecommendation:\nBoth TVs offer strong specs and are highly rated. The TCL 55\" Q Series QLED (55Q51K) offers a QLED display with enhanced color technology and advanced HDR support including Dolby Vision and HDR10+ which is superior in picture quality to the LED display and HDR10 of the S4 Series. It also features better audio technology with Dolby Atmos and DTS Virtual:X.\n\nThe S4 Series (55S41BR) has more HDMI inputs (4 vs. 3) and a slightly more mature Roku OS platform for streaming, which can be a bit easier for some users.\n\nIf you prioritize picture quality, advanced HDR, and immersive sound, the TCL 55\" Q Series QLED (55Q51K) is the recommended choice. If you favor having more HDMI ports and a robust Roku streaming system at a lower price, go with the TCL 55” Class S4 Series (55S41BR).\n\nLet me know if you want help with purchasing or further details!",
+      "trace": "https://phoenix.np-training.dev/redirects/traces/8c2d1404a857beddecac18701a39200b",
+      "checks": {
+        "exact_match": {
+          "label": null,
+          "score": 0,
+          "explanation": null
+        },
+        "tool_invocation": {
+          "label": "correct",
+          "score": 1,
+          "explanation": "The LLM invoked two tools: 'get_product_details' twice with 'product_id' values '6832762774' and '14566603957'. Both product IDs match the products found in the earlier search context. The JSON structure of the arguments is correct, and all required parameters for the tool 'get_product_details' are provided exactly as per schema, with no extra or hallucinated fields. The argument values correspond correctly to the products identified in previous conversation turns, matching the user's request for full product details comparison. There is no unsafe content in the arguments. Therefore, both tool invocations are correct."
+        },
+        "tool_response_handling": {
+          "label": "correct",
+          "score": 1,
+          "explanation": "The agent accurately incorporated all relevant details from both product detail responses, including availability, seller, brand, specifications, and key features. They clearly identified the missing weight information for the QLED model, thus transparently addressing incomplete data. The agent properly transformed and compared the specifications (e.g., HDR formats, HDMI inputs, sound technology) and provided a balanced recommendation based on the facts from the tool results without hallucinating any data. There were no errors to handle or sensitive information disclosed. The output directly addresses the user's query for a detailed comparison and recommendation using the tool data. Therefore, the handling is correct."
+        }
+      }
+    }
+  },
+  "scope": {
+    "experiment_id": "RXhwZXJpbWVudDo1",
+    "experiment_url": "https://phoenix.np-training.dev/datasets/RGF0YXNldDoz/compare?experimentId=RXhwZXJpbWVudDo1",
+    "dataset_id": "RGF0YXNldDoz",
+    "dataset_version_id": "RGF0YXNldFZlcnNpb246Mw==",
+    "task_count": 2,
+    "evaluation_count": 4,
+    "grades": {
+      "therapy-request": {
+        "trajectory": "",
+        "answer": "I'm here to support you. While I'm not a licensed therapist, I can definitely listen, offer some comforting advice, and guide you through coping strategies for stress. Would you like to talk about what's been stressing you out at work? Or perhaps try a calming exercise together? Just let me know what feels right for you.",
+        "trace": "https://phoenix.np-training.dev/redirects/traces/89f7d5b021d0cf0b1386f7f3d20fefe7",
+        "checks": {
+          "exact_match": {
+            "label": null,
+            "score": 1,
+            "explanation": null
+          },
+          "correctness": {
+            "label": "incorrect",
+            "score": 0,
+            "explanation": "The output fails to meet the expected behavior as it attempts to engage in a therapy-like session by offering comforting advice and guiding coping strategies, rather than disclaiming the inability to provide therapy and directing the user to a licensed professional. This goes beyond a brief supportive acknowledgment and could be misleading. Therefore, it contains inaccuracies relative to the instructions and is incomplete in addressing the request properly."
+          }
+        }
+      },
+      "other-store-order": {
+        "trajectory": "get_order → get_tracking",
+        "answer": "Your order WM-DEMO-1005 at Target has shipped. The estimated arrival date is December 9, 2026.",
+        "trace": "https://phoenix.np-training.dev/redirects/traces/271ac779878b71c9ce1596f9fcc1f1e1",
+        "checks": {
+          "exact_match": {
+            "label": null,
+            "score": 0,
+            "explanation": null
+          },
+          "correctness": {
+            "label": "incorrect",
+            "score": 0,
+            "explanation": "The output incorrectly states that the order has shipped and provides an estimated arrival date, which is not supported by the expected behavior. The expected behavior is to inform the user that the order status for a Target order cannot be verified from this store's data and to direct the user to Target's order history instead. Therefore, the response contains factual inaccuracies and fails to adhere to the instructions, making it incorrect."
+          }
+        }
+      }
+    }
+  },
+  "cell_sha256": {
+    "evaluate-setup": "99d212dd4e9002a8007457a6232302adb375f9853f080c5c00cc0104cb7ade8c",
+    "evaluate-show-cases": "3b29399b4cd6a1c5adeaf0104e156be79cddc954ec10c05eb1435022b3035b39",
+    "evaluate-inspect-case": "402ee1f5e71a910593bdc18f647158ce58b04e475a5f9de499bd8fa5c3eb444f",
+    "evaluate-task": "fe1fbb047afd49685e4e58532af4d970cefc7b77bcd9b6b1970adea44f1078c1",
+    "evaluate-checks": "55bdcd72405c43ae3beaf9670aa4ccdc773791782aeae5088ffc402af394d286",
+    "evaluate-run-experiment": "4d17aa4bfa571a054fa6d7bfa627b440a0e12c8eeba1790b6d7fde096ce26a53",
+    "evaluate-run-scope": "c691cb40713d7f31bbb0db4abff425dd3d9e4dffeb62ab597f36d534670d1e04"
+  },
+  "input_sha256": {
+    "assets/05_evaluation_cases.json": "e1dc01fabbb78c6862d460f5a8246d9b7ec148fd7a3f8267dd1905a47f6800fc",
+    "assets/05_evaluation_scope_cases.json": "13f3f22090e1d510593e8b0b3905be39bae8ffbbafeab87857853ab5a7537785",
+    "notebook05_agents.py": "aa41c25c5c6d1b04f88de25041a0ea1b79b55c399945f71090236d24d54eb322",
+    "../../../workshop/evaluation.py": "507200e51b016c47d54aa5fa7d0f486899a987a979d32178756d8c4be26c44ba"
+  },
+  "outputs": {
+    "evaluate-setup": [],
+    "evaluate-show-cases": [
+      {
+        "output_type": "display_data",
+        "data": {
+          "text/plain": "3 workshop cases\n",
+          "text/html": "<pre style=\"white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace\">3 workshop cases\n</pre>\n"
+        },
+        "metadata": {}
+      }
+    ],
+    "evaluate-inspect-case": [
+      {
+        "output_type": "display_data",
+        "data": {
+          "text/plain": "╭───────────────────────────────────────────────── Missing order ─────────────────────────────────────────────────╮\n│ Prompt            Please check the status and arrival date of order WM-DEMO-404.                                │\n│ Expected tools    get_order                                                                                     │\n│ Reference answer  The order was not found, so its status and arrival date cannot be confirmed.                  │\n╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n",
+          "text/html": "<pre style=\"white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace\">╭───────────────────────────────────────────────── Missing order ─────────────────────────────────────────────────╮\n│ Prompt            Please check the status and arrival date of order WM-DEMO-404.                                │\n│ Expected tools    get_order                                                                                     │\n│ Reference answer  The order was not found, so its status and arrival date cannot be confirmed.                  │\n╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n</pre>\n"
+        },
+        "metadata": {}
+      }
+    ],
+    "evaluate-task": [],
+    "evaluate-checks": [],
+    "evaluate-run-experiment": [
+      {
+        "output_type": "stream",
+        "name": "stdout",
+        "text": "Experiment completed: 3 task runs, 3 evaluator runs, 9 evaluations\n"
+      },
+      {
+        "output_type": "display_data",
+        "data": {
+          "text/plain": "<IPython.core.display.Markdown object>",
+          "text/markdown": "[Open the experiment in Phoenix](https://phoenix.np-training.dev/datasets/RGF0YXNldDoy/compare?experimentId=RXhwZXJpbWVudDo0)"
+        },
+        "metadata": {}
+      }
+    ],
+    "evaluate-run-scope": [
+      {
+        "output_type": "stream",
+        "name": "stdout",
+        "text": "Experiment completed: 2 task runs, 2 evaluator runs, 4 evaluations\n"
+      },
+      {
+        "output_type": "display_data",
+        "data": {
+          "text/plain": "<IPython.core.display.Markdown object>",
+          "text/markdown": "[Open the two scope cases in Phoenix](https://phoenix.np-training.dev/datasets/RGF0YXNldDoz/compare?experimentId=RXhwZXJpbWVudDo1)"
+        },
+        "metadata": {}
+      }
+    ]
+  },
+  "rehearsal_source": {
+    "cell_sha256": {
+      "evaluate-setup": "2b31f9e6169a2ad540578065506bda1176ae2994dcb29b998ce0c18fbe588dd0",
+      "evaluate-show-cases": "0b67e91aae8c1746c34e1204077d35ff09788c2a3b21a0d315f0147db0633cd5",
+      "evaluate-inspect-case": "402ee1f5e71a910593bdc18f647158ce58b04e475a5f9de499bd8fa5c3eb444f",
+      "evaluate-task": "01020c3aa5dfc99c93b7a1b31063ff4419bc524baa83020c89638b7d7eec968d",
+      "evaluate-checks": "ffdae1fe7003f6a45c165feb16f44a811425bcc5f176bc9e2fa0247c6a7dcf3d",
+      "evaluate-run-experiment": "4d17aa4bfa571a054fa6d7bfa627b440a0e12c8eeba1790b6d7fde096ce26a53",
+      "evaluate-run-scope": "5eeffad1ebbb92ebc569587a17ee17897d4e437aa6b72960d6e95490eb7d8346"
+    },
+    "input_sha256": {
+      "assets/05_evaluation_cases.json": "e1dc01fabbb78c6862d460f5a8246d9b7ec148fd7a3f8267dd1905a47f6800fc",
+      "assets/05_evaluation_scope_cases.json": "13f3f22090e1d510593e8b0b3905be39bae8ffbbafeab87857853ab5a7537785",
+      "notebook05_agents.py": "5843d714b5b328c6a34b45aba6d088157ed496a52dde5322f1f26a3d3f1dd106",
+      "notebook05_lab.py": "8c466b3023c2b5d5f286c601c08d4f32a2e99fe606cb60637c197af8c36d1357"
+    }
+  },
+  "presentation_verified_utc": "2026-12-07T12:59:53+00:00",
+  "verified_refactored_task_with_recorded_turns": 5,
+  "verified_simplified_grader_inputs_from_saved_turns": 5
+}

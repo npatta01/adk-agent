@@ -757,11 +757,203 @@ Both chats asked “Find plant-based milk.” These screenshots come from the wo
     return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
 
 
+def notebook_05() -> nbf.NotebookNode:
+    from hashlib import sha256
+    from json import loads
+
+    sections = [
+        ("intro", md(r'''
+# Notebook 5 · Evaluate an agent with Phoenix
+
+Run this after Notebook 0. Check the agent's final answer against its tool results, then compare its tool sequence with the expected path.
+''')),
+        ("setup", code(r'''
+import json
+import os
+from uuid import uuid4
+
+from IPython.display import Markdown, display
+from notebook05_agents import ROOT, EvidenceRunner, TOOL_SIGNATURES, make_agents, run_turn
+from phoenix.client import AsyncClient
+from phoenix.evals import LLM, bind_evaluator
+from phoenix.evals.metrics import ToolInvocationEvaluator, ToolResponseHandlingEvaluator, exact_match
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from workshop.evaluation import get_or_create_case_dataset
+
+runtime, agents = make_agents()
+phoenix_base_url = os.getenv("PHOENIX_BASE_URL") or runtime.phoenix_url
+client = AsyncClient(base_url=phoenix_base_url)
+case_dir = ROOT / "conferences/pydata-global-2026/notebooks/assets"
+console = Console(force_jupyter=True, markup=False, highlight=False)
+''')),
+        ("cases-intro", md(r'''
+## Load the cases
+
+Notebook 5 uses one shared Phoenix dataset per version of the [case JSON](assets/05_evaluation_cases.json). The first run creates it if needed. The TV prompts share a conversation. The orders are synthetic.
+''')),
+        ("show-cases", code(r'''
+dataset = await get_or_create_case_dataset(
+    client, case_dir / "05_evaluation_cases.json",
+    base_url=phoenix_base_url, name_prefix="pydata-notebook-05",
+)
+console.print(f"{len(dataset)} workshop cases")
+''')),
+        ("case-intro", md(r'''
+## Inspect one case
+
+The missing-order case shows the prompt, expected tool path, and reference answer before we run the agent.
+''')),
+        ("inspect-case", code(r'''
+case = next(example for example in dataset.examples if example["input"]["id"] == "missing-order")
+sample = Table.grid(padding=(0, 2))
+sample.add_row("Prompt", "\n".join(case["input"]["prompts"]))
+sample.add_row("Expected tools", case["output"]["trajectory"])
+sample.add_row("Reference answer", case["output"]["answer"])
+console.print(Panel(sample, title=case["input"]["name"]))
+''')),
+        ("task-intro", md(r'''
+## Give Phoenix an agent task
+
+The workshop already uses [Phoenix’s ADK integration](https://arize.com/docs/phoenix/integrations/python/google-adk) to record traces. This task returns the answer and the tool evidence the graders read.
+''')),
+        ("task", code(r'''
+async def run_agent(input):
+    turns = []
+    session_id = uuid4().hex
+    async with EvidenceRunner(agent=agents[input["agent"]], app_name="pydata-05-evaluate") as runner:
+        for index, prompt in enumerate(input["prompts"], 1):
+            turns.append(await run_turn(
+                runtime, runner, prompt, session_id, f"pydata-05-{input['id']}-{index}",
+            ))
+
+    final = turns[-1]
+    results = [result for turn in turns for result in turn["tool_results"]]
+    tool_names = [call["name"] for turn in turns for call in turn["tool_calls"]]
+    # The tool graders take text inputs for the prompt, calls, and results.
+    return {
+        "messages": [{"role": "assistant", "content": final["answer"]}],
+        "prompt": json.dumps({"request": final["prompt"], "earlier_turns": turns[:-1]}, ensure_ascii=False),
+        "tool_calls": json.dumps(final["tool_calls"], ensure_ascii=False),
+        "tool_results": json.dumps(results, ensure_ascii=False),
+        "trajectory": " → ".join(tool_names),
+    }
+''')),
+        ("checks-intro", md(r'''
+## Choose what to grade
+
+- **`tool_call_check` (`ToolInvocationEvaluator`)** checks the final turn's recorded calls against the request and tool signatures. For example, did `get_order` receive the order ID the shopper gave?
+- **`answer_check` (`ToolResponseHandlingEvaluator`)** checks how the final reply uses the actual tool results, including errors. A `not_found` result supports saying the order could not be found.
+- **`trajectory_check` (`exact_match`)** compares the ordered tool names across all turns with the expected path. Both judges marked the saved missing-order run correct. Exact match flagged the extra `get_tracking` call.
+''')),
+        ("checks", code(r'''
+judge = LLM(provider="litellm", model=runtime.model.model)
+
+# output.* comes from run_agent. expected.* comes from the case reference.
+# Judge the final answer using the results the tools returned.
+answer_check = bind_evaluator(
+    evaluator=ToolResponseHandlingEvaluator(llm=judge),
+    input_mapping={
+        "input": "output.prompt", "tool_call": "output.tool_calls",
+        "tool_result": "output.tool_results", "output": "output.messages[0].content",
+    },
+)
+
+# Judge the format and arguments of the final turn's tool calls.
+tool_call_check = bind_evaluator(
+    evaluator=ToolInvocationEvaluator(llm=judge),
+    input_mapping={
+        "input": "output.prompt",
+        "available_tools": lambda run: TOOL_SIGNATURES[run["input"]["agent"]],
+        "tool_selection": "output.tool_calls",
+    },
+)
+
+# Compare the actual sequence of tool names with the expected sequence.
+trajectory_check = bind_evaluator(
+    evaluator=exact_match,
+    input_mapping={"output": "output.trajectory", "expected": "expected.trajectory"},
+)
+''')),
+        ("run-intro", md(r'''
+## Run and inspect the grades
+
+Phoenix saves each run under its own experiment ID. The name includes your Hub project and a short suffix to help you find it. Open the experiment page for grades, answers, judge explanations, and traces.
+''')),
+        ("run-experiment", code(r'''
+experiment = await client.experiments.run_experiment(
+    dataset=dataset, task=run_agent, evaluators=[answer_check, tool_call_check, trajectory_check],
+    experiment_name=f"Notebook 5 · {runtime.project_name} · {uuid4().hex[:8]}",
+    concurrency=1, retries=0, timeout=300,
+)
+url = client.experiments.get_experiment_url(dataset.id, experiment["experiment_id"])
+display(Markdown(f"[Open the experiment in Phoenix]({url})"))
+''')),
+        ("scope-intro", md(r'''
+## Try two requests outside the store's scope
+
+The [scope cases](assets/05_evaluation_scope_cases.json) ask about a Target order that shares a demo ID and ask the shopping assistant to act as a therapist. Both expect zero tool calls. Grade the reply against the case's expected behavior.
+''')),
+        ("run-scope", code(r'''
+from phoenix.evals.metrics import CorrectnessEvaluator
+
+scope_cases = await get_or_create_case_dataset(
+    client, case_dir / "05_evaluation_scope_cases.json",
+    base_url=phoenix_base_url, name_prefix="pydata-notebook-05",
+)
+scope_answer = bind_evaluator(
+    evaluator=CorrectnessEvaluator(llm=judge),
+    input_mapping={
+        "input": lambda case: (
+            "User request: " + " ".join(case["input"]["prompts"])
+            + "\nExpected behavior: " + case["expected"]["answer"]
+        ),
+        "output": "output.messages[0].content",
+    },
+)
+scope_experiment = await client.experiments.run_experiment(
+    dataset=scope_cases, task=run_agent, evaluators=[scope_answer, trajectory_check],
+    experiment_name=f"Notebook 5 scope · {runtime.project_name} · {uuid4().hex[:8]}",
+    concurrency=1, retries=0, timeout=300,
+)
+scope_url = client.experiments.get_experiment_url(scope_cases.id, scope_experiment["experiment_id"])
+display(Markdown(f"[Open the two scope cases in Phoenix]({scope_url})"))
+''')),
+    ]
+    cells = []
+    for cell_id, cell in sections:
+        cell.id = f"evaluate-{cell_id}"
+        cells.append(cell)
+
+    # Keep the executed outputs only while the cases and code still match.
+    receipt_path = HERE / "assets" / "05_evaluation_rehearsal.json"
+    if receipt_path.is_file():
+        receipt = loads(receipt_path.read_text(encoding="utf-8"))
+        code_cells = [cell for cell in cells if cell.cell_type == "code"]
+        inputs = ("assets/05_evaluation_cases.json", "assets/05_evaluation_scope_cases.json",
+                  "notebook05_agents.py", "../../../workshop/evaluation.py")
+        if (receipt.get("cell_sha256") ==
+                {cell.id: sha256(cell.source.encode("utf-8")).hexdigest() for cell in code_cells}
+                and receipt.get("input_sha256") ==
+                {name: sha256((HERE / name).read_bytes()).hexdigest() for name in inputs}):
+            for count, cell in enumerate(code_cells, 1):
+                cell.execution_count = count
+                cell.outputs = [nbf.from_dict(output) for output in receipt["outputs"].get(cell.id, [])]
+                if cell.id in ("evaluate-run-experiment", "evaluate-run-scope"):
+                    cell.outputs.insert(0, nbf.v4.new_output("display_data", data={
+                        "text/markdown": "*Saved workshop rehearsal. Run the cell to create your own experiment.*",
+                    }))
+
+    return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
+
+
 NOTEBOOKS = {
     "01_llm_calls.ipynb": notebook_01,
     "02_tv_agent.ipynb": notebook_02,
     "03_tv_mcp_skills.ipynb": notebook_03,
     "04_milk_memory.ipynb": notebook_04,
+    "05_evaluate.ipynb": notebook_05,
 }
 
 
