@@ -6,6 +6,7 @@ own HTTPS login and private preparation access policy.
 
 Phoenix runs on a separate VM; notebook kernels send traces over HTTPS. The
 default OTLP HTTP endpoint is `https://phoenix.np-training.dev/v1/traces`.
+For public and IP-restricted HTTPS, use the [workshop access runbook](../OPERATIONS.md).
 `workshop.setup_workshop` uses the Hub username as the project name and
 `run_agent` displays a link to that exact trace. Projects organize the class's
 work; the shared viewer intentionally reads all projects and experiments.
@@ -13,7 +14,22 @@ Only synthetic prompts, orders, tool arguments/results and answers belong here.
 
 ## Credentials
 
-Use two different credentials:
+| Browser account | Encrypted email field | Encrypted password field |
+| --- | --- | --- |
+| Shared viewer | `PHOENIX_VIEWER_EMAIL` | `PHOENIX_VIEWER_PASSWORD` |
+| Local administrator | `PHOENIX_ADMIN_EMAIL` | `PHOENIX_ADMIN_PASSWORD` |
+
+The private repository tracks [the SOPS-encrypted browser logins](operator-logins.enc.yaml).
+The [repository SOPS policy](../../../.sops.yaml) uses Google Cloud KMS. Use
+`secrets-sops` to retrieve the requested account for private delivery. Update
+the encrypted record when a browser password changes. The attendee mirror
+receives the reviewed teaching files only.
+
+The deployment credentials, API keys, and JupyterHub owner record are kept in
+the Git-ignored operator bundle at
+`infra/tljh-gcp/adk-web-smoke/experiments/.env.phoenix.enc.yaml`.
+
+Use separate credentials for the viewer and notebooks:
 
 - The shared **VIEWER login** opens Phoenix in a browser and cannot write data.
 - A dedicated **MEMBER API key** in `PHOENIX_API_KEY` exports traces and lets the
@@ -21,10 +37,8 @@ Use two different credentials:
   read and change workshop data; it is not an ingestion-only secret. Never give
   notebooks an administrator/system credential or the viewer password.
 
-Keep credentials in the existing approved SOPS/KMS workflow. Do not commit an
-encrypted credential file, plaintext key, browser password or notebook output
-containing credentials. The verification runner key expires **December 13, 2026
-at 23:59 UTC**; replace it through the operator workflow before using it later.
+The verification runner key expires **December 13, 2026 at 23:59 UTC**.
+Replace it through the operator workflow before using it later.
 
 ## Configure the existing Hub
 

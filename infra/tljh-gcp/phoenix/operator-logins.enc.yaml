@@ -1,0 +1,13 @@
+PHOENIX_ADMIN_EMAIL: ENC[AES256_GCM,data:Q/Eh2oYV/ldcSLRc/JPe,iv:zMyYIKWKnH5pkQhezaRgS1cyKT8lZFhmrEt4jxjWAoY=,tag:XQfF7xb9qNOWkvIxDHaOcg==,type:str]
+PHOENIX_ADMIN_PASSWORD: ENC[AES256_GCM,data:33BmWfZKX1pID4uigrYV7VtjwTu6p2pnd0Ivy1tLXvug/SqGipat2VmPaqfMmdI=,iv:e2pWyZowayFFlc+RX3pRP6WSgAcjXwmFR9cdAcXxyeQ=,tag:G9zey0mkHaTts89oiDxlJA==,type:str]
+PHOENIX_VIEWER_EMAIL: ENC[AES256_GCM,data:45ZTqULBVuhhiHB+VJkuSVS7VZLO,iv:zdeCBHGHa1qhvLNEqlp/sh5uoc3Tqb8Te4rxnfBpET0=,tag:uwE769zaYxMQ2pKoBbo6Rw==,type:str]
+PHOENIX_VIEWER_PASSWORD: ENC[AES256_GCM,data:DwBRUachE6q4YkxM13FZ5o1gONeDL5fP4ZpxYdtcarvXDHMf,iv:TRZwXCpOfbt0eeGtgZlnJOpZMokt6hPc3pF8iOJa/Pc=,tag:/uKzLrZ7TO3q21T9jk/1bA==,type:str]
+sops:
+    gcp_kms:
+        - created_at: "2026-12-08T12:19:52Z"
+          enc: CiQA0Y7MW7hOnwXIWVC29YXY8M/TjjYW1T2WLw6lolrDA+U9WZgSSQBE4pXLfR2X9CDYr3b3/6kOUlzQ9yohRxBMXuo7HJ4kxzE8nmlENsMW8DjsRF86S5pwEEIeWqTaGs2ad+4lvYdbi0/wZT6LAWg=
+          resource_id: projects/np-public-training/locations/us-east1/keyRings/walmart-demo-sops/cryptoKeys/deployment-secrets
+    lastmodified: "2026-12-08T12:19:52Z"
+    mac: ENC[AES256_GCM,data:t+bPUfMiior0602R58FCBTQXyFB2vHlupJt3RU2j9KwG6uQuJgBTzWIMFRWrcOXwtZmILdDBPIU+YGh9P2NU60MnTxMfSMYCMDzjRgSE3zsdbCXEus7VnixoWu3XcnAdv+5RcU2rwaVXgo5C7AUX+2adCtQlPy5yKvDHYTyZu40=,iv:bzkoTwbU3sQSzdIP1rn2yCfwXC2xRGVlFkK1iH311/Y=,tag:YNlx9qF8XgbJppfJ5DLXJg==,type:str]
+    unencrypted_suffix: _unencrypted
+    version: 3.13.2
