@@ -22,6 +22,19 @@ The [current Notebook 1 rehearsal](CONTENT-REVIEW.md#live-hub-run-with-trace-met
 
 Run every notebook live in the prepared workshop Hub. Notebook 4 keeps the shopper’s preference in ADK’s in-memory service for the life of the kernel. Notebook 5 saves grades in Phoenix for the shopping, memory, and scope experiments.
 
+## Earlier lessons and exercises
+
+| Earlier notebook | Where to go in this workshop |
+| --- | --- |
+| [ADK fundamentals](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks/01_adk_fundamentals.ipynb) | [Notebook 1](01_llm_calls.ipynb) covers context and [Notebook 2](02_tv_agent.ipynb) follows the model → tool → model loop. The original uses a store-hours question. |
+| [Orders with local tools](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks/02_order_agent_local_tools.ipynb) | [Notebook 6](06_optional_agent_designs.ipynb) finds an order by date and follows the ID from the summaries into the full record. The original has a separate screenshot for each step. |
+| [Order optimizations](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks/03_order_agent_optimizations.ipynb) | [Notebook 6](06_optional_agent_designs.ipynb) runs the order lookup through Python tools, direct MCP, and Code Mode. [Notebook 3](03_tv_mcp_skills.ipynb) shows on-demand Skill loading with the product catalog. The original includes a fourth run of the same order request with an MCP-backed Order Skill. |
+| [Agent design architectures](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks/04_agent_design_architectures.ipynb) | [Notebook 6](06_optional_agent_designs.ipynb) compares a single agent with Skills and a parent with specialists. The original compares the same designs using orders and store hours. |
+| [Product Python tools](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/future/product/notebooks/02_product_function_tools_phoenix.ipynb) | [Notebook 0](00_setup.ipynb) checks the catalog directly, and [Notebook 2](02_tv_agent.ipynb) runs search and details with one agent. The original calls both catalog functions directly before adding the agent. |
+| [A Skill with a bundled script](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/future/product/notebooks/03_product_agent_skill_phoenix.ipynb) | [Notebook 3](03_tv_mcp_skills.ipynb) loads a Skill that uses MCP tools. [Notebook 6](06_optional_agent_designs.ipynb) includes a reference trace of the script-backed version. The original lesson runs the bundled script. |
+| [Build a Product Skill](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/future/product/notebooks/07_product_mcp_skill_takehome_exercise_phoenix.ipynb) and [reveal solution](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/future/product/notebooks/07_product_mcp_skill_takehome_solution_phoenix.ipynb) | [Notebook 3](03_tv_mcp_skills.ipynb) supplies the completed Skill and agent. The original exercise has the learner fill in the procedure and wire up both agents. |
+| [Build two ecommerce designs](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/future/product/notebooks/08_ecommerce_composition_takehome_exercise_phoenix.ipynb) | [Notebook 6](06_optional_agent_designs.ipynb) supplies both designs and guides the trace comparison. The original exercise has the learner assemble both designs and write their own instructions. |
+
 [Workshop slides and past editions](../README.md)
 
 [Original diagrams, illustrations, and trace screenshots from earlier editions](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks/assets)
