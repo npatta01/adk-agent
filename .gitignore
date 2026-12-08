@@ -17,6 +17,7 @@ __pycache__/
 # Local notebook credentials
 .env
 .env.workshop.enc.yaml
+!/.env.workshop.enc.yaml
 !.env.example
 .ipynb_checkpoints/
 
