@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Any
 
 
@@ -59,6 +60,26 @@ def order_code_from_mcp():
         tool_filter=["search", "execute"],
     )
     _active_toolsets.append(toolset)
+    return toolset
+
+
+def product_search_skill_from_mcp():
+    """Give the product-search Skill the catalog tools published by MCP."""
+    from google.adk.skills import load_skill_from_dir
+    from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
+    from google.adk.tools.skill_toolset import SkillToolset
+
+    skill_dir = Path(__file__).resolve().parents[1] / "skills" / "product-search"
+    skill = load_skill_from_dir(skill_dir)
+    catalog = McpToolset(
+        connection_params=StreamableHTTPConnectionParams(
+            url=_direct_endpoint(),
+            sse_read_timeout=660,
+        ),
+        tool_filter=skill.frontmatter.metadata["adk_additional_tools"],
+    )
+    toolset = SkillToolset(skills=[skill], additional_tools=[catalog])
+    _active_toolsets.append(catalog)
     return toolset
 
 
