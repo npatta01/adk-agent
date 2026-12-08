@@ -11,20 +11,24 @@ metadata:
 
 # Product search
 
-## Catalog operations
+Use the catalog tools the host provides through MCP. If the shopper gives you a product ID, go straight to `product_details(product_id)`.
 
-Use the host’s MCP tools `search_products(query)` to discover candidates and `product_details(product_id)` to retrieve full item records. Pass the shopper’s requirements as the search query and keep catalog product IDs exactly as returned.
+## Find products
 
-## Procedure
+1. Turn the shopper’s request into a search query. Include the product type, important features, size or quantity, budget, and any relevant preferences.
+2. Call `search_products(query)` and keep products that meet the requirements. If a listing leaves out a detail you need to check, look up the item before including it.
+3. If you find too few matches, try different keywords and keep the same requirements. Tell the shopper how many products fit.
 
-1. Build the query from the shopper’s product type, must-have features, size or quantity, and budget. Carry forward relevant preferences they already shared. If they ask about a known catalog ID, go straight to details.
-2. Check search results against the requirements. Exclude candidates that conflict with a requirement and use details to verify any missing field that determines whether the product qualifies. For “highly rated,” weigh both the rating and review count.
-3. If too few candidates qualify, refine the query with different keywords while keeping the original requirements for the shortlist. Report how many matches you found.
-4. For a comparison or recommendation, fetch details for each shortlisted item using its exact returned ID. Compare the fields that matter to the shopper and explain any recommendation using the returned records.
-5. Give the product name, price and currency, and product link when available. Identify any requested fields the catalog left unknown. If the MCP tool reports that an item’s detail record is missing, say so and compare the records you could verify.
+## Compare products
 
-## Present results
+Call `product_details(product_id)` for each item you compare or recommend. Use the exact IDs from the catalog. For highly rated options, look at both the rating and the number of reviews.
 
-- When the host provides `present_search_results(product_ids)`, use it to show a shortlist as product cards. Pass distinct matching IDs from the latest successful search, in display order. Use an empty list to show an empty search result when the catalog returned no products.
-- When the host provides `present_product_details(product_id)`, use it to show a single item after retrieving that item’s details in the current session.
-- Give comparisons and recommendation reasons in text. Also use text when the shopper asks for it or the appropriate presentation tool is unavailable.
+Explain the differences that matter to the shopper and why you recommend a product. Base both on the catalog results. If a detail record is missing, say so and compare the items you could verify.
+
+## Show the results
+
+Give the product name, price with currency, and link when available. Say when the catalog leaves out information the shopper asked for.
+
+- For a shortlist, use `present_search_results(product_ids)` if the host provides it. Pass distinct matching IDs from the latest successful search in the order they should appear. If the search returned no products, pass `[]`.
+- To show one item, use `present_product_details(product_id)` if available. Look up that item’s details in the current session first.
+- Use text for comparisons and to explain recommendations. Also use text when the shopper asks for it or the host has no suitable presentation tool.
