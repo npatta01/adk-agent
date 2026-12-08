@@ -15,3 +15,5 @@ From this directory, run the following with Python 3.12 and Pillow:
     python scripts/verify_two_story.py
 
 The build writes the compact deck and a local full-quality HTML copy. Section previews and the full-quality copy are rebuildable. The [review snapshot](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026) preserves prior previews and their original routes for reference. The published evaluation walkthrough keeps its original path and slide anchors.
+
+GitHub Pages builds the earlier slide URLs from `legacy-slide-links.html`. Links to individual slides carry their saved anchors to the compact deck or evaluation walkthrough.

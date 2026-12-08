@@ -1,0 +1,58 @@
+{%- assign slide_links = site.pages | where: "legacy_slide_links", true | first -%}
+{%- assign slide_links_url = slide_links.url | absolute_url -%}
+{%- assign destination = page.redirect.to -%}
+{%- assign is_slide_link = false -%}
+{%- if page.legacy_slide_links or page.redirect.to == slide_links_url -%}
+  {%- assign is_slide_link = true -%}
+  {%- assign workshop = slide_links.url | split: "/slides/" | first -%}
+  {%- assign old_path = page.redirect.from | remove_first: workshop | remove_first: "/" -%}
+  {%- assign segments = old_path | split: "/" -%}
+  {%- assign chapter = segments[0] -%}
+  {%- assign folder = segments[1] -%}
+  {%- assign override = slide_links.page_overrides[old_path] -%}
+  {%- assign start = override.start | default: slide_links.chapter_starts[chapter] | default: "opening-title" -%}
+  {%- assign walkthrough = workshop | append: "/part4/preview/supporting-walkthrough.html" | relative_url -%}
+  {%- assign destination = workshop | append: "/slides/pydata-shopping-agent-preview.html" | relative_url -%}
+  {%- if override.walkthrough -%}
+    {%- assign destination = walkthrough -%}
+  {%- endif -%}
+  {%- assign destination = destination | append: "#" | append: start -%}
+  {%- if folder == "preview" -%}
+    {%- assign aliases = slide_links.preview_aliases[chapter] -%}
+  {%- endif -%}
+{%- endif -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Opening slides</title>
+  <link rel="canonical" href="{{ destination | split: '#' | first | escape }}">
+  {%- unless is_slide_link %}
+  <meta http-equiv="refresh" content="0; url={{ destination | escape }}">
+  {%- endunless %}
+</head>
+<body>
+  <p><a id="destination" href="{{ destination | escape }}"
+    {%- if aliases %} data-aliases="{{ aliases | jsonify | escape }}"{% endif -%}
+    {%- if chapter == "part4" and folder == "preview" %}
+      data-walkthrough="{{ walkthrough | escape }}"
+      data-supporting-slides="{{ slide_links.walkthrough_slides | join: ' ' | escape }}"
+    {%- endif -%}
+  >Open the workshop slides</a>.</p>
+  {%- if is_slide_link %}
+  <script>
+    const link = document.getElementById("destination");
+    const aliases = JSON.parse(link.dataset.aliases ?? "{}");
+    const requested = location.hash.slice(1);
+    const slide = Object.hasOwn(aliases, requested) ? aliases[requested] : requested;
+    const supporting = link.dataset.supportingSlides?.split(" ") ?? [];
+    const href = supporting.includes(slide) ? link.dataset.walkthrough : link.href;
+    const target = new URL(href, location.href);
+    target.search = location.search;
+    if (slide) target.hash = slide;
+    location.replace(target);
+  </script>
+  {%- endif %}
+</body>
+</html>
