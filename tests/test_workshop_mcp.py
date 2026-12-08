@@ -41,7 +41,7 @@ class FakeToolset:
 def test_order_mcp_helpers_expose_only_the_teaching_tools(monkeypatch):
     pytest.importorskip(
         "mcp",
-        reason="The workshop runtime requires the MCP dependency pinned in notebooks/requirements.txt",
+        reason="The workshop runtime requires the MCP dependency pinned in workshop/requirements.txt",
     )
 
     import workshop.mcp as mcp

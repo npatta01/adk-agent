@@ -35,12 +35,13 @@ def env_candidates(
 
     root = repository_root.resolve()
     working = (cwd or Path.cwd()).resolve()
-    notebooks = (notebook_dir or root / "notebooks").resolve()
+    notebooks = (notebook_dir or root / "conferences/pydata-global-2026/notebooks").resolve()
     home_dir = (home or Path.home()).resolve()
     candidates = [
         working / ".env",
         *(parent / ".env" for parent in working.parents),
         notebooks / ".env",
+        root / "notebooks" / ".env",
         root / ".env",
         *(parent / ".env" for parent in root.parents),
         home_dir / "search-agent-study-group" / ".env",

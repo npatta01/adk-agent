@@ -31,7 +31,7 @@ The build uses Python's standard library and only this bundle's source files. Th
 
 ## Evidence boundaries
 
-The source notebook is `future/product/notebooks/02_product_function_tools_phoenix.ipynb`; the local catalog functions are in `future/product/skills/product-shopping/scripts/product_catalog.py`.
+The source notebook is [the archived product notebook](https://github.com/npatta01/adk-agent/blob/de2376cd99a0239925d5b057b14155d353c1e95b/future/product/notebooks/02_product_function_tools_phoenix.ipynb); the local catalog functions are in `workshop/catalog.py`.
 
 Recorded tool requests, selected search-response fields, model answers and trace captures are labelled separately. The saved printed search response truncates its candidate dictionaries, and full printed detail responses are unavailable. The shortlist and comparison therefore remain labelled historical **model output**, not verified current catalog values or a grounding assessment. The preview never imports raw event/signature fields.
 

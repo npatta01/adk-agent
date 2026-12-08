@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-_PLACEHOLDER_IMAGE = Path(__file__).resolve().parents[1] / "assets/notebook_03/product-photo-placeholder.png"
+_PLACEHOLDER_IMAGE = Path(__file__).resolve().parents[1] / "assets/product-photo-placeholder.png"
 _PLACEHOLDER_URL = "data:image/png;base64," + b64encode(_PLACEHOLDER_IMAGE.read_bytes()).decode("ascii")
 _PLACEHOLDER_ALT = "Product photo unavailable"
 

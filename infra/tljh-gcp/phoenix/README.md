@@ -85,7 +85,7 @@ The helper deliberately does not interrupt them.
 ## Install and sync before teaching
 
 The shared user environment must match
-[`notebooks/requirements.txt`](../../../notebooks/requirements.txt). It pins
+[`workshop/requirements.txt`](../../../workshop/requirements.txt). It pins
 Phoenix Client **3.8.0**, Phoenix Evals **3.10.0**, Phoenix OTEL **0.17.3** and the
 ADK instrumentor **1.1.9**, alongside ADK **2.15.1**, LiteLLM **1.111.1** and
 OpenAI **2.x**. These client/evals pins resolve with the workshop's Rich **15**.
@@ -99,7 +99,7 @@ nbgitpuller's file sync. From an IAP SSH session, with a reviewed copy of this
 requirements file on the VM:
 
 ```bash
-sudo /opt/tljh/user/bin/python -m pip install -r /path/to/reviewed/notebooks/requirements.txt
+sudo /opt/tljh/user/bin/python -m pip install -r /path/to/reviewed/workshop/requirements.txt
 sudo /opt/tljh/user/bin/python -m pip check
 ```
 

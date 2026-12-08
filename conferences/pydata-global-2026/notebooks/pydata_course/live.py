@@ -42,11 +42,7 @@ def load_workshop_settings(app_name: str = "pydata-01-llm-calls") -> tuple[Any, 
 
 def load_catalog_tools(*, timeout: float | None = None) -> Any:
     """Load the catalog tools with settings for this lesson."""
-    scripts = str(_workshop_root() / "future/product/skills/product-shopping/scripts")
-    if scripts not in sys.path:
-        sys.path.insert(0, scripts)
-
-    from product_catalog import CatalogClient
+    from workshop.catalog import CatalogClient
 
     return CatalogClient(timeout=timeout, missing_product_as_result=True)
 

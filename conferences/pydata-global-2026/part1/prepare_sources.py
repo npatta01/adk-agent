@@ -8,14 +8,27 @@ import io
 import json
 import keyword
 import re
+import subprocess
 import tokenize
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[2]
-NOTEBOOK = REPO / 'future/product/notebooks/02_product_function_tools_phoenix.ipynb'
-CATALOG = REPO / 'future/product/skills/product-shopping/scripts/product_catalog.py'
-NOTEBOOK_SOURCE = json.loads(NOTEBOOK.read_text())
+
+# These are the exact source revisions used for the recorded slide excerpts.
+def archived_file(revision: str, path: str) -> bytes:
+    return subprocess.check_output(["git", "show", f"{revision}:{path}"], cwd=REPO)
+
+
+NOTEBOOK = archived_file(
+    "de2376cd99a0239925d5b057b14155d353c1e95b",
+    "future/product/notebooks/02_product_function_tools_phoenix.ipynb",
+)
+CATALOG = archived_file(
+    "49b3bfce8171166cdb18c5523c3c399035e2d25e",
+    "future/product/skills/product-shopping/scripts/product_catalog.py",
+)
+NOTEBOOK_SOURCE = json.loads(NOTEBOOK)
 ICONS = json.loads((ROOT / 'assets/teaching-icons.json').read_text())
 sha = lambda value: hashlib.sha256(value).hexdigest()
 esc = lambda value: html.escape(str(value), quote=True)
@@ -83,7 +96,7 @@ response_start = printed.index('FunctionResponse(')
 count = int(re.search(r"'count': (\d+)", printed[response_start:]).group(1))
 query = re.search(r"'query': '([^']+)'", printed[response_start:]).group(1)
 evidence = {'status': 'historical saved notebook evidence; no new execution',
-            'notebook_sha256': sha(NOTEBOOK.read_bytes()),
+            'notebook_sha256': sha(NOTEBOOK),
             'turn1': {'prompt': first_prompt, 'calls': first_calls,
                       'selected_tool_result_fields': {'query': query, 'count': count},
                       'result_note': 'Saved repr truncates candidate dictionaries; shortlist below is model output.',
@@ -92,7 +105,7 @@ evidence = {'status': 'historical saved notebook evidence; no new execution',
                       'model_comparison_excerpt': comparison, 'model_answer': second_answer}}
 (ROOT / 'assets/evidence/notebook-evidence.json').write_text(json.dumps(evidence, indent=2) + '\n')
 
-catalog_source = CATALOG.read_text()
+catalog_source = CATALOG.decode()
 catalog_ast = ast.parse(catalog_source)
 search_node = next(node for node in catalog_ast.body if isinstance(node, ast.FunctionDef) and node.name == 'search_products')
 interface = '\n'.join(catalog_source.splitlines()[search_node.lineno-1:search_node.body[0].end_lineno])
@@ -103,7 +116,7 @@ codes = {'interface': interface, 'agent': agent_code,
          'detail_calls': '\n'.join(f'get_product_details(product_id={json.dumps(call["args"]["product_id"])})' for call in second_calls)}
 
 
-code_snapshot = {"notebook_sha256": sha(NOTEBOOK.read_bytes()), "catalog_sha256": sha(CATALOG.read_bytes()), "excerpts": codes}
+code_snapshot = {"notebook_sha256": sha(NOTEBOOK), "catalog_sha256": sha(CATALOG), "excerpts": codes}
 (ROOT / "assets/code-excerpts.json").write_text(json.dumps(code_snapshot, indent=2) + "\n")
 for index in (18, 21):
     for name, item in NOTEBOOK_SOURCE["cells"][index].get("attachments", {}).items():

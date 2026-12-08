@@ -16,19 +16,26 @@ from .mcp_results import remove_duplicate_mcp_text
 from .ui_tools import present_search_results, remember_retrieval_result
 
 
-def build_shopping_agent(model: BaseLlm) -> tuple[Agent, McpToolset]:
-    """Build the agent and return its catalog connection for cleanup."""
-    # Reuse Notebook 3's Skill and MCP tools to find and compare products.
-    skill_dir = Path(__file__).resolve().parents[1] / "assets/notebook_03/product-research"
-    catalog = McpToolset(
+PRODUCT_RESEARCH_SKILL_DIR = Path(__file__).resolve().parents[1] / "assets/skills/product-research"
+
+
+def product_mcp_toolset() -> McpToolset:
+    """Connect the shopping agent to the two MCP catalog tools."""
+    return McpToolset(
         connection_params=StreamableHTTPConnectionParams(
             url=_direct_endpoint(),
             sse_read_timeout=660,
         ),
         tool_filter=["search_products", "product_details"],
     )
+
+
+def build_shopping_agent(model: BaseLlm) -> tuple[Agent, McpToolset]:
+    """Build the agent and return its catalog connection for cleanup."""
+    # Reuse Notebook 3's Skill and MCP tools to find and compare products.
+    catalog = product_mcp_toolset()
     product_research = SkillToolset(
-        skills=[load_skill_from_dir(skill_dir)],
+        skills=[load_skill_from_dir(PRODUCT_RESEARCH_SKILL_DIR)],
         additional_tools=[catalog, present_search_results],
     )
 

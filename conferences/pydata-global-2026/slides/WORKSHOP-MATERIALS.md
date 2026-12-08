@@ -1,23 +1,16 @@
 # Workshop notebooks
 
-Open [the workshop JupyterHub](https://search-workshop.np-training.dev/). Use any unique username, such as your usual handle plus a short suffix. This is not GitHub sign-in.
+[Open the notebook sequence](../notebooks/README.md) and start with [Notebook 0 · Check your setup](../notebooks/00_setup.ipynb) in the [workshop JupyterHub](https://search-workshop.np-training.dev/). Choose a unique username and reuse it on later visits. Use the workshop checkout that contains the PyData notebook directory.
 
-[Notebook 0: setup check](../notebooks/00_setup.ipynb) is saved in this repository. Keep [notebook0_utils.py](../notebooks/notebook0_utils.py) beside it. Its separate [verification receipt](../notebooks/notebook0-verification.json) records the approved run.
-
-## Teaching sequence
-
-The teaching notebooks are being reviewed separately from this slide PR. Their intended filenames and story are:
-
-| Notebook | Story |
+| Notebook | Activity |
 | --- | --- |
-| `01_llm_calls.ipynb` | LLM calls, retained context and traces |
-| `02_tv_agent.ipynb` | TV search and follow-up comparison with Python tools |
-| `03_tv_mcp_skills.ipynb` | The same TV journey through MCP and a Skill |
-| `04_milk_memory.ipynb` | A grocery preference reused in a fresh chat |
-| `05_evaluate.ipynb` | Python checks and an LLM rubric |
-
-These filenames are not download links in this save point. The slide-deck PR preserves the presentation and its editable sources; it does not certify attendee deployment or publish the independently reviewed notebook bundle.
+| [1 · LLM calls and context](../notebooks/01_llm_calls.ipynb) | Compare the same follow-up with and without message history. |
+| [2 · TV agent](../notebooks/02_tv_agent.ipynb) | Find and compare TVs using Python tools. |
+| [3 · MCP and Skills](../notebooks/03_tv_mcp_skills.ipynb) | Compare Python and MCP traces, then add a product-research Skill. |
+| [4 · Memory](../notebooks/04_milk_memory.ipynb) | See how a saved preference changes a later search. |
+| [5 · Evaluate an agent](../notebooks/05_evaluate.ipynb) | Grade the agent’s answers, tools, and use of memory. |
+| [6 · Optional agent designs](../notebooks/06_optional_agent_designs.ipynb) | Follow an order lookup and compare Code Mode, Skills, and specialists. |
 
 ## Evaluation notebook
 
-Notebook 5 is the evaluation activity referenced in presenter Notes. Its case, rubric, verdict and reasons belong to the separate notebook review. The eight supporting evaluation frames remain illustrative and outside normal deck navigation. Use the final notebook bundle when it is integrated; this materials index will then link to its canonical README.
+Notebook 5 runs the complete shopping agent on six cases. Inspect the answer and tool-sequence scores in Phoenix, then follow a trace to see the agent’s steps.
