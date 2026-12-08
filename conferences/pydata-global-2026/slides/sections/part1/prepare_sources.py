@@ -29,7 +29,6 @@ CATALOG = archived_file(
     "future/product/skills/product-shopping/scripts/product_catalog.py",
 )
 NOTEBOOK_SOURCE = json.loads(NOTEBOOK)
-ICONS = json.loads((ROOT / 'assets/teaching-icons.json').read_text())
 sha = lambda value: hashlib.sha256(value).hexdigest()
 esc = lambda value: html.escape(str(value), quote=True)
 

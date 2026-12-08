@@ -271,7 +271,8 @@ def build():
     js = (ROOT/'src/current-deck.js').read_text().replace('/* __ASSEMBLY_ALIASES__ */ {}', json.dumps(aliases))
     css = common + '\n' + '\n'.join(styles) + '\n' + (ROOT/'src/current-deck.css').read_text()
     inputs.update({str(path.relative_to(ROOT.parent)):sha(path.read_bytes()) for path in [ROOT/'assembly.json', ROOT/'content/in-progress.html', ROOT/'src/current_deck.py', ROOT/'src/current-deck.js', ROOT/'src/current-deck.css', ROOT/'src/opening_setup.py']})
-    source_digest = sha(json.dumps(inputs, sort_keys=True).encode())
+    inputs = dict(sorted(inputs.items()))
+    source_digest = sha(json.dumps(inputs).encode())
     page = '''<!doctype html><html lang="en" data-theme="storybook"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Current PyData workshop review deck."><meta name="source-digest" content="''' + source_digest + '''"><title>PyData · Current workshop deck</title><style>''' + css + '''</style></head><body>
 <a class="skip-link" href="#stage">Skip to slide</a>
 <nav class="toolbar" aria-label="Presentation controls"><span class="toolbar-title">Workshop review</span><div class="toolbar-actions"><button id="previous" aria-label="Previous slide">←</button><span id="counter"></span><button id="next" aria-label="Next slide">→</button><button id="show-overview">Contents</button><button id="show-notes">Notes</button><label class="theme-label">Theme <select id="theme"><option value="storybook">Workshop</option><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></label></div></nav>
