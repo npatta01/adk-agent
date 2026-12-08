@@ -53,7 +53,7 @@ Browser layout/interactions remain unverified after the existing local-file poli
 
 # Current two-story verification — 2026-12-06
 
-Artifacts: dated HTML review copy (separate local record: `pydata-shopping-agent-20261206-tv-milk.html#opening-title`), [canonical HTML](pydata-shopping-agent.html#opening-title), notebook index (separate local record: `../notebooks/README.md`). **64 frames: 56 section-owned frames and eight contents checkpoints.** No placeholders; all old lesson IDs and exact cover/thanks bytes are preserved. The dated copy is byte-identical to the canonical HTML and is a derived viewing snapshot.
+Artifacts: dated HTML review copy (separate local record: `pydata-shopping-agent-20261206-tv-milk.html#opening-title`), [canonical HTML](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/slides/pydata-shopping-agent.html#opening-title), notebook index (separate local record: `../notebooks/README.md`). **64 frames: 56 section-owned frames and eight contents checkpoints.** No placeholders; all old lesson IDs and exact cover/thanks bytes are preserved. The dated copy is byte-identical to the canonical HTML and is a derived viewing snapshot.
 
 HTML SHA-256: `9ef036ee0f251aff59162188bbe0ce52825d5d597293d90a52778ef2996a1831`.
 
@@ -82,7 +82,7 @@ The actual hosted checkout was not deployed or changed, and attendee sign-in/ser
 
 # Synced 63-frame source verification — 2026-12-06
 
-Artifact: [editable HTML](pydata-shopping-agent.html). **63 frames: 56 section-owned frames and seven contents pages, with no placeholders.** Part 4 is the current five-slide review draft from [PR #34](https://github.com/npatta01/adk-agent/pull/34), included through merged [PR #35](https://github.com/npatta01/adk-agent/pull/35). This is not a final appearance/content approval. The eight supporting frames remain in [a separate preview](../part4/preview/supporting-walkthrough.html).
+Artifact: [editable HTML](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/slides/pydata-shopping-agent.html). **63 frames: 56 section-owned frames and seven contents pages, with no placeholders.** Part 4 is the current five-slide review draft from [PR #34](https://github.com/npatta01/adk-agent/pull/34), included through merged [PR #35](https://github.com/npatta01/adk-agent/pull/35). This is not a final appearance/content approval. The eight supporting frames remain in [a separate preview](../part4/preview/supporting-walkthrough.html).
 
 HTML SHA-256: `2e2f544c974a13e9ba96d6c22dadc35e2bb6cebc32b96a0b32a4c07c0d1b7c56`. Part 4 reference preview: `854f9fe476b70448010361ac441e047be48f42c3367bf05fc579ebeed22e6eb1` at source commit `9721f3b1679a26a693864a644aa83a71c2ca7bc5`.
 

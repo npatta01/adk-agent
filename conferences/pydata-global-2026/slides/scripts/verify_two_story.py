@@ -10,6 +10,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 COURSE = ROOT.parent
+SECTIONS = ROOT / 'sections'
 page = (ROOT / 'pydata-shopping-agent.html').read_text()
 config = json.loads((ROOT / 'deck-config.json').read_text())
 frames = {re.search(r'\bid="([^"]+)"', s)[1]: s for s in re.findall(r'<section\b.*?</section>', page, re.S)}
@@ -22,13 +23,13 @@ def check(name, condition):
 check('65_frames_and_no_pending', len(frames) == config['main_slides'] == 65 and config['in_progress_sections'] == 0)
 check('cover_still_first', config['slides'][0]['id'] == 'opening-title')
 old_art_sha = '8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf'
-check('original_v4_source_preserved', hashlib.sha256((COURSE/'opening-setup/assets/shopping-crew-associate-v4.png').read_bytes()).hexdigest() == old_art_sha)
-new_cover_sha = hashlib.sha256((COURSE/'opening-setup/assets/shopping-crew-retail-v5.png').read_bytes()).hexdigest()
+check('original_v4_source_preserved', hashlib.sha256((SECTIONS/'shared/assets/shopping-crew-associate-v4.png').read_bytes()).hexdigest() == old_art_sha)
+new_cover_sha = hashlib.sha256((SECTIONS/'shared/assets/shopping-crew-retail-v5.png').read_bytes()).hexdigest()
 for sid in ['opening-title']:
     images = re.findall(r'src="data:image/png;base64,([^"]+)"', frames[sid])
     check(sid + '_corrected_retail_art', any(hashlib.sha256(base64.b64decode(v)).hexdigest() == new_cover_sha for v in images))
 check('playful_audience', 'audience-mentor' in frames['opening-audience'] and 'audience-team-art' in frames['opening-audience'] and '🤖' not in frames['opening-audience'])
-expert_fox_sha = hashlib.sha256((COURSE/'opening-setup/assets/audience-expert-fox-v2.png').read_bytes()).hexdigest()
+expert_fox_sha = hashlib.sha256((SECTIONS/'shared/assets/audience-expert-fox-v2.png').read_bytes()).hexdigest()
 for sid in ['opening-audience', 'closing-questions']:
     images = re.findall(r'src="data:image/png;base64,([^\"]+)"', frames[sid])
     check(sid + '_expert_fox_bookend', any(hashlib.sha256(base64.b64decode(v)).hexdigest() == expert_fox_sha for v in images))
@@ -55,9 +56,9 @@ check('evaluation_both_stories', all(v in frames['part4-criteria'] for v in ['mi
 for sid in ['part4-invocation', 'part4-judge-input', 'part4-judge-verdict', 'part4-cases', 'part4-recovery', 'part4-judge-check', 'part4-result-states', 'part4-results']:
     check(sid + '_stays_supporting', sid not in frames)
 art_paths = [
-    'opening-setup/assets/shopping-crew-retail-v5.png',
-    'opening-setup/assets/warm-model-portrait-v1.png',
-    'opening-setup/assets/audience-expert-fox-v2.png',
+    'shared/assets/shopping-crew-retail-v5.png',
+    'shared/assets/warm-model-portrait-v1.png',
+    'shared/assets/audience-expert-fox-v2.png',
     'part1/assets/agent-tools-title-v1.png',
     'part1/assets/ecommerce-agent-in-store-v2.png',
     'part1/assets/fox-tv-request-upright-v2.png',
@@ -69,12 +70,12 @@ art_paths = [
     'closing/assets/checkout-tv-oat-milk-v1.png',
 ]
 for relative in art_paths:
-    raw = (COURSE/relative).read_bytes()
+    raw = (SECTIONS/relative).read_bytes()
     with Image.open(io.BytesIO(raw)) as im:
         im.load()
         check(relative + '_transparent_asset', im.mode == 'RGBA' and im.getextrema()[-1][0] == 0)
     check(relative + '_actually_embedded', base64.b64encode(raw).decode() in page)
-check('twelve_distinct_active_images', len({hashlib.sha256((COURSE/p).read_bytes()).hexdigest() for p in art_paths}) == 12)
+check('twelve_distinct_active_images', len({hashlib.sha256((SECTIONS/p).read_bytes()).hexdigest() for p in art_paths}) == 12)
 check('generic_outcomes_no_case_names', 'TV search' not in outcomes and 'milk brand' not in outcomes)
 check('unique_username_guidance', all(v in frames['setup-open'] for v in ['unique username', 'GitHub handle', 'not GitHub sign-in']))
 check('minimal_setup_success_copy', 'If you got this far, your setup is ready!' in frames['setup-ready'])

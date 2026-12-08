@@ -2,7 +2,7 @@
 
 Approved as a standalone section on 2026-12-04; PR and main-chat handoff requested.
 
-[Open the revised preview](../../part2/preview/part2-preview.html). Editable copy: [slides.html](../../part2/content/slides.html).
+[Open the revised preview](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part2/preview/part2-preview.html). Editable copy: [slides.html](../sections/part2/content/slides.html).
 
 1. **MCP and Skills** — multiple Skills, the approved-style agent and an MCP connection.
 2. **Two problems to solve** — client maintenance; building a capability.

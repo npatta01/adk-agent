@@ -1,6 +1,6 @@
 # Part 1 — Agent and function tools
 
-**Preview status, 2026-12-04:** the [standalone 20-frame HTML](../../part1/preview/part1-preview.html) adds the requested section title first and actual framework/company logos with five alternatives, while retaining the previous clarity/continuity revisions; it passed 360 offline checks. Current source is [introduction.html](../../part1/content/introduction.html), [slides.html](../../part1/content/slides.html) and [shared numbered routes](../../part1/content/sequences.json). Original comment-target IDs are preserved. Earlier proposals remain discussion references; visual/copy approval and full-deck integration are separate.
+**Preview status, 2026-12-04:** the [standalone 20-frame HTML](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part1/preview/part1-preview.html) adds the requested section title first and actual framework/company logos with five alternatives, while retaining the previous clarity/continuity revisions; it passed 360 offline checks. Current source is [introduction.html](../sections/part1/content/introduction.html), [slides.html](../sections/part1/content/slides.html) and [shared numbered routes](../sections/part1/content/sequences.json). Original comment-target IDs are preserved. Earlier proposals remain discussion references; visual/copy approval and full-deck integration are separate.
 
 **User direction, 2026-12-01:** explain through slides rather than making the slide sequence a notebook checklist. The latest requested topics are LLM versus agent, what a tool is, how tool data is passed, ecommerce functions, and agent frameworks versus using the OpenAI client. The ecommerce examples remain search, item details, and order details/status; the working TV agent uses the first two. Topic ordering and exact copy remain proposals. See [Part 1 review](part1-review.md) for the decision record.
 
@@ -54,7 +54,7 @@ The six conceptual blocks are unfolded across these 20 frames after the user's c
 | `part1-trace` | Read the exchange in the trace |
 | `part1-notebook` | Your turn: follow the shopping agent |
 
-The independent [source/verification bundle](../../part1/README.md) records original-art/code fidelity, 360 successful offline checks, exact-user-size/phone/desktop visual inspection, a byte-identical portable rebuild and evidence limitations. The tool exchange uses a shared four-step header; the working example uses a shared six-step header. Their labels/order are canonical in `content/sequences.json` and rendered by the builder. Exact copy remains in the two HTML source files; pre-preview proposals below are retained for context.
+The independent [source/verification bundle](../sections/part1/README.md) records original-art/code fidelity, 360 successful offline checks, exact-user-size/phone/desktop visual inspection, a byte-identical portable rebuild and evidence limitations. The tool exchange uses a shared four-step header; the working example uses a shared six-step header. Their labels/order are canonical in `content/sequences.json` and rendered by the builder. Exact copy remains in the two HTML source files; pre-preview proposals below are retained for context.
 
 ## Current first slide — section title
 
@@ -190,7 +190,7 @@ tools=[search_products, get_product_details],
 
 ## Transferred explanation sources — for the flow topic
 
-Read the [transfer guide](../../part0/transfers/README.md) and [exact transferred outline](../../part0/transfers/part1-outline.md) when reviewing these slides. The HTML, renderer fragment and frozen styles in that directory are reference sources; this text review does not generate a preview or import them into the main deck.
+Read the [transfer guide](../sections/part0/transfers/README.md) and [exact transferred outline](../sections/part0/transfers/part1-outline.md) when reviewing these slides. The HTML, renderer fragment and frozen styles in that directory are reference sources; this text review does not generate a preview or import them into the main deck.
 
 - **`part0-agent`:** preserve the title and enlarged static loop, return arrow and direct-answer branch. The removed introductory sentences remain presenter notes; no animation or extra code is required on that frame.
 - **`part0-loop`:** user density feedback supersedes direct reuse of the crowded full frame. Preserve its ID on the active result-to-model step, and spread the separate instruction/tool-definition inputs, query-only requested operation and program/result/context handoffs across the new smaller frames. The original source remains archived for reference.
@@ -403,4 +403,4 @@ Next: keep the loop, change the catalog connection with MCP.
 
 ## PR save request — 2026-12-04
 
-The user requested a Part 1 PR and main-chat handoff after the current revisions. The independently rebuildable bundle and integration contract are in [part1/HANDOFF.md](../../part1/HANDOFF.md). Full-deck integration remains with the parent; counts/timing and final notebook alignment remain its reconciliation work.
+The user requested a Part 1 PR and main-chat handoff after the current revisions. The independently rebuildable bundle and integration contract are in [part1/HANDOFF.md](../sections/part1/HANDOFF.md). Full-deck integration remains with the parent; counts/timing and final notebook alignment remain its reconciliation work.

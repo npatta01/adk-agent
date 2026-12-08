@@ -1,3 +1,7 @@
+# Deck source layout
+
+Build the combined deck from this directory. The editable chapter sources live under sections/, with exact shared assets in sections/shared/. This layout supersedes the older sibling-directory paths in the historical notes below. Keep slide IDs, speaker Notes, theme and keyboard controls, and the published compact URL. Generate section previews for local review and use the earlier pinned Git revision for historical artifacts.
+
 # Current visual review — 2026-12-06
 
 The latest review is feedback-6: 65 frames, compact HTML below 5 MB. Only opening-audience, part2-section and closing-questions change from feedback-5. The audience/Q&A use the expert fox; the separate Conclusion checkout remains. MCP/Skills uses one editable Search guidance card and a relaxed arc-eyed robot at a shared workbench, plus separate MCP call/result lanes. The user explicitly requested the advisor critique: Sol/Astra/Claude answered a frozen text-only packet; Gemini was unavailable. Training/reuse permission stayed disabled under existing scoped export authorization. Preserve the two new source PNGs, their exact prompts, stable IDs, code/evidence, earlier dated previews and notebook/UX ownership. Source/portable checks pass; browser rendering remains unverified and no alternate browser route is authorized. FEEDBACK-REVISION-6.md and review/feedback-6-20261206/ own the current receipt. Earlier counts and art states below are historical.
@@ -26,7 +30,7 @@ The user clarified that nothing in this project is private and explicitly author
 
 # Current PyData deck assembly
 
-- This directory owns the combined review deck and navigation. Sibling opening-setup/, part0/, part1/, part2/, part3/, part4/ and closing/ remain canonical for their sections. Preserve source copy, artwork, code, Notes and stable IDs.
+- This directory owns the combined review deck and navigation. The chapter folders inside sections/ are canonical for their content. Preserve source copy, artwork, code, Notes and stable IDs.
 - The current assembly has 63 frames: 56 section-owned frames and seven clickable contents pages, with no placeholders. The parent owns the initial agenda override. Keep the section menu, All slides, Notes, themes, selectable code and recorded captures.
 - Part 4 is the five-frame review draft from source PR #34. Include only part4-section/evaluation/variation/evidence/criteria. The eight supporting frames remain in a separate preview, linked from Notes; do not add them to normal navigation automatically. Keep historical/illustrative labels and the narrow coverage finding.
 - assembly.json owns order, routes, status and pinned previews. src/current_deck.py builds isolated temporary copies, including declared helper files, and checks source/preview drift. HTML, deck-config.json and TIMING.md are derived outputs; run python3 build.py after source changes.

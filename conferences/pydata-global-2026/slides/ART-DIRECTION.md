@@ -20,16 +20,16 @@ All eight source illustrations were inspected for character/role continuity, pro
 
 Built-in image_gen produced four source-matched PNGs for the latest feedback. The images have been inspected directly and embedded, but are not yet approved by the user:
 
-- [Retail-wall cover](../opening-setup/assets/shopping-crew-retail-v5.png): two wall-mounted TVs, no coffee table, naturally held phone; also used on thanks.
-- [Warm model portrait](../opening-setup/assets/warm-model-portrait-v1.png): replaces native emoji in the audience note and the generic model glyph, and joins editable message/context labels on the Part 0 divider.
-- [Function execution](../part1/assets/robot-function-execution-v1.png): request in, robot presses Run, product data out. The actual signature is selectable HTML.
-- [Agent and evaluator](../part4/assets/agent-and-robot-judge-v1.png): separate submitting agent and robot judge, with editable role/criteria labels. The judge outfit is explicitly user-requested; it is not a change to every robot's clothing.
+- [Retail-wall cover](sections/shared/assets/shopping-crew-retail-v5.png): two wall-mounted TVs, no coffee table, naturally held phone; also used on thanks.
+- [Warm model portrait](sections/shared/assets/warm-model-portrait-v1.png): replaces native emoji in the audience note and the generic model glyph, and joins editable message/context labels on the Part 0 divider.
+- [Function execution](sections/part1/assets/robot-function-execution-v1.png): request in, robot presses Run, product data out. The actual signature is selectable HTML.
+- [Agent and evaluator](sections/part4/assets/agent-and-robot-judge-v1.png): separate submitting agent and robot judge, with editable role/criteria labels. The judge outfit is explicitly user-requested; it is not a change to every robot's clothing.
 
 Exact prompts, references, generation IDs and hashes (separate local record: `review/feedback-2-20261206/artwork.json`). Existing MCP guidance and milk-recall art remain. The former frozen cover and prior inspector/function art are preserved as historical references, not active approval constraints. No verdict, score or live screenshot is painted into the new illustrations.
 
 # Integrated action artwork — 2026-12-06
 
-Four new production images are now embedded in the editable section sources: [TV product inspection](../part1/assets/robot-tv-tools-v1.png), [Skill guidance and connected tools](../part2/assets/robot-skill-guidance-v1.png), [milk preference recall](../part3/assets/milk-preference-recall-v1.png), and [evaluation](../part4/assets/robot-evaluation-v1.png). The robot leads MCP and evaluation; the fox appears in the return-visit memory scene where the shopper identity matters. The original cover and thanks art bytes remain unchanged. The current user request approved the two-example story, not every newly generated illustration. Built-in image_gen produced these images; exact prompts, reference and provenance are in production-art.json (separate local record: `review/art-direction-20261206/production-art.json`). Earlier storyboards remain proposals/history, not a delivery substitute.
+Four new production images are now embedded in the editable section sources: [TV product inspection](sections/part1/assets/robot-tv-tools-v1.png), [Skill guidance and connected tools](sections/part2/assets/robot-skill-guidance-v1.png), [milk preference recall](sections/part3/assets/milk-preference-recall-v1.png), and [evaluation](sections/part4/assets/robot-evaluation-v1.png). The robot leads MCP and evaluation; the fox appears in the return-visit memory scene where the shopper identity matters. The original cover and thanks art bytes remain unchanged. The current user request approved the two-example story, not every newly generated illustration. Built-in image_gen produced these images; exact prompts, reference and provenance are in production-art.json (separate local record: `review/art-direction-20261206/production-art.json`). Earlier storyboards remain proposals/history, not a delivery substitute.
 
 # User correction — mechanism before cast, 2026-12-06
 
