@@ -1,6 +1,6 @@
 # Earlier workshop presentations
 
-Download a deck’s HTML file and open it in a browser. The offline decks, editable projects, and original artwork live in the [presentation archive](archive/).
+Download a deck’s HTML file and open it in a browser. The standalone decks and original artwork live in the [presentation archive](archive/).
 
 | Presentation | Workshop connection |
 | --- | --- |
