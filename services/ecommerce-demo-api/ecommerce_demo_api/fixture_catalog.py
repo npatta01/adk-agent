@@ -15,8 +15,9 @@ from pathlib import Path
 from typing import Any
 
 
-_CACHE_PATH = Path(__file__).with_name("recorded_catalog_cache.json")
-_DETAILS_PATH = Path(__file__).with_name("recorded_catalog_details.json")
+_DATA_DIR = Path(__file__).with_name("data")
+_CACHE_PATH = _DATA_DIR / "recorded_catalog_cache.json"
+_DETAILS_PATH = _DATA_DIR / "recorded_catalog_details.json"
 _CACHE = json.loads(_CACHE_PATH.read_text(encoding="utf-8"))
 _DETAILS = json.loads(_DETAILS_PATH.read_text(encoding="utf-8"))
 

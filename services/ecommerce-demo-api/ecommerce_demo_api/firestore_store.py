@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import HTTPException
 from google.cloud import firestore_v1
 
-from config import Settings
+from .config import Settings
 
 
 class FirestoreStore:

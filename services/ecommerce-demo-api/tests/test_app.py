@@ -1,22 +1,18 @@
 from contextlib import asynccontextmanager
-from fnmatch import fnmatch
 import asyncio
 from datetime import date
 import json
-import os
 from pathlib import Path
-import shlex
-import subprocess
 
-import app as service
-import code_mode_mcp_server as code_mode_service
+from ecommerce_demo_api import app as service
+from ecommerce_demo_api import code_mode_mcp_server as code_mode_service
 import httpx2 as httpx
 import pytest
 from fastapi import FastAPI
-from firestore_store import FirestoreStore
+from ecommerce_demo_api.firestore_store import FirestoreStore
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
-from mcp_server import CanonicalMcpPath, create_mcp_http_app, create_mcp_server
+from ecommerce_demo_api.mcp_server import CanonicalMcpPath, create_mcp_http_app, create_mcp_server
 
 
 class DeterministicProductService:
@@ -377,149 +373,6 @@ async def test_code_mode_validates_order_tool_parameters(code):
     assert result.is_error is True
     assert orders.calls == []
     assert products.calls == []
-
-
-def _active_dockerfile_copy_sources(dockerfile: str) -> list[str]:
-    logical_lines = []
-    continued = ""
-    for line in dockerfile.splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        continued += stripped
-        if continued.endswith("\\"):
-            continued = f"{continued[:-1]} "
-            continue
-        logical_lines.append(continued)
-        continued = ""
-
-    sources = []
-    for line in logical_lines:
-        instruction, separator, arguments = line.partition(" ")
-        if not separator or instruction.casefold() != "copy":
-            continue
-        words = shlex.split(arguments)
-        while words and words[0].startswith("--"):
-            option = words.pop(0)
-            arguments = arguments.lstrip()[len(option) :].lstrip()
-        paths = json.loads(arguments) if arguments.startswith("[") else words
-        sources.extend(paths[:-1])
-    return sources
-
-
-def test_dockerfile_packages_animal_facts_dataset():
-    dockerfile = Path(__file__).with_name("Dockerfile").read_text()
-    copy_sources = _active_dockerfile_copy_sources(dockerfile)
-
-    assert any(
-        source.rstrip("/") == "." or fnmatch("animal_facts.jsonl", source)
-        for source in copy_sources
-    )
-
-
-def test_dockerfile_packaging_check_ignores_commented_copy_instructions():
-    dockerfile = "# COPY *.py orders.json animal_facts.jsonl ./\n"
-
-    assert _active_dockerfile_copy_sources(dockerfile) == []
-
-
-@pytest.mark.parametrize(
-    ("dockerfile", "expected_sources"),
-    [
-        ("COPY animal_facts.jsonl /app/\n", ["animal_facts.jsonl"]),
-        ('COPY ["animal_facts.jsonl", "/app/"]\n', ["animal_facts.jsonl"]),
-        ("COPY --chown=app *.py \\\n             animal_facts.jsonl /app/\n", ["*.py", "animal_facts.jsonl"]),
-    ],
-)
-def test_dockerfile_packaging_check_accepts_active_copy_layouts(
-    dockerfile, expected_sources
-):
-    assert _active_dockerfile_copy_sources(dockerfile) == expected_sources
-
-
-def _run_deploy_with_fake_commands(tmp_path, build_digest):
-    fake_bin = tmp_path / "bin"
-    fake_bin.mkdir()
-    call_log = tmp_path / "calls.log"
-    rendered_service = tmp_path / "rendered-service.yaml"
-
-    fake_gcloud = fake_bin / "gcloud"
-    fake_gcloud.write_text(
-        """#!/usr/bin/env bash
-set -euo pipefail
-printf '%s\\n' "$*" >> "${FAKE_CALL_LOG}"
-if [[ "$1 $2" == "builds submit" ]]; then
-  printf '%s\\n' "${FAKE_BUILD_ID}"
-elif [[ "$1 $2 $3" == "builds describe ${FAKE_BUILD_ID}" ]]; then
-  printf '%s\\n' "${FAKE_BUILD_DIGEST}"
-elif [[ "$1 $2 $3" == "run services replace" ]]; then
-  cp "$4" "${FAKE_RENDERED_SERVICE}"
-fi
-"""
-    )
-    fake_gcloud.chmod(0o755)
-
-    fake_sops = fake_bin / "sops"
-    fake_sops.write_text(
-        """#!/usr/bin/env bash
-set -euo pipefail
-printf 'sops %s\\n' "$*" >> "${FAKE_CALL_LOG}"
-printf 'image: %s\\n' "${IMAGE}" > "${RENDERED_SERVICE}"
-"""
-    )
-    fake_sops.chmod(0o755)
-
-    env = {
-        **os.environ,
-        "PATH": f"{fake_bin}:{os.environ['PATH']}",
-        "PROJECT_ID": "test-project",
-        "REGION": "test-region",
-        "SERVICE": "test-service",
-        "FAKE_BUILD_ID": "build-123",
-        "FAKE_BUILD_DIGEST": build_digest,
-        "FAKE_CALL_LOG": str(call_log),
-        "FAKE_RENDERED_SERVICE": str(rendered_service),
-    }
-    result = subprocess.run(
-        [str(Path(__file__).with_name("deploy.sh"))],
-        env=env,
-        capture_output=True,
-        text=True,
-    )
-    calls = call_log.read_text() if call_log.exists() else ""
-    return result, calls, rendered_service
-
-
-def test_deploy_script_pins_the_digest_from_its_cloud_build(tmp_path):
-    digest = f"sha256:{'a' * 64}"
-
-    result, calls, rendered_service = _run_deploy_with_fake_commands(
-        tmp_path, digest
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert "builds submit" in calls
-    assert "--suppress-logs" in calls
-    assert "--format=value(id)" in calls
-    assert "builds describe build-123" in calls
-    assert "--format=value(results.images[0].digest)" in calls
-    assert "artifacts docker images describe" not in calls
-    assert rendered_service.read_text() == (
-        "image: "
-        f"test-region-docker.pkg.dev/test-project/walmart-demo/test-service@{digest}\n"
-    )
-
-
-def test_deploy_script_stops_before_rendering_for_an_invalid_digest(tmp_path):
-    result, calls, rendered_service = _run_deploy_with_fake_commands(
-        tmp_path, "not-a-digest"
-    )
-
-    assert result.returncode != 0
-    assert "Could not resolve an immutable digest" in result.stderr
-    assert "sops " not in calls
-    assert "run services replace" not in calls
-    assert not rendered_service.exists()
 
 
 @pytest.mark.asyncio

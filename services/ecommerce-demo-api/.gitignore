@@ -1,8 +1,8 @@
 .env
 .env.*
 !.env.example
-!.env.deploy.example
-!.env.deploy.enc.yaml
+!deploy/.env.deploy.example
+!deploy/.env.deploy.enc.yaml
 .pytest_cache/
 .venv/
 uv.lock

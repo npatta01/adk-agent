@@ -1,7 +1,7 @@
 import pytest
 
-import animal_facts_service
-from animal_facts_service import AnimalFactsService
+from ecommerce_demo_api import animal_facts_service
+from ecommerce_demo_api.animal_facts_service import AnimalFactsService
 
 
 def test_random_fact_returns_a_defensive_copy(tmp_path, monkeypatch):

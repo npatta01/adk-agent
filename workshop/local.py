@@ -67,7 +67,7 @@ def main() -> int:
     base_url = f"http://{HOST}:{port}"
     with subprocess.Popen(
         ["uv", "run", "--no-dev", "--no-env-file", "--python", PYTHON,
-         "uvicorn", "app:app", "--host", HOST, "--port", str(port)],
+         "uvicorn", "ecommerce_demo_api.app:app", "--host", HOST, "--port", str(port)],
         cwd=SERVICE,
         env={**os.environ, "PRODUCT_CATALOG_MODE": "fixture"},
         start_new_session=True,

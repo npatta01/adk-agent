@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "${SCRIPT_DIR}"
+cd "${SCRIPT_DIR}/.."
 
 PROJECT_ID="${PROJECT_ID:-np-public-training}"
 REGION="${REGION:-us-east1}"
@@ -38,8 +38,8 @@ IMAGE="${IMAGE_REPOSITORY}@${IMAGE_DIGEST}"
 export IMAGE
 echo "Deploying immutable image ${IMAGE}"
 
-sops exec-env .env.deploy.enc.yaml \
-  'envsubst < service.yaml > "${RENDERED_SERVICE}"'
+sops exec-env deploy/.env.deploy.enc.yaml \
+  'envsubst < deploy/service.yaml > "${RENDERED_SERVICE}"'
 gcloud run services replace "${RENDERED_SERVICE}" \
   --project="${PROJECT_ID}" \
   --region="${REGION}" \

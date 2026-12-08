@@ -30,7 +30,7 @@ The direct `/mcp` surface remains the compatibility and teaching baseline with f
 
 Only an uncached Bright Data attempt increments the atomic Firestore counter. The hard lifetime ceiling is 1,000 calls; cached products and fake orders continue working after exhaustion.
 
-Cloud Run is configured to **scale to zero** when idle and to run at most one instance. These settings, the 660-second request timeout, image, concurrency, and environment variables are declared in `service.yaml`. The encrypted deployment configuration allows Bright Data jobs up to 600 seconds; an uncached search can take several minutes, while cached results return immediately.
+Cloud Run is configured to **scale to zero** when idle and to run at most one instance. These settings, the 660-second request timeout, image, concurrency, and environment variables are declared in [the Cloud Run manifest](deploy/service.yaml). The encrypted deployment configuration allows Bright Data jobs up to 600 seconds; an uncached search can take several minutes, while cached results return immediately.
 
 ## Run with uv
 
@@ -41,8 +41,7 @@ The dependency baseline uses MCP Python SDK 2.3.0 and FastMCP 4.2.6. The direct 
 ```bash
 uv sync
 cp .env.example .env
-set -a; source .env; set +a
-uv run uvicorn app:app --reload
+uv run --env-file .env uvicorn ecommerce_demo_api.app:app --reload
 ```
 
 For local use without Firestore, keep `USE_MEMORY_STORE=true`. Swagger is at <http://127.0.0.1:8000/docs>.
@@ -60,12 +59,12 @@ ratings, images, and URLs. Five full product-detail payloads are also present,
 including TV IDs `14566603957`, `19117160038`, and `6832762774`; other returned
 IDs support search cards but return typed 404s for details. Search and detail
 data are read-only recordings, not fresh provider calls. Provenance and known
-limits are in `fixture_catalog.json`; the public response keeps the normal
+limits are in [the fixture manifest](ecommerce_demo_api/data/fixture_catalog.json). The public response keeps the normal
 REST/MCP schema.
 
 ```bash
-PRODUCT_CATALOG_MODE=fixture USE_MEMORY_STORE=false \
-  uv run uvicorn app:app --host 127.0.0.1 --port 8000
+PRODUCT_CATALOG_MODE=fixture \
+  uv run uvicorn ecommerce_demo_api.app:app --host 127.0.0.1 --port 8000
 ```
 
 Run the focused tests:
@@ -76,7 +75,7 @@ uv run pytest -q
 
 ## Encrypted deployment secrets
 
-The repository contains `.env.deploy.enc.yaml`, encrypted by [SOPS](https://github.com/getsops/sops) with this GCP KMS key:
+The repository contains `deploy/.env.deploy.enc.yaml`, encrypted by [SOPS](https://github.com/getsops/sops) with this GCP KMS key:
 
 ```bash
 projects/np-public-training/locations/us-east1/keyRings/walmart-demo-sops/cryptoKeys/deployment-secrets
@@ -87,13 +86,13 @@ Only `BRIGHTDATA_API_KEY` is encrypted; non-secret deployment settings remain re
 Edit the encrypted file without creating plaintext in the repository:
 
 ```bash
-sops .env.deploy.enc.yaml
+sops --config deploy/.sops.yaml deploy/.env.deploy.enc.yaml
 ```
 
 Verify that it decrypts:
 
 ```bash
-sops decrypt .env.deploy.enc.yaml >/dev/null
+sops decrypt deploy/.env.deploy.enc.yaml >/dev/null
 ```
 
 Cloud Run ultimately stores these as service environment variables, visible to principals allowed to inspect the service. SOPS protects the secret in Git; it is not a substitute for Secret Manager at runtime.
@@ -103,18 +102,18 @@ Cloud Run ultimately stores these as service environment variables, visible to p
 The Cloud Run service is named `ecommerce-demo-api`. Its public API documentation
 is at <https://ecommerce-demo-api-222609509207.us-east1.run.app/docs>; direct MCP
 uses `/mcp`, and Code Mode uses `/mcp-code` on the same host. See the
-[deployment record](DEPLOYMENT-2026-12-05.md) for current verification evidence.
+[deployment record](docs/DEPLOYMENT-2026-12-05.md) for current verification evidence.
 
-The checked-in script builds with Cloud Build, captures that build's immutable image digest, asks SOPS to expose decrypted values only to `envsubst`, renders `service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit. Pinning the build result ensures Cloud Run deploys the intended image rather than treating the unchanged `latest` tag name as unchanged configuration:
+The checked-in script builds with Cloud Build, captures that build's immutable image digest, asks SOPS to expose decrypted values only to `envsubst`, renders `deploy/service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit. Pinning the build result ensures Cloud Run deploys the intended image rather than treating the unchanged `latest` tag name as unchanged configuration:
 
 ```bash
-./deploy.sh
+./deploy/cloud-run.sh
 ```
 
 The deployment manifest is the source of truth:
 
 ```bash
-sed -n '1,240p' service.yaml
+sed -n '1,240p' deploy/service.yaml
 ```
 
 Its important scaling section is:
@@ -163,8 +162,8 @@ if [[ ! "${IMAGE_DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
   exit 1
 fi
 export IMAGE="${IMAGE_REPOSITORY}@${IMAGE_DIGEST}"
-sops exec-env .env.deploy.enc.yaml \
-  'envsubst < service.yaml > "${RENDERED_SERVICE}"'
+sops exec-env deploy/.env.deploy.enc.yaml \
+  'envsubst < deploy/service.yaml > "${RENDERED_SERVICE}"'
 gcloud run services replace "${RENDERED_SERVICE}" \
   --project=np-public-training \
   --region=us-east1 \
@@ -175,24 +174,8 @@ The Cloud Run service account needs Firestore access. Cache documents live in `c
 
 ## Structure
 
-```text
-app.py               lean FastAPI composition and REST routes
-config.py            environment settings
-firestore_store.py   permanent cache and atomic quota
-orders_service.py    deterministic order queries
-animal_facts_service.py  random fact selection from packaged JSONL data
-product_service.py   Bright Data, cleanup and cache orchestration
-fixture_catalog.py   deterministic fixture query matching and provenance
-fixture_catalog.json fixture provenance, source hashes, and known limits
-recorded_catalog_cache.json  normalized saved search responses for demo queries
-recorded_catalog_details.json normalized saved detail responses for five IDs
-mcp_server.py        five discoverable MCP tools over the same services
-code_mode_mcp_server.py  bounded ecommerce FastMCP Code Mode server
-orders.json          deterministic teaching orders
-animal_facts.jsonl   animal facts dataset packaged with the service
-test_app.py          focused behavior and packaging regression tests
-pyproject.toml       uv dependencies
-Dockerfile           uv-based Cloud Run image
-service.yaml         declarative Cloud Run service configuration
-deploy.sh            SOPS-aware build and deployment
-```
+- [`ecommerce_demo_api/`](ecommerce_demo_api/) contains the REST and MCP entry points and the product, order, and animal fact services.
+- [`ecommerce_demo_api/data/`](ecommerce_demo_api/data/) contains the saved catalog responses, synthetic orders, and animal facts.
+- [`tests/`](tests/) covers the API, MCP tools, fixtures, and deployment script.
+- [`deploy/`](deploy/) contains the Cloud Run script, manifest, and encrypted settings.
+- [`docs/`](docs/) contains the deployment records.
