@@ -690,7 +690,7 @@
       "number": 65
     }
   ],
-  "source_digest": "65c4e136b4a1a67ec8bc47de4c8a27238f70a81cfa203ac7bf18b6fb29b74192",
+  "source_digest": "a2c56308280746d38cc184599dc09dafc7d2b15f7f46f54daa8899637d45a56a",
   "source_files": {
     "slides/assembly.json": "3bc24c9209e97bb3d5596ce1b23f5905aa6c63161524486b52b4705f61933c2b",
     "slides/content/in-progress.html": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -807,10 +807,10 @@
     "slides/sections/shared/src/workshop-theme.css": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec",
     "slides/src/current-deck.css": "69055e4deac695a57d3031c8159743e957a2a85e0581458ad917489d765646b1",
     "slides/src/current-deck.js": "12edb215c70e1a44edbb3dfc41a77a247044063dfbc79a9e4b5e76569523ecad",
-    "slides/src/current_deck.py": "b5c39ec905bc16acdaa0ce5c622506f3c99729e5927e33ea496ad8d5b143e269",
+    "slides/src/current_deck.py": "8e48111b084de11552136ff473eca3046c296e2580100ab00f9a09a0ee4e9d25",
     "slides/src/opening_setup.py": "7f57f2bc496d708d2d31d3a3161b34a28af36a9296d67fc2809059d0f65215ed"
   },
-  "preview_sha256": "5b5d0e1b5bad1927b356a51f2b10faab6c878d443fb1bfc626e7b812da7435d6",
+  "preview_sha256": "9305c90e4f48911fea94635a8fe375f22bd61eda32503910f2ff5a8b1e0b54a8",
   "model_tool_calls_made": 0,
   "in_progress_sections": 0,
   "responsive_adjustments": {

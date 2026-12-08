@@ -4,6 +4,7 @@ The PyData Global 2026 workshop follows one shopping agent from Python tools to 
 
 - [Run the workshop notebooks](conferences/pydata-global-2026/notebooks/README.md). Start with Notebook 0 in the prepared Hub. Notebooks 6 and 7 are optional extensions.
 - [Open the workshop slides](https://npatta01.github.io/adk-agent/conferences/pydata-global-2026/slides/pydata-shopping-agent-preview.html#opening-title).
+- [Read the product search Skill](conferences/pydata-global-2026/notebooks/assets/skills/product-research/SKILL.md). Notebook 3 loads this procedure with the MCP catalog tools.
 - [Find the proposal, reading list, and past editions](conferences/pydata-global-2026/README.md).
 
 ## Run locally

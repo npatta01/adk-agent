@@ -14,4 +14,4 @@ From this directory, run the following with Python 3.12 and Pillow:
     python scripts/verify_assembly_sources.py
     python scripts/verify_two_story.py
 
-The build writes the compact deck and a local full-quality HTML copy. Section previews and the full-quality copy are rebuildable. The [review snapshot](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026) preserves prior previews and their original routes for reference. The published evaluation walkthrough keeps its original path and slide anchors.
+The build writes the compact deck and the full-quality local copy `pydata-shopping-agent-full.html`. Section previews and the full-quality copy are rebuildable. The [review snapshot](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026) preserves prior previews and their original routes for reference. The older preview URLs open their sections in the compact deck or the supporting evaluation walkthrough. Saved slide anchors carry over.

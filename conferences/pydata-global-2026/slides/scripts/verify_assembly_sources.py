@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+FULL_DECK = ROOT/'pydata-shopping-agent-full.html'
 ASSEMBLY_ATTRS = {'data-assembly', 'data-section-status', 'data-section-label',
                   'data-contents-key', 'data-contents-label', 'data-frame-kind'}
 
@@ -85,7 +86,7 @@ def frames(page):
 
 def verify():
     config = json.loads((ROOT/'deck-config.json').read_text())
-    page = (ROOT/'pydata-shopping-agent.html').read_text()
+    page = FULL_DECK.read_text()
     document = Document(); document.feed(page)
     actual = frames(page)
     assert len(actual) == config['main_slides']
@@ -146,10 +147,13 @@ def verify():
     for name, digest in config['source_files'].items():
         assert sha(ROOT.parent/name) == digest, 'Source drift: '+name
 
-    html_before = (ROOT/'pydata-shopping-agent.html').read_bytes()
+    html_before = FULL_DECK.read_bytes()
+    legacy_route = ROOT/'pydata-shopping-agent.html'
+    redirect_before = legacy_route.read_bytes()
     manifest_before = (ROOT/'deck-config.json').read_bytes()
     subprocess.run(['python3', str(ROOT/'build.py')], check=True, capture_output=True)
-    assert (ROOT/'pydata-shopping-agent.html').read_bytes() == html_before
+    assert FULL_DECK.read_bytes() == html_before
+    assert legacy_route.read_bytes() == redirect_before
     assert (ROOT/'deck-config.json').read_bytes() == manifest_before
     with tempfile.TemporaryDirectory(prefix='pydata-assembly-source-') as temporary:
         dest = Path(temporary)/'conference'; (dest/'slides').mkdir(parents=True)
@@ -161,7 +165,7 @@ def verify():
             ignore=shutil.ignore_patterns("review", "preview", "preview-manifest.json", "__pycache__"),
         )
         subprocess.run(['python3', str(dest/'slides/build.py')], check=True, capture_output=True)
-        assert (dest/'slides/pydata-shopping-agent.html').read_bytes() == html_before
+        assert (dest/'slides'/FULL_DECK.name).read_bytes() == html_before
         assert (dest/'slides/deck-config.json').read_bytes() == manifest_before
 
     report = {'source_checks_passed': True, 'slides': config['main_slides'],
@@ -172,7 +176,7 @@ def verify():
               'supporting_frames_excluded': excluded, 'local_links_checked': links,
               'source_fingerprints': len(config['source_files']),
               'repeat_and_portable_builds_byte_identical': True,
-              'preview_sha256': sha(ROOT/'pydata-shopping-agent.html'),
+              'preview_sha256': sha(FULL_DECK),
               'browser_rendering': 'unverified; no browser attempted after recorded source-chat policy rejection',
               'browser_interactions': 'unverified', 'live_model_or_judge_calls': 0}
     output = ROOT/'review/current-assembly'; output.mkdir(parents=True, exist_ok=True)

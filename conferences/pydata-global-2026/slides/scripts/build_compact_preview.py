@@ -127,7 +127,7 @@ def build(source, target, receipt_path, max_bytes=5_000_000):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, default=ROOT / 'pydata-shopping-agent.html')
+    parser.add_argument('--source', type=Path, default=ROOT / 'pydata-shopping-agent-full.html')
     parser.add_argument('--output', type=Path, default=ROOT / 'pydata-shopping-agent-preview.html')
     parser.add_argument('--receipt', type=Path, default=ROOT / 'review/compact-preview/verification.json')
     args = parser.parse_args()
