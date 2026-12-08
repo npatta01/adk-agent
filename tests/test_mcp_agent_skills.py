@@ -67,6 +67,13 @@ def test_product_skill_activates_only_product_tools() -> None:
     assert "Never invent" in body
 
 
+def test_product_search_skill_can_activate_catalog_and_presentation_tools() -> None:
+    frontmatter, _ = _read_skill(PRODUCT_SEARCH_SKILL)
+    assert frontmatter["metadata"]["adk_additional_tools"] == [
+        "search_products", "product_details", "present_search_results", "present_product_details"
+    ]
+
+
 def test_store_skill_activates_only_store_hours_tool() -> None:
     frontmatter, body = _read_skill(STORE_SKILL)
 
@@ -90,11 +97,11 @@ def test_store_skill_activates_only_store_hours_tool() -> None:
 
 def test_mcp_skills_contain_no_credentials_or_http_fallbacks() -> None:
     secret_pattern = re.compile(r"(?:AIza|AQ\.)[A-Za-z0-9_-]{20,}")
-    http_client_pattern = re.compile(r"\b(?:requests|httpx)\.[A-Za-z_]")
 
     for skill_dir in (ORDER_SKILL, PRODUCT_SKILL, PRODUCT_SEARCH_SKILL, STORE_SKILL):
         source = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
         assert not secret_pattern.search(source)
         assert "http://" not in source
         assert "https://" not in source
-        assert not http_client_pattern.search(source)
+        assert "requests." not in source
+        assert "httpx." not in source

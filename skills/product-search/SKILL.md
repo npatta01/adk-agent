@@ -5,13 +5,15 @@ metadata:
   adk_additional_tools:
     - search_products
     - product_details
+    - present_search_results
+    - present_product_details
 ---
 
 # Product search
 
 ## Catalog operations
 
-Use `search_products(query)` to discover candidates and `product_details(product_id)` to retrieve full item records. Both tools come from the workshop’s MCP server. Pass the shopper’s requirements as the search query and keep catalog product IDs exactly as returned.
+Use the host’s MCP tools `search_products(query)` to discover candidates and `product_details(product_id)` to retrieve full item records. Pass the shopper’s requirements as the search query and keep catalog product IDs exactly as returned.
 
 ## Procedure
 
@@ -21,20 +23,8 @@ Use `search_products(query)` to discover candidates and `product_details(product
 4. For a comparison or recommendation, fetch details for each shortlisted item using its exact returned ID. Compare the fields that matter to the shopper and explain any recommendation using the returned records.
 5. Give the product name, price and currency, and product link when available. Identify any requested fields the catalog left unknown. If the MCP tool reports that an item’s detail record is missing, say so and compare the records you could verify.
 
-## ADK setup
+## Present results
 
-Use the workshop’s configured `model` and load the skill with its MCP toolset.
-
-```python
-from google.adk.agents import Agent
-from workshop.mcp import product_search_skill_from_mcp
-
-agent = Agent(
-    name="product_search_agent",
-    model=model,
-    instruction="Load and follow the product-search Skill for product requests.",
-    tools=[product_search_skill_from_mcp()],
-)
-```
-
-The helper uses the workshop’s `MCP_ENDPOINT` or `ORDER_API_BASE_URL` settings. At the end of the session, call `await close_mcp_tools()` from `workshop.mcp` to close the connection.
+- When the host provides `present_search_results(product_ids)`, use it to show a shortlist as product cards. Pass distinct matching IDs from the latest successful search, in display order. Use an empty list to show an empty search result when the catalog returned no products.
+- When the host provides `present_product_details(product_id)`, use it to show a single item after retrieving that item’s details in the current session.
+- Give comparisons and recommendation reasons in text. Also use text when the shopper asks for it or the appropriate presentation tool is unavailable.

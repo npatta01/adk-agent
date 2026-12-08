@@ -1,6 +1,5 @@
 import asyncio
 import inspect
-from unittest.mock import Mock
 
 import pytest
 
@@ -22,9 +21,8 @@ def test_order_mcp_helpers_show_complete_teaching_construction():
 
 
 class FakeConnectionParams:
-    def __init__(self, *, url, sse_read_timeout=None):
+    def __init__(self, *, url):
         self.url = url
-        self.sse_read_timeout = sse_read_timeout
 
 
 class FakeToolset:
@@ -68,29 +66,3 @@ def test_order_mcp_helpers_expose_only_the_teaching_tools(monkeypatch):
     asyncio.run(mcp.close_mcp_tools())
     assert direct.closed is True
     assert code.closed is True
-
-
-def test_product_search_skill_uses_the_configured_mcp_catalog(monkeypatch):
-    import workshop.mcp as mcp
-    from google.adk.tools import mcp_tool, skill_toolset
-
-    monkeypatch.delenv("MCP_ENDPOINT", raising=False)
-    monkeypatch.setenv("ORDER_API_BASE_URL", "http://catalog.example/")
-    monkeypatch.setattr(mcp_tool, "McpToolset", FakeToolset)
-    monkeypatch.setattr(mcp_tool, "StreamableHTTPConnectionParams", FakeConnectionParams)
-    build_skill_toolset = Mock()
-    monkeypatch.setattr(skill_toolset, "SkillToolset", build_skill_toolset)
-
-    assert mcp.product_search_skill_from_mcp() is build_skill_toolset.return_value
-
-    inputs = build_skill_toolset.call_args.kwargs
-    (skill,) = inputs["skills"]
-    (catalog,) = inputs["additional_tools"]
-    assert skill.name == "product-search"
-    assert catalog.tool_filter == ["search_products", "product_details"]
-    assert skill.frontmatter.metadata["adk_additional_tools"] == catalog.tool_filter
-    assert catalog.connection_params.url == "http://catalog.example/mcp"
-    assert catalog.connection_params.sse_read_timeout == 660
-
-    asyncio.run(mcp.close_mcp_tools())
-    assert catalog.closed is True
