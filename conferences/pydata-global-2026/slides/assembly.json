@@ -6,44 +6,48 @@
     {
       "key": "opening-setup",
       "label": "Welcome and setup",
-      "source": "../opening-setup",
+      "source": "sections/opening-setup",
       "preview": "preview/opening-setup-preview.html",
       "frames": 9,
       "status": "review-draft",
-      "previous_status": "approved"
+      "previous_status": "approved",
+      "expected_preview_sha256": "4b3c3a0fcd713481a9b9ec527ddfdc19a289f5f5658f97c9a42e3de814a90cfe"
     },
     {
       "key": "part0",
       "label": "Part 0 \u2014 LLM calls and context",
-      "source": "../part0",
+      "source": "sections/part0",
       "preview": "preview/part0-preview.html",
       "frames": 6,
       "status": "review-draft",
-      "previous_status": "reviewed"
+      "previous_status": "reviewed",
+      "expected_preview_sha256": "eeec212e5e76271b94e22fda571999f718687c6082b4e810a80a9bb7a1fd0c69"
     },
     {
       "key": "part1",
       "label": "Part 1 \u2014 Agents and function tools",
-      "source": "../part1",
+      "source": "sections/part1",
       "preview": "preview/part1-preview.html",
       "frames": 21,
       "status": "review-draft",
-      "previous_status": "reviewed"
+      "previous_status": "reviewed",
+      "expected_preview_sha256": "f28328399ec1cc6fb466329f429f134bd1d27c15d6267864d56afa3c9bd1b266"
     },
     {
       "key": "part2",
       "label": "Part 2 \u2014 MCP and Skills",
-      "source": "../part2",
+      "source": "sections/part2",
       "preview": "preview/part2-preview.html",
       "frames": 8,
       "status": "review-draft",
-      "previous_status": "approved"
+      "previous_status": "approved",
+      "expected_preview_sha256": "113d4deb68744b77b26485bb7feedaa8d59d3c1a44aac3a04a0aa8dfb62fed7e"
     },
     {
       "key": "part3",
       "label": "Part 3 \u2014 Memory and personalization",
       "status": "review-draft",
-      "source": "../part3",
+      "source": "sections/part3",
       "preview": "preview/part3-preview.html",
       "frames": 5,
       "source_pr": 32,
@@ -56,12 +60,12 @@
       "key": "part4",
       "label": "Part 4 \u2014 Diagnose and evaluate",
       "status": "review-draft",
-      "source": "../part4",
+      "source": "sections/part4",
       "preview": "preview/part4-preview.html",
       "frames": 5,
       "source_pr": 34,
       "source_commit": "9721f3b1679a26a693864a644aa83a71c2ca7bc5",
-      "expected_preview_sha256": "d2600d441da614dacb301a3306f3abd008661a972fa8513e8ba065f64de256bb",
+      "expected_preview_sha256": "75d583000887279c4a15e1b7abbe9c30ccd4f51301206531cd922e0b4b54e45b",
       "build_helpers": [
         "verify_sources.py"
       ],
@@ -74,11 +78,12 @@
     {
       "key": "closing",
       "label": "Conclusion and questions",
-      "source": "../closing",
+      "source": "sections/closing",
       "preview": "preview/closing-preview.html",
       "frames": 4,
       "status": "review-draft",
-      "previous_status": "approved"
+      "previous_status": "approved",
+      "expected_preview_sha256": "74138d4ac520528ec3bebb0b59b771297f7079e269246f64a1e51f8a3a2c089d"
     }
   ],
   "responsive_adjustments": {

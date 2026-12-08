@@ -4,7 +4,7 @@
 
 ## Current deliverable
 
-[Six-slide standalone HTML](../../part0/preview/part0-preview.html), with [source/rebuild instructions](../../part0/README.md) and a [verification receipt](../../part0/verification.json). The canonical outline and the standalone source snapshot match.
+[Six-slide standalone HTML](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part0/preview/part0-preview.html), with [source/rebuild instructions](../sections/part0/README.md) and a [verification receipt](../sections/part0/verification.json). The canonical outline and the standalone source snapshot match.
 
 Active IDs/order: `part0-call`, `part0-request`, `part0-code`, `part0-history`, `part0-history-turn2`, `part0-notebook`.
 
@@ -12,7 +12,7 @@ Active IDs/order: `part0-call`, `part0-request`, `part0-code`, `part0-history`, 
 
 The user explicitly moved former slide 6 (`part0-agent`, An LLM agent runs a loop) and slide 7 (`part0-loop`, What happens between model calls?) to Part 1, requested parent notification, then asked this chat to remove them from the Part 0 preview. The parent was notified of the decision; its NOTEBOOK-ALLOCATION.md and AGENTS.md reflect the LLM-only first notebook and first function-tool ADK agent in Part 1. After this update, the already-authorized parent chat was also sent the six-frame preview status and new transfer-source paths.
 
-Both transferred frames are preserved in [the transfer reference](../../part0/transfers/README.md): exact outline and Notes, editable rendered section fragments, original Python rendering fragment and a frozen style snapshot. Keep their stable IDs when importing them into Part 1. Introductory sentences stay in Notes on the transferred overview; its visible content is the title and enlarged static diagram. The detailed tool frame retains separately bordered instruction/tool-definition inputs and the actual query-only search contract. No Part 1 file or shared integration record is edited by this chat.
+Both transferred frames are preserved in [the transfer reference](../sections/part0/transfers/README.md): exact outline and Notes, editable rendered section fragments, original Python rendering fragment and a frozen style snapshot. Keep their stable IDs when importing them into Part 1. Introductory sentences stay in Notes on the transferred overview; its visible content is the title and enlarged static diagram. The detailed tool frame retains separately bordered instruction/tool-definition inputs and the actual query-only search contract. No Part 1 file or shared integration record is edited by this chat.
 
 The current standalone Part 0 redirects old links to those removed IDs to the notebook handoff. Those local aliases must not be copied into the main deck, where the actual IDs belong to Part 1.
 

@@ -36,12 +36,12 @@
     "part4-judge-check_stays_supporting": true,
     "part4-result-states_stays_supporting": true,
     "part4-results_stays_supporting": true,
-    "opening-setup/assets/shopping-crew-retail-v5.png_transparent_asset": true,
-    "opening-setup/assets/shopping-crew-retail-v5.png_actually_embedded": true,
-    "opening-setup/assets/warm-model-portrait-v1.png_transparent_asset": true,
-    "opening-setup/assets/warm-model-portrait-v1.png_actually_embedded": true,
-    "opening-setup/assets/audience-expert-fox-v2.png_transparent_asset": true,
-    "opening-setup/assets/audience-expert-fox-v2.png_actually_embedded": true,
+    "shared/assets/shopping-crew-retail-v5.png_transparent_asset": true,
+    "shared/assets/shopping-crew-retail-v5.png_actually_embedded": true,
+    "shared/assets/warm-model-portrait-v1.png_transparent_asset": true,
+    "shared/assets/warm-model-portrait-v1.png_actually_embedded": true,
+    "shared/assets/audience-expert-fox-v2.png_transparent_asset": true,
+    "shared/assets/audience-expert-fox-v2.png_actually_embedded": true,
     "part1/assets/agent-tools-title-v1.png_transparent_asset": true,
     "part1/assets/agent-tools-title-v1.png_actually_embedded": true,
     "part1/assets/ecommerce-agent-in-store-v2.png_transparent_asset": true,
@@ -90,7 +90,7 @@
     "approved_notebook0_exact_artifacts": true,
     "recap_five_matched_outcomes": true
   },
-  "preview_sha256": "d35e4f4b5f5966ae286d6b4660862a648417d33295bfb48e6f4152f73b8224f9",
+  "preview_sha256": "5b5d0e1b5bad1927b356a51f2b10faab6c878d443fb1bfc626e7b812da7435d6",
   "browser_rendering": "unverified; no alternate route attempted after policy rejection",
   "live_calls": 0
 }

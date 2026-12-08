@@ -4,7 +4,7 @@ The current compact copy is 4,571,857 bytes, SHA-256 `3ac2b5a4f56457905c7a8fd27f
 
 # Three-comment visual revision — 2026-12-06
 
-[Open the updated compact deck](pydata-shopping-agent-20261206-feedback-6.html#opening-title): **65 slides, 4,571,772 bytes**. The canonical compact copy is identical; the dated feedback-5 deck remains unchanged. New artwork and the new composition are for review, not separately approved.
+[Open the updated compact deck](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/slides/pydata-shopping-agent-20261206-feedback-6.html#opening-title): **65 slides, 4,571,772 bytes**. The canonical compact copy is identical; the dated feedback-5 deck remains unchanged. New artwork and the new composition are for review, not separately approved.
 
 | Comment | Slide | Stable ID | Applied change |
 | --- | --- | --- | --- |

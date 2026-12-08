@@ -1,6 +1,6 @@
 # Part 1 — text review
 
-**Status, 2026-12-04:** the [20-frame local HTML](../../part1/preview/part1-preview.html) now starts with the requested Part 1 title slide and uses actual framework/company logos with five alternatives. It retains the earlier clarity/continuity revisions and passed 360 offline checks. Current copy/layouts are in [introduction.html](../../part1/content/introduction.html) and [slides.html](../../part1/content/slides.html); [sequences.json](../../part1/content/sequences.json) supplies the numbered route headers. Original comment-target IDs remain real frames. Visual/copy feedback and final count remain open.
+**Status, 2026-12-04:** the [20-frame local HTML](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part1/preview/part1-preview.html) now starts with the requested Part 1 title slide and uses actual framework/company logos with five alternatives. It retains the earlier clarity/continuity revisions and passed 360 offline checks. Current copy/layouts are in [introduction.html](../sections/part1/content/introduction.html) and [slides.html](../sections/part1/content/slides.html); [sequences.json](../sections/part1/content/sequences.json) supplies the numbered route headers. Original comment-target IDs remain real frames. Visual/copy feedback and final count remain open.
 
 **User correction:** the proposed run/inspect/follow-up sequence read like content for the notebook; the requested deliverable is content for slides. Organize the slides around the explanation and the concrete visuals/code/results that carry it. Keep notebook navigation and execution steps in the demo handoff and presenter notes.
 
@@ -36,7 +36,7 @@ The user requested a horizontal section title first on 2026-12-04. The preview n
 - Clearly separated recorded function-call evidence and selected tool-result fields from historical model shortlist/comparison output. Saved candidate dictionaries and detail responses are truncated, so no verified-current catalog or fully grounded-answer claim is made.
 - Verified all 14 slides across five viewport sizes and three offered concrete themes: 210 checks passed, with no issues, page errors or network requests. Functional checks cover controls, original-art hash, code source/copy, transferred deep links, captures, print and system appearance.
 - Visually reviewed every desktop slide through a contact sheet, inspected complex phone frames individually, and rendered the accepted references for comparison. A clipped docstring was fixed by soft wrapping without changing source text. A separate temporary-directory rebuild produced byte-identical HTML.
-- Full receipts and rebuild commands: [part1/README.md](../../part1/README.md), [PLAN.md](../../part1/PLAN.md), [verification.json](../../part1/verification.json). No shared build, notebook, service, infrastructure, publication, PR or external sharing change is included.
+- Full receipts and rebuild commands: [part1/README.md](../sections/part1/README.md), [PLAN.md](../sections/part1/PLAN.md), [verification.json](../sections/part1/verification.json). No shared build, notebook, service, infrastructure, publication, PR or external sharing change is included.
 
 ## Transferred explanation reuse
 
@@ -76,7 +76,7 @@ The ADK, LangGraph and OpenAI Agents SDK references were verified against offici
 
 The revised six-size/theme run passed 324 checks, including 1268×889; no issues, page errors or network requests. A fresh temporary-directory build was byte-identical. The current contact sheet, exact-user-size views, affected phone frames and a dark comparison were visually inspected. The preview path, controls, historical evidence, artwork and existing target IDs are preserved. The initial source/receipt are under `part1/review/initial-preview/`.
 
-- Read the [transfer README](../../part0/transfers/README.md) and [exact outline](../../part0/transfers/part1-outline.md), and inspected the HTML/renderer fragments as source text. Placement in Part 1 is confirmed; the proposed order and remaining visuals/copy are independently reviewed here.
+- Read the [transfer README](../sections/part0/transfers/README.md) and [exact outline](../sections/part0/transfers/part1-outline.md), and inspected the HTML/renderer fragments as source text. Placement in Part 1 is confirmed; the proposed order and remaining visuals/copy are independently reviewed here.
 - Preserve `part0-agent` (**An LLM agent runs a loop**) as a static enlarged loop with its separate direct-answer branch. Introductory sentences stay in notes.
 - The original `part0-loop` (**What happens between model calls?**) is preserved as an archived source reference. Its active ID now marks **Return the result to the model**, after the user's density feedback. Separate instruction/tool-definition inputs and the query-only search contract are retained across the new smaller steps.
 - The transferred presenter notes still mention a no-tool ADK exercise and Part 1 as a future section. Use the updated Part 1 handoff in the owned outline; those old activity references are superseded. The transfer files themselves were left unchanged.
@@ -101,6 +101,6 @@ The revised six-size/theme run passed 324 checks, including 1268×889; no issues
 
 ## PR and main-chat handoff request — 2026-12-04
 
-The user explicitly requested the Part 1 PR and a message to the main chat. Scope is the standalone `part1/` bundle and these two owned review/outline files. The private repository PR saves the current 20-frame revision; it does not merge, deploy, alter notebooks or integrate the main deck. See [HANDOFF.md](../../part1/HANDOFF.md) for stable IDs, source/sequence helpers, provider/session/evidence boundaries and rebuild verification.
+The user explicitly requested the Part 1 PR and a message to the main chat. Scope is the standalone `part1/` bundle and these two owned review/outline files. The private repository PR saves the current 20-frame revision; it does not merge, deploy, alter notebooks or integrate the main deck. See [HANDOFF.md](../sections/part1/HANDOFF.md) for stable IDs, source/sequence helpers, provider/session/evidence boundaries and rebuild verification.
 
 **Completed save point:** [PR #28](https://github.com/npatta01/adk-agent/pull/28), content commit `9e4faf50bb3e6896ac76398caae494d97695267d`, is open and mergeable with 40 scoped files. The isolated bundle passed all 360 offline checks and reproduced the reviewed HTML byte-for-byte. The user-authorized handoff was sent to the main chat with stable-ID, route-helper, provider, session and historical-evidence notes. The PR remains unmerged.
