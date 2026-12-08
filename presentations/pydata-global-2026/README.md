@@ -21,4 +21,4 @@ Revisit the earlier slide decks and the original notebooks, exercises, and saved
 
 - [ADK and orders workshop](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks)
 - [Product agent lessons and take-home exercises](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/future/product)
-- [Sparky demonstration](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/presentations/sparky-demo)
+- [Sparky demonstration](../intro-workshop-2026/sparky-demo/sparky_demo.ipynb)
