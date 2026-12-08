@@ -1,6 +1,6 @@
 # MCP, Skills, and Subagents — Intro Deck
 
-Present this seventeen-slide deck before [Notebook 03 — order optimizations](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks/03_order_agent_optimizations.ipynb) and [Notebook 04 — agent architectures](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks/04_agent_design_architectures.ipynb). It carries the workshop's conceptual story so MCP, Skills, MCP Code, and subagents do not get lost inside notebook cells.
+Present this seventeen-slide deck alongside [Notebook 6 — agent designs](../../../conferences/pydata-global-2026/notebooks/06_optional_agent_designs.ipynb). It carries the workshop's conceptual story so MCP, Skills, MCP Code, and subagents do not get lost inside notebook cells.
 
 The deck is intentionally gentle and ecommerce-focused. It explains one new layer at a time, uses compact technical diagrams, and keeps setup code out of sight. MCP discovery is demonstrated by the instructor; participants do not install or run Inspector.
 

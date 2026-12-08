@@ -1,6 +1,6 @@
 # Animal Orders Intro — Editable HTML Deck
 
-Play this eight-slide, one-to-two-minute storybook immediately before [Find an order by date in Notebook 6](../../conferences/pydata-global-2026/notebooks/06_optional_agent_designs.ipynb). It introduces Otter, Owl, Panda, and Fox, then pays off with the ADK Squad: the team equips the agent with `list_orders` and `get_order` so the animals' orders can be resolved.
+Play this eight-slide, one-to-two-minute storybook immediately before [Find an order by date in Notebook 6](../../../conferences/pydata-global-2026/notebooks/06_optional_agent_designs.ipynb). It introduces Otter, Owl, Panda, and Fox, then pays off with the ADK Squad: the team equips the agent with `list_orders` and `get_order` so the animals' orders can be resolved.
 
 ## Story arc
 
