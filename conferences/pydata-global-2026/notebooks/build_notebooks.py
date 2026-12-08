@@ -1367,13 +1367,17 @@ We ran one agent on six cases and checked its replies. We inspected the shopping
 
 
 def notebook_06() -> nbf.NotebookNode:
+    inspector_image = (
+        HERE.parents[2]
+        / "presentations/mcp-skills-subagents-intro/public/images/mcp-inspector-orders.png"
+    )
     cells = [
         with_images(
             """# Notebook 6 · Optional · Orders, MCP Code Mode, and subagents
 
 ![A teal robot shows three shoppers a toolbox with a calendar, a magnifying glass, an order package, and a checklist.](attachment:tool-call-toolbox.png)
 
-Go further with the same shopping service. First, find a synthetic order by date. Then compare how an agent gets the same information through direct MCP and MCP Code Mode. Finish by giving a mixed shopping request to two agent designs.
+Go further with the same shopping service. First, find a synthetic order by date. Then compare the same order request through Python tools, direct MCP, Code Mode, and an Order Skill. Finish by giving a mixed shopping request to two agent designs.
 
 Run Notebook 0 first. These cells use the workshop model and give you fresh Phoenix traces.
 
@@ -1456,21 +1460,46 @@ Open **Input → Messages** on the later model calls. The summaries enter the ne
 ![Phoenix trace showing model calls interleaved with list_orders and get_order for a July order lookup.](attachment:phoenix-order-trace-overview.png)""",
             "reference/phoenix-order-trace-overview.png",
         ),
+        with_images(
+            """## Discover the MCP tool catalog
+
+When every agent carries its own service wrapper, each team has the same integration to maintain. An MCP server can publish the tools once for multiple clients. The agent can then choose a small set of relevant tools to offer the model.
+
+In this [MCP Inspector walkthrough](../../../presentations/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html#8), the **Tools** tab shows the published catalog. The protocol pane shows the `tools/list` request. Use the same request from Python below to see what the workshop server exposes now.
+
+![MCP Inspector showing a catalog with order and product tools, an unrelated animal-fact tool, and a tools/list request.](attachment:mcp-inspector-orders.png)""",
+            str(inspector_image),
+        ),
+        code("""from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+
+from workshop.mcp import _direct_endpoint
+
+async with streamable_http_client(_direct_endpoint()) as (read, write):
+    async with ClientSession(read, write) as session:
+        await session.initialize()
+        catalog = await session.list_tools()
+
+print("Tools published by the server:", [tool.name for tool in catalog.tools])"""),
         md("""## Run the same request through direct MCP
 
-The server exposes order tools as named operations with schemas. The agent sees the same two operations and gets each tool response back in its conversation."""),
+The toolset selects only the two operations this order agent needs. Compare the list below with the server catalog. ADK gives the model the selected tools and sends each tool response back into the conversation."""),
         code("""from workshop.mcp import (
     close_mcp_tools,
     order_code_from_mcp,
     order_tools_from_mcp,
 )
 
+mcp_orders = order_tools_from_mcp()
 try:
+    selected_tools = await mcp_orders.get_tools()
+    print("Tools offered to this agent:", [tool.name for tool in selected_tools])
+
     direct_agent = Agent(
         name="direct_mcp_orders",
         model=runtime.model,
         instruction=order_instruction,
-        tools=[order_tools_from_mcp()],
+        tools=[mcp_orders],
         after_tool_callback=remove_duplicate_mcp_text,
     )
     direct_turn = await run_example(direct_agent, order_request)
@@ -1497,15 +1526,43 @@ try:
     code_turn = await run_example(code_agent, order_request)
 finally:
     await close_mcp_tools()"""),
-        md("""Open the direct MCP trace and follow the ID from <code>list_orders</code> into <code>get_order</code>. In the Code Mode trace, inspect the <code>execute</code> arguments for the same handoff inside the program. Compare the answers and the inputs to the model calls. Elapsed time includes tool execution and trace export, so treat it as an observation from this run.
+        md("""## Run the same request with the Order Skill
 
-The [earlier four-way comparison](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks/03_order_agent_optimizations.ipynb) also runs the same order request with an MCP-backed Order Skill. In that trace, look for the extra model turns that discover and load the Skill before the order lookup."""),
+The Skill packages the order lookup procedure. The agent can discover and load that guidance when the shopper asks about an order. The same MCP tools handle the lookup."""),
+        code("""from google.adk.skills import load_skill_from_dir
+from google.adk.tools.skill_toolset import SkillToolset
+
+from workshop import ORDER_SKILL
+
+order_skill = load_skill_from_dir(ORDER_SKILL.parent)
+
+try:
+    order_skill_tools = SkillToolset(
+        skills=[order_skill],
+        additional_tools=[order_tools_from_mcp()],
+    )
+    order_skill_agent = Agent(
+        name="skill_orders",
+        model=runtime.model,
+        instruction=f"Load the Order Skill before looking up the order. {order_instruction}",
+        tools=[order_skill_tools],
+        after_tool_callback=remove_duplicate_mcp_text,
+    )
+    order_skill_turn = await run_example(order_skill_agent, order_request)
+finally:
+    await close_mcp_tools()"""),
+        md("""## Compare the four order traces
+
+Open the direct MCP trace and follow the ID from <code>list_orders</code> into <code>get_order</code>. In the Code Mode trace, inspect the <code>execute</code> arguments for the same handoff inside the program. Compare the answers and the inputs to the model calls. Elapsed time includes tool execution and trace export, so treat it as an observation from this run.
+
+In the Order Skill trace, find `load_skill` and compare which tool definitions the model receives before and after it. Count the model calls spent loading the procedure, then follow the order ID through the lookup."""),
         code("""from IPython.display import Code, display
 
 compare_runs({
     "Python tools": python_turn,
     "Direct MCP": direct_turn,
     "MCP Code Mode": code_turn,
+    "MCP + Order Skill": order_skill_turn,
 })
 
 for call in code_turn["tool_calls"]:
@@ -1532,12 +1589,8 @@ The diagram shows the earlier Orders and Store Hours example. Here the second Sk
 ![One agent shares its conversation and loads an Order or Store Hours procedure as needed.](attachment:04-skills-architecture.svg)""",
             "reference/04-skills-architecture.svg",
         ),
-        code("""from google.adk.skills import load_skill_from_dir
-from google.adk.tools.skill_toolset import SkillToolset
-
-from pydata_course.shopping_agent import PRODUCT_RESEARCH_SKILL_DIR, product_mcp_toolset
+        code("""from pydata_course.shopping_agent import PRODUCT_RESEARCH_SKILL_DIR, product_mcp_toolset
 from pydata_course.ui_tools import present_search_results, remember_retrieval_result
-from workshop import ORDER_SKILL
 
 mixed_request = (
     "What is the status of order WM-DEMO-1003? "
@@ -1547,7 +1600,7 @@ grounding = "Use returned facts and say when information is missing."
 
 shopping_skills = SkillToolset(
     skills=[
-        load_skill_from_dir(ORDER_SKILL.parent),
+        order_skill,
         load_skill_from_dir(PRODUCT_RESEARCH_SKILL_DIR),
     ],
     additional_tools=[
@@ -1645,6 +1698,168 @@ The [original script-backed Skill notebook](https://github.com/npatta01/adk-agen
 </details>""",
             "reference/skill-toolset.png",
         ),
+        md("""Next, use [Notebook 7](07_optional_adk_callbacks.ipynb) to add rules at the model and tool boundaries."""),
+    ]
+    return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
+
+
+def notebook_07() -> nbf.NotebookNode:
+    cells = [
+        md("""# Notebook 7 · Optional · ADK callbacks
+
+Use the same synthetic Orders API as Notebook 6. You’ll place three rules in the agent’s runner path, where ADK can enforce them during a turn.
+
+- Check which order the shopper can access before calling the tool.
+- Limit how many times the model can run in a turn.
+- Return a ready answer when a tool has supplied the requested status.
+
+Run Notebook 0 first. Each example starts its own session and produces a Phoenix trace. [Callback slides from Agent Foundations](../../../presentations/agent-foundations/agent-foundations.html#35)
+
+## Load the workshop settings"""),
+        code("""from uuid import uuid4
+
+from google.adk.agents import Agent
+from google.adk.models.llm_response import LlmResponse
+from google.adk.runners import InMemoryRunner
+from google.genai import types
+
+from pydata_course.live import (
+    load_workshop_settings,
+    run_adk_turn_live,
+    show_trace_link,
+)
+from workshop.tools import get_order
+
+runtime, _ = load_workshop_settings("pydata-07-adk-callbacks")"""),
+        md("""## Check the order before calling the API
+
+The application puts the allowed order IDs into the session. ADK calls `before_tool_callback` with the proposed tool and arguments. Returning a dictionary gives the model that result in place of calling the tool. Returning `None` lets the call proceed."""),
+        code("""def check_order_access(tool, args, tool_context):
+    allowed_orders = tool_context.state.get("allowed_order_ids", [])
+    if tool.name == "get_order" and args.get("order_id") not in allowed_orders:
+        return {"error": "access_denied"}
+    return None"""),
+        md("""## Give each turn a model-call budget
+
+Before each model call, check how many calls the turn already made. A `temp:` state key belongs to the current turn, so a follow-up can start counting again. At the limit, the callback returns a finished reply."""),
+        code('''def finished_reply(text):
+    return LlmResponse(
+        content=types.Content(
+            role="model",
+            parts=[types.Part(text=text)],
+        ),
+        turn_complete=True,
+    )
+
+
+def limit_model_calls(callback_context, llm_request):
+    state = callback_context.state
+    used = state.get("temp:model_calls", 0)
+    if used >= state["max_model_calls"]:
+        return finished_reply("I reached the model-call limit before finishing the lookup.")
+
+    # Count calls that are about to reach the model.
+    state["temp:model_calls"] = used + 1
+    return None'''),
+        md("""## Return an answer the tool already supplied
+
+For a status-only request, the application can format the status directly from a successful `get_order` result. `after_tool_callback` saves that reply. The first `before_model_callback` returns it on the next loop iteration, before another model call.
+
+The tool still runs to get the current status. The shortcut skips the model’s final rewrite."""),
+        code('''def save_status_reply(tool, args, tool_context, tool_response):
+    if tool.name != "get_order" or not tool_context.state.get("status_only"):
+        return None
+
+    status = tool_response.get("status")
+    if status and "error" not in tool_response:
+        order_id = args["order_id"]
+        tool_context.state["temp:status_reply"] = f"Order {order_id} has status {status}."
+    return None
+
+
+def use_status_reply(callback_context, llm_request):
+    reply = callback_context.state.get("temp:status_reply")
+    if reply:
+        return finished_reply(reply)
+    return None'''),
+        md("""## Run the agent with those callbacks
+
+The same agent handles every case. Each session starts with the same allowed order and its own budget. The ready-answer shortcut is enabled for the last case."""),
+        code('''orders_agent = Agent(
+    name="order_status_agent",
+    model=runtime.model,
+    instruction=(
+        "Help with synthetic orders from this store. "
+        "Call get_order with the exact order ID in the request. "
+        "Report its status only from the tool result. "
+        "If access is denied, tell the shopper you cannot look up that order."
+    ),
+    tools=[get_order],
+    before_model_callback=[use_status_reply, limit_model_calls],
+    before_tool_callback=check_order_access,
+    after_tool_callback=save_status_reply,
+)
+
+SHOPPER = "callback-demo-shopper"
+ALLOWED_ORDER = "WM-DEMO-1003"
+BLOCKED_ORDER = "WM-DEMO-1004"
+
+
+async def run_status_example(order_id, *, label, max_model_calls=3, status_only=False):
+    prompt = f"Look up order {order_id} and tell me its status."
+    async with InMemoryRunner(agent=orders_agent, app_name="pydata-07-adk-callbacks") as runner:
+        # These settings come from the application when it creates the session.
+        session = await runner.session_service.create_session(
+            app_name=runner.app_name,
+            user_id=SHOPPER,
+            session_id=uuid4().hex,
+            state={
+                "allowed_order_ids": [ALLOWED_ORDER],
+                "max_model_calls": max_model_calls,
+                "status_only": status_only,
+            },
+        )
+        turn = await run_adk_turn_live(
+            runtime,
+            runner,
+            prompt,
+            user_id=SHOPPER,
+            session_id=session.id,
+            trace_name=f"pydata-07-{label}",
+        )
+    print(label, "·", turn["answer"] or "Open the trace to inspect the result.")
+    show_trace_link(turn)
+    return turn'''),
+        md("""### Allow one order and block another
+
+Open both traces. In the allowed case, `get_order` returns the order record. In the blocked case, look for `access_denied` on the attempted tool call. The callback supplies that result before the Orders API is called."""),
+        code('''allowed = await run_status_example(
+    ALLOWED_ORDER,
+    label="allowed-order",
+)
+blocked = await run_status_example(
+    BLOCKED_ORDER,
+    label="blocked-order",
+)'''),
+        md("""### Stop after one model call
+
+Ask for the allowed order again with a budget of one. The model can choose the tool on its first call. The callback supplies the final reply when the runner reaches the next model step."""),
+        code('''limited = await run_status_example(
+    ALLOWED_ORDER,
+    label="one-model-call",
+    max_model_calls=1,
+)'''),
+        md("""### Finish from the tool’s status
+
+Run the allowed request with the status shortcut enabled. Compare its trace with **allowed-order**. Find the `get_order` result in both traces. Count the model calls before and after that result."""),
+        code('''shortcut = await run_status_example(
+    ALLOWED_ORDER,
+    label="ready-status-reply",
+    status_only=True,
+)'''),
+        md("""## What we did
+
+A tool callback checked access before the API call. A model callback enforced a turn budget. Together, the after-tool and before-model callbacks returned a ready status reply when the tool supplied one."""),
     ]
     return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
 
@@ -1656,6 +1871,7 @@ NOTEBOOKS = {
     "04_milk_memory.ipynb": notebook_04,
     "05_evaluate.ipynb": notebook_05,
     "06_optional_agent_designs.ipynb": notebook_06,
+    "07_optional_adk_callbacks.ipynb": notebook_07,
 }
 
 

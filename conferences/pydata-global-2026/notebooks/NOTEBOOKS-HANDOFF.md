@@ -7,7 +7,8 @@ The canonical sequence after Notebook 0 is:
 3. **03_tv_mcp_skills.ipynb** compares Python tools and direct MCP using the same TV prompt, model, and instructions in two fresh sessions. The product-research Skill activity then follows the detail lookups and product cards in Phoenix.
 4. **04_milk_memory.ipynb** assembles the complete shopping agent and saves the shopper’s Oatly preference in ADK’s in-memory service. Compare the queries and cards for the same request in two fresh chats, one with empty memory and one with the saved preference. The production note introduces Mem0, Google Cloud Memory Bank, and a structured shopper profile.
 5. **05_evaluate.ipynb** loads the same agent definition. It grades TV research, two order lookups, a returning shopper, and two scope cases. The returning-shopper check requires the agent to retrieve the preference before using Oatly in a search.
-6. **06_optional_agent_designs.ipynb** is an extension after the guided course. It compares Python tools, direct MCP, and MCP Code Mode on the same synthetic order request, then uses two Skills or two specialists for a mixed shopping request.
+6. **06_optional_agent_designs.ipynb** discovers MCP tools and compares Python tools, direct MCP, Code Mode, and an MCP-backed Order Skill on the same request. It also compares a single agent with Skills and a parent with specialists.
+7. **07_optional_adk_callbacks.ipynb** demonstrates a trusted order-access rule, a per-turn model budget, and a direct reply from a successful tool result.
 
 Participants run complete supplied cells in the prepared workshop Hub. Every notebook uses the live workshop services for its model calls. Notebook 4 uses the live catalog and an in-memory preference that lasts for the notebook kernel. Notebook 5 runs the live agent for its evaluation cases.
 
@@ -26,6 +27,8 @@ The [shared agent definition](pydata_course/shopping_agent.py) combines Notebook
 
 ## Verification
 
+The optional labs ran end to end locally with a scripted model, the pinned ADK and MCP SDKs, and an in-process teaching service. Notebook 6 ran each of the four order paths through its real tool implementation, including the FastMCP sandbox, and completed both mixed-request designs. Notebook 7 blocked the unauthorized order before the API call, cut off the run after one model call at the lower budget, and returned the ready status from the tool in one model call.
+
 The matched TV run on the workshop Hub verified two fresh sessions and identical prompts and instructions in Phoenix. Python made two searches and two detail calls. MCP made one search and two detail calls, including a recorded MCP transport span. Both paths offered two tools. The MCP results appeared as both text and structured JSON in the recorded model inputs, which contributed the largest token difference at the final model call. Notebook 3 shows the measured tokens, elapsed times, and trace links.
 
 The MCP lesson and the shared shopping agent use an ADK after-tool callback to remove only plain text blocks that repeat their structured JSON. Applying it to the same three reference responses reduced the serialized tool payload from 45,967 to 21,650 bytes. A live Hub rerun verified a single structured copy for all three catalog results in the model input. [Updated MCP trace](https://phoenix.np-training.dev/redirects/traces/e55d5491aa8a6f711a43f2c96bd37fc1)
@@ -38,7 +41,7 @@ The December 8 one-agent revision passed source validation and multiline argumen
 
 The December 7 cleanup passed source validation for all six notebooks, 13 course contracts, and 83 workshop and catalog tests. Local runs exercised the code cells in Notebooks 2–5 with the pinned ADK, MCP, and Phoenix libraries and simulated service responses. They verified the TV follow-up, the MCP and milk cards, and Phoenix’s three shopping cases and two scope cases. The hosted rehearsals below record earlier revisions.
 
-The source verifier checks the notebook format and Python syntax for 00–05. The contract checks cover the live call paths and Notebook 1’s three request payloads with a test double at the model-call boundary, alongside the fixtures, local teaching store, and evaluator checks.
+The source verifier checks the notebook format and Python syntax for 00–07. The contract checks cover the live call paths and Notebook 1’s three request payloads with a test double at the model-call boundary, alongside the fixtures, local teaching store, and evaluator checks.
 
     python3 build_notebooks.py --notebook 01_llm_calls.ipynb
     python3 verify_contracts.py
@@ -52,6 +55,7 @@ The notebook generator is the source of truth for the attendee files. Use the pr
 Use the Python 3.12 environment from [the workshop requirements](../../../workshop/requirements-dev.txt). From this notebook directory, run the checked-in builders and validators.
 
     python build_notebooks.py --notebook 06_optional_agent_designs.ipynb
+    python build_notebooks.py --notebook 07_optional_adk_callbacks.ipynb
     python verify_notebooks.py
     python verify_contracts.py
 
