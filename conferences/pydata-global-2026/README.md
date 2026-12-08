@@ -2,7 +2,7 @@
 
 Start with [Notebook 0 and the workshop sequence](notebooks/README.md). Open the [workshop deck](https://npatta01.github.io/adk-agent/conferences/pydata-global-2026/slides/pydata-shopping-agent-preview.html#opening-title) alongside it.
 
-You’ll build a shopping agent with Python tools, connect it to MCP, add instructions through a Skill, save a shopper preference, and grade the agent’s behavior in Phoenix. The first six notebooks are the guided workshop. An optional seventh covers order discovery, MCP Code Mode, and specialist subagents.
+You’ll build a shopping agent with Python tools, connect it to MCP, add instructions through a Skill, save a shopper preference, and grade the agent’s behavior in Phoenix. The first six notebooks are the guided workshop. Two optional labs cover order discovery, MCP Code Mode, specialist subagents, and ADK callbacks.
 
 [Submitted proposal](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/README.md) · [Tutorial outline](curriculum-structure.md) · [Reading list](reading-list.md)
 
