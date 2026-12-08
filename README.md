@@ -32,6 +32,18 @@ Start JupyterLab with the same local REST and MCP catalog. Open the URL printed 
 uv run --python 3.12 workshop/local.py
 ```
 
-For live model cells, copy `.env.example` to `.env`, set `OPENROUTER_API_KEY`, and start with Notebook 1. Phoenix tracing is off by default. To run Notebook 0’s trace check or Notebook 5’s saved evaluations, set `PHOENIX_BASE_URL` to your local or hosted Phoenix instance and add its API key if required, all in the same file.
+For live model calls, copy `.env.example` to `.env` in the repository root and
+set `OPENROUTER_API_KEY`.
+
+### Choose your starting notebook
+
+- **Start with Notebook 0** if you’re using Phoenix. Set `PHOENIX_BASE_URL` in
+  `.env` and add `PHOENIX_API_KEY` if your server requires authentication.
+  Notebook 0 checks the catalog, OpenRouter, and a recorded Phoenix trace.
+  After it passes, continue to Notebook 1.
+- **Start with Notebook 1** if you’re working locally without Phoenix. The
+  model calls run live and show answers without trace links.
+
+Notebook 5’s evaluation experiments also require Phoenix.
 
 [See the catalog fixture and API](services/ecommerce-demo-api/README.md) · [Workshop outline and source](presentations/pydata-global-2026/) · [Earlier presentations](presentations/README.md)

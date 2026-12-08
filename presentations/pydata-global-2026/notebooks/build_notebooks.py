@@ -73,7 +73,13 @@ def notebook_01() -> nbf.NotebookNode:
 
 A shopper asks, “What does 4K mean?” Then comes “How does that compare with 1080p?” Try the follow-up twice and see what the model has to go on.
 
-Run the cells in order in the workshop Hub to get your own answers and trace links.
+Complete Notebook 0 first if you’re on the workshop Hub or have configured
+Phoenix locally. For local self-study without Phoenix, set `OPENROUTER_API_KEY`,
+launch JupyterLab with the local launcher, and start here.
+
+Run the cells in order for live answers. When tracing is off, use the saved
+screenshots to see what the Phoenix traces look like.
+[Local setup](../../../README.md#run-locally)
 
 ## What you’ll learn
 
@@ -93,7 +99,9 @@ Run the cells in order in the workshop Hub to get your own answers and trace lin
 
 ## Load the workshop settings
 
-Load the model and tracing settings you checked in Notebook 0. On the Hub, your Phoenix project has the same name as your workshop username."""),
+Load your OpenRouter model settings. If tracing is enabled, the output names
+the Phoenix project that will receive your traces. On the Hub, the project
+uses your workshop username."""),
         code(r'''
 from pydata_course.live import load_workshop_settings
 
@@ -101,12 +109,12 @@ runtime, model_options = load_workshop_settings()
 '''),
         md("""> **Takeaway**
 >
-> The setup cell shows which Phoenix project will receive your traces."""),
+> The setup cell confirms that OpenRouter is configured and shows whether Phoenix tracing is enabled."""),
         md("""<a id="initial-request"></a>
 
 ## Send an initial request
 
-Ask “What does 4K mean?” The system message tells the model to act as a shopping assistant. LiteLLM’s `completion()` sends both messages. The `with` block records the call in Phoenix."""),
+Ask “What does 4K mean?” The system message tells the model to act as a shopping assistant. LiteLLM’s `completion()` sends both messages. When tracing is enabled, the `with` block records the call in Phoenix."""),
         code(r'''
 from litellm import completion
 from pydata_course.live import show_direct_model_result, trace_litellm_call
