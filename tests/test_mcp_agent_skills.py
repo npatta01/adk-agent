@@ -8,11 +8,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ORDER_SKILL = ROOT / "skills" / "order-support"
-PRODUCT_SKILL = ROOT / "future" / "product" / "skills" / "product-shopping-mcp"
+PRODUCT_SKILL = ROOT / "conferences/pydata-global-2026/notebooks/assets/skills/product-research"
 STORE_SKILL = ROOT / "skills" / "store-information"
-PRODUCT_SKILL_SCAFFOLD = (
-    ROOT / "future" / "product" / "skills" / "product-shopping-code"
-)
 
 
 def _read_skill(path: Path) -> tuple[dict, str]:
@@ -27,7 +24,7 @@ def _read_skill(path: Path) -> tuple[dict, str]:
 
 
 def test_mcp_skills_are_script_free_directories() -> None:
-    for skill_dir in (ORDER_SKILL, PRODUCT_SKILL, STORE_SKILL, PRODUCT_SKILL_SCAFFOLD):
+    for skill_dir in (ORDER_SKILL, PRODUCT_SKILL, STORE_SKILL):
         assert sorted(path.name for path in skill_dir.iterdir()) == ["SKILL.md"]
         frontmatter, _ = _read_skill(skill_dir)
         assert frontmatter["name"] == skill_dir.name
@@ -62,48 +59,11 @@ def test_order_skill_activates_only_order_tools() -> None:
 def test_product_skill_activates_only_product_tools() -> None:
     frontmatter, body = _read_skill(PRODUCT_SKILL)
 
-    assert frontmatter == {
-        "name": "product-shopping-mcp",
-        "description": (
-            "Use when finding, inspecting, comparing, or recommending products "
-            "through the remote product catalog."
-        ),
-        "metadata": {
-            "adk_additional_tools": ["execute"]
-        },
-    }
-    for required in (
-        "one sandboxed Python program",
-        "`search_products`",
-        "`product_details` twice",
-        "rating",
-        "review count",
-        "returned fields",
-        "missing",
-        "Never invent",
-    ):
-        assert required in body
-
-
-def test_product_skill_scaffold_is_complete_but_leaves_five_procedure_steps() -> None:
-    frontmatter, body = _read_skill(PRODUCT_SKILL_SCAFFOLD)
-
-    assert frontmatter == {
-        "name": "product-shopping-code",
-        "description": (
-            "Use when finding, inspecting, comparing, or recommending products "
-            "through the remote product catalog."
-        ),
-        "metadata": {
-            "adk_additional_tools": [
-                "search_products",
-                "product_details",
-            ]
-        },
-    }
-    assert body.count("YOUR TURN") == 5
-    assert "await call_tool" not in body
-    assert "scripts/" not in body
+    assert frontmatter["metadata"]["adk_additional_tools"] == [
+        "search_products", "product_details", "present_search_results"
+    ]
+    assert "shortlisted IDs" in body
+    assert "Never invent" in body
 
 
 def test_store_skill_activates_only_store_hours_tool() -> None:
@@ -130,7 +90,7 @@ def test_store_skill_activates_only_store_hours_tool() -> None:
 def test_mcp_skills_contain_no_credentials_or_http_fallbacks() -> None:
     secret_pattern = re.compile(r"(?:AIza|AQ\.)[A-Za-z0-9_-]{20,}")
 
-    for skill_dir in (ORDER_SKILL, PRODUCT_SKILL, STORE_SKILL, PRODUCT_SKILL_SCAFFOLD):
+    for skill_dir in (ORDER_SKILL, PRODUCT_SKILL, STORE_SKILL):
         source = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
         assert not secret_pattern.search(source)
         assert "http://" not in source

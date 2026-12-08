@@ -4,7 +4,7 @@ import subprocess
 
 
 CREATE = Path(__file__).parents[1] / "infra" / "tljh-gcp" / "create.sh"
-REQUIREMENTS = Path(__file__).parents[1] / "notebooks" / "requirements.txt"
+REQUIREMENTS = Path(__file__).parents[1] / "workshop" / "requirements.txt"
 
 
 def test_create_configures_skeleton_and_canonical_requirements(tmp_path):

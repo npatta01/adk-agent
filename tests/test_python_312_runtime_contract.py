@@ -6,8 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_notebook_runtime_selects_python_312_minor():
-    assert (ROOT / "notebooks/.python-version").read_text().strip() == "3.12"
-    assert (ROOT / "notebooks/requirements.txt").read_text().startswith(
+    assert (ROOT / ".python-version").read_text().strip() == "3.12"
+    assert (ROOT / "workshop/requirements.txt").read_text().startswith(
         "# Python >=3.12,<3.13\n"
     )
 

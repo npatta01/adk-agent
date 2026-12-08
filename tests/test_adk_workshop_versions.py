@@ -6,6 +6,7 @@ import nbformat
 
 
 ROOT = Path(__file__).resolve().parents[1]
+COURSE = ROOT / "conferences/pydata-global-2026/notebooks"
 
 EXPECTED_WORKSHOP_PACKAGES = {
     "google-adk[mcp]": "2.15.1",
@@ -32,7 +33,7 @@ def _notebook_source(path: Path) -> str:
 
 
 def test_shared_requirements_use_the_exact_workshop_baseline() -> None:
-    source = (ROOT / "notebooks" / "requirements.txt").read_text(encoding="utf-8")
+    source = (ROOT / "workshop" / "requirements.txt").read_text(encoding="utf-8")
 
     for package, version in EXPECTED_WORKSHOP_PACKAGES.items():
         assert _pin(package, version) in source
@@ -44,7 +45,7 @@ def test_shared_requirements_use_the_exact_workshop_baseline() -> None:
 
 def test_fastmcp_code_mode_remains_a_server_only_dependency() -> None:
     notebook_requirements = (
-        ROOT / "notebooks" / "requirements.txt"
+        ROOT / "workshop" / "requirements.txt"
     ).read_text(encoding="utf-8")
     tljh_bootstrap = (ROOT / "infra" / "tljh-gcp" / "create.sh").read_text(
         encoding="utf-8"
@@ -60,7 +61,7 @@ def test_fastmcp_code_mode_remains_a_server_only_dependency() -> None:
 
 def test_active_notebook_builder_does_not_manage_the_environment() -> None:
     source = (
-        ROOT / "scripts" / "build_simplified_workshop_notebooks.py"
+        COURSE / "build_notebooks.py"
     ).read_text(encoding="utf-8")
 
     assert "google-adk[extensions]" not in source
@@ -68,14 +69,7 @@ def test_active_notebook_builder_does_not_manage_the_environment() -> None:
 
 
 def test_active_generated_notebooks_use_the_preinstalled_environment() -> None:
-    paths = (
-        ROOT / "notebooks" / "01_adk_fundamentals.ipynb",
-        ROOT / "notebooks" / "02_order_agent_local_tools.ipynb",
-        ROOT / "notebooks" / "03_order_agent_optimizations.ipynb",
-        ROOT / "notebooks" / "04_agent_design_architectures.ipynb",
-    )
-
-    for path in paths:
+    for path in sorted(COURSE.glob("*.ipynb")):
         source = _notebook_source(path)
         assert "%pip install" not in source
         assert "!pip install" not in source
@@ -87,7 +81,7 @@ def test_tljh_bootstrap_uses_the_exact_workshop_baseline() -> None:
     )
 
     assert (
-        'workshop_requirements="$script_dir/../../notebooks/requirements.txt"'
+        'workshop_requirements="$script_dir/../../workshop/requirements.txt"'
         in source
     )
     assert 'cat "$workshop_requirements" >>"$startup_script"' in source
@@ -123,8 +117,8 @@ def test_tljh_readme_names_the_compatibility_boundary() -> None:
 
 def test_distributed_notebooks_and_builders_never_install_packages() -> None:
     forbidden = ("%pip install", "!pip install")
-    paths = tuple(sorted((ROOT / "notebooks").glob("*.ipynb"))) + (
-        ROOT / "scripts" / "build_simplified_workshop_notebooks.py",
+    paths = tuple(sorted(COURSE.glob("*.ipynb"))) + (
+        COURSE / "build_notebooks.py",
     )
 
     for path in paths:

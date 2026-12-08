@@ -1,6 +1,6 @@
 # PyData workshop notebooks
 
-Open [JupyterHub](https://search-workshop.np-training.dev/) and this folder in the workshop checkout. Choose a unique username such as `alex-pydata-4827`: any name plus a suffix, reused on later visits. Access activation/deployment stays with workshop operations.
+Open [JupyterHub](https://search-workshop.np-training.dev/) and find this folder in the PyData workshop checkout. Choose a unique username such as `alex-pydata-4827`: any name plus a suffix, reused on later visits. Access activation/deployment stays with workshop operations.
 
 Run complete supplied cells in order; no live coding is expected.
 
@@ -12,6 +12,7 @@ Run complete supplied cells in order; no live coding is expected.
 | [3 · MCP and Skills](03_tv_mcp_skills.ipynb) | Compare the same TV request through Python tools and MCP. Then add the product-research Skill and show product cards. |
 | [4 · Memory](04_milk_memory.ipynb) | Assemble the complete shopping agent and compare the catalog queries and cards in two fresh chats. |
 | [5 · Evaluate an agent](05_evaluate.ipynb) | Grade TV research, order lookup, a returning shopper, and two requests outside the store’s scope. |
+| [6 · Optional agent designs](06_optional_agent_designs.ipynb) | Find an order by date, compare direct MCP and MCP Code Mode, and compare Skills with specialist subagents. |
 
 Learning goals are generic product-search and grocery-preference capabilities. TV carries the shopping journey; milk carries a preference useful on later visits. An original trip quantity is not silently saved as a durable preference.
 
@@ -20,3 +21,5 @@ Current approved Notebook 0 is the four-cell [PR #37](https://github.com/npatta0
 The [current Notebook 1 rehearsal](CONTENT-REVIEW.md#live-hub-run-with-trace-metadata) ran all three calls on the Hub and verified their messages, results, and model-call metadata in Phoenix. The notebook includes the saved results and a screenshot of **Messages**. See [the notebook handoff](NOTEBOOKS-HANDOFF.md) for the earlier package rehearsal.
 
 Run every notebook live in the prepared workshop Hub. Notebook 4 keeps the shopper’s preference in ADK’s in-memory service for the life of the kernel. Notebook 5 saves grades in Phoenix for the shopping, memory, and scope experiments.
+
+[Workshop slides and past editions](../README.md)

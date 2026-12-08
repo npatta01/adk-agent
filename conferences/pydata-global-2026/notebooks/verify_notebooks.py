@@ -17,6 +17,7 @@ NOTEBOOKS = (
     HERE / "03_tv_mcp_skills.ipynb",
     HERE / "04_milk_memory.ipynb",
     HERE / "05_evaluate.ipynb",
+    HERE / "06_optional_agent_designs.ipynb",
 )
 
 

@@ -7,6 +7,7 @@ The canonical sequence after Notebook 0 is:
 3. **03_tv_mcp_skills.ipynb** compares Python tools and direct MCP using the same TV prompt, model, and instructions in two fresh sessions. The product-research Skill activity then follows the detail lookups and product cards in Phoenix.
 4. **04_milk_memory.ipynb** assembles the complete shopping agent and saves the shopper’s Oatly preference in ADK’s in-memory service. Compare the queries and cards for the same request in two fresh chats, one with empty memory and one with the saved preference. The production note introduces Mem0, Google Cloud Memory Bank, and a structured shopper profile.
 5. **05_evaluate.ipynb** loads the same agent definition. It grades TV research, two order lookups, a returning shopper, and two scope cases. The returning-shopper check requires the agent to retrieve the preference before using Oatly in a search.
+6. **06_optional_agent_designs.ipynb** is an extension after the guided course. It compares Python tools, direct MCP, and MCP Code Mode on the same synthetic order request, then uses two Skills or two specialists for a mixed shopping request.
 
 Participants run complete supplied cells in the prepared workshop Hub. Every notebook uses the live workshop services for its model calls. Notebook 4 uses the live catalog and an in-memory preference that lasts for the notebook kernel. Notebook 5 runs the live agent for its evaluation cases.
 
@@ -44,3 +45,14 @@ The source verifier checks the notebook format and Python syntax for 00–05. Th
     python3 verify_notebooks.py
 
 The notebook generator is the source of truth for the attendee files. Use the prepared Hub to take fresh readings. [Notebook 0 setup receipt](notebook0-verification.json) · [Notebook 1 trace rehearsal](CONTENT-REVIEW.md#live-hub-run-with-trace-metadata)
+
+
+## Source and local checks
+
+Use the Python 3.12 environment from [the workshop requirements](../../../workshop/requirements-dev.txt). From this notebook directory, run the checked-in builders and validators.
+
+    python build_notebooks.py --notebook 06_optional_agent_designs.ipynb
+    python verify_notebooks.py
+    python verify_contracts.py
+
+The optional lab uses the same settings as the core course. Its MCP Code Mode activity uses the teaching service's /mcp-code endpoint, or MCP_CODE_ENDPOINT if configured. The [earlier editions](../README.md#past-editions) preserve the original standalone notebooks and recorded comparisons.

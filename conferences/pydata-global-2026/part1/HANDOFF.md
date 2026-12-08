@@ -13,7 +13,7 @@ The user requested a Part 1 PR and main-chat handoff on 2026-12-04 after the sli
 
 ## Code and evidence contract
 
-The source is `future/product/notebooks/02_product_function_tools_phoenix.ipynb` with `future/product/skills/product-shopping/scripts/product_catalog.py`. `search_products` accepts only `query`; `get_product_details` receives a product ID from returned search data. Reuse the same `function_tools_runner` and session across both turns. `workshop.run_agent()` creates a new runner per call and cannot replace that retained conversation.
+The source is [the archived product notebook](https://github.com/npatta01/adk-agent/blob/de2376cd99a0239925d5b057b14155d353c1e95b/future/product/notebooks/02_product_function_tools_phoenix.ipynb) with `workshop/catalog.py`. `search_products` accepts only `query`; `get_product_details` receives a product ID from returned search data. Reuse the same `function_tools_runner` and session across both turns. `workshop.run_agent()` creates a new runner per call and cannot replace that retained conversation.
 
 The notebook uses direct Gemini; shared-workshop OpenRouter alignment remains with the notebook owner. Keep visible code faithful to the selected notebook until that owner resolves it. Tracing begins in Part 0 and continues here.
 

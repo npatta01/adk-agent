@@ -37,7 +37,7 @@ command -v gcloud >/dev/null || { echo "gcloud is required" >&2; exit 1; }
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 workshop_config="$script_dir/workshop.py"
-workshop_requirements="$script_dir/../../notebooks/requirements.txt"
+workshop_requirements="$script_dir/../../workshop/requirements.txt"
 [[ -f "$workshop_config" ]] || { echo "Missing $workshop_config" >&2; exit 1; }
 [[ -f "$workshop_requirements" ]] || { echo "Missing $workshop_requirements" >&2; exit 1; }
 
