@@ -1,11 +1,12 @@
 {%- assign slide_links = site.pages | where: "legacy_slide_links", true | first -%}
 {%- assign slide_links_url = slide_links.url | absolute_url -%}
 {%- assign destination = page.redirect.to -%}
+{%- assign legacy_workshop = "/conferences/pydata-global-2026" -%}
 {%- assign is_slide_link = false -%}
 {%- if page.legacy_slide_links or page.redirect.to == slide_links_url -%}
   {%- assign is_slide_link = true -%}
   {%- assign workshop = slide_links.url | split: "/slides/" | first -%}
-  {%- assign old_path = page.redirect.from | remove_first: workshop | remove_first: "/" -%}
+  {%- assign old_path = page.redirect.from | remove_first: legacy_workshop | remove_first: "/" -%}
   {%- assign segments = old_path | split: "/" -%}
   {%- assign chapter = segments[0] -%}
   {%- assign folder = segments[1] -%}
@@ -26,7 +27,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="noindex">
-  <title>Opening slides</title>
+  <title>Opening workshop materials</title>
   <link rel="canonical" href="{{ destination | split: '#' | first | escape }}">
   {%- unless is_slide_link %}
   <meta http-equiv="refresh" content="0; url={{ destination | escape }}">
@@ -39,7 +40,7 @@
       data-walkthrough="{{ walkthrough | escape }}"
       data-supporting-slides="{{ slide_links.walkthrough_slides | join: ' ' | escape }}"
     {%- endif -%}
-  >Open the workshop slides</a>.</p>
+  >{% if is_slide_link %}Open the workshop slides{% else %}Open the workshop materials{% endif %}</a>.</p>
   {%- if is_slide_link %}
   <script>
     const link = document.getElementById("destination");

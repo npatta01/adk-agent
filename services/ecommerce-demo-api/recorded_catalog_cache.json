@@ -1,0 +1,313 @@
+{
+  "walmart:search:oatly oat-based milk": {
+    "count": 10,
+    "query": "oatly oat-based milk",
+    "cached": false,
+    "products": [
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Oatly-Oat-Drink-Barista-Edition-1qt-32oz-Pack-of-2/586444227",
+        "image_url": "https://i5.walmartimages.com/seo/Oatly-Oat-Drink-Barista-Edition-1qt-32oz-Pack-of-2_c8a8b3b9-7e2b-4efe-8eb0-d407a73b398d.44e69c6bdaeb8f4146a70e6c1ba51921.jpeg",
+        "price": 19.99,
+        "rating": 3.2857142857142856,
+        "review_count": 7,
+        "name": "Oatly - Oat Drink - Barista Edition - 1qt (32oz) Pack of 2",
+        "product_id": "586444227"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/2-pack-Oatly-Chocolate-Oatmilk-Ambient-Dairy-Free-Milk-32-fl-oz-Shelf-Stable-Carton/20930267015",
+        "image_url": "https://i5.walmartimages.com/seo/2-pack-Oatly-Chocolate-Oatmilk-Ambient-Dairy-Free-Milk-32-fl-oz-Shelf-Stable-Carton_a32e0cd2-2d2f-4d85-a658-ddd173ec5e39.2521d32080c3e537b17136a1d9fbd9c1.jpeg",
+        "price": 12.14,
+        "rating": 4.538461538461538,
+        "review_count": 26,
+        "name": "(2 pack) Oatly Chocolate Oatmilk, Ambient Dairy-Free Milk, 32 fl oz Shelf-Stable Carton",
+        "product_id": "20930267015"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Oatly-Chocolate-Oatmilk-Ambient-Dairy-Free-Milk-8-fl-oz-Shelf-Stable-Cartons-6-Pack/16199900309",
+        "image_url": "https://i5.walmartimages.com/seo/Oatly-Chocolate-Oatmilk-Ambient-Dairy-Free-Milk-8-fl-oz-Shelf-Stable-Cartons-6-Pack_b1f0fa07-f75b-413e-87e3-122427f2a6c8.5a070d67cc5e19cb6ad3c03092f19839.jpeg",
+        "price": 9.24,
+        "rating": 4.7,
+        "review_count": 324,
+        "name": "Oatly Chocolate Oatmilk, Ambient Dairy-Free Milk, 8 fl oz Shelf-Stable Cartons (6 Pack)",
+        "product_id": "16199900309"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Oatly-Full-Fat-Oatmilk-Dairy-Free-Milk-64-fl-oz-Refrigerated-Carton/164081085",
+        "image_url": "https://i5.walmartimages.com/seo/Oatly-Full-Fat-Oatmilk-Dairy-Free-Milk-64-fl-oz-Refrigerated-Carton_6adeebb5-328b-4f27-a5cf-2585166516a4.f9947855ee23e1333c3478436f2f75a8.jpeg",
+        "price": 5.27,
+        "rating": 4.7,
+        "review_count": 1430,
+        "name": "Oatly Full Fat Oatmilk, Dairy-Free Milk, 64 fl oz Refrigerated Carton",
+        "product_id": "164081085"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Oatly-Barista-Edition-Oatmilk-Dairy-Free-Milk-32-fl-oz-Refrigerated-Carton/746999027",
+        "image_url": "https://i5.walmartimages.com/seo/Oatly-Barista-Edition-Oatmilk-Dairy-Free-Milk-32-fl-oz-Refrigerated-Carton_7d8639b5-a34c-4efd-ad28-bf16b30e2573.6de119427045a2b53eb49d976ce6ecb8.jpeg",
+        "price": 5.38,
+        "rating": 4.6,
+        "review_count": 969,
+        "name": "Oatly Barista Edition Oatmilk, Dairy-Free Milk, 32 fl oz Refrigerated Carton",
+        "product_id": "746999027"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/3-pack-Oatly-Full-Fat-Oatmilk-Ambient-Dairy-Free-Milk-32-fl-oz-Shelf-Stable-Carton/20919311338",
+        "image_url": "https://i5.walmartimages.com/seo/3-pack-Oatly-Full-Fat-Oatmilk-Ambient-Dairy-Free-Milk-32-fl-oz-Shelf-Stable-Carton_907e23fa-93c0-46c2-823d-a5874d75945a.5acf2f3e0a107e08ed79801193ccdbc9.jpeg",
+        "price": 15.69,
+        "rating": 4.6,
+        "review_count": 242,
+        "name": "(3 pack) Oatly Full Fat Oatmilk, Ambient Dairy-Free Milk, 32 fl oz Shelf-Stable Carton",
+        "product_id": "20919311338"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Oatly-Original-Oatmilk-Ambient-Dairy-Free-Milk-8-fl-oz-Shelf-Stable-Cartons-6-Pack/16211903894",
+        "image_url": "https://i5.walmartimages.com/seo/Oatly-Original-Oatmilk-Ambient-Dairy-Free-Milk-8-fl-oz-Shelf-Stable-Cartons-6-Pack_82a0570b-330d-47e0-b8f2-ea2ebe58e761.9ea2bd1268326fd5a995d38a988645fa.jpeg",
+        "price": 9.24,
+        "rating": 4.7,
+        "review_count": 391,
+        "name": "Oatly Original Oatmilk, Ambient Dairy-Free Milk, 8 fl oz Shelf-Stable Cartons (6 Pack)",
+        "product_id": "16211903894"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Oatly-Ambient-Original-Oatmilk-Dairy-Free-Milk-32-fl-oz-Shelf-Stable-Carton/2527654631",
+        "image_url": "https://i5.walmartimages.com/seo/Oatly-Ambient-Original-Oatmilk-Dairy-Free-Milk-32-fl-oz-Shelf-Stable-Carton_e6780adb-1344-4c72-88ae-f5db68491b10.f5ec6ec1916edc28c6f31f61605bff48.jpeg",
+        "price": 4.48,
+        "rating": 4.6,
+        "review_count": 1014,
+        "name": "Oatly Original Oatmilk, Ambient Dairy-Free Milk, 32 fl oz Shelf-Stable Carton",
+        "product_id": "2527654631"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Pack-Of-6-Oatly-Oatmilk-Original-Ambient-32-Fl-Oz/20410911049",
+        "image_url": "https://i5.walmartimages.com/seo/Pack-Of-6-Oatly-Oatmilk-Original-Ambient-32-Fl-Oz_3caba063-f2df-4b2a-8df2-161740c363d5.073381834eccfe4fef98ed0274588eda.jpeg",
+        "price": 60.99,
+        "rating": null,
+        "review_count": 0,
+        "name": "(Pack Of 6) Oatly Oatmilk Original Ambient 32 Fl Oz",
+        "product_id": "20410911049"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Oatly-Original-Oatmilk-Dairy-Free-Milk-64-fl-oz-Refrigerated-Carton/911697164",
+        "image_url": "https://i5.walmartimages.com/seo/Oatly-Original-Oatmilk-Dairy-Free-Milk-64-fl-oz-Refrigerated-Carton_92fd29f5-7010-4f97-88fe-1f24b2e96b3c.c0774967b0c3cc3d289a046c96ad00ab.jpeg",
+        "price": 5.27,
+        "rating": 4.7,
+        "review_count": 2445,
+        "name": "Oatly Original Oatmilk, Dairy-Free Milk, 64 fl oz Refrigerated Carton",
+        "product_id": "911697164"
+      }
+    ]
+  },
+  "walmart:search:55-inch 4k tv under $400": {
+    "count": 9,
+    "query": "55-inch 4k tv under $400",
+    "cached": false,
+    "products": [
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Westinghouse-QX-Series-43-Edgeless-QLED-4K-UHD-Roku-TV-WR43QX400-2024/5534601509",
+        "image_url": "https://i5.walmartimages.com/seo/Westinghouse-QX-Series-43-Edgeless-QLED-4K-UHD-Roku-TV-WR43QX400-2024_0365fddf-a5bc-4ffc-a504-255b92b92d0a.53a62e285711ee5dbc95dd290e96ef32.png",
+        "price": 259.99,
+        "rating": 4.7,
+        "review_count": 471,
+        "name": "Westinghouse 43\" QLED 4K UHD Smart TV with Roku TV, Edgeless, Dolby Vision Sound, WiFi, Voice Remote",
+        "product_id": "5534601509"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Open-Box-Vizio-55-Class-4K-2160p-Smart-LED-TV-V4K55C-0801/18706053910?conditionGroupCode=3",
+        "image_url": "https://i5.walmartimages.com/asr/c223b54e-905b-40c7-a32b-7c082955e292.70a86f1d00aa097236978fe5a5720e95.jpeg",
+        "price": 187.2,
+        "rating": 3.8,
+        "review_count": 15,
+        "name": "Open Box Vizio 55\" Class 4K (2160p) Smart LED TV (V4K55C-0801)",
+        "product_id": "18706053910"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/TCL-55-QM51L-Series-QD-Mini-LED-QLED-4K-UHD-Smart-TV-with-Google-TV/18063259062",
+        "image_url": "https://i5.walmartimages.com/seo/TCL-55-QM51L-Series-QD-Mini-LED-QLED-4K-UHD-Smart-TV-with-Google-TV_db79dab4-f2d7-434b-b886-3a232e2973e2.c8c440f739cb87c3b51aae06f24bac53.jpeg",
+        "price": 398.0,
+        "rating": null,
+        "review_count": 0,
+        "name": "TCL 55\" QM51L Series QD-Mini LED 4K QLED UHD HDR Smart Google TV (NEW 2026) - New Halo Control System, Local Dimming Pro, High Brightness Pro, TCL AIPQ Processor, Game Accelerator 144 - 55QM51L",
+        "product_id": "18063259062"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/NEW-TCL-55S20-55S435-50S435-50S20-50S431-Stand-Legs-w-Screws-68-641020-55V82/721672565",
+        "image_url": "https://i5.walmartimages.com/seo/NEW-TCL-55S20-55S435-50S435-50S20-50S431-Stand-Legs-w-Screws-68-641020-55V82_79f4ddad-b08c-4e92-bcd7-76df11b521d5.5a159af4ac7f0010941735373416abf5.jpeg",
+        "price": 19.99,
+        "rating": 3.0,
+        "review_count": 2,
+        "name": "New TCL 55S20 55S435 50S435 50S20 50S431 Stand Legs W/Screws (68-641020)(55V82)",
+        "product_id": "721672565"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/SONAGI-55-UHD-Full-Sun-Outdoor-Smart-TV-WebOS-with-Waterproof-Remote/15129301240",
+        "image_url": "https://i5.walmartimages.com/seo/SONAGI-55-UHD-Full-Sun-Outdoor-Smart-TV-WebOS-with-Waterproof-Remote_dd114747-6f63-404a-9c7f-550cc3859a0b.e0463bf688f345ec05e4c6fc0eab1e2b.jpeg",
+        "price": 1799.99,
+        "rating": null,
+        "review_count": 0,
+        "name": "Sonagi Helios 55 Inch UHD 4K Full Sun Outdoor Weatherproof Smart TV",
+        "product_id": "15129301240"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/TCL-Google-TV-55Q51K/14566603957",
+        "image_url": "https://i5.walmartimages.com/seo/TCL-Google-TV-55Q51K_ae753757-b695-4777-be0f-c2a98e0f56b0.aee8a56426cd807b909862983e404b7a.jpeg",
+        "price": 248.0,
+        "rating": 4.4,
+        "review_count": 11451,
+        "name": "TCL 55\" Q Series QLED 4K UHD HDR Smart Google TV (NEW 2025) - Dolby Vision, Dolby Atmos, Motion Rate 240, HDR 10+, Auto Game Mode - 55Q51K",
+        "product_id": "14566603957"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/TCL-Google-TV-50Q51K/14553208815",
+        "image_url": "https://i5.walmartimages.com/seo/TCL-Google-TV-50Q51K_d02c4250-7b93-40ad-804b-92daecf761d5.87e5ca93ae00d536f7cabce808645825.jpeg",
+        "price": 238.0,
+        "rating": 4.4,
+        "review_count": 11451,
+        "name": "TCL 50\" Q Series QLED 4K UHD HDR Smart Google TV (NEW 2025) - Dolby Vision, Dolby Atmos, Motion Rate 240, HDR 10+, Auto Game Mode - 50Q51K",
+        "product_id": "14553208815"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Westinghouse-43-inch-Smart-TV-4K-UHD-XUMO-TV-w-HDR10-Voice-Remote-Dolby-Vision-Edgeless-Flat-Screen-LED-Television-w-Apple-Home-kit-Wi-Fi-Mobile-Conn/16766210956",
+        "image_url": "https://i5.walmartimages.com/seo/Westinghouse-43-inch-Smart-TV-4K-UHD-XUMO-TV-w-HDR10-Voice-Remote-Dolby-Vision-Edgeless-Flat-Screen-LED-Television-w-Apple-Home-kit-Wi-Fi-Mobile-Conn_65af60f0-1d0a-4daf-817a-78adfe867b7d.ce923e76666bf02d178bf5070e8bcc1d.jpeg",
+        "price": 214.99,
+        "rating": 4.6,
+        "review_count": 55,
+        "name": "Westinghouse 43\" Edgeless 4K UHD Smart TV with Xumo TV, HDR10, Voice Remote, Wifi, Dolby Sound",
+        "product_id": "16766210956"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Hisense-55-Class-M-Series-Mini-LED-ULED-4K-UHD-Google-Smart-TV-55M7SG-2026-Model-QLED-Native-60Hz-1000-Nit-Dolby-Vision-IQ-Full-Array-Local-Dimming-G/19117160038",
+        "image_url": "https://i5.walmartimages.com/seo/Hisense-55-Class-M-Series-Mini-LED-ULED-4K-UHD-Google-Smart-TV-55M7SG-2026-Model-QLED-Native-60Hz-1000-Nit-Dolby-Vision-IQ-Full-Array-Local-Dimming-G_fbf716fa-4669-441b-8412-4c3a60b2644b.7796ca8b26e591c5faa45c01afd9cfd1.jpeg",
+        "price": 318.0,
+        "rating": 4.7,
+        "review_count": 80,
+        "name": "Hisense 55\" M7 Series Mini-LED QLED 4K UHD Google Smart TV (55M7SG, 2026 Model) - Hi - QLED, MiniLED, Motion Rate 240, Dolby Vision, HDR10+, Built-in Subwoofer, Game Mode Pro, Google Assistant",
+        "product_id": "19117160038"
+      }
+    ]
+  },
+  "walmart:search:plant-based milk": {
+    "count": 10,
+    "query": "plant-based milk",
+    "cached": false,
+    "products": [
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Ripple-Plant-Based-Toddler-Milk-Original-Dairy-Free-8-fl-oz-Cartons-4-Count/20478769768",
+        "image_url": "https://i5.walmartimages.com/seo/Ripple-Plant-Based-Toddler-Milk-Original-Dairy-Free-8-fl-oz-Cartons-4-Count_28a85515-c008-427b-8da8-cdef0f9e870d.f538678edf218c79d0f992cfa819d287.jpeg",
+        "price": 8.97,
+        "rating": 4.6,
+        "review_count": 65,
+        "name": "Ripple Plant-Based Toddler Milk with 8g Protein and DHA, Original, Dairy-Free, 8 fl oz Cartons, 4 Count Ready to Drink",
+        "product_id": "20478769768"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/3-PK-Simple-Truth-Organic-Dairy-Free-Organic-Shelf-Stable-Unsweetened-Almondmilk-Quart/2076106948",
+        "image_url": "https://i5.walmartimages.com/seo/3-PK-Simple-Truth-Organic-Dairy-Free-Organic-Shelf-Stable-Unsweetened-Almondmilk-Quart_30b5ddf7-810e-4262-9c25-98726ea3729b.dbfec3ed80c13feb68f231ddb1a4d17b.png",
+        "price": 29.89,
+        "rating": 3.6666666666666665,
+        "review_count": 3,
+        "name": "3 PK Simple Truth Organic Dairy Free Organic Shelf Stable Unsweetened Almondmilk Quart + Free Reusable Tote Bag",
+        "product_id": "2076106948"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Ripple-Plant-Based-Milk-Original-Unsweetened-Refrigerated-48-fl-oz-Bottle-Vegan-Dairy-Free-Milk-Alternative-Pea-Protein-Cereal-Smoothies-Everyday-Use/935726810",
+        "image_url": "https://i5.walmartimages.com/seo/Ripple-Plant-Based-Milk-Original-Unsweetened-Refrigerated-48-fl-oz-Bottle-Vegan-Dairy-Free-Milk-Alternative-Pea-Protein-Cereal-Smoothies-Everyday-Use_31dfbfa2-3a5f-451c-b3a7-66f288188146.1a3302571da03e64fb20e02814ce1741.png",
+        "price": 3.67,
+        "rating": 4.6,
+        "review_count": 1997,
+        "name": "Ripple Plant-Based Milk, Original Unsweetened, Refrigerated, 48 fl oz Bottle – Vegan Dairy-Free Milk Alternative with Pea Protein for Cereal, Smoothies, and Everyday Use",
+        "product_id": "935726810"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Pecana-USDA-Organic-Unsweetened-Vanilla-Pecan-Milk-32-fl-oz-Carton-Non-Dairy-Plant-Based-Beverage/15162760987",
+        "image_url": "https://i5.walmartimages.com/seo/Pecana-USDA-Organic-Unsweetened-Vanilla-Pecan-Milk-32-fl-oz-Carton-Non-Dairy-Plant-Based-Beverage_50d34191-f39d-4f58-aece-78032cbd9afe.7a26dab7560f6db3824c8786ad569839.jpeg",
+        "price": 5.68,
+        "rating": 4.4,
+        "review_count": 1325,
+        "name": "Pecana USDA Organic Unsweetened Vanilla Pecan Milk, 32 fl oz Carton, Non-Dairy Plant-Based Beverage",
+        "product_id": "15162760987"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Almond-Breeze-Unsweetened-Original-Shelf-Stable-Almondmilk-32-oz-Pack-of-6/865871102",
+        "image_url": "https://i5.walmartimages.com/seo/Almond-Breeze-Unsweetened-Original-Shelf-Stable-Almondmilk-32-oz-Pack-of-6_2ea60f80-7454-43dd-9497-74f337dff0c9.d1a78f7b675712a17dbf94cc0285caa5.jpeg",
+        "price": 27.61,
+        "rating": 4.6,
+        "review_count": 274,
+        "name": "Almond Breeze Unsweetened Original Shelf-Stable Almondmilk, 32 oz (Pack of 6)",
+        "product_id": "865871102"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Simple-Truth-Unsweetened-Vanilla-Almond-Milk-32-Fl-Oz-3-Pack/8256118787",
+        "image_url": "https://i5.walmartimages.com/seo/Simple-Truth-Unsweetened-Vanilla-Almond-Milk-32-Fl-Oz-3-Pack_667cebed-e1f2-4a28-b5e4-850435c79176.433339eb9bd65e3dd9d8234f78cfde91.png",
+        "price": 28.89,
+        "rating": null,
+        "review_count": 0,
+        "name": "Simple Truth Unsweetened Vanilla Almond Milk 32 Fl Oz,3 Pack + Free Reusable Tote Bag",
+        "product_id": "8256118787"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Your-Good-Foods-Organic-Unsweetened-Soy-Beverage-32-Fluid-Ounce-Pack-of-6/17115906972",
+        "image_url": "https://i5.walmartimages.com/seo/Your-Good-Foods-Organic-Unsweetened-Soy-Beverage-32-Fluid-Ounce-Pack-of-6_07be5e2e-212e-4c7b-b2f0-b55cd5e9578f.5e93afec51d5813077920938ba92c1a6.jpeg",
+        "price": 35.15,
+        "rating": 4.125,
+        "review_count": 8,
+        "name": "Your Good Foods Organic Unsweetened Soy Beverage, 32 Fluid Ounce (Pack of 6)",
+        "product_id": "17115906972"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Alpro-Unsweetened-Almond-Milk-Long-Life-500ml/20261617515",
+        "image_url": "https://i5.walmartimages.com/seo/Alpro-Unsweetened-Almond-Milk-Long-Life-500ml_d0a31d1d-05ae-4be1-8f91-8afe7194acae.4d041007c0861049144786276f8aaaab.webp",
+        "price": 27.99,
+        "rating": null,
+        "review_count": 0,
+        "name": "Alpro Unsweetened Almond Milk - Long Life - 500ml",
+        "product_id": "20261617515"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Ripple-Kids-Original-Non-Dairy-Milk-8g-Pea-Protein-l-Shelf-Stable-l-Singe-Serve-Cartons-l-Plant-Based-8-Fl-Oz-Pack-of-12-Kids-Original/8234259177",
+        "image_url": "https://i5.walmartimages.com/seo/Ripple-Kids-Original-Non-Dairy-Milk-8g-Pea-Protein-l-Shelf-Stable-l-Singe-Serve-Cartons-l-Plant-Based-8-Fl-Oz-Pack-of-12-Kids-Original_804398e8-f1d0-4f87-a4dd-768d986f3b54.332a966c84435c5502b064d3e156c8ca.jpeg",
+        "price": 31.49,
+        "rating": 4.6,
+        "review_count": 96,
+        "name": "Ripple Kids Original Non-Dairy Milk 8g Pea Protein l Shelf-Stable l Singe Serve Cartons l Plant Based (8 fl oz (Pack of 12), Kids Original)",
+        "product_id": "8234259177"
+      },
+      {
+        "currency": "USD",
+        "url": "https://www.walmart.com/ip/Edensoy-Organic-Unsweetened-Soy-Milk-1-Qt/26381259",
+        "image_url": "https://i5.walmartimages.com/seo/Edensoy-Organic-Unsweetened-Soy-Milk-1-Qt_d5d4030e-1994-437b-8331-c52d669bd124.4b1e5111337ad425d6a6cb78a8096c2f.jpeg",
+        "price": 15.27,
+        "rating": 4.6,
+        "review_count": 50,
+        "name": "Edensoy Organic Unsweetened Soy Milk, 1 Qt",
+        "product_id": "26381259"
+      }
+    ]
+  }
+}

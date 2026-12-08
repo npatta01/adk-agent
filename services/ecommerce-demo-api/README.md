@@ -47,6 +47,27 @@ uv run uvicorn app:app --reload
 
 For local use without Firestore, keep `USE_MEMORY_STORE=true`. Swagger is at <http://127.0.0.1:8000/docs>.
 
+### Offline fixture mode
+
+Set `PRODUCT_CATALOG_MODE=fixture` for a deterministic, fully local catalog
+run. Fixture mode always uses the in-memory store, never calls Bright Data or
+Firestore, and returns an empty result for unrelated searches. It covers the
+saved TV query (`55-inch 4K TV under $400`), the saved `plant-based milk`
+query, and the saved `Oatly oat-based milk` query. The fixture preserves the
+original normalized search payloads (9 TV results, 10 generic plant-milk
+results, and 10 Oatly results), including their product IDs, names, prices,
+ratings, images, and URLs. Five full product-detail payloads are also present,
+including TV IDs `14566603957`, `19117160038`, and `6832762774`; other returned
+IDs support search cards but return typed 404s for details. Search and detail
+data are read-only recordings, not fresh provider calls. Provenance and known
+limits are in `fixture_catalog.json`; the public response keeps the normal
+REST/MCP schema.
+
+```bash
+PRODUCT_CATALOG_MODE=fixture USE_MEMORY_STORE=false \
+  uv run uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
 Run the focused tests:
 
 ```bash
@@ -161,6 +182,10 @@ firestore_store.py   permanent cache and atomic quota
 orders_service.py    deterministic order queries
 animal_facts_service.py  random fact selection from packaged JSONL data
 product_service.py   Bright Data, cleanup and cache orchestration
+fixture_catalog.py   deterministic fixture query matching and provenance
+fixture_catalog.json fixture provenance, source hashes, and known limits
+recorded_catalog_cache.json  normalized saved search responses for demo queries
+recorded_catalog_details.json normalized saved detail responses for five IDs
 mcp_server.py        five discoverable MCP tools over the same services
 code_mode_mcp_server.py  bounded ecommerce FastMCP Code Mode server
 orders.json          deterministic teaching orders

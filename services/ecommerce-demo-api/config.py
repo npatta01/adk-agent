@@ -1,6 +1,6 @@
 """Environment configuration for the demo service."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import os
 
 
@@ -12,6 +12,11 @@ class Settings:
     gcp_project: str | None = os.getenv("GCP_PROJECT") or None
     firestore_database: str = os.getenv("FIRESTORE_DATABASE", "(default)")
     use_memory_store: bool = os.getenv("USE_MEMORY_STORE", "false").lower() == "true"
+    product_catalog_mode: str = field(
+        default_factory=lambda: os.getenv("PRODUCT_CATALOG_MODE", "provider")
+        .strip()
+        .casefold()
+    )
 
 
 settings = Settings()

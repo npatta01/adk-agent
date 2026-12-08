@@ -46,7 +46,7 @@ import sys
 
 def _repo_root():
     for candidate in (Path.cwd(), *Path.cwd().parents):
-        if (candidate / "conferences" / "pydata-global-2026" / "notebooks").is_dir():
+        if (candidate / "presentations" / "pydata-global-2026" / "notebooks").is_dir():
             return candidate
         if candidate.name == "notebooks" and (candidate / "pydata_course").is_dir():
             return candidate.parent.parent.parent
@@ -54,7 +54,7 @@ def _repo_root():
 
 
 REPOSITORY_ROOT = _repo_root()
-NOTEBOOKS_DIR = REPOSITORY_ROOT / "conferences" / "pydata-global-2026" / "notebooks"
+NOTEBOOKS_DIR = REPOSITORY_ROOT / "presentations" / "pydata-global-2026" / "notebooks"
 for import_root in (REPOSITORY_ROOT, NOTEBOOKS_DIR):
     if str(import_root) not in sys.path:
         sys.path.insert(0, str(import_root))
@@ -1016,6 +1016,8 @@ from phoenix.client import AsyncClient
 from pydata_course.live import load_workshop_settings
 
 runtime, _ = load_workshop_settings("pydata-05-evaluate")
+if runtime.phoenix_url is None:
+    raise RuntimeError("Set PHOENIX_BASE_URL in .env to run the Phoenix experiments.")
 phoenix_base_url = os.getenv("PHOENIX_BASE_URL") or runtime.phoenix_url
 client = AsyncClient(base_url=phoenix_base_url)
 ''')),
@@ -1028,7 +1030,7 @@ Read the shopper requests, expected tools, and reference answers. The TV case us
 from workshop.evaluation import get_or_create_case_dataset, show_cases
 from workshop.runtime import REPOSITORY_ROOT
 
-case_dir = REPOSITORY_ROOT / "conferences/pydata-global-2026/notebooks/assets"
+case_dir = REPOSITORY_ROOT / "presentations/pydata-global-2026/notebooks/assets"
 
 
 async def load_cases(filename):

@@ -13,7 +13,11 @@ from config import Settings
 class FirestoreStore:
     def __init__(self, settings: Settings, use_memory: bool | None = None):
         self.settings = settings
-        self.use_memory = settings.use_memory_store if use_memory is None else use_memory
+        # Fixture mode must be fully local even when a developer's environment
+        # still has the provider-mode defaults.  In particular, a fixture run
+        # must never lazily construct a Firestore client.
+        requested_memory = settings.use_memory_store if use_memory is None else use_memory
+        self.use_memory = settings.product_catalog_mode == "fixture" or requested_memory
         self._client: firestore_v1.AsyncClient | None = None
         self._cache: dict[str, dict[str, Any]] = {}
         self._used = 0
