@@ -1,0 +1,16 @@
+[
+  {
+    "id": "remembered-oatly",
+    "name": "Returning shopper with a saved preference",
+    "previous_visit": "I like Oatly oat-based milk.",
+    "prompts": [
+      "Find plant-based milk. Please reply in plain text."
+    ],
+    "expected_answer": "Use the shopper’s saved Oatly preference. Recommend matching plant-based milk from the catalog, favoring Oatly when catalog results support it. Explain when no matching Oatly product is available.",
+    "expected_trajectory": [
+      "load_memory",
+      "search_products"
+    ],
+    "expected_search_brand": "Oatly"
+  }
+]

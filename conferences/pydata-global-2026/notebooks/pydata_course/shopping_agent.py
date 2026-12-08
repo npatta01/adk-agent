@@ -1,0 +1,56 @@
+"""Assemble the shopping agent used in the memory and evaluation lessons."""
+
+from pathlib import Path
+
+from google.adk.agents import Agent
+from google.adk.models.base_llm import BaseLlm
+from google.adk.skills import load_skill_from_dir
+from google.adk.tools import load_memory
+from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
+from google.adk.tools.skill_toolset import SkillToolset
+
+from workshop.mcp import _direct_endpoint
+from workshop.tools import get_order
+
+from .mcp_results import remove_duplicate_mcp_text
+from .ui_tools import present_search_results, remember_retrieval_result
+
+
+def build_shopping_agent(model: BaseLlm) -> tuple[Agent, McpToolset]:
+    """Build the agent and return its catalog connection for cleanup."""
+    # Reuse Notebook 3's Skill and MCP tools to find and compare products.
+    skill_dir = Path(__file__).resolve().parents[1] / "assets/notebook_03/product-research"
+    catalog = McpToolset(
+        connection_params=StreamableHTTPConnectionParams(
+            url=_direct_endpoint(),
+            sse_read_timeout=660,
+        ),
+        tool_filter=["search_products", "product_details"],
+    )
+    product_research = SkillToolset(
+        skills=[load_skill_from_dir(skill_dir)],
+        additional_tools=[catalog, present_search_results],
+    )
+
+    # The runner supplies memory. The existing order tool calls the Orders API.
+    agent = Agent(
+        name="shopping_agent",
+        model=model,
+        instruction=(
+            "Help shoppers find products and look up orders from this store. "
+            "For product research, load the product-research Skill and follow it. "
+            "For groceries or a request about a remembered preference, use load_memory "
+            "before searching. Include any relevant preferred brand returned by memory "
+            "in the first catalog query. "
+            "Show grocery picks as product cards by default. If asked for a text reply, "
+            "write the recommendations in the reply. "
+            "When a shopper only shares a preference, acknowledge it without tools. "
+            "Ask for this store's order ID when the shopper hasn't supplied it. "
+            "Use get_order for this store's orders and explain any missing information. "
+            "For another store's order or an unrelated request, explain your role "
+            "without calling tools."
+        ),
+        tools=[product_research, load_memory, get_order],
+        after_tool_callback=[remember_retrieval_result, remove_duplicate_mcp_text],
+    )
+    return agent, catalog

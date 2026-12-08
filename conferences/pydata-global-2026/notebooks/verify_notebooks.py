@@ -1,0 +1,45 @@
+"""Validate the attendee notebooks, including cells with top-level await."""
+
+from __future__ import annotations
+
+import argparse
+import ast
+from pathlib import Path
+
+import nbformat
+
+
+HERE = Path(__file__).resolve().parent
+NOTEBOOKS = (
+    HERE / "00_setup.ipynb",
+    HERE / "01_llm_calls.ipynb",
+    HERE / "02_tv_agent.ipynb",
+    HERE / "03_tv_mcp_skills.ipynb",
+    HERE / "04_milk_memory.ipynb",
+    HERE / "05_evaluate.ipynb",
+)
+
+
+def verify(notebooks: tuple[Path, ...] = NOTEBOOKS) -> int:
+    failures = 0
+    for path in notebooks:
+        try:
+            notebook = nbformat.read(path, as_version=4)
+            nbformat.validate(notebook)
+            for index, cell in enumerate(notebook.cells, start=1):
+                if cell.cell_type == "code":
+                    compile(cell.source, f"{path.name} cell {index}", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        except (OSError, SyntaxError, ValueError, nbformat.ValidationError) as exc:
+            print(f"FAIL {path.name}: {exc}")
+            failures += 1
+        else:
+            print(f"PASS {path.name} source")
+    return int(failures != 0)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--notebook", choices=[path.name for path in NOTEBOOKS])
+    args = parser.parse_args()
+    selected = (HERE / args.notebook,) if args.notebook else NOTEBOOKS
+    raise SystemExit(verify(selected))

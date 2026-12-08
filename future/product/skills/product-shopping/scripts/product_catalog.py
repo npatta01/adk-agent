@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from typing import Any, Sequence
@@ -15,55 +16,75 @@ PRODUCT_API_BASE_URL = "https://ecommerce-demo-api-222609509207.us-east1.run.app
 REQUEST_TIMEOUT_SECONDS = 200.0
 
 
-def _get_json(
-    path: str,
-    *,
-    params: dict[str, str] | None = None,
-) -> dict[str, Any]:
-    """Fetch one bounded JSON response without exposing unexpected bodies."""
-    try:
-        with httpx.Client(
-            base_url=PRODUCT_API_BASE_URL,
-            timeout=REQUEST_TIMEOUT_SECONDS,
-        ) as client:
-            response = client.get(path, params=params)
-            response.raise_for_status()
-            payload = response.json()
-    except httpx.TimeoutException as exc:
-        raise RuntimeError("The product service timed out.") from exc
-    except httpx.HTTPStatusError as exc:
-        raise RuntimeError(
-            f"The product service returned HTTP {exc.response.status_code}."
-        ) from exc
-    except (httpx.HTTPError, ValueError) as exc:
-        raise RuntimeError("The product service returned an invalid response.") from exc
+class CatalogClient:
+    """Catalog tools with a request timeout scoped to this client."""
 
-    if not isinstance(payload, dict):
-        raise RuntimeError("The product service returned non-object JSON.")
-    return payload
+    def __init__(
+        self, *, timeout: float | None = None, missing_product_as_result: bool = False,
+    ) -> None:
+        self.timeout = REQUEST_TIMEOUT_SECONDS if timeout is None else timeout
+        self.missing_product_as_result = missing_product_as_result
+
+    def _get_json(
+        self, path: str, *, params: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
+        """Fetch one bounded JSON response without exposing unexpected bodies."""
+        try:
+            with httpx.Client(
+                base_url=os.getenv("ORDER_API_BASE_URL") or PRODUCT_API_BASE_URL,
+                timeout=self.timeout,
+            ) as client:
+                response = client.get(path, params=params)
+                response.raise_for_status()
+                payload = response.json()
+        except httpx.TimeoutException as exc:
+            raise RuntimeError("The product service timed out.") from exc
+        except httpx.HTTPStatusError as exc:
+            raise RuntimeError(
+                f"The product service returned HTTP {exc.response.status_code}."
+            ) from exc
+        except (httpx.HTTPError, ValueError) as exc:
+            raise RuntimeError("The product service returned an invalid response.") from exc
+
+        if not isinstance(payload, dict):
+            raise RuntimeError("The product service returned non-object JSON.")
+        return payload
+
+    def search_products(self, query: str) -> dict[str, Any]:
+        """Search products matching a concise natural-language query.
+
+        Args:
+            query: Product keywords and constraints such as size, features, or budget.
+        """
+        normalized = " ".join(query.split())
+        if not normalized:
+            raise ValueError("query must not be empty")
+        return self._get_json("/v1/products/search", params={"q": normalized})
+
+    def get_product_details(self, product_id: str) -> dict[str, Any]:
+        """Retrieve authoritative details for one numeric product ID.
+
+        Args:
+            product_id: The numeric product ID returned by product search.
+        """
+        if not re.fullmatch(r"[0-9]{1,32}", product_id):
+            raise ValueError("product_id must contain 1–32 digits")
+        try:
+            return self._get_json(f"/v1/products/{product_id}")
+        except RuntimeError as error:
+            cause = error.__cause__
+            if (
+                self.missing_product_as_result
+                and isinstance(cause, httpx.HTTPStatusError)
+                and cause.response.status_code == 404
+            ):
+                return {"product_id": product_id, "error": "not_found"}
+            raise
 
 
-def search_products(query: str) -> dict[str, Any]:
-    """Search products matching a concise natural-language query.
-
-    Args:
-        query: Product keywords and constraints such as size, features, or budget.
-    """
-    normalized = " ".join(query.split())
-    if not normalized:
-        raise ValueError("query must not be empty")
-    return _get_json("/v1/products/search", params={"q": normalized})
-
-
-def get_product_details(product_id: str) -> dict[str, Any]:
-    """Retrieve authoritative details for one numeric product ID.
-
-    Args:
-        product_id: The numeric product ID returned by product search.
-    """
-    if not re.fullmatch(r"[0-9]{1,32}", product_id):
-        raise ValueError("product_id must contain 1–32 digits")
-    return _get_json(f"/v1/products/{product_id}")
+_catalog = CatalogClient()
+search_products = _catalog.search_products
+get_product_details = _catalog.get_product_details
 
 
 def build_parser() -> argparse.ArgumentParser:

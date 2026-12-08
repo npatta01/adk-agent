@@ -64,11 +64,17 @@ def list_orders(start_date: str, end_date: str) -> list[dict[str, Any]]:
 
 
 def get_order(order_id: str) -> dict[str, Any]:
-    """Retrieve full details for one synthetic order ID."""
+    """Retrieve full details for one synthetic order ID, or a not_found result."""
 
     if ORDER_ID_PATTERN.fullmatch(order_id) is None:
         raise ValueError("order_id must match WM-DEMO-####")
-    payload = _get_json(f"/v1/orders/{order_id}")
+    try:
+        payload = _get_json(f"/v1/orders/{order_id}")
+    except OrderAPIError as error:
+        cause = error.__cause__
+        if isinstance(cause, httpx.HTTPStatusError) and cause.response.status_code == 404:
+            return {"order_id": order_id, "error": "not_found"}
+        raise
     if not isinstance(payload, dict):
         raise OrderAPIError("The teaching Orders service returned invalid details.")
     return payload

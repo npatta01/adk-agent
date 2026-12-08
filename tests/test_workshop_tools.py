@@ -45,6 +45,33 @@ def test_list_orders_rejects_reversed_date_range():
         list_orders("2026-07-31", "2026-07-01")
 
 
+def test_get_order_separates_a_missing_order_from_an_api_failure(monkeypatch):
+    import httpx
+    import workshop.tools as tools
+
+    original_client = httpx.Client
+
+    def respond(request):
+        status = 404 if request.url.path.endswith("/WM-DEMO-0404") else 503
+        return httpx.Response(status)
+
+    monkeypatch.setattr(
+        tools.httpx,
+        "Client",
+        lambda **kwargs: original_client(
+            transport=httpx.MockTransport(respond),
+            **kwargs,
+        ),
+    )
+
+    assert tools.get_order("WM-DEMO-0404") == {
+        "order_id": "WM-DEMO-0404",
+        "error": "not_found",
+    }
+    with pytest.raises(tools.OrderAPIError, match="HTTP 503"):
+        tools.get_order("WM-DEMO-1003")
+
+
 def test_get_order_rejects_unknown_id_shape():
     from workshop.tools import get_order
 

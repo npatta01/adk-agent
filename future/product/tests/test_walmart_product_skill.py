@@ -5,6 +5,7 @@ import inspect
 import json
 from pathlib import Path
 
+import httpx
 import pytest
 
 
@@ -79,11 +80,11 @@ def test_search_uses_public_search_endpoint(monkeypatch: pytest.MonkeyPatch) -> 
     module = _load_module()
     captured = {}
 
-    def fake_get_json(path: str, *, params=None):
+    def fake_get_json(self, path: str, *, params=None):
         captured.update(path=path, params=params)
         return {"products": []}
 
-    monkeypatch.setattr(module, "_get_json", fake_get_json)
+    monkeypatch.setattr(module.CatalogClient, "_get_json", fake_get_json)
 
     result = module.search_products("  55-inch   4K TV  ")
 
@@ -98,16 +99,60 @@ def test_details_uses_numeric_product_path(monkeypatch: pytest.MonkeyPatch) -> N
     module = _load_module()
     captured = {}
 
-    def fake_get_json(path: str, *, params=None):
+    def fake_get_json(self, path: str, *, params=None):
         captured.update(path=path, params=params)
         return {"product_id": "987654321"}
 
-    monkeypatch.setattr(module, "_get_json", fake_get_json)
+    monkeypatch.setattr(module.CatalogClient, "_get_json", fake_get_json)
 
     result = module.get_product_details("987654321")
 
     assert result == {"product_id": "987654321"}
     assert captured == {"path": "/v1/products/987654321", "params": None}
+
+
+def test_workshop_catalog_uses_the_configured_service_and_keeps_timeouts_local(monkeypatch) -> None:
+    module = _load_module()
+    monkeypatch.setenv("ORDER_API_BASE_URL", "https://workshop.example")
+    client = httpx.Client
+    requests = []
+
+    def handle(request):
+        requests.append((str(request.url), request.extensions["timeout"]["read"]))
+        return httpx.Response(200, json={"products": []})
+
+    monkeypatch.setattr(
+        module.httpx, "Client",
+        lambda **options: client(transport=httpx.MockTransport(handle), **options),
+    )
+
+    assert module.CatalogClient(timeout=660).search_products(" oat  milk ") == {"products": []}
+    assert module.search_products(" TV ") == {"products": []}
+    assert requests == [
+        ("https://workshop.example/v1/products/search?q=oat+milk", 660),
+        ("https://workshop.example/v1/products/search?q=TV", 200),
+    ]
+
+
+def test_workshop_catalog_only_returns_not_found_for_a_real_product_404(monkeypatch) -> None:
+    module = _load_module()
+    client = httpx.Client
+
+    def handle(request):
+        status = 404 if request.url.path.endswith("/123") else 503
+        return httpx.Response(status)
+
+    monkeypatch.setattr(
+        module.httpx, "Client",
+        lambda **options: client(transport=httpx.MockTransport(handle), **options),
+    )
+
+    catalog = module.CatalogClient(missing_product_as_result=True)
+    assert catalog.get_product_details("123") == {"product_id": "123", "error": "not_found"}
+    with pytest.raises(RuntimeError, match="HTTP 503"):
+        catalog.get_product_details("456")
+    with pytest.raises(RuntimeError, match="HTTP 404"):
+        module.get_product_details("123")
 
 
 def test_cli_prints_json(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
