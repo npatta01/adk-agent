@@ -1,10 +1,10 @@
 {
   "source": "pydata-shopping-agent.html",
-  "source_sha256": "d35e4f4b5f5966ae286d6b4660862a648417d33295bfb48e6f4152f73b8224f9",
+  "source_sha256": "dac1e1b172dab623422ccb8d3afeeba27183e7e1a04d64ab0056003b3fdc9725",
   "source_bytes": 53372810,
   "output": "pydata-shopping-agent-preview.html",
-  "output_sha256": "3ac2b5a4f56457905c7a8fd27fe07f2c5d637a703c6872b6b85f79d4c0f04a65",
-  "output_bytes": 4571857,
+  "output_sha256": "02d63f98f3e738ce0961f161183a9a3c35f4bc6ceb7006688b244736e4c29387",
+  "output_bytes": 4572017,
   "reduction_percent": 91.43,
   "slides": 65,
   "image_references": 30,
@@ -18,7 +18,7 @@
     {
       "source_sha256": "0017fc24ee7d8df897e52751ddd3b6a11dd0b3765d2e9bb0d4012b9a083dadc1",
       "source_bytes": 2811489,
-      "preview_bytes": 264948,
+      "preview_bytes": 264916,
       "encoding": "webp-quality-80",
       "mean_channel_error": [
         3.0282,
@@ -29,7 +29,7 @@
         1536,
         1024
       ],
-      "preview_sha256": "4c24c27c0798d1748c3fa4767a9c0deaa923ed43093165391d1657a3641890bb",
+      "preview_sha256": "ad0733a124cdbe57a78e1acfcd6519eea80be9b52fe93e95158312859b2f25e0",
       "key": "image-1",
       "references": 1
     },
@@ -44,7 +44,7 @@
     {
       "source_sha256": "dc074e0ad8fd03ed55fab2baf3c00b1556870da8e6495bd62c5219def5168b96",
       "source_bytes": 2916029,
-      "preview_bytes": 254454,
+      "preview_bytes": 254428,
       "encoding": "webp-quality-80",
       "mean_channel_error": [
         3.1327,
@@ -55,14 +55,14 @@
         1536,
         1024
       ],
-      "preview_sha256": "e7e922f8695816721adb2d2e7c042e073ae495be2093adffa1b9bc3f45053d19",
+      "preview_sha256": "3fd967b5f89e769c009ce41d35e9650603ae11beb62c6b01d1a7090c99f964fb",
       "key": "image-3",
       "references": 2
     },
     {
       "source_sha256": "197b4751ee33b89bfe55824db0852949afc6d7a42aa72dda0974105c272bd08a",
       "source_bytes": 1398692,
-      "preview_bytes": 181006,
+      "preview_bytes": 181000,
       "encoding": "webp-quality-80",
       "mean_channel_error": [
         1.3469,
@@ -73,14 +73,14 @@
         1312,
         1199
       ],
-      "preview_sha256": "ddbb221f72aab253f53cf100db6f7cf2a535cdc2226e68e69d224256e8680b64",
+      "preview_sha256": "7c6519fed554215cfdf1f6479b86899ff6511556adc7486af6c9ad9754d1c9eb",
       "key": "image-4",
       "references": 6
     },
     {
       "source_sha256": "7de87bb6ecad7d877ea6f7c30df806e1c6da33ff1cf2fe2269ab560cc1798660",
       "source_bytes": 2167181,
-      "preview_bytes": 181110,
+      "preview_bytes": 181126,
       "encoding": "webp-quality-80",
       "mean_channel_error": [
         1.9025,
@@ -91,14 +91,14 @@
         1024,
         1536
       ],
-      "preview_sha256": "491befa73f24f8c024eb79e0d33f76dfe82961bf5a92c8842f0a6d017c0bf409",
+      "preview_sha256": "bcac6f29f5aa79ee64d5219987bab8603a5d8b0da2aa1817f90fc2c55c50de28",
       "key": "image-5",
       "references": 1
     },
     {
       "source_sha256": "633a8784dba2831762829e8569d3b3a282f862bf73ff3089a4c8988984179623",
       "source_bytes": 2678609,
-      "preview_bytes": 201214,
+      "preview_bytes": 201228,
       "encoding": "webp-quality-80",
       "mean_channel_error": [
         2.7351,
@@ -109,14 +109,14 @@
         1536,
         1024
       ],
-      "preview_sha256": "9112d9874142df36f441813bef52f7cb56ff45c1f25f3f173f43d800e6533320",
+      "preview_sha256": "a14d5690c48a7b21e6f24e85f8ddbea46f68fc2564a9a34f6d235b7fdbc8fbaa",
       "key": "image-6",
       "references": 1
     },
     {
       "source_sha256": "7b3a16ca4417a134f1463ae3722ac0a437467fdbf3f7d7c9f29a08fc0cff0fbf",
       "source_bytes": 11976,
-      "preview_bytes": 4166,
+      "preview_bytes": 4184,
       "encoding": "lossless-webp",
       "pixels_identical": true,
       "mean_channel_error": [
@@ -128,7 +128,7 @@
         512,
         512
       ],
-      "preview_sha256": "f8a9794c9415535be8382df67ece38ad622d4e9ec1ed0989d1c31c850c9a20dc",
+      "preview_sha256": "6b5f576fb45009c8aab2e4a50f239656cc4acbae2459d2c36c6c046e2e6aa16b",
       "key": "image-7",
       "references": 1
     },
@@ -197,7 +197,7 @@
     {
       "source_sha256": "ec238744eddf0aab2a803f38de08ab8a30ea0a6038c2ee43c5e46e01d193055a",
       "source_bytes": 2789061,
-      "preview_bytes": 230832,
+      "preview_bytes": 230866,
       "encoding": "webp-quality-80",
       "mean_channel_error": [
         2.6985,
@@ -208,14 +208,14 @@
         1536,
         1024
       ],
-      "preview_sha256": "6ea9b1933685d5d1a2d35843c611fc42a5e73f27f70ba8c2fe66bceea7500ec8",
+      "preview_sha256": "ef7d99aa04664d1fa6ae4e8743b29f6b7d17d5c741f267350db9f25c818224c7",
       "key": "image-13",
       "references": 1
     },
     {
       "source_sha256": "7b5ed18132db8093e5a13937fde8484afd3a6f802a304463bbb528028366d8c9",
       "source_bytes": 137077,
-      "preview_bytes": 43118,
+      "preview_bytes": 43202,
       "encoding": "lossless-webp",
       "pixels_identical": true,
       "mean_channel_error": [
@@ -227,14 +227,14 @@
         1011,
         937
       ],
-      "preview_sha256": "731dc2930a314ff13b671508687e852df956d0b5e408be509f27b91b4e53542b",
+      "preview_sha256": "9e0ca7d72667f0cdbefae73fcfa38e2202db406e3348fd0a12234c0d73b1fe21",
       "key": "image-14",
       "references": 2
     },
     {
       "source_sha256": "fbce550cfad6868672721a11cb89e3f41a1534d9bbb07e552404e8e8fc038802",
       "source_bytes": 2537830,
-      "preview_bytes": 253220,
+      "preview_bytes": 253140,
       "encoding": "webp-quality-80",
       "mean_channel_error": [
         2.6356,
@@ -245,14 +245,14 @@
         1536,
         1024
       ],
-      "preview_sha256": "09de6796fa415e52f9064c69eeb239b6bd151810adbf73e55aeef4b4d1586830",
+      "preview_sha256": "e1c44c53104cb2b51e1102a1e353694dd9d036ddb20cb26791de60a1409cb3fb",
       "key": "image-15",
       "references": 1
     },
     {
       "source_sha256": "9be06f41ef77dbfbec4f0ac431ebbf2cf96dec794ad0f86d0bbb597ece84f75e",
       "source_bytes": 1459748,
-      "preview_bytes": 152456,
+      "preview_bytes": 152476,
       "encoding": "webp-quality-80",
       "mean_channel_error": [
         1.3457,
@@ -263,14 +263,14 @@
         1124,
         1399
       ],
-      "preview_sha256": "5d9d1f0b8226fdfb60f9a1457f45117c9880868e6f96812ef4c338adbbccf807",
+      "preview_sha256": "35e4644034fe6e0818d4824fa2070ac8049c7ca5c2022205d29d2f9a3fb0e92f",
       "key": "image-16",
       "references": 1
     },
     {
       "source_sha256": "4072073ce048505cc31d4a70aa39cdad9d61aa26df4cddf7585120f325fd4880",
       "source_bytes": 2556645,
-      "preview_bytes": 258334,
+      "preview_bytes": 258322,
       "encoding": "webp-quality-80",
       "mean_channel_error": [
         2.7272,
@@ -281,14 +281,14 @@
         1536,
         1024
       ],
-      "preview_sha256": "bbcab4c0e7319486265e6ea7d141bbdd96a1a6a11a531bafd3f1b8eda611a763",
+      "preview_sha256": "5b27dd1ab7a23a5ea39469fdf4913c6d39de9d536801155db418d5324e2f1f33",
       "key": "image-17",
       "references": 1
     },
     {
       "source_sha256": "33677e0129b6aeabc789dc5db5e34079de3fd9e0a21eb4d71e2a73e2fadf2f5f",
       "source_bytes": 2504728,
-      "preview_bytes": 245848,
+      "preview_bytes": 245852,
       "encoding": "webp-quality-80",
       "mean_channel_error": [
         2.6274,
@@ -299,7 +299,7 @@
         1536,
         1024
       ],
-      "preview_sha256": "208ee14a06631fbb22ec6f501c0bc973059637ffd7c13cb2238a8503ae2570f7",
+      "preview_sha256": "6d988b765505e0e82e31c4158fb53c91c5605bd4c93f037fdf0a314881ca9910",
       "key": "image-18",
       "references": 1
     },
@@ -322,7 +322,7 @@
     {
       "source_sha256": "e4838a33ae3352c4d7256042e2f605577c7c0f3fd7be20858aa04ee1ff7381ee",
       "source_bytes": 2537487,
-      "preview_bytes": 227652,
+      "preview_bytes": 227642,
       "encoding": "webp-quality-80",
       "mean_channel_error": [
         2.6218,
@@ -333,7 +333,7 @@
         1536,
         1024
       ],
-      "preview_sha256": "6c9c9f79a372158ea097130aa5d1c75957193c215e124ba3a14da36317a7f776",
+      "preview_sha256": "a9925cb387883322819c43e8cce00cfd83b6349f22d4644266acadfaa27ea860",
       "key": "image-21",
       "references": 1
     },
@@ -351,14 +351,14 @@
         1536,
         1024
       ],
-      "preview_sha256": "dc7cac952dbb3395f8f0ba5bc55370bb505de2d2df039ab21d68d6688a79d1bf",
+      "preview_sha256": "d4debad6ed381eb26c8d7a518911739df47ea7cab371a802f9331a17e55c5c39",
       "key": "image-22",
       "references": 1
     },
     {
       "source_sha256": "2d1d5c8cad64d49b0aa26c0052f29ecfb6c6229fe62313c4648f97a35e18fe40",
       "source_bytes": 168533,
-      "preview_bytes": 46048,
+      "preview_bytes": 46140,
       "encoding": "lossless-webp",
       "pixels_identical": true,
       "mean_channel_error": [
@@ -370,7 +370,7 @@
         1010,
         1192
       ],
-      "preview_sha256": "991a267694b375d7a90975afac5c6395c7301a3025fe7c198d5caba99fd95f37",
+      "preview_sha256": "ef48775dd4ac197c5b0b3c047c09626f29e41b0a0d81f8ee56411d167584aab2",
       "key": "image-23",
       "references": 1
     }

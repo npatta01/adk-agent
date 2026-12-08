@@ -12,7 +12,7 @@ Compare the two follow-up inputs in Phoenix. The standalone answer may guess 4K,
 
 Open with what readers will learn and a linked contents list. Keep each step short, put the takeaway beside the result, and end with a recap. Each model call displays its own Phoenix link below the answer. The trace comparison uses **Input → Messages** for role cards and **Raw** for the exact JSON.
 
-The illustrated opener reuses the workshop’s [fox and robot TV scene](../part1/assets/fox-tv-request-v1.png) alongside the two questions readers will try. It loads the source image from the workshop checkout.
+The illustrated opener reuses the workshop’s [fox and robot TV scene](../slides/sections/part1/assets/fox-tv-request-v1.png) alongside the two questions readers will try. It loads the source image from the workshop checkout.
 
 The headings name the request patterns. The 4K question is the example. The two-line setup cell only imports and runs `load_workshop_settings`. All three request cells show LiteLLM’s `completion()` call, following the Part 0 example. The setup supplies the OpenRouter endpoint and output limit, and the tracing helper records the visible message list, including its system message. JupyterLab starts the kernel in the notebook folder so it can find the adjacent helper. The shared runtime names the Phoenix project from `JUPYTERHUB_USER` on the Hub and from the local username otherwise. The setup cell prints the selected project.
 

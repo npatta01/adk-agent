@@ -13,7 +13,7 @@ The user approved this section and explicitly authorized creating its PR and mes
 
 [PR #29](https://github.com/npatta01/adk-agent/pull/29) is open and unmerged on `codex/pydata-part2-slides-20261204`. The verified PR/handoff was sent to the main slides chat on 2026-12-04.
 
-The PR packages only the current part2/ bundle and the two owned content records. The shared dirty checkout and concurrent work remain intact. A managed checkout based on origin/main is used for the PR. [HANDOFF.md](../../part2/HANDOFF.md) records accepted IDs, integration requirements and notebook boundaries. Approved HTML bytes are frozen in content/review-baseline.json; clean-checkout verification uses that compact source-hash receipt rather than historical HTML/screenshots. Historical review-context receipts remain packaged; full local previews and superseded rasters are excluded.
+The PR packages only the current part2/ bundle and the two owned content records. The shared dirty checkout and concurrent work remain intact. A managed checkout based on origin/main is used for the PR. [HANDOFF.md](../sections/part2/HANDOFF.md) records accepted IDs, integration requirements and notebook boundaries. Approved HTML bytes are frozen in content/review-baseline.json; clean-checkout verification uses that compact source-hash receipt rather than historical HTML/screenshots. Historical review-context receipts remain packaged; full local previews and superseded rasters are excluded.
 
 ## Earlier simpler Python client with visible discovery — 2026-12-04
 
@@ -23,7 +23,7 @@ The user questioned whether the nested async setup was intimidating, then pointe
 - Moved transport/session setup and initialization into Notes beside the imports; the complete async teaching function still includes those contexts and returns the discovered definitions and result. The right-hand explanation now focuses on Discover and Call.
 - Discovery is visible, while the manual call still selects a published tool by name. No model chooses a tool here, and no fabricated output is shown. `.tools`/`.name` access is grounded in current service test source, including lines 201, 606 and 723.
 - Verification: **126 offline layout/theme checks passed**, plus controls, notes, exact source text, phone keyboard scrolling, system appearance and print. Main code uses the discovery value, setup is in Notes, the other six sections are source-identical, Python sources compile and a source-only rebuild is byte-identical. No issues, page errors or network requests; no live Product run. Inspected desktop/comments and phone views.
-- Preserved the other six slide sections and code-source boundaries. The preceding version is archived in [before-mcp-client-simplification](../../part2/review/before-mcp-client-simplification/review-context.json).
+- Preserved the other six slide sections and code-source boundaries. The preceding version is archived in [before-mcp-client-simplification](../sections/part2/review/before-mcp-client-simplification/review-context.json).
 
 ## Earlier dedicated ADK code slide — 2026-12-04
 
@@ -33,7 +33,7 @@ The user requested more space for the code and then suggested giving it its own 
 - Added `part2-adk` as slide 7. Its code fills the main content area at 24px instead of 18px. The same canonical teaching function is formatted into shorter lines and clear groups; the displayed excerpt is generated from that source.
 - Kept the first five sections unchanged. Imports, connection configuration, model/directory setup and cleanup remain in Notes. No notebook/runtime or live execution change.
 - Verification: **126 offline layout/theme checks passed**, plus controls, notes, exact highlighted excerpts, phone keyboard scrolling, system appearance and print. Dedicated desktop code is 24px; first five sections and combined-diagram markup are preserved. No issues, page errors or network requests. Python syntax and source-only HTML/manifest rebuilds pass. Inspected the diagram/code at the comments viewport and the new code slide on phone.
-- Preserved the preceding six-slide preview in [before-adk-separate-slide](../../part2/review/before-adk-separate-slide/review-context.json).
+- Preserved the preceding six-slide preview in [before-adk-separate-slide](../sections/part2/review/before-adk-separate-slide/review-context.json).
 
 ## Earlier six-slide code walkthrough — 2026-12-04
 
@@ -45,16 +45,16 @@ The user proposed MCP/Python client, Skill and ADK snippets, then accepted the r
 - Added complete, non-invoked Python teaching functions for client and agent construction. The build syntax-checks them and derives the visible excerpts. These are new slide sources, not a claim that the existing Product notebook helper gaps are fixed. Direct tools, local script-backed Skills and Code Mode remain distinct.
 - Source API versions are the current repository pins: MCP 2.3.0 and google-adk[mcp] 2.15.1. The MCP transport's two-value context-manager shape is taken from the current service test source. No live connection, model, catalog, evaluator or notebook run was made.
 - Verification: **108 offline layout/theme checks passed**, plus controls, notes, exact highlighted excerpts, phone keyboard scrolling, system appearance and print. No issues, page errors or network requests. The first three sections and combined-diagram markup are preserved. Both Python sources compile, actual server argument contracts and Skill/tool filters agree, and a source-only rebuild produces byte-identical HTML and manifest. Inspected desktop, phone and dark views. These checks do not verify runtime imports or Product execution.
-- The five-slide baseline is preserved in [before-code-sequence-revision](../../part2/review/before-code-sequence-revision/review-context.json). The earlier whole-slide pixel-preservation claim is historical: the final slide now intentionally has code and a new number. Its combined diagram markup is preserved.
+- The five-slide baseline is preserved in [before-code-sequence-revision](../sections/part2/review/before-code-sequence-revision/review-context.json). The earlier whole-slide pixel-preservation claim is historical: the final slide now intentionally has code and a new number. Its combined diagram markup is preserved.
 
 ## Earlier match of the approved robot — 2026-12-04
 
 The user requested the same robot used elsewhere and noted that origin was updated.
 
 - Refreshed origin refs. `origin/main` is `e5f539d813dfe282808451348b8289362b509dd7`, including the saved Part 1 section. The approved `opening-setup/assets/shopping-crew-associate-v4.png` matches local bytes exactly, SHA-256 `8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf`. No shared working files were pulled, reset or merged.
-- Replaced the earlier bare-metal robot with a new isolated rendering derived directly from that approved associate: blue STAFF vest, pale collared polo, khaki trousers and the same teal/gold identity. [Prompt and provenance](../../part2/assets/divider-agent-associate-v2-prompt.md). This new asset remains subject to review; the approved original is unchanged.
+- Replaced the earlier bare-metal robot with a new isolated rendering derived directly from that approved associate: blue STAFF vest, pale collared polo, khaki trousers and the same teal/gold identity. [Prompt and provenance](../sections/part2/assets/divider-agent-associate-v2-prompt.md). This new asset remains subject to review; the approved original is unchanged.
 - Verification: **90 offline layout/theme checks passed**, plus controls, notes, system appearance and print. No issues, page errors or network requests. Divider CSS and four later slide sections are unchanged, liked composition pixels match, transparency is preserved and a source-only rebuild is byte-identical. Inspected the revised character at the comments viewport and on phone.
-- Retained all divider labels, connections, styles and the four later slide sections. The preceding version is archived in [before-associate-match-revision](../../part2/review/before-associate-match-revision/review-context.json).
+- Retained all divider labels, connections, styles and the four later slide sections. The preceding version is archived in [before-associate-match-revision](../sections/part2/review/before-associate-match-revision/review-context.json).
 
 ## Earlier explicit Skill and MCP roles on the divider — 2026-12-04
 
@@ -63,7 +63,7 @@ The user found the playbook/cable metaphor insufficiently clear and suggested mu
 - Replaced the standalone metaphor with an illustrated overview: three Skill folders (**Find products**, **Compare options**, **Check orders**) guide one agent; a separate **MCP** connection reaches an **MCP server** with Search, Details and Orders tools.
 - Folder names, `SKILL.md` filenames, role labels and connections are selectable HTML. Dashed purple guidance differs from solid teal tool access. The isolated painted robot preserves the Workshop Trail warmth without carrying the mechanism by itself.
 - Skill names illustrate possible task packages; they are not an implemented notebook inventory or a one-Skill-per-tool rule. The agent represents the application/runtime, which handles MCP through its client. This divider gives orientation; later slides explain the mechanics.
-- [New character asset prompt and provenance](../../part2/assets/divider-agent-v1-prompt.md) record built-in image generation. Earlier images remain unchanged. The preceding version is archived in [before-labeled-divider-revision](../../part2/review/before-labeled-divider-revision/review-context.json).
+- [New character asset prompt and provenance](../sections/part2/assets/divider-agent-v1-prompt.md) record built-in image generation. Earlier images remain unchanged. The preceding version is archived in [before-labeled-divider-revision](../sections/part2/review/before-labeled-divider-revision/review-context.json).
 - Scope: divider only; all four later slide sections and the liked combined diagram are unchanged.
 - Verification: **90 offline layout/theme checks passed**, plus controls, notes, system appearance and print. No issues, page errors or network requests. Verified three editable Skill folders and explicit MCP labels, transparent character art, unchanged later sections, liked composition pixels and a byte-identical source-only rebuild. Inspected the divider at the comments viewport, on phone and in dark mode.
 
@@ -71,11 +71,11 @@ The user found the playbook/cable metaphor insufficiently clear and suggested mu
 
 The latest comments ask for a more relevant divider image and broaden the second problem beyond gluing tool calls together: “search” can involve broad requests, facets and breaking the request down.
 
-- Replaced the TV-shopping divider image with a proposed Workshop Trail scene: the robot consults a purple playbook beside a connected tool cabinet. Created with the built-in image generator, using the earlier `remote-tools.png` as its rendering/character reference. [Artwork prompt and provenance](../../part2/assets/capability-playbook-tools-v1-prompt.md). Earlier approved assets are preserved unchanged.
+- Replaced the TV-shopping divider image with a proposed Workshop Trail scene: the robot consults a purple playbook beside a connected tool cabinet. Created with the built-in image generator, using the earlier `remote-tools.png` as its rendering/character reference. [Artwork prompt and provenance](../sections/part2/assets/capability-playbook-tools-v1-prompt.md). Earlier approved assets are preserved unchanged.
 - Slide 2 retains **Client maintenance** and now uses **Building a capability**. The actual `search_products(query)` interface sits above three decisions: explore a broad request; identify facets such as budget and features; break into smaller queries. A reusable Skill can package this know-how and supporting context.
 - These are possible strategies, not a claim that the current Product Skill already implements query decomposition or that the search API accepts facet/filter parameters. Notes retain the query-only contract, actual baseline guidance and implementation boundaries. No notebook or runtime was changed.
 - Verification: **90 offline layout/theme checks passed**, plus controls, notes, system appearance and print. No issues, page errors or network requests. The copied artwork retains transparency; the liked diagram's exact content pixels are preserved; a source-only temporary rebuild is byte-identical. Inspected the revised frames at the comments viewport, on phone and in dark mode.
-- Preserved the MCP definition, Skill introduction and combined diagram sections. The preceding version is archived in [before-capability-revision](../../part2/review/before-capability-revision/review-context.json).
+- Preserved the MCP definition, Skill introduction and combined diagram sections. The preceding version is archived in [before-capability-revision](../sections/part2/review/before-capability-revision/review-context.json).
 
 ## Earlier divider image and two design problems — 2026-12-04
 
@@ -86,7 +86,7 @@ The follow-up browser comments request an image on the divider and an explicit m
 - Presenter notes acknowledge that tool descriptions, system instructions and the user prompt already supply some guidance. The design motivation is a reusable procedure for the wider task. No observed failure or measured improvement is claimed.
 - MCP follows the integration problem; Skills follow the guidance problem; the existing combined slide shows both together. The other three slide sections are unchanged.
 - Verification: **90 offline layout/theme checks passed** plus controls, notes, system appearance and print. No layout issues, page errors or network requests. Approved artwork hash, the three later slide sections and the liked diagram's content pixels are preserved; a source-only temporary rebuild is byte-identical. Inspected the changed frames at the comments viewport, on phone and in dark mode.
-- Preserved the preceding five-slide version in [before-two-problem-revision](../../part2/review/before-two-problem-revision/review-context.json). Latest verification is recorded in [verification.json](../../part2/verification.json).
+- Preserved the preceding five-slide version in [before-two-problem-revision](../sections/part2/review/before-two-problem-revision/review-context.json). Latest verification is recorded in [verification.json](../sections/part2/verification.json).
 
 ## Earlier browser comments and revised preview — 2026-12-04
 
@@ -96,9 +96,9 @@ User feedback: the MCP opening did not define MCP; the fox/robot illustration di
 - Added **Our app maintains the API wrappers**, stable ID `part2-implementation`. Its illustrative diagram shows API paths, input checks and error handling inside the application's wrappers, grounded in the real local product client. It motivates the integration boundary without repeating the function-tool lesson or claiming all client integration disappears with MCP.
 - Revised `part2-mcp` to explicitly define Model Context Protocol and show the model and MCP client inside the application, connected to a server publishing names, descriptions and inputs. Rechecked the official architecture reference. Removed the fox/robot image from every rendered slide.
 - Preserved `part2-skills` and `part2-skill-mcp`. The combined slide's exact section source and rendered content pixels above its renumbered footer match the preserved baseline at 1268 × 889. Its ID remains stable for comments/bookmarks.
-- Baseline: [review context and preservation hash](../../part2/review/before-2026-12-04/review-context.json). The original preview, source/style, manifest and verification are retained beside it.
+- Baseline: [review context and preservation hash](../sections/part2/review/before-2026-12-04/review-context.json). The original preview, source/style, manifest and verification are retained beside it.
 - Verification: **90 offline checks** across five slides, six viewports and three concrete themes, plus controls, notes, visible definition/order, image removal, stable tool interfaces and print. No layout issues, page errors or network requests. A portable temporary-directory source rebuild is byte-identical.
-- Inspected the three new/revised frames at the user's viewport and on phone; the combined slide is pixel-identical above its new page number. Full receipt: [verification.json](../../part2/verification.json).
+- Inspected the three new/revised frames at the user's viewport and on phone; the combined slide is pixel-identical above its new page number. Full receipt: [verification.json](../sections/part2/verification.json).
 
 No shared source/build, notebook/runtime/service, branch, sharing or publication change. Next: reopen this local preview and review the user's next slide-specific feedback.
 
@@ -107,12 +107,12 @@ No shared source/build, notebook/runtime/service, branch, sharing or publication
 The user's request to create slides authorizes this standalone preview. Built only in the assigned `conferences/pydata-global-2026/part2/` directory, with updates to the two owned content records. No new branch/worktree, shared renderer edit, notebook/runtime/service change or publication was performed.
 
 - Three frames: **Let the server provide the tools**, **Give the agent a reusable procedure**, and **Use the Skill with MCP tools**.
-- [Editable standalone HTML](../../part2/preview/part2-preview.html); current copy/layout is [part2/content/slides.html](../../part2/content/slides.html). The compact outline remains the discussion map.
+- [Editable standalone HTML](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part2/preview/part2-preview.html); current copy/layout is [part2/content/slides.html](../sections/part2/content/slides.html). The compact outline remains the discussion map.
 - Reused the exact approved opening artwork once, original diagram icons, accepted Workshop styling and existing presentation controls. No image generation or extra function-tool recap.
 - Notes contain source references, the real Order SkillToolset composition pattern and Product preparation gaps. The displayed Product tool interfaces are exact; the flow remains explicitly illustrative.
 - Verified **45 offline layout/theme checks** across three frames, five viewport sizes and three concrete themes, plus keyboard/chooser navigation, notes, selectable highlighted interfaces, original-art bytes, system appearance and print. No layout issues, page errors or network requests.
 - Inspected every desktop/phone frame and the dark combined diagram. Corrected phone word wrapping and changed phone MCP arrows to point between the vertically stacked agent and server. The system-theme check now waits for the actual asynchronous appearance event.
-- A source-only temporary-directory rebuild produced byte-identical HTML. Full receipts and rebuild details are in [part2/verification.json](../../part2/verification.json) and [part2/README.md](../../part2/README.md).
+- A source-only temporary-directory rebuild produced byte-identical HTML. Full receipts and rebuild details are in [part2/verification.json](../sections/part2/verification.json) and [part2/README.md](../sections/part2/README.md).
 
 The user requested a preview, not final visual approval or main-deck integration. Next: review slide-specific feedback in this chat.
 

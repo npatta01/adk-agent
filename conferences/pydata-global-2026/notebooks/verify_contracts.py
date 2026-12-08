@@ -25,20 +25,20 @@ sys.path.insert(0, str(HERE.parents[2]))
 
 class CourseContracts(unittest.TestCase):
     def test_exact_historical_answers(self):
-        original=json.loads((COURSE/'part1/assets/evidence/notebook-evidence.json').read_text())
+        original=json.loads((COURSE/'slides/sections/part1/assets/evidence/notebook-evidence.json').read_text())
         fixture=load_fixture('tv_story')
         for turn in ['turn1','turn2']:
             self.assertEqual(fixture['turns'][turn]['answer'],original[turn]['model_answer'])
 
     def test_part0_instruction_and_followup_match_slides(self):
-        original=json.loads((COURSE/'part0/assets/history-example.json').read_text())
+        original=json.loads((COURSE/'slides/sections/part0/assets/history-example.json').read_text())
         fixture=load_fixture('tv_story')['llm_example']
         self.assertEqual(fixture['system_instruction'],original['instruction'])
         self.assertEqual(fixture['turn2_prompt'],original['followup'])
 
     def test_live_llm_notebook_compares_the_same_followup_with_and_without_history(self):
         notebook = json.loads((HERE / '01_llm_calls.ipynb').read_text())
-        example = json.loads((COURSE / 'part0/assets/history-example.json').read_text())
+        example = json.loads((COURSE / 'slides/sections/part0/assets/history-example.json').read_text())
         first_answer = 'This answer came from the test model.'
         requests = []
         spans = []

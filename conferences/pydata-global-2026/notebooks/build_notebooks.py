@@ -54,7 +54,7 @@ def notebook_01() -> nbf.NotebookNode:
     cells = [
         md("""# Notebook 1 · Direct LLM calls and context
 
-<img src="../part1/assets/fox-tv-request-v1.png" width="340" alt="A fox shopper asks a teal robot about a TV.">
+<img src="../slides/sections/part1/assets/fox-tv-request-v1.png" width="340" alt="A fox shopper asks a teal robot about a TV.">
 
 A shopper asks, “What does 4K mean?” Then comes “How does that compare with 1080p?” Try the follow-up twice and see what the model has to go on.
 
@@ -938,8 +938,8 @@ Both chats asked “Find plant-based milk.” These traces show the memory looku
 
 ADK keeps this notebook’s memory in the kernel. A production app can save useful facts under the shopper’s ID so they are available on a later visit.
 
-- <img src="../part3/assets/mem0.svg" alt="Mem0" width="62" style="vertical-align:middle; margin-right:0.25em;"> extracts facts from messages and retrieves relevant memories for a shopper. An adapter connects it to ADK. [Mem0’s ADK guide](https://docs.mem0.ai/integrations/google-ai-adk)
-- <img src="../part3/assets/vertex-ai-mark.png" alt="" width="21" style="vertical-align:middle; margin-right:0.25em;"> **Google Cloud Memory Bank** can extract and consolidate facts from sessions in a managed store. In ADK, give the runner a `VertexAiMemoryBankService`. [Memory Bank quickstart](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/adk-quickstart)
+- <img src="../slides/sections/part3/assets/mem0.svg" alt="Mem0" width="62" style="vertical-align:middle; margin-right:0.25em;"> extracts facts from messages and retrieves relevant memories for a shopper. An adapter connects it to ADK. [Mem0’s ADK guide](https://docs.mem0.ai/integrations/google-ai-adk)
+- <img src="../slides/sections/part3/assets/vertex-ai-mark.png" alt="" width="21" style="vertical-align:middle; margin-right:0.25em;"> **Google Cloud Memory Bank** can extract and consolidate facts from sessions in a managed store. In ADK, give the runner a `VertexAiMemoryBankService`. [Memory Bank quickstart](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/adk-quickstart)
 - **Structured profiles** store known preferences as fields you can read and update directly. A database record for our shopper could look like this.
 
 ```json
@@ -968,7 +968,7 @@ def notebook_05() -> nbf.NotebookNode:
         ("intro", md(r'''
 # Notebook 5 · Evaluate an agent
 
-<img src="../part4/assets/agent-judge-natural-arms-v3.png" width="700" alt="The shopping agent presents two TVs while a robot judge checks its work against a checklist.">
+<img src="../slides/sections/part4/assets/agent-judge-natural-arms-v3.png" width="700" alt="The shopping agent presents two TVs while a robot judge checks its work against a checklist.">
 
 Run Notebook 0 first, then run these cells in order on the workshop Hub. Phoenix saves grades for TV research, order lookup, a returning shopper, and two requests outside the store’s scope.
 
