@@ -9,7 +9,7 @@ from fastapi import HTTPException
 
 class OrdersService:
     def __init__(self, fixture: Path | None = None):
-        path = fixture or Path(__file__).with_name("orders.json")
+        path = fixture or (Path(__file__).with_name("data") / "orders.json")
         self.orders: list[dict] = json.loads(path.read_text())
 
     def list(self, start: date | None = None, end: date | None = None) -> list[dict]:

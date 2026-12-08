@@ -6,11 +6,11 @@ from typing import Literal, TypedDict
 
 from fastapi import FastAPI, Path, Query, Response
 
-from animal_facts_service import AnimalFact, AnimalFactsService
-from code_mode_mcp_server import create_ecommerce_code_mode_server
-from config import settings
-from firestore_store import FirestoreStore
-from mcp_server import (
+from .animal_facts_service import AnimalFact, AnimalFactsService
+from .code_mode_mcp_server import create_ecommerce_code_mode_server
+from .config import settings
+from .firestore_store import FirestoreStore
+from .mcp_server import (
     CanonicalMcpPath,
     OrderDetail,
     OrderSummary,
@@ -19,8 +19,8 @@ from mcp_server import (
     create_mcp_http_app,
     create_mcp_server,
 )
-from orders_service import OrdersService
-from product_service import ProductService
+from .orders_service import OrdersService
+from .product_service import ProductService
 
 
 store = FirestoreStore(settings)

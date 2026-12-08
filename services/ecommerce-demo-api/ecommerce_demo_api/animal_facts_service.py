@@ -11,7 +11,7 @@ class AnimalFact(TypedDict):
 
 class AnimalFactsService:
     def __init__(self, fixture: Path | None = None):
-        fixture = fixture or Path(__file__).with_name("animal_facts.jsonl")
+        fixture = fixture or (Path(__file__).with_name("data") / "animal_facts.jsonl")
         facts: list[AnimalFact] = []
 
         for line_number, line in enumerate(fixture.read_text().splitlines(), start=1):

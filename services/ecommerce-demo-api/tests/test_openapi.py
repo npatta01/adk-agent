@@ -4,9 +4,9 @@ import httpx2 as httpx
 from jsonschema import Draft202012Validator
 import pytest
 
-import app as service
-from config import Settings
-from firestore_store import FirestoreStore
+from ecommerce_demo_api import app as service
+from ecommerce_demo_api.config import Settings
+from ecommerce_demo_api.firestore_store import FirestoreStore
 
 
 def _resolve(document, schema):

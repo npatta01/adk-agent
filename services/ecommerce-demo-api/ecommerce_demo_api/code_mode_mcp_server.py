@@ -12,14 +12,14 @@ from fastmcp.experimental.transforms.code_mode import (
 )
 from pydantic import Field
 
-from mcp_server import (
+from .mcp_server import (
     OrderDetail,
     OrderSummary,
     ProductDetail,
     ProductSearchResult,
 )
-from orders_service import OrdersService
-from product_service import ProductService
+from .orders_service import OrdersService
+from .product_service import ProductService
 
 
 EXECUTION_TIMEOUT_SECONDS = 10.0

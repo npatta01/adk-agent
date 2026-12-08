@@ -2,16 +2,16 @@
 
 from contextlib import asynccontextmanager
 
-import app as service
+from ecommerce_demo_api import app as service
 import httpx2 as httpx
 import pytest
 from fastapi import FastAPI
-from firestore_store import FirestoreStore
+from ecommerce_demo_api.firestore_store import FirestoreStore
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
-from mcp_server import CanonicalMcpPath, create_mcp_http_app, create_mcp_server
-from product_service import ProductService
-from config import Settings
+from ecommerce_demo_api.mcp_server import CanonicalMcpPath, create_mcp_http_app, create_mcp_server
+from ecommerce_demo_api.product_service import ProductService
+from ecommerce_demo_api.config import Settings
 
 
 def _fixture_products(monkeypatch):

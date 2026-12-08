@@ -8,9 +8,9 @@ from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import Field
 from starlette.applications import Starlette
 
-from animal_facts_service import AnimalFact, AnimalFactsService
-from orders_service import OrdersService
-from product_service import ProductService
+from .animal_facts_service import AnimalFact, AnimalFactsService
+from .orders_service import OrdersService
+from .product_service import ProductService
 
 
 class ProductSummary(TypedDict):

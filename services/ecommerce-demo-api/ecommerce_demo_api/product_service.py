@@ -11,9 +11,9 @@ from typing import Any, Mapping
 import httpx
 from fastapi import HTTPException
 
-from config import Settings
-import fixture_catalog
-from firestore_store import FirestoreStore
+from .config import Settings
+from . import fixture_catalog
+from .firestore_store import FirestoreStore
 
 
 BRIGHT_DATA_URL = "https://api.brightdata.com/datasets/v3"
