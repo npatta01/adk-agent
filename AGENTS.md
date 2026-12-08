@@ -6,7 +6,7 @@ This repository teaches Python developers to build, trace, and evaluate a person
 
 - [PyData workshop](presentations/pydata-global-2026/README.md) is the active course. Notebooks 0–5 are the guided workshop, and Notebooks 6–7 are optional labs.
 - The [slides directory](presentations/pydata-global-2026/slides/README.md) contains editable chapter sources and the generated HTML deck. Follow the [slide instructions](presentations/pydata-global-2026/slides/AGENTS.md) for rebuilds, published routes, and slide anchors.
-- [Intro Workshop 2026](presentations/intro-workshop-2026/README.md) contains the earlier standalone decks, original artwork, and Sparky demo. The PyData guide links earlier notebook editions.
+- [Intro Workshop 2026](presentations/intro-workshop-2026/README.md) contains the earlier standalone decks, original artwork, and the shopping agent demo. The PyData guide links earlier notebook editions.
 - [`workshop/`](workshop/) contains shared Python helpers for environment loading, models, catalog tools, MCP, tracing, and evaluation.
 - [Ecommerce teaching API](services/ecommerce-demo-api/README.md) owns the REST and MCP contracts and the recorded catalog responses used for local study.
 - [`skills/`](skills/) contains the order-support and store-information Skills. The course uses a separate [product-research Skill](presentations/pydata-global-2026/notebooks/assets/skills/product-research/SKILL.md).

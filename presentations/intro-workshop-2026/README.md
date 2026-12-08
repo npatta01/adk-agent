@@ -16,4 +16,4 @@ permalink: /presentations/intro-workshop-2026/
 
    See how agents discover tools, load Skills, and delegate work. The [MCP and Skills notebook](../pydata-global-2026/notebooks/03_tv_mcp_skills.ipynb) runs discovery and Skill loading. The [agent designs notebook](../pydata-global-2026/notebooks/06_optional_agent_designs.ipynb) compares direct MCP, Code Mode, and specialist agents.
 
-4. [Sparky demonstration](sparky-demo/sparky_demo.ipynb) · Demo notebook
+4. [Shopping Agent Demo](shopping-agent-demo/shopping_agent_demo.ipynb) · Demo notebook
