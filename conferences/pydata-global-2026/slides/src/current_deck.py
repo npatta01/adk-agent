@@ -15,6 +15,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+SHARED = ROOT / "sections/shared"
 sha = lambda data: hashlib.sha256(data).hexdigest()
 
 
@@ -91,7 +92,10 @@ def render_source(entry):
     source = (ROOT / entry['source']).resolve()
     fingerprints = {}
     with tempfile.TemporaryDirectory(prefix='pydata-section-') as temporary:
-        copy = Path(temporary) / entry['key']; copy.mkdir()
+        temp = Path(temporary)
+        copy = temp / entry['key']
+        copy.mkdir()
+        shutil.copytree(SHARED, temp / "shared")
         paths = [source/'build_preview.py']
         for relative in entry.get('build_helpers', []):
             helper = (source/relative).resolve()
@@ -114,11 +118,9 @@ def render_source(entry):
             runpy.run_path(str(copy/'build_preview.py'))
         page = (copy/entry['preview']).read_text()
         manifest = json.loads((copy/'preview-manifest.json').read_text())
-    reference = (source/entry['preview']).read_text()
-    reference_digest = entry.get('approved_preview_sha256') or entry.get('expected_preview_sha256')
-    if reference_digest:
-        assert sha(reference.encode()) == reference_digest, 'Section reference preview changed: ' + entry['key']
-    assert sha(page.encode()) == sha(reference.encode()), 'Section source/preview drift: ' + entry['key']
+    assert sha(page.encode()) == entry['expected_preview_sha256'], (
+        'Generated section differs from its pinned preview: ' + entry['key']
+    )
     for path in paths:
         assert sha(path.read_bytes()) == fingerprints[str(path.relative_to(ROOT.parent))], 'Section changed during build'
     return page, manifest, fingerprints
@@ -189,12 +191,16 @@ def contents_frame(sid, active, contents, icons):
 
 def build():
     config = json.loads((ROOT/'assembly.json').read_text())
-    common = (ROOT.parent/'part1/src/base.css').read_text() + '\n' + (ROOT.parent/'part1/src/workshop-theme.css').read_text()
-    icons = json.loads((ROOT.parent/'part1/assets/teaching-icons.json').read_text())
+    common = (SHARED/'src/base.css').read_text() + '\n' + (SHARED/'src/workshop-theme.css').read_text()
+    icons = json.loads((SHARED/'assets/teaching-icons.json').read_text())
     pending = (ROOT/'content/in-progress.html').read_text()
     pending = re.sub(r'\{\{icon:([^}]+)\}\}', lambda m: icons[m.group(1)], pending)
     cues = opening_notes()
     frames, records, styles, inputs, sections = [], [], [], {}, []
+    inputs.update({
+        str(path.relative_to(ROOT.parent)): sha(path.read_bytes())
+        for path in SHARED.rglob("*") if path.is_file()
+    })
     contents=config['contents']
     pending_count=sum(entry['status']=='in-progress' for entry in config['sections'])
     routes={item['target']:item for item in contents['items']}
@@ -265,7 +271,8 @@ def build():
     js = (ROOT/'src/current-deck.js').read_text().replace('/* __ASSEMBLY_ALIASES__ */ {}', json.dumps(aliases))
     css = common + '\n' + '\n'.join(styles) + '\n' + (ROOT/'src/current-deck.css').read_text()
     inputs.update({str(path.relative_to(ROOT.parent)):sha(path.read_bytes()) for path in [ROOT/'assembly.json', ROOT/'content/in-progress.html', ROOT/'src/current_deck.py', ROOT/'src/current-deck.js', ROOT/'src/current-deck.css', ROOT/'src/opening_setup.py']})
-    source_digest = sha(json.dumps(inputs, sort_keys=True).encode())
+    inputs = dict(sorted(inputs.items()))
+    source_digest = sha(json.dumps(inputs).encode())
     page = '''<!doctype html><html lang="en" data-theme="storybook"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Current PyData workshop review deck."><meta name="source-digest" content="''' + source_digest + '''"><title>PyData · Current workshop deck</title><style>''' + css + '''</style></head><body>
 <a class="skip-link" href="#stage">Skip to slide</a>
 <nav class="toolbar" aria-label="Presentation controls"><span class="toolbar-title">Workshop review</span><div class="toolbar-actions"><button id="previous" aria-label="Previous slide">←</button><span id="counter"></span><button id="next" aria-label="Next slide">→</button><button id="show-overview">Contents</button><button id="show-notes">Notes</button><label class="theme-label">Theme <select id="theme"><option value="storybook">Workshop</option><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></label></div></nav>

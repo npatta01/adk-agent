@@ -69,7 +69,7 @@ def notebook_01() -> nbf.NotebookNode:
     cells = [
         md("""# Notebook 1 · Direct LLM calls and context
 
-<img src="../part1/assets/fox-tv-request-v1.png" width="340" alt="A fox shopper asks a teal robot about a TV.">
+<img src="../slides/sections/part1/assets/fox-tv-request-v1.png" width="340" alt="A fox shopper asks a teal robot about a TV.">
 
 A shopper asks, “What does 4K mean?” Then comes “How does that compare with 1080p?” Try the follow-up twice and see what the model has to go on.
 
@@ -959,8 +959,8 @@ Both chats asked “Find plant-based milk.” These traces show the memory looku
 
 ADK keeps this notebook’s memory in the kernel. A production app can save useful facts under the shopper’s ID so they are available on a later visit.
 
-- <img src="../part3/assets/mem0.svg" alt="Mem0" width="62" style="vertical-align:middle; margin-right:0.25em;"> extracts facts from messages and retrieves relevant memories for a shopper. An adapter connects it to ADK. [Mem0’s ADK guide](https://docs.mem0.ai/integrations/google-ai-adk)
-- <img src="../part3/assets/vertex-ai-mark.png" alt="" width="21" style="vertical-align:middle; margin-right:0.25em;"> **Google Cloud Memory Bank** can extract and consolidate facts from sessions in a managed store. In ADK, give the runner a `VertexAiMemoryBankService`. [Memory Bank quickstart](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/adk-quickstart)
+- <img src="../slides/sections/part3/assets/mem0.svg" alt="Mem0" width="62" style="vertical-align:middle; margin-right:0.25em;"> extracts facts from messages and retrieves relevant memories for a shopper. An adapter connects it to ADK. [Mem0’s ADK guide](https://docs.mem0.ai/integrations/google-ai-adk)
+- <img src="../slides/sections/part3/assets/vertex-ai-mark.png" alt="" width="21" style="vertical-align:middle; margin-right:0.25em;"> **Google Cloud Memory Bank** can extract and consolidate facts from sessions in a managed store. In ADK, give the runner a `VertexAiMemoryBankService`. [Memory Bank quickstart](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/adk-quickstart)
 - **Structured profiles** store known preferences as fields you can read and update directly. A database record for our shopper could look like this.
 
 ```json
@@ -989,7 +989,7 @@ def notebook_05() -> nbf.NotebookNode:
         ("intro", md(r'''
 # Notebook 5 · Evaluate an agent
 
-<img src="../part4/assets/agent-judge-natural-arms-v3.png" width="700" alt="The shopping agent presents two TVs while a robot judge checks its work against a checklist.">
+<img src="../slides/sections/part4/assets/agent-judge-natural-arms-v3.png" width="700" alt="The shopping agent presents two TVs while a robot judge checks its work against a checklist.">
 
 Run Notebook 0 first, then run these cells in order on the workshop Hub. Phoenix saves grades for TV research, order lookup, a returning shopper, and two requests outside the store’s scope.
 
@@ -1369,7 +1369,7 @@ We ran one agent on six cases and checked its replies. We inspected the shopping
 def notebook_06() -> nbf.NotebookNode:
     inspector_image = (
         HERE.parents[2]
-        / "presentations/mcp-skills-subagents-intro/public/images/mcp-inspector-orders.png"
+        / "presentations/archive/mcp-skills-subagents-intro/public/images/mcp-inspector-orders.png"
     )
     cells = [
         with_images(
@@ -1465,7 +1465,7 @@ Open **Input → Messages** on the later model calls. The summaries enter the ne
 
 When every agent carries its own service wrapper, each team has the same integration to maintain. An MCP server can publish the tools once for multiple clients. The agent can then choose a small set of relevant tools to offer the model.
 
-In this [MCP Inspector walkthrough](../../../presentations/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html#8), the **Tools** tab shows the published catalog. The protocol pane shows the `tools/list` request. Use the same request from Python below to see what the workshop server exposes now.
+In this [MCP Inspector walkthrough](../../../presentations/archive/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html#8), the **Tools** tab shows the published catalog. The protocol pane shows the `tools/list` request. Use the same request from Python below to see what the workshop server exposes now.
 
 ![MCP Inspector showing a catalog with order and product tools, an unrelated animal-fact tool, and a tools/list request.](attachment:mcp-inspector-orders.png)""",
             str(inspector_image),
@@ -1713,7 +1713,7 @@ Use the same synthetic Orders API as Notebook 6. You’ll place three rules in t
 - Limit how many times the model can run in a turn.
 - Return a ready answer when a tool has supplied the requested status.
 
-Run Notebook 0 first. Each example starts its own session and produces a Phoenix trace. [Callback slides from Agent Foundations](../../../presentations/agent-foundations/agent-foundations.html#35)
+Run Notebook 0 first. Each example starts its own session and produces a Phoenix trace. [Callback slides from Agent Foundations](../../../presentations/archive/agent-foundations/agent-foundations.html#35)
 
 ## Load the workshop settings"""),
         code("""from uuid import uuid4

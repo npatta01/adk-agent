@@ -6,6 +6,7 @@ from urllib.parse import unquote, urlsplit
 import hashlib
 import json
 import re
+import runpy
 import shutil
 import subprocess
 import tempfile
@@ -110,14 +111,15 @@ def verify():
             assert u.fragment in destination.ids, 'Missing local fragment: '+href
         links += 1
 
+    render_source = runpy.run_path(str(ROOT / "src/current_deck.py"))["render_source"]
     compared, notes_compared, excluded = 0, 0, []
     for section in config['sections']:
         if 'source' not in section:
             continue
         folder = (ROOT/section['source']).resolve()
         source_page = folder/section['preview']
-        source_frames = frames(source_page.read_text())
-        manifest = json.loads((folder/'preview-manifest.json').read_text())
+        section_page, manifest, _ = render_source(section)
+        source_frames = frames(section_page)
         for sid, value in source_frames.items():
             if sid == config['contents']['initial_id']:
                 continue  # The parent intentionally owns the clickable agenda.
@@ -153,9 +155,11 @@ def verify():
         dest = Path(temporary)/'conference'; (dest/'slides').mkdir(parents=True)
         for name in ('build.py', 'assembly.json', 'src/current_deck.py', 'src/current-deck.js', 'src/current-deck.css', 'src/opening_setup.py', 'content/in-progress.html'):
             p = dest/'slides'/name; p.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(ROOT/name, p)
-        for section in config['sections']:
-            if 'source' in section:
-                shutil.copytree(ROOT.parent/section['key'], dest/section['key'], ignore=shutil.ignore_patterns('review', '__pycache__'))
+        shutil.copytree(
+            ROOT / "sections",
+            dest / "slides/sections",
+            ignore=shutil.ignore_patterns("review", "preview", "preview-manifest.json", "__pycache__"),
+        )
         subprocess.run(['python3', str(dest/'slides/build.py')], check=True, capture_output=True)
         assert (dest/'slides/pydata-shopping-agent.html').read_bytes() == html_before
         assert (dest/'slides/deck-config.json').read_bytes() == manifest_before

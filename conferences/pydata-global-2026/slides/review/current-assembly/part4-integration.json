@@ -17,9 +17,9 @@
     "part4-results"
   ],
   "local_links_checked": 3,
-  "source_fingerprints": 137,
+  "source_fingerprints": 117,
   "repeat_and_portable_builds_byte_identical": true,
-  "preview_sha256": "d35e4f4b5f5966ae286d6b4660862a648417d33295bfb48e6f4152f73b8224f9",
+  "preview_sha256": "5b5d0e1b5bad1927b356a51f2b10faab6c878d443fb1bfc626e7b812da7435d6",
   "browser_rendering": "unverified; no browser attempted after recorded source-chat policy rejection",
   "browser_interactions": "unverified",
   "live_model_or_judge_calls": 0
