@@ -17,7 +17,7 @@ You’ll build a shopping agent with Python tools, connect it to MCP, add instru
 
 Revisit the earlier slide decks and the original notebooks, exercises, and saved outputs.
 
-- [Earlier presentation decks](../README.md)
+- [Intro Workshop 2026 decks](../intro-workshop-2026/)
 
 - [ADK and orders workshop](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks)
 - [Product agent lessons and take-home exercises](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/future/product)
