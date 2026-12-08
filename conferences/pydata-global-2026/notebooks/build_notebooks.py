@@ -585,7 +585,7 @@ Both agents looked up details for two TVs. The Python path searched twice and th
 
 #### Why the token counts differ
 
-Both paths offered two tools. Before any tool ran, the first model call used **181 input tokens with Python** and **322 with MCP**, whose tool definitions were longer. The earlier order workshop showed this effect with the same two tools in both paths. [Order workshop reference](../../../notebooks/03_order_agent_optimizations.ipynb)
+Both paths offered two tools. Before any tool ran, the first model call used **181 input tokens with Python** and **322 with MCP**, whose tool definitions were longer. The earlier order workshop showed this effect with the same two tools in both paths. [Original order comparison](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks/03_order_agent_optimizations.ipynb)
 
 The largest difference came from what went back into the model after the tools ran. In the MCP trace, each catalog result appears twice in the model input, as text and as structured JSON. Open **Input → Messages** in the final model call in each trace. It contains about **46 KB** of tool results on the MCP path and **25 KB** on the Python path. The final input token counts were **15,698** and **9,428**, respectively.
 
@@ -1451,6 +1451,8 @@ python_turn = await run_example(local_agent, order_request)"""),
 
 In this earlier Python run, `list_orders` found the candidate orders and `get_order` fetched the full record. Follow those two spans in your own trace to see where the order ID passes from one call to the next.
 
+Open **Input → Messages** on the later model calls. The summaries enter the next model request, and the full order record enters the one after that. Compare the input tokens as both tool results accumulate in the conversation.
+
 ![Phoenix trace showing model calls interleaved with list_orders and get_order for a July order lookup.](attachment:phoenix-order-trace-overview.png)""",
             "reference/phoenix-order-trace-overview.png",
         ),
@@ -1495,7 +1497,9 @@ try:
     code_turn = await run_example(code_agent, order_request)
 finally:
     await close_mcp_tools()"""),
-        md("""Open the direct MCP trace and follow the ID from <code>list_orders</code> into <code>get_order</code>. In the Code Mode trace, inspect the <code>execute</code> arguments for the same handoff inside the program. Compare the answers and the inputs to the model calls. Elapsed time includes tool execution and trace export, so treat it as an observation from this run."""),
+        md("""Open the direct MCP trace and follow the ID from <code>list_orders</code> into <code>get_order</code>. In the Code Mode trace, inspect the <code>execute</code> arguments for the same handoff inside the program. Compare the answers and the inputs to the model calls. Elapsed time includes tool execution and trace export, so treat it as an observation from this run.
+
+The [earlier four-way comparison](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks/03_order_agent_optimizations.ipynb) also runs the same order request with an MCP-backed Order Skill. In that trace, look for the extra model turns that discover and load the Skill before the order lookup."""),
         code("""from IPython.display import Code, display
 
 compare_runs({
@@ -1603,7 +1607,10 @@ parent = Agent(
 specialists_turn = await run_example(parent, mixed_request)"""),
         md("""## Read the two traces
 
-In the Skills run, look for <code>load_skill</code> and the calls it makes available. In the specialist run, expand the two child agent spans and check what each specialist received and returned. Compare the final replies against their tool evidence."""),
+- **One agent with Skills.** Compare the tool definitions before and after <code>load_skill</code>. The selected procedures and tool results join the same conversation.
+- **Parent with specialists.** Open each child span to see its instructions, tool calls, and result. Then check which results are in the parent’s next model input. Use the timeline to see whether the two specialist calls overlapped.
+
+Compare model-call counts as well as total tokens. Separate specialist contexts keep each working history focused and give each specialist its own model calls."""),
         code("""compare_runs({
     "One agent with Skills": skills_turn,
     "Parent with specialists": specialists_turn,
@@ -1619,7 +1626,7 @@ The selected model call in this earlier trace is inside the Order specialist. It
         with_images(
             """## Try it
 
-Change the order question to omit its ID and name a date range. Predict where the order summaries and the chosen ID will appear in each trace, then rerun **Give one agent two Skills**.
+Change the order question to omit its ID and name a date range. Predict where the order summaries and the chosen ID will appear, then rerun **Give one agent two Skills** and check its trace.
 
 <details>
 <summary>Reveal the expected path</summary>
@@ -1631,7 +1638,7 @@ The Order Skill asks the model to call <code>list_orders</code> for the date ran
 <details>
 <summary>See a Skill that ships with a Python script</summary>
 
-The [earlier product workshop](../README.md#past-editions) packaged a catalog script with a Skill. In its trace, the agent calls `list_skills`, `load_skill`, and `run_skill_script` in that order. This lab supplies catalog tools through MCP and keeps the procedures in the Skill files.
+The [original script-backed Skill notebook](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/future/product/notebooks/03_product_agent_skill_phoenix.ipynb) packaged a catalog script with a Skill. In its trace, the agent calls `list_skills`, `load_skill`, and `run_skill_script` in that order. This lab supplies catalog tools through MCP and keeps the procedures in the Skill files.
 
 ![Phoenix trace showing discovery, loading, and execution of a script bundled with the product Skill.](attachment:skill-toolset.png)
 
