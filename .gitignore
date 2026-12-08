@@ -12,6 +12,7 @@ coverage/
 __pycache__/
 *.py[cod]
 .worktrees/
+.superpowers/sdd/
 
 # Local notebook credentials
 .env
