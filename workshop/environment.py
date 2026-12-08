@@ -35,7 +35,7 @@ def env_candidates(
 
     root = repository_root.resolve()
     working = (cwd or Path.cwd()).resolve()
-    notebooks = (notebook_dir or root / "conferences/pydata-global-2026/notebooks").resolve()
+    notebooks = (notebook_dir or root / "presentations/pydata-global-2026/notebooks").resolve()
     home_dir = (home or Path.home()).resolve()
     candidates = [
         working / ".env",

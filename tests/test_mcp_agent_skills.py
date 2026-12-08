@@ -8,7 +8,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ORDER_SKILL = ROOT / "skills" / "order-support"
-PRODUCT_SKILL = ROOT / "conferences/pydata-global-2026/notebooks/assets/skills/product-research"
+PRODUCT_SKILL = ROOT / "presentations/pydata-global-2026/notebooks/assets/skills/product-research"
 STORE_SKILL = ROOT / "skills" / "store-information"
 
 

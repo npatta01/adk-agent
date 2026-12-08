@@ -1,0 +1,26 @@
+{
+  "fixture_id": "pydata-global-2026-catalog-v2",
+  "evidence_status": "historical saved workshop evidence plus read-only recorded normalized cache; no new execution",
+  "source_revision": "17937b4",
+  "source_hashes": {
+    "slides/sections/part1/assets/evidence/notebook-evidence.json": "e903f561a33341ea69519d0550ab98e542186c156a4faa795d896ee88ba63cea"
+  },
+  "sources": [
+    "conferences/pydata-global-2026/slides/sections/part1/assets/evidence/notebook-evidence.json",
+    "conferences/pydata-global-2026/notebooks/04-card-integration.md",
+    "conferences/pydata-global-2026/notebooks/assets/05_evaluation_rehearsal.json",
+    "recorded_catalog_cache.json",
+    "recorded_catalog_details.json"
+  ],
+  "limitations": [
+    "The recorded search payloads are normalized clean responses from the existing cache, not fresh provider calls.",
+    "Only five product-detail payloads were present in the recorded cache; other returned IDs support search cards but not full details.",
+    "The fixture does not claim current price, availability, seller, ratings, or inventory beyond the recorded values.",
+    "Unknown queries return an empty result so fixture mode cannot masquerade as a broad catalog provider."
+  ],
+  "observed_counts": {
+    "55-inch 4k tv under $400": 9,
+    "plant-based milk": 10,
+    "oatly oat-based milk": 10
+  }
+}

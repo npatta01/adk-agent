@@ -1,6 +1,15 @@
+---
+permalink: /presentations/pydata-global-2026/slides/WORKSHOP-MATERIALS.html
+redirect_from:
+  - /conferences/pydata-global-2026/slides/WORKSHOP-MATERIALS.html
+  - /conferences/pydata-global-2026/slides/WORKSHOP-MATERIALS.md
+  - /conferences/pydata-global-2026/WORKSHOP-MATERIALS.html
+  - /conferences/pydata-global-2026/WORKSHOP-MATERIALS.md
+---
+
 # Workshop notebooks
 
-[Open the notebook sequence](../notebooks/README.md) and start with [Notebook 0 · Check your setup](../notebooks/00_setup.ipynb) in the [workshop JupyterHub](https://search-workshop.np-training.dev/). Choose a unique username and reuse it on later visits. Use the workshop checkout that contains the PyData notebook directory.
+[Open the notebook sequence](../notebooks/README.md) and start with [Notebook 0 · Check your setup](../notebooks/00_setup.ipynb) in the [workshop JupyterHub](https://search-workshop.np-training.dev/). Use the sign-in instructions shared in the session.
 
 | Notebook | Activity |
 | --- | --- |

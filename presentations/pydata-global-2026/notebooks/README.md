@@ -1,6 +1,13 @@
+---
+permalink: /presentations/pydata-global-2026/notebooks/
+redirect_from:
+  - /conferences/pydata-global-2026/notebooks/
+  - /conferences/pydata-global-2026/notebooks/README.md
+---
+
 # PyData workshop notebooks
 
-Open [JupyterHub](https://search-workshop.np-training.dev/) and find this folder in the PyData workshop checkout. Choose a unique username such as `alex-pydata-4827`: any name plus a suffix, reused on later visits. Access activation/deployment stays with workshop operations.
+Open [JupyterHub](https://search-workshop.np-training.dev/) and find this folder in the PyData workshop checkout. Use the sign-in instructions shared in the session. For self-study, [start JupyterLab with the local catalog](../../../README.md#run-locally).
 
 Run complete supplied cells in order; no live coding is expected.
 

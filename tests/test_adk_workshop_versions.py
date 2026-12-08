@@ -6,7 +6,7 @@ import nbformat
 
 
 ROOT = Path(__file__).resolve().parents[1]
-COURSE = ROOT / "conferences/pydata-global-2026/notebooks"
+COURSE = ROOT / "presentations/pydata-global-2026/notebooks"
 
 EXPECTED_WORKSHOP_PACKAGES = {
     "google-adk[mcp]": "2.15.1",

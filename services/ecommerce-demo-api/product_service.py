@@ -12,6 +12,7 @@ import httpx
 from fastapi import HTTPException
 
 from config import Settings
+import fixture_catalog
 from firestore_store import FirestoreStore
 
 
@@ -231,6 +232,8 @@ class ProductService:
                     category_path.append(_json_value(breadcrumb))
                 elif breadcrumb is not None:
                     category_path.append(str(breadcrumb))
+        elif raw_category_path is not None:
+            category_path.append(str(raw_category_path))
         raw_specifications = result.get("specifications")
         specifications = (
             _json_value(raw_specifications)
@@ -257,6 +260,8 @@ class ProductService:
 
     async def search(self, query: str) -> dict[str, Any]:
         query = " ".join(query.casefold().split())
+        if self.settings.product_catalog_mode == "fixture":
+            return await self._fixture_search(query)
         key = f"walmart:search:{query}"
         if cached := await self.store.get(key):
             return self.normalize_search(cached, query, cached=True)
@@ -272,6 +277,8 @@ class ProductService:
     async def get(self, product_id: str) -> dict[str, Any]:
         if not re.fullmatch(r"[0-9]{1,32}", product_id):
             raise HTTPException(400, "Invalid Walmart product ID")
+        if self.settings.product_catalog_mode == "fixture":
+            return await self._fixture_product(product_id)
         key = f"walmart:product:{product_id}"
         if cached := await self.store.get(key):
             return self.normalize_product(cached, product_id, cached=True)
@@ -282,4 +289,29 @@ class ProductService:
             cached=False,
         )
         await self.store.put(key, "product", result)
+        return result
+
+    async def _fixture_search(self, query: str) -> dict[str, Any]:
+        key = f"fixture:search:{query}"
+        if cached := await self.store.get(key):
+            return self.normalize_search(cached, query, cached=True)
+        result = self.normalize_search(
+            {
+                "products": fixture_catalog.search(query),
+            },
+            query,
+            cached=False,
+        )
+        await self.store.put(key, "fixture_search", result)
+        return result
+
+    async def _fixture_product(self, product_id: str) -> dict[str, Any]:
+        key = f"fixture:product:{product_id}"
+        if cached := await self.store.get(key):
+            return self.normalize_product(cached, product_id, cached=True)
+        record = fixture_catalog.get(product_id)
+        if record is None:
+            raise HTTPException(404, "Product not found")
+        result = self.normalize_product(record, product_id, cached=False)
+        await self.store.put(key, "fixture_product", result)
         return result

@@ -36,7 +36,8 @@ def load_workshop_settings(app_name: str = "pydata-01-llm-calls") -> tuple[Any, 
     from workshop.runtime import setup_workshop
 
     runtime = setup_workshop(app_name)
-    print("Phoenix project ·", runtime.project_name)
+    if runtime.tracer_provider is not None:
+        print("Phoenix project ·", runtime.project_name)
     return runtime, _workshop_model_options(runtime)
 
 
@@ -56,7 +57,8 @@ def _trace_model_request(
     runtime: Any, inputs: dict[str, Any], *, trace_name: str
 ) -> Iterator[tuple[dict[str, Any], Any]]:
     result: dict[str, Any] = {}
-    tracer = runtime.tracer_provider.get_tracer("pydata-course")
+    provider = runtime.tracer_provider
+    tracer = provider.get_tracer("pydata-course") if provider is not None else None
     span_context = tracer.start_as_current_span(trace_name) if tracer else nullcontext()
     with span_context as span:
         if span is not None:
@@ -77,10 +79,13 @@ def _trace_model_request(
                     }[key]
                     span.set_attribute(f"llm.token_count.{token_name}", value)
     flush_ok = False
-    try:
-        flush_ok = bool(runtime.tracer_provider.force_flush())
-    except Exception:
-        flush_ok = False
+    trace_status = "Phoenix tracing is off"
+    if provider is not None:
+        try:
+            flush_ok = bool(provider.force_flush())
+        except Exception:
+            flush_ok = False
+        trace_status = "Phoenix flush succeeded" if flush_ok else "Phoenix flush failed"
     trace_url = getattr(runtime, "phoenix_url", None)
     if span is not None:
         try:
@@ -91,11 +96,7 @@ def _trace_model_request(
         except Exception:
             pass
     result.update({
-        "evidence_label": (
-            "LIVE EXECUTION — configured OpenRouter model; Phoenix flush succeeded"
-            if flush_ok
-            else "LIVE EXECUTION — configured OpenRouter model; Phoenix flush failed"
-        ),
+        "evidence_label": f"LIVE EXECUTION — configured OpenRouter model · {trace_status}",
         "trace_url": trace_url,
         "phoenix_flush_ok": flush_ok,
         "model": os.getenv("OPENROUTER_MODEL", "google/gemini-3.1-flash-lite"),
@@ -247,38 +248,44 @@ async def run_adk_turn_live(
     session = {"session_id": session_id}
     if user_id is not None:
         session["user_id"] = user_id
-    tracer = runtime.tracer_provider.get_tracer("pydata-course")
-    with tracer.start_as_current_span(trace_name) as span:
-        span.set_attribute("openinference.span.kind", "CHAIN")
-        span.set_attribute("input.value", prompt)
-        span.set_attribute("input.mime_type", "text/plain")
-        span.set_attribute("session.id", session_id)
+    provider = runtime.tracer_provider
+    tracer = provider.get_tracer("pydata-course") if provider is not None else None
+    span_context = tracer.start_as_current_span(trace_name) if tracer else nullcontext()
+    trace_url = None
+    with span_context as span:
+        if span is not None:
+            span.set_attribute("openinference.span.kind", "CHAIN")
+            span.set_attribute("input.value", prompt)
+            span.set_attribute("input.mime_type", "text/plain")
+            span.set_attribute("session.id", session_id)
         events = await runner.run_debug(prompt, quiet=True, **session)
         observation = summarize_adk_events(events)
-        span.set_attribute("output.value", observation.get("answer", ""))
-        span.set_attribute("output.mime_type", "text/plain")
-        trace_id = format(span.get_span_context().trace_id, "032x")
+        if span is not None:
+            span.set_attribute("output.value", observation.get("answer", ""))
+            span.set_attribute("output.mime_type", "text/plain")
+            trace_id = format(span.get_span_context().trace_id, "032x")
+            trace_url = f"{runtime.phoenix_url.rstrip('/')}/redirects/traces/{trace_id}"
     flush_ok = False
-    try:
-        flush_ok = bool(runtime.tracer_provider.force_flush())
-    except Exception:
-        flush_ok = False
-    observation["trace_url"] = (
-        f"{runtime.phoenix_url.rstrip('/')}/redirects/traces/{trace_id}"
-    )
+    trace_status = "Phoenix tracing is off"
+    if provider is not None:
+        try:
+            flush_ok = bool(provider.force_flush())
+        except Exception:
+            flush_ok = False
+        trace_status = "Phoenix flush succeeded" if flush_ok else "Phoenix flush failed"
+    observation["trace_url"] = trace_url
     observation["phoenix_flush_ok"] = flush_ok
     observation["events"] = events
-    observation["evidence_label"] = (
-        "LIVE EXECUTION — configured ADK run; Phoenix flush succeeded"
-        if flush_ok
-        else "LIVE EXECUTION — configured ADK run; Phoenix flush failed"
-    )
+    observation["evidence_label"] = f"LIVE EXECUTION — configured ADK run · {trace_status}"
     return observation
 
 
 def show_trace_link(turn: dict[str, Any]) -> None:
     from IPython.display import Markdown, display
 
+    if not turn["trace_url"]:
+        print("Phoenix tracing is off.")
+        return
     display(Markdown(f'[Open this turn in Phoenix]({turn["trace_url"]})'))
     if not turn["phoenix_flush_ok"]:
         print("The trace may be unavailable in Phoenix.")

@@ -81,3 +81,29 @@ def test_collector_only_override_derives_its_ui(phoenix_setup, monkeypatch):
     monkeypatch.setenv("PHOENIX_COLLECTOR_ENDPOINT", "http://127.0.0.1:6006/v1/traces")
 
     assert runtime.setup_workshop("phoenix-config").phoenix_url == "http://127.0.0.1:6006"
+
+
+def test_local_model_runs_with_phoenix_disabled(phoenix_setup, monkeypatch):
+    runtime, calls = phoenix_setup
+    monkeypatch.setenv("PYDATA_LOCAL_MODE", "1")
+    monkeypatch.delenv("PHOENIX_API_KEY")
+
+    configured = runtime.setup_workshop("local-model")
+
+    assert configured.model is not None
+    assert configured.tracer_provider is None
+    assert configured.phoenix_url is None
+    assert calls == []
+
+
+def test_local_phoenix_can_use_a_loopback_collector_without_a_key(phoenix_setup, monkeypatch):
+    runtime, calls = phoenix_setup
+    monkeypatch.setenv("PYDATA_LOCAL_MODE", "1")
+    monkeypatch.delenv("PHOENIX_API_KEY")
+    monkeypatch.setenv("PHOENIX_BASE_URL", "http://127.0.0.1:6006")
+
+    configured = runtime.setup_workshop("local-model")
+
+    assert configured.phoenix_url == "http://127.0.0.1:6006"
+    assert calls[0]["api_key"] is None
+    assert calls[0]["endpoint"] == "http://127.0.0.1:6006/v1/traces"

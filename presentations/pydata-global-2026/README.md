@@ -1,3 +1,10 @@
+---
+permalink: /presentations/pydata-global-2026/
+redirect_from:
+  - /conferences/pydata-global-2026/
+  - /conferences/pydata-global-2026/README.md
+---
+
 # PyData Global 2026 · Personalized shopping agent
 
 Start with [Notebook 0 and the workshop sequence](notebooks/README.md). Open the [workshop deck](https://npatta01.github.io/adk-agent/conferences/pydata-global-2026/slides/pydata-shopping-agent-preview.html#opening-title) alongside it.
@@ -10,7 +17,7 @@ You’ll build a shopping agent with Python tools, connect it to MCP, add instru
 
 Revisit the earlier slide decks and the original notebooks, exercises, and saved outputs.
 
-- [Earlier presentation decks](../../presentations/README.md)
+- [Earlier presentation decks](../README.md)
 
 - [ADK and orders workshop](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks)
 - [Product agent lessons and take-home exercises](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/future/product)

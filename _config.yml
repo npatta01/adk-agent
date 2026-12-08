@@ -7,4 +7,4 @@ redirect_from:
 exclude:
   - CNAME
   # The slide builder can write a full-size local copy at this legacy URL.
-  - conferences/pydata-global-2026/slides/pydata-shopping-agent.html
+  - presentations/pydata-global-2026/slides/pydata-shopping-agent.html

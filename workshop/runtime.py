@@ -28,8 +28,8 @@ DEFAULT_PHOENIX_URL = "https://phoenix.np-training.dev"
 class WorkshopRuntime:
     app_name: str
     project_name: str
-    tracer_provider: object
-    phoenix_url: str
+    tracer_provider: object | None
+    phoenix_url: str | None
     environment: EnvironmentStatus | None = None
     model: BaseLlm | None = None
 
@@ -57,44 +57,48 @@ def _quiet_teaching_warnings() -> None:
 
 
 def setup_workshop(app_name: str) -> WorkshopRuntime:
-    """Load settings and enable Phoenix tracing once for this kernel."""
+    """Load model settings and configure tracing once for this kernel."""
 
     global _runtime_state
     if _runtime_state is not None:
         return _runtime_state
 
     _quiet_teaching_warnings()
-    environment = load_workshop_env(
-        repository_root=REPOSITORY_ROOT,
-        required=("OPENROUTER_API_KEY", "PHOENIX_API_KEY"),
-    )
+    local_mode = os.getenv("PYDATA_LOCAL_MODE") == "1"
+    required = ("OPENROUTER_API_KEY",) if local_mode else ("OPENROUTER_API_KEY", "PHOENIX_API_KEY")
+    environment = load_workshop_env(repository_root=REPOSITORY_ROOT, required=required)
     project_name = os.getenv("JUPYTERHUB_USER") or getuser()
-    base = (os.getenv("PHOENIX_BASE_URL", "").strip() or DEFAULT_PHOENIX_URL).rstrip("/")
+    base = os.getenv("PHOENIX_BASE_URL", "").strip().rstrip("/")
     explicit_collector = os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "").strip()
-    collector = explicit_collector or f"{base}/v1/traces"
-    if "app.phoenix.arize.com" in collector:
-        raise ValueError("The old Phoenix Cloud endpoint is retired. Update PHOENIX_BASE_URL and PHOENIX_COLLECTOR_ENDPOINT using .env.example.")
-    viewer = os.getenv("PHOENIX_UI_URL", "").strip() or (
-        base if os.getenv("PHOENIX_BASE_URL") or not explicit_collector
-        else collector.removesuffix("/v1/traces").rstrip("/")
-    )
-    os.environ["PHOENIX_PROJECT_NAME"] = project_name
-    os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = collector
+    tracer_provider = None
+    viewer = None
 
-    from openinference.instrumentation.google_adk import GoogleADKInstrumentor
-    from phoenix.otel import register
+    if base or explicit_collector or not local_mode:
+        collector = explicit_collector or f"{base or DEFAULT_PHOENIX_URL}/v1/traces"
+        if "app.phoenix.arize.com" in collector:
+            raise ValueError(
+                "The old Phoenix Cloud endpoint is retired. "
+                "Update PHOENIX_BASE_URL and PHOENIX_COLLECTOR_ENDPOINT using .env.example."
+            )
+        viewer = os.getenv("PHOENIX_UI_URL", "").strip() or base or collector.removesuffix("/v1/traces").rstrip("/")
+        os.environ["PHOENIX_PROJECT_NAME"] = project_name
+        os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = collector
 
-    tracer_provider = register(
-        endpoint=collector,
-        api_key=os.environ["PHOENIX_API_KEY"],
-        project_name=project_name,
-        batch=True,
-        protocol="http/protobuf",
-        verbose=False,
-    )
-    # The ADK OpenInference instrumentor includes model spans. Adding the LiteLLM
-    # instrumentor here would emit each request twice and double its token count.
-    GoogleADKInstrumentor().instrument(tracer_provider=tracer_provider)
+        from openinference.instrumentation.google_adk import GoogleADKInstrumentor
+        from phoenix.otel import register
+
+        tracer_provider = register(
+            endpoint=collector,
+            api_key=os.getenv("PHOENIX_API_KEY") or None,
+            project_name=project_name,
+            batch=True,
+            protocol="http/protobuf",
+            verbose=False,
+        )
+        # ADK's instrumentor already records model calls. Adding the LiteLLM
+        # instrumentor here would emit each request twice.
+        GoogleADKInstrumentor().instrument(tracer_provider=tracer_provider)
+
     _runtime_state = WorkshopRuntime(
         app_name=app_name,
         project_name=project_name,
@@ -103,9 +107,9 @@ def setup_workshop(app_name: str) -> WorkshopRuntime:
         environment=environment,
         model=create_model(),
     )
-    print("✅ Workshop ready · OpenRouter configured · Phoenix tracing enabled")
+    tracing = "enabled" if tracer_provider is not None else "off"
+    print(f"✅ Workshop ready · OpenRouter configured · Phoenix tracing {tracing}")
     return _runtime_state
-
 
 def _final_text(events) -> str:
     for event in reversed(events or []):
@@ -145,13 +149,15 @@ async def run_agent(
     events = None
     try:
         with ExitStack() as stack:
-            try:
-                tracer = runtime.tracer_provider.get_tracer("adk-workshop")
-                trace_span = stack.enter_context(
-                    tracer.start_as_current_span(trace_name or runtime.app_name)
-                )
-            except Exception:
-                trace_span = None
+            trace_span = None
+            if runtime.tracer_provider is not None:
+                try:
+                    tracer = runtime.tracer_provider.get_tracer("adk-workshop")
+                    trace_span = stack.enter_context(
+                        tracer.start_as_current_span(trace_name or runtime.app_name)
+                    )
+                except Exception:
+                    trace_span = None
 
             with (
                 redirect_stdout(StringIO()),
@@ -187,13 +193,12 @@ async def run_agent(
         trace_failed = True
         trace_url = runtime.phoenix_url
     latency = perf_counter() - started
-    try:
-        if not runtime.tracer_provider.force_flush():
-            trace_failed = True
+    if runtime.tracer_provider is not None:
+        try:
+            if not runtime.tracer_provider.force_flush():
+                trace_url = runtime.phoenix_url
+        except Exception:
             trace_url = runtime.phoenix_url
-    except Exception:
-        trace_failed = True
-        trace_url = runtime.phoenix_url
     answer = _final_text(events)
     usage = [
         getattr(event, "usage_metadata", None)
@@ -214,11 +219,12 @@ async def run_agent(
     tool_names = tuple(name for name, _ in tool_invocations)
     tool_arguments = tuple(arguments for _, arguments in tool_invocations)
     print(answer)
-    try:
-        _display_trace_link(trace_url)
-    except Exception:
-        trace_url = runtime.phoenix_url
-        print(f"🔎 Phoenix trace: {trace_url}")
+    if trace_url:
+        try:
+            _display_trace_link(trace_url)
+        except Exception:
+            trace_url = runtime.phoenix_url
+            print(f"🔎 Phoenix trace: {trace_url}")
     return RunResult(
         answer=answer,
         session_id=selected_session,
