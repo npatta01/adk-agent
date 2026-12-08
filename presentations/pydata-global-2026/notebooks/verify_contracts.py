@@ -167,9 +167,9 @@ class CourseContracts(unittest.TestCase):
 
     def test_teaching_notebooks_use_the_live_path_directly(self):
         live_functions = {
-            '02_tv_agent.ipynb': 'call_agent',
-            '03_tv_mcp_skills.ipynb': 'run_adk_turn_live',
-            '04_milk_memory.ipynb': 'run_adk_turn_live',
+            '02_function_tools.ipynb': 'call_agent',
+            '03_mcp_skills.ipynb': 'run_adk_turn_live',
+            '04_memory.ipynb': 'run_adk_turn_live',
             '05_evaluate.ipynb': 'client.experiments.run_experiment',
         }
         for filename, live_function in live_functions.items():

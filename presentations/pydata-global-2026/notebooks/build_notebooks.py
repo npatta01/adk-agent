@@ -272,7 +272,7 @@ Next, we’ll use an ADK agent with Python tools to search for and compare TVs."
 def notebook_02() -> nbf.NotebookNode:
     cells = [
         with_images(
-            """# Notebook 2 · Help a shopper choose a TV
+            """# Notebook 2 · Python function tools
 
 ![An orange fox shopper asks a teal robot in a blue staff vest for help choosing a TV.](attachment:02-tv-shopper-illustration.png)
 
@@ -1876,9 +1876,9 @@ A tool callback checked access before the API call. A model callback enforced a 
 
 NOTEBOOKS = {
     "01_llm_calls.ipynb": notebook_01,
-    "02_tv_agent.ipynb": notebook_02,
-    "03_tv_mcp_skills.ipynb": notebook_03,
-    "04_milk_memory.ipynb": notebook_04,
+    "02_function_tools.ipynb": notebook_02,
+    "03_mcp_skills.ipynb": notebook_03,
+    "04_memory.ipynb": notebook_04,
     "05_evaluate.ipynb": notebook_05,
     "06_optional_agent_designs.ipynb": notebook_06,
     "07_optional_adk_callbacks.ipynb": notebook_07,

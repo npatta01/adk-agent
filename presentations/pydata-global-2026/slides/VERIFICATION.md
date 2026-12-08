@@ -82,7 +82,7 @@ The actual hosted checkout was not deployed or changed, and attendee sign-in/ser
 
 # Synced 63-frame source verification — 2026-12-06
 
-Artifact: [editable HTML](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/slides/pydata-shopping-agent.html). **63 frames: 56 section-owned frames and seven contents pages, with no placeholders.** Part 4 is the current five-slide review draft from [PR #34](https://github.com/npatta01/adk-agent/pull/34), included through merged [PR #35](https://github.com/npatta01/adk-agent/pull/35). This is not a final appearance/content approval. The eight supporting frames remain in [a separate preview](../part4/preview/supporting-walkthrough.html).
+Artifact: [editable HTML](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/slides/pydata-shopping-agent.html). **63 frames: 56 section-owned frames and seven contents pages, with no placeholders.** Part 4 is the current five-slide review draft from [PR #34](https://github.com/npatta01/adk-agent/pull/34), included through merged [PR #35](https://github.com/npatta01/adk-agent/pull/35). This is not a final appearance/content approval. The eight supporting frames remain in [a separate preview](sections/part4/preview/supporting-walkthrough.html).
 
 HTML SHA-256: `2e2f544c974a13e9ba96d6c22dadc35e2bb6cebc32b96a0b32a4c07c0d1b7c56`. Part 4 reference preview: `854f9fe476b70448010361ac441e047be48f42c3367bf05fc579ebeed22e6eb1` at source commit `9721f3b1679a26a693864a644aa83a71c2ca7bc5`.
 

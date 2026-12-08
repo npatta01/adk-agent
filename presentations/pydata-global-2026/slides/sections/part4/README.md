@@ -1,6 +1,6 @@
 # Part 4 — Diagnose and evaluate
 
-[Five-slide main preview](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part4/preview/part4-preview.html) · [Start at the answer example](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part4/preview/opening.html) · [Optional supporting walkthrough](../../../part4/preview/supporting-walkthrough.html) · [Industry sources](review/industry-evaluation-sources.md).
+[Five-slide main preview](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part4/preview/part4-preview.html) · [Start at the answer example](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part4/preview/opening.html) · [Optional supporting walkthrough](preview/supporting-walkthrough.html) · [Industry sources](review/industry-evaluation-sources.md).
 
 **Current proposal — 2026-12-06:** End the core story at slide 5. The user explicitly questions the need for slides 6–13. Those eight frames now live in a separate supporting preview, outside normal main navigation. This is a reviewable revision, not full-section approval.
 

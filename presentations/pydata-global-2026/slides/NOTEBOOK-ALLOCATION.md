@@ -1,6 +1,6 @@
 # Current minimal Notebook 0 — 2026-12-06
 
-Use approved PR #37's 00_setup.ipynb with notebook0_utils.py in the same folder. It has four cells and 17 visible code lines; it checks catalog access, runs a tiny visible ADK agent and confirms the exact trace before the green-check message. Main-based owner verification took 13.15 seconds. Previous eight-check framework results below are historical. Notebooks 01–05 remain unchanged; the dedicated Part 2 activity points to 03_tv_mcp_skills.ipynb. Current bundle execution is supported by separate Notebook 0 and teaching-suite receipts, not a newly repeated all-six snapshot. Actual attendee access/deployment remains separate.
+Use approved PR #37's 00_setup.ipynb with notebook0_utils.py in the same folder. It has four cells and 17 visible code lines; it checks catalog access, runs a tiny visible ADK agent and confirms the exact trace before the green-check message. Main-based owner verification took 13.15 seconds. Previous eight-check framework results below are historical. Notebooks 01–05 remain unchanged; the dedicated Part 2 activity points to 03_mcp_skills.ipynb. Current bundle execution is supported by separate Notebook 0 and teaching-suite receipts, not a newly repeated all-six snapshot. Actual attendee access/deployment remains separate.
 
 # Executed current allocation — 2026-12-06
 
@@ -14,9 +14,9 @@ The current 64-frame revision uses **TV for the shopping journey** and **milk fo
 | --- | --- | --- |
 | Setup | `../notebooks/00_setup.ipynb` | Validation only; no teaching walkthrough. |
 | Part 0 | `../notebooks/01_llm_calls.ipynb` | Direct TV question, follow-up/history, input/output tokens and trace. |
-| Part 1B · Agent flow | `../notebooks/02_tv_agent.ipynb` | Two TV turns, same ADK runner/session, Python search/details tools. |
-| Part 2 | `../notebooks/03_tv_mcp_skills.ipynb` | Same two turns via direct MCP tools plus a Skill; close the connection. |
-| Part 3 | `../notebooks/04_milk_memory.ipynb` | Explicit usual Oatly preference, fresh sessions, same-shopper retrieval off/on and other-shopper isolation. |
+| Part 1B · Agent flow | `../notebooks/02_function_tools.ipynb` | Two TV turns, same ADK runner/session, Python search/details tools. |
+| Part 2 | `../notebooks/03_mcp_skills.ipynb` | Same two turns via direct MCP tools plus a Skill; close the connection. |
+| Part 3 | `../notebooks/04_memory.ipynb` | Explicit usual Oatly preference, fresh sessions, same-shopper retrieval off/on and other-shopper isolation. |
 | Part 4 | `../notebooks/05_evaluate.ipynb` | Python requirement checks and a real configurable LLM rubric/verdict/reason path for TV and milk. |
 
 Participants run complete supplied cells. Local `search_products(query)` and `get_product_details(returned_id)` differ from the MCP detail name `product_details`. Preserve one runner/session across the TV turns. Do not use the shared convenience function that creates a new runner per call.

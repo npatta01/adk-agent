@@ -1,6 +1,6 @@
 # Part 4 — Diagnose and evaluate
 
-**Shorter core proposed — 2026-12-06.** The user explicitly questions slides 6–13 and considers ending at slide 5. The [main preview](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part4/preview/part4-preview.html) now has five frames. The remaining eight are in a separate [supporting walkthrough](../../part4/preview/supporting-walkthrough.html). This is a reviewable revision, not final approval or a new timing commitment.
+**Shorter core proposed — 2026-12-06.** The user explicitly questions slides 6–13 and considers ending at slide 5. The [main preview](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part4/preview/part4-preview.html) now has five frames. The remaining eight are in a separate [supporting walkthrough](../sections/part4/preview/supporting-walkthrough.html). This is a reviewable revision, not final approval or a new timing commitment.
 
 ## Main teaching story
 
