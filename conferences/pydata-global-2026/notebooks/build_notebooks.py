@@ -20,6 +20,21 @@ def md(text: str) -> nbf.NotebookNode:
     return nbf.v4.new_markdown_cell(text.strip())
 
 
+def with_images(source: str, *filenames: str) -> nbf.NotebookNode:
+    mime_types = {
+        ".jpg": "image/jpeg",
+        ".png": "image/png",
+        ".svg": "image/svg+xml",
+    }
+    attachments = {}
+    for filename in filenames:
+        path = HERE / "assets" / filename
+        attachments[path.name] = {
+            mime_types[path.suffix]: b64encode(path.read_bytes()).decode("ascii"),
+        }
+    return nbf.v4.new_markdown_cell(source.strip(), attachments=attachments)
+
+
 def code(text: str) -> nbf.NotebookNode:
     return nbf.v4.new_code_cell(text.strip())
 
@@ -214,6 +229,25 @@ This call used **157 input tokens** and **241 output tokens**. Phoenix estimated
 ![Phoenix Messages view showing the request settings, four input messages, and the assistant’s 4K and 1080p comparison.](attachment:01-phoenix-follow-up-with-history-metadata-messages-20261206.jpg)""",
             attachments={trace_image.name: {"image/jpeg": b64encode(trace_image.read_bytes()).decode("ascii")}},
         ),
+        with_images(
+            """### A question without history
+
+In this earlier example, a shopper asks about their favorite milk. The input contains a system instruction and the shopper’s question. The model has no saved preference in its input, so it says it doesn’t know the favorite milk or its price.
+
+![Phoenix overview showing a single model call, two input messages, and a reply that says the preference and price are unknown.](attachment:phoenix-stateless-overview.png)
+
+<details>
+<summary>Inspect the raw input and output</summary>
+
+![Raw Phoenix input showing the system instruction and the shopper’s question about their favorite milk and its price.](attachment:phoenix-stateless-input.png)
+
+![Raw Phoenix output with the model’s answer that it does not know the shopper’s favorite milk or its cost.](attachment:phoenix-stateless-output.png)
+
+</details>""",
+            "reference/phoenix-stateless-overview.png",
+            "reference/phoenix-stateless-input.png",
+            "reference/phoenix-stateless-output.png",
+        ),
         md("""<a id="what-we-did"></a>
 
 ## What we did
@@ -228,15 +262,6 @@ Next, we’ll use an ADK agent with Python tools to search for and compare TVs."
 
 
 def notebook_02() -> nbf.NotebookNode:
-    def with_images(source: str, mime_type: str, *filenames: str) -> nbf.NotebookNode:
-        return nbf.v4.new_markdown_cell(
-            source.strip(),
-            attachments={
-                filename: {mime_type: b64encode((HERE / "assets" / filename).read_bytes()).decode("ascii")}
-                for filename in filenames
-            },
-        )
-
     cells = [
         with_images(
             """# Notebook 2 · Help a shopper choose a TV
@@ -263,7 +288,6 @@ Run the cells in order on the workshop Hub. Each request gives you a reply and a
 4. [Find two TVs](#search)
 5. [Compare those two](#compare)
 6. [What we did](#recap)""",
-            "image/png",
             "02-tv-shopper-illustration.png",
         ),
         md("""<a id="load-workshop"></a>
@@ -289,7 +313,6 @@ runtime, _ = load_workshop_settings("pydata-02-tv-agent")"""),
 The agent needs a way to find TVs and check their full records. `search_products` takes a text query and returns candidates with IDs. `get_product_details` takes one of those IDs.
 
 Run this cell to see the two tools we’ll give the agent. The catalog client handles the connection to the workshop API. ADK sees the `query` or `product_id` argument for each tool. [Catalog source](../../../workshop/catalog.py)""",
-            "image/png",
             "02-tv-tools-illustration.png",
         ),
         code("""from pydata_course.live import load_catalog_tools
@@ -364,7 +387,6 @@ These screenshots follow one search from the December 6 Hub rehearsal.
 **3. What the tool returns.** The matching call ID appears in **Output** on `execute_tool search_products`. This excerpt folds the first three records to show the shortlisted Samsung and its `product_id`, `18211860309`. [Open the tool span](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/185fedaa763421f00765c05080720935?timeRangeKey=7d&selectedSpanNodeId=U3Bhbjo3NDc%3D)
 
 ![Phoenix tool output showing the matching call ID, the search response, and Samsung product ID 18211860309.](attachment:02-phoenix-search-result.jpg)""",
-            "image/jpeg",
             "02-phoenix-search-definition.jpg",
             "02-phoenix-details-definition.jpg",
             "02-phoenix-model-tool-call.jpg",
@@ -404,7 +426,6 @@ Keep the same runner and session ID so the agent knows which two TVs the shopper
 **4. The comparison and recommendation.** In the same span, open **Output → Messages** to read the model’s reply from this run.
 
 ![Final Phoenix model reply comparing the $298 Samsung and $198 onn. It recommends the Samsung for gaming and motion features or the onn for a tighter budget.](attachment:02-phoenix-final-answer.jpg)""",
-            "image/jpeg",
             "02-phoenix-comparison-shortlist.jpg",
             "02-phoenix-comparison-calls.jpg",
             "02-phoenix-comparison-samsung-result.jpg",
@@ -1347,13 +1368,18 @@ We ran one agent on six cases and checked its replies. We inspected the shopping
 
 def notebook_06() -> nbf.NotebookNode:
     cells = [
-        md("""# Notebook 6 · Optional · Orders, MCP Code Mode, and subagents
+        with_images(
+            """# Notebook 6 · Optional · Orders, MCP Code Mode, and subagents
+
+![A teal robot shows three shoppers a toolbox with a calendar, a magnifying glass, an order package, and a checklist.](attachment:tool-call-toolbox.png)
 
 Go further with the same shopping service. First, find a synthetic order by date. Then compare how an agent gets the same information through direct MCP and MCP Code Mode. Finish by giving a mixed shopping request to two agent designs.
 
 Run Notebook 0 first. These cells use the workshop model and give you fresh Phoenix traces.
 
-## Load the workshop settings"""),
+## Load the workshop settings""",
+            "reference/tool-call-toolbox.png",
+        ),
         code("""from time import perf_counter
 from uuid import uuid4
 
@@ -1420,6 +1446,14 @@ local_agent = Agent(
     tools=[list_orders, get_order],
 )
 python_turn = await run_example(local_agent, order_request)"""),
+        with_images(
+            """### The order lookup in Phoenix
+
+In this earlier Python run, `list_orders` found the candidate orders and `get_order` fetched the full record. Follow those two spans in your own trace to see where the order ID passes from one call to the next.
+
+![Phoenix trace showing model calls interleaved with list_orders and get_order for a July order lookup.](attachment:phoenix-order-trace-overview.png)""",
+            "reference/phoenix-order-trace-overview.png",
+        ),
         md("""## Run the same request through direct MCP
 
 The server exposes order tools as named operations with schemas. The agent sees the same two operations and gets each tool response back in its conversation."""),
@@ -1473,9 +1507,27 @@ compare_runs({
 for call in code_turn["tool_calls"]:
     if call["name"] == "execute" and "code" in call["arguments"]:
         display(Code(call["arguments"]["code"], language="python"))"""),
-        md("""## Give one agent two Skills
+        with_images(
+            """### The two Code Mode calls
 
-The shopper now asks about an order and a TV in the same message. A single agent can load the Order and Product procedures and answer both from one conversation."""),
+The model sees `search` and `execute`. In the earlier trace below, `search` finds schemas tagged `orders`. The Python program passed to `execute` calls `list_orders`, passes the selected ID to `get_order`, and returns the fields the shopper asked for.
+
+![Diagram showing schema discovery in the first call and both order operations inside the second call.](attachment:03-code-mode-discovery-execution.svg)
+
+![Phoenix Code Mode trace with a search span and the Python program passed to execute.](attachment:03-code-mode-trace-search-execute.png)""",
+            "reference/03-code-mode-discovery-execution.svg",
+            "reference/03-code-mode-trace-search-execute.png",
+        ),
+        with_images(
+            """## Give one agent two Skills
+
+The shopper now asks about an order and a TV in the same message. A single agent can load the Order and Product procedures and answer both from one conversation.
+
+The diagram shows the earlier Orders and Store Hours example. Here the second Skill is Product Research.
+
+![One agent shares its conversation and loads an Order or Store Hours procedure as needed.](attachment:04-skills-architecture.svg)""",
+            "reference/04-skills-architecture.svg",
+        ),
         code("""from google.adk.skills import load_skill_from_dir
 from google.adk.tools.skill_toolset import SkillToolset
 
@@ -1509,9 +1561,16 @@ skills_agent = Agent(
     after_tool_callback=[remember_retrieval_result, remove_duplicate_mcp_text],
 )
 skills_turn = await run_example(skills_agent, mixed_request)"""),
-        md("""## Delegate the same request to specialists
+        with_images(
+            """## Delegate the same request to specialists
 
-The parent can call each single-turn specialist to get a bounded answer. The Product specialist gets catalog tools, and the Order specialist gets order tools. The parent puts their results together for the shopper."""),
+The parent can call each single-turn specialist to get a bounded answer. The Product specialist gets catalog tools, and the Order specialist gets order tools. The parent puts their results together for the shopper.
+
+The earlier diagram pairs the Order specialist with a Store Hours specialist. The Product specialist fills that role in this lab.
+
+![A parent routes two jobs to separate specialists, each with its own prompt, context, and tools.](attachment:04-subagents-architecture.svg)""",
+            "reference/04-subagents-architecture.svg",
+        ),
         code("""order_specialist = Agent(
     name="order_specialist",
     model=runtime.model,
@@ -1549,7 +1608,16 @@ In the Skills run, look for <code>load_skill</code> and the calls it makes avail
     "One agent with Skills": skills_turn,
     "Parent with specialists": specialists_turn,
 })"""),
-        md("""## Try it
+        with_images(
+            """### Inside a specialist’s span
+
+The selected model call in this earlier trace is inside the Order specialist. Its input shows the specialist’s own instructions and order-tool results. Expand the Order specialist in your trace to see what it had to work with.
+
+![Phoenix trace expanded to the Order specialist’s model call, showing its instructions, order tool calls and results, and its reply.](attachment:04-order-specialist-context.png)""",
+            "reference/04-order-specialist-context.png",
+        ),
+        with_images(
+            """## Try it
 
 Change the order question to omit its ID and name a date range. Predict where the order summaries and the chosen ID will appear in each trace, then rerun **Give one agent two Skills**.
 
@@ -1560,7 +1628,16 @@ The Order Skill asks the model to call <code>list_orders</code> for the date ran
 
 </details>
 
-A Skill can also package trusted code and reference files. The [earlier product workshop](../README.md#past-editions) shows a catalog script packaged with a Skill. This lab supplies catalog tools through MCP and keeps the procedures in the Skill files."""),
+<details>
+<summary>See a Skill that ships with a Python script</summary>
+
+The [earlier product workshop](../README.md#past-editions) packaged a catalog script with a Skill. In its trace, the agent calls `list_skills`, `load_skill`, and `run_skill_script` in that order. This lab supplies catalog tools through MCP and keeps the procedures in the Skill files.
+
+![Phoenix trace showing discovery, loading, and execution of a script bundled with the product Skill.](attachment:skill-toolset.png)
+
+</details>""",
+            "reference/skill-toolset.png",
+        ),
     ]
     return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
 
