@@ -14,7 +14,7 @@ def main():
     if args.compact:
         root = source.parents[1]
         runpy.run_path(str(root / 'scripts/build_compact_preview.py'))['build'](
-            root / 'pydata-shopping-agent-full.html', root / 'pydata-shopping-agent-preview.html',
+            root / 'pydata-shopping-agent.html', root / 'pydata-shopping-agent-preview.html',
             root / 'review/compact-preview/verification.json')
 
 

@@ -11,7 +11,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 COURSE = ROOT.parent
 SECTIONS = ROOT / 'sections'
-page = (ROOT / 'pydata-shopping-agent-full.html').read_text()
+page = (ROOT / 'pydata-shopping-agent.html').read_text()
 config = json.loads((ROOT / 'deck-config.json').read_text())
 frames = {re.search(r'\bid="([^"]+)"', s)[1]: s for s in re.findall(r'<section\b.*?</section>', page, re.S)}
 plain = lambda s: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()

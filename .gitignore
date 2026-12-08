@@ -25,4 +25,4 @@ output/workshop-validation/
 # Rebuildable PyData slide artifacts
 /conferences/pydata-global-2026/slides/sections/*/preview/
 /conferences/pydata-global-2026/slides/sections/*/preview-manifest.json
-/conferences/pydata-global-2026/slides/pydata-shopping-agent-full.html
+/conferences/pydata-global-2026/slides/pydata-shopping-agent.html

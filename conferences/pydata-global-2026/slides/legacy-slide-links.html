@@ -1,0 +1,96 @@
+---
+layout: redirect
+legacy_slide_links: true
+redirect_from:
+  - /conferences/pydata-global-2026/closing/preview/closing-preview.html
+  - /conferences/pydata-global-2026/opening-setup/preview/opening-setup-preview.html
+  - /conferences/pydata-global-2026/part0/preview/part0-preview.html
+  - /conferences/pydata-global-2026/part0/transfers/part1-slides.html
+  - /conferences/pydata-global-2026/part1/content/introduction.html
+  - /conferences/pydata-global-2026/part1/content/slides.html
+  - /conferences/pydata-global-2026/part1/content/transferred-slides.html
+  - /conferences/pydata-global-2026/part1/preview/part1-preview.html
+  - /conferences/pydata-global-2026/part2/content/slides.html
+  - /conferences/pydata-global-2026/part2/preview/part2-preview.html
+  - /conferences/pydata-global-2026/part3/content/slides.html
+  - /conferences/pydata-global-2026/part3/preview/part3-preview.html
+  - /conferences/pydata-global-2026/part4/content/slides.html
+  - /conferences/pydata-global-2026/part4/content/supporting-slides.html
+  - /conferences/pydata-global-2026/part4/preview/opening.html
+  - /conferences/pydata-global-2026/part4/preview/part4-preview.html
+  - /conferences/pydata-global-2026/part4/preview/slide-03.html
+  - /conferences/pydata-global-2026/slides/pydata-shopping-agent-20261206-feedback-6.html
+  - /conferences/pydata-global-2026/slides/pydata-shopping-agent.html
+
+# Starting slides for links without a fragment.
+chapter_starts:
+  closing: closing-transition
+  part0: part0-call
+  part1: part1-title
+  part2: part2-section
+  part3: part3-section
+  part4: part4-section
+page_overrides:
+  part0/transfers/part1-slides.html:
+    start: part0-agent
+  part1/content/slides.html:
+    start: part1-frameworks
+  part1/content/transferred-slides.html:
+    start: part0-agent
+  part4/content/supporting-slides.html:
+    start: part4-invocation
+    walkthrough: true
+  part4/preview/opening.html:
+    start: part4-evaluation
+  part4/preview/slide-03.html:
+    start: part4-variation
+
+# Short anchors were local to the individual chapter previews.
+preview_aliases:
+  closing:
+    closing-takeaway: closing-recap
+  part0:
+    start: part0-call
+    code: part0-code
+    context: part0-history
+    turn1: part0-history
+    turn2: part0-history-turn2
+    agent: part0-notebook
+    tools: part0-notebook
+    part0-agent: part0-notebook
+    part0-loop: part0-notebook
+    notebook: part0-notebook
+  part1:
+    start: part1-title
+    tools: part1-tool
+    notebook: part1-notebook
+  part2:
+    start: part2-section
+    issue: part2-implementation
+    mcp: part2-mcp
+    python: part2-mcp-python
+    skills: part2-skills
+    combined: part2-skill-mcp
+    adk: part2-adk
+  part3:
+    start: part3-section
+    part3-doordash: part3-persistence
+  part4:
+    start: part4-section
+    eval: part4-evaluation
+    tools: part4-invocation
+    judge: part4-judge-input
+    recovery: part4-recovery
+    results: part4-results
+    part4-tests: part4-criteria
+
+walkthrough_slides:
+  - part4-invocation
+  - part4-judge-input
+  - part4-judge-verdict
+  - part4-cases
+  - part4-recovery
+  - part4-judge-check
+  - part4-result-states
+  - part4-results
+---
