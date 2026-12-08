@@ -55,7 +55,13 @@ The notebook is preserved as a presentation artifact. Re-executing it requires t
 
 ## Notebooks
 
-The active workshop is one numbered path. Each notebook is complete, independently runnable, and committed with useful output plus offline Phoenix screenshots.
+### PyData Global 2026 · Personalized shopping agent
+
+Start with [Notebook 0 · Check your setup](conferences/pydata-global-2026/notebooks/00_setup.ipynb) in the workshop Hub. The [PyData notebooks](conferences/pydata-global-2026/notebooks/) run live and cover LLM calls, Python tools, MCP and Skills, shopper memory, and Phoenix evaluation.
+
+### ADK and orders workshop
+
+Each notebook is independently runnable and includes saved output and Phoenix screenshots.
 
 1. [ADK Fundamentals](notebooks/01_adk_fundamentals.ipynb) — build one small grounded agent and recognize the model → tool → model loop.
 2. [Order Agent with Local Tools](notebooks/02_order_agent_local_tools.ipynb) — establish a clear Python-function baseline without MCP.
@@ -88,7 +94,7 @@ The workshop loader keeps existing kernel values and checks common `.env` locati
 
 All lesson data is synthetic, but Phoenix records prompts, tool arguments, tool results, and model output. Never enter personal or real customer data.
 
-### Execute all active notebooks
+### Execute the ADK and orders notebooks
 
 Install [`notebooks/requirements-dev.txt`](notebooks/requirements-dev.txt) in a Python 3.12 environment with a matching Jupyter kernel. With the teaching API and Phoenix running, execute the notebooks from the repository root:
 
@@ -100,4 +106,4 @@ The script uses a fresh kernel per notebook, saves successful outputs back to th
 
 ### Future material
 
-Product-agent notebooks and Skills are preserved under [`future/product`](future/product/README.md). They are not required for the current workshop and will receive their own simplification pass before being taught. You are not missing an assignment by stopping after Notebook 04. ✅
+Product-agent examples and take-home material are available under [`future/product`](future/product/README.md).

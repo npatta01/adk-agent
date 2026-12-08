@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-_PLACEHOLDER_IMAGE = Path(__file__).with_name("product-photo-placeholder.png")
+_PLACEHOLDER_IMAGE = Path(__file__).resolve().parents[1] / "assets/notebook_03/product-photo-placeholder.png"
 _PLACEHOLDER_URL = "data:image/png;base64," + b64encode(_PLACEHOLDER_IMAGE.read_bytes()).decode("ascii")
 _PLACEHOLDER_ALT = "Product photo unavailable"
 
@@ -144,6 +144,17 @@ STYLE = """
 }
 """
 
+
+# Broken photos also get a placeholder in notebook viewers that strip event handlers.
+STYLE += f"""
+.shopping-view img.product-photo[data-fallback] {{ position: relative; }}
+.shopping-view img.product-photo[data-fallback]::before {{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #f5f7fb url("{_PLACEHOLDER_URL}") center / contain no-repeat;
+}}
+"""
 
 CAROUSEL_SCRIPT = """
 (() => {

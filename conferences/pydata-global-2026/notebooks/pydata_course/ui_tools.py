@@ -2,12 +2,10 @@
 
 from typing import Any
 
-from google.adk.events import Event
-from google.adk.runners import InMemoryRunner
 from google.adk.tools import ToolContext
 from google.adk.tools.base_tool import BaseTool
 
-from workshop.runtime import WorkshopRuntime
+from .live import show_trace_link
 
 _SEARCH = "presentation.search"
 _DETAILS = "presentation.details"
@@ -146,32 +144,20 @@ def present_order_details(order_id: str, tool_context: ToolContext) -> dict[str,
 UI_TOOLS = (present_search_results, present_product_details, present_orders, present_order_details)
 
 
-def _final_model_answers(events: list[Event]) -> list[str]:
-    answers = []
-    for event in events:
-        if event.is_final_response() and event.content and event.content.role == "model":
-            text = "".join(
-                part.text for part in event.content.parts or [] if part.text and not part.thought
-            )
-            if text:
-                answers.append(text)
-    return answers
-
-
-def show_ui_turn(events: list[Event], *, photos: dict[str, str] | None = None) -> None:
-    """Print the tool calls and show the views returned by the agent's UI tools."""
+def show_shopping_turn(turn: dict[str, Any], *, photos: dict[str, str] | None = None) -> None:
+    """Show tool calls, product cards, and the Phoenix link for one turn."""
     from IPython.display import HTML, display
 
     from .notebook_views import render_view
 
-    calls = [call.name for event in events for call in event.get_function_calls()]
+    calls = [call["name"] for call in turn["tool_calls"]]
     if calls:
         print(" → ".join(calls))
 
     presenters = {tool.__name__ for tool in UI_TOOLS}
     views = [
         response.response
-        for event in events
+        for event in turn["events"]
         for response in event.get_function_responses()
         if response.name in presenters and response.response and "view" in response.response
     ]
@@ -179,55 +165,5 @@ def show_ui_turn(events: list[Event], *, photos: dict[str, str] | None = None) -
         display(HTML(render_view(view, photos)))
 
     if not views:
-        print("".join(_final_model_answers(events)) or "The agent returned no presentation view.")
-
-
-class ShoppingRunner(InMemoryRunner):
-    """Keep the ADK events for the notebook's presentation tools."""
-
-    events: list[Event]
-
-    async def run_debug(self, *args, **kwargs):
-        kwargs["quiet"] = True
-        self.events = await super().run_debug(*args, **kwargs)
-        return self.events
-
-
-async def run_adk_turn_live(
-    runtime: WorkshopRuntime,
-    runner: ShoppingRunner,
-    prompt: str,
-    *,
-    session_id: str,
-    trace_name: str,
-) -> dict[str, str | bool]:
-    """Trace the ADK turn while keeping its events available for the notebook views."""
-    tracer = runtime.tracer_provider.get_tracer("pydata-course")
-    with tracer.start_as_current_span(trace_name) as span:
-        span.set_attribute("openinference.span.kind", "CHAIN")
-        span.set_attribute("input.value", prompt)
-        span.set_attribute("input.mime_type", "text/plain")
-        span.set_attribute("session.id", session_id)
-        events = await runner.run_debug(prompt, session_id=session_id, verbose=False)
-        answers = _final_model_answers(events)
-        span.set_attribute("output.value", answers[-1] if answers else "")
-        span.set_attribute("output.mime_type", "text/plain")
-        trace_id = format(span.get_span_context().trace_id, "032x")
-    try:
-        flush_ok = bool(runtime.tracer_provider.force_flush())
-    except Exception:
-        flush_ok = False
-    return {
-        "trace_url": f"{runtime.phoenix_url.rstrip('/')}/redirects/traces/{trace_id}",
-        "phoenix_flush_ok": flush_ok,
-    }
-
-
-def show_shopping_turn(events: list[Event], result: dict[str, str | bool]) -> None:
-    """Display one turn's response and its Phoenix link."""
-    from IPython.display import Markdown, display
-
-    show_ui_turn(events)
-    display(Markdown(f"[Open this turn in Phoenix]({result['trace_url']})"))
-    if not result["phoenix_flush_ok"]:
-        print("Trace flush failed. The trace may not be available.")
+        print(turn["answer"] or "The agent returned no presentation view.")
+    show_trace_link(turn)

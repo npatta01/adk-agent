@@ -1,4 +1,8 @@
-"""Use the workshop model and record direct LiteLLM calls in Phoenix."""
+"""Optional live calls for prepared workshop environments.
+
+Nothing in this module runs at import time. Replay notebooks do not import
+Google ADK, MCP, LiteLLM, or Phoenix, which keeps offline verification honest.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +11,6 @@ import os
 import sys
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
-from types import ModuleType
 from typing import Any, Callable, Iterable, Iterator
 
 
@@ -37,15 +40,19 @@ def load_workshop_settings(app_name: str = "pydata-01-llm-calls") -> tuple[Any, 
     return runtime, _workshop_model_options(runtime)
 
 
-def load_catalog_tools() -> ModuleType:
-    """Load the Python module that provides catalog search and product details."""
+def load_catalog_tools(*, timeout: float | None = None) -> Any:
+    """Load the catalog tools with settings for this lesson."""
     scripts = str(_workshop_root() / "future/product/skills/product-shopping/scripts")
     if scripts not in sys.path:
         sys.path.insert(0, scripts)
 
-    import product_catalog
+    from product_catalog import CatalogClient
 
-    return product_catalog
+    return CatalogClient(timeout=timeout, missing_product_as_result=True)
+
+
+def _text_from_parts(parts: Iterable[Any]) -> str:
+    return "".join(getattr(part, "text", "") or "" for part in parts)
 
 
 @contextmanager
@@ -171,6 +178,42 @@ def trace_litellm_call(
             span.set_status(StatusCode.OK)
 
 
+async def direct_model_call(
+    runtime: Any, conversation: list[dict[str, str]], *, system_instruction: str, trace_name: str
+) -> dict[str, Any]:
+    """Call the configured shared LiteLlm adapter and summarize usage."""
+    from google.adk.models.llm_request import LlmRequest
+    from google.genai import types
+
+    contents = [
+        types.Content(
+            role="model" if item["role"] == "assistant" else item["role"],
+            parts=[types.Part.from_text(text=item["content"])],
+        )
+        for item in conversation
+    ]
+    request = LlmRequest(
+        model=runtime.model.model,
+        contents=contents,
+        config=types.GenerateContentConfig(system_instruction=system_instruction),
+    )
+    inputs = {"system_instruction": system_instruction, "messages": conversation}
+    with _trace_model_request(runtime, inputs, trace_name=trace_name) as (result, _):
+        responses = [
+            response
+            async for response in runtime.model.generate_content_async(request, stream=False)
+        ]
+        response = responses[-1]
+        result["answer"] = _text_from_parts(getattr(getattr(response, "content", None), "parts", None) or [])
+        usage = getattr(response, "usage_metadata", None)
+        result["usage"] = {
+            "input_tokens": getattr(usage, "prompt_token_count", None),
+            "output_tokens": getattr(usage, "candidates_token_count", None),
+            "total_tokens": getattr(usage, "total_token_count", None),
+        }
+    return result
+
+
 def show_direct_model_result(result: dict[str, Any], trace_label: str) -> None:
     """Show the answer, token counts and exact trace link in Notebook 1."""
     from IPython.display import Markdown, display
@@ -201,16 +244,20 @@ async def run_adk_turn_live(
     *,
     session_id: str,
     trace_name: str,
+    user_id: str | None = None,
 ) -> dict[str, Any]:
-    """Run one turn on a preserved runner and expose its trace receipt."""
+    """Run one turn on the supplied runner and return its events and trace."""
 
+    session = {"session_id": session_id}
+    if user_id is not None:
+        session["user_id"] = user_id
     tracer = runtime.tracer_provider.get_tracer("pydata-course")
     with tracer.start_as_current_span(trace_name) as span:
         span.set_attribute("openinference.span.kind", "CHAIN")
         span.set_attribute("input.value", prompt)
         span.set_attribute("input.mime_type", "text/plain")
         span.set_attribute("session.id", session_id)
-        events = await runner.run_debug(prompt, session_id=session_id, verbose=False)
+        events = await runner.run_debug(prompt, quiet=True, **session)
         observation = summarize_adk_events(events)
         span.set_attribute("output.value", observation.get("answer", ""))
         span.set_attribute("output.mime_type", "text/plain")
@@ -224,6 +271,7 @@ async def run_adk_turn_live(
         f"{runtime.phoenix_url.rstrip('/')}/redirects/traces/{trace_id}"
     )
     observation["phoenix_flush_ok"] = flush_ok
+    observation["events"] = events
     observation["evidence_label"] = (
         "LIVE EXECUTION — configured ADK run; Phoenix flush succeeded"
         if flush_ok
@@ -232,18 +280,29 @@ async def run_adk_turn_live(
     return observation
 
 
-async def call_agent(runtime: Any, runner: Any, prompt: str, *, session_id: str) -> None:
-    """Send a message on the supplied runner and display its Phoenix link."""
+def show_trace_link(turn: dict[str, Any]) -> None:
     from IPython.display import Markdown, display
 
+    display(Markdown(f'[Open this turn in Phoenix]({turn["trace_url"]})'))
+    if not turn["phoenix_flush_ok"]:
+        print("The trace may be unavailable in Phoenix.")
+
+
+async def call_agent(
+    runtime: Any, runner: Any, prompt: str, *, session_id: str,
+    user_id: str | None = None, trace_name: str | None = None,
+) -> None:
+    """Send a message and display the response and Phoenix link."""
     turn = await run_adk_turn_live(
         runtime,
         runner,
         prompt,
         session_id=session_id,
-        trace_name=runtime.app_name,
+        trace_name=trace_name or runtime.app_name,
+        user_id=user_id,
     )
-    display(Markdown(f'[Open this turn in Phoenix]({turn["trace_url"]})'))
+    print(turn["answer"] or "The agent returned no text response. Inspect the trace for tool results.")
+    show_trace_link(turn)
 
 
 def summarize_adk_events(events: Iterable[Any]) -> dict[str, Any]:
@@ -283,3 +342,37 @@ def summarize_adk_events(events: Iterable[Any]) -> dict[str, Any]:
         "usage_scope": "Sum of provider-reported model-call usage for this turn",
         "model_call_usage": usage,
     }
+
+
+def parse_judge_response(raw: str) -> dict[str, str]:
+    """Treat invalid output as unassessable, never as an empty successful verdict."""
+    text = raw.strip()
+    if text.startswith('```') and text.endswith('```'):
+        text = text.split('\n', 1)[-1].rsplit('```', 1)[0].strip()
+    try:
+        value = json.loads(text)
+    except (TypeError, ValueError):
+        value = None
+    if isinstance(value, dict):
+        verdict, reason = value.get('verdict'), value.get('reason')
+        if isinstance(verdict, str) and verdict.upper() in {'PASS', 'FAIL', 'NOT_APPLICABLE', 'UNASSESSABLE'} and isinstance(reason, str) and reason.strip():
+            return {'verdict': verdict.upper(), 'reason': reason.strip()}
+    return {'verdict': 'UNASSESSABLE', 'reason': 'Evaluator output did not contain an allowed verdict and a nonempty reason. Inspect the raw answer.'}
+
+
+async def live_judge(runtime: Any, rubric: str, case: dict[str, Any]) -> dict[str, Any]:
+    """Run a configurable JSON LLM rubric with the shared model."""
+
+    prompt = (
+        "Return JSON with keys verdict and reason only. verdict must be PASS, FAIL, NOT_APPLICABLE or UNASSESSABLE.\n"
+        f"Rubric: {rubric}\n"
+        f"Case JSON: {json.dumps(case, ensure_ascii=False)}"
+    )
+    result = await direct_model_call(
+        runtime,
+        [{"role": "user", "content": prompt}],
+        system_instruction="You are a careful evaluator. Judge only the supplied case evidence.",
+        trace_name="pydata-course-llm-judge",
+    )
+    parsed = parse_judge_response(result['answer'])
+    return {**result, "rubric": rubric, "judge": parsed}

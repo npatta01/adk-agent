@@ -1,8 +1,7 @@
-"""Build the PyData Global attendee notebooks from readable cell sources.
+"""Build the five PyData Global attendee notebooks from readable cell sources.
 
 Run from the repository root or this directory with a Python environment that
-contains ``nbformat``. This command writes source notebooks.
-The checked-in Notebooks 1 and 3 also contain outputs from their Hub rehearsals.
+contains ``nbformat``. Use ``verify_notebooks.py`` to check the attendee notebooks.
 """
 
 from __future__ import annotations
@@ -23,6 +22,28 @@ def md(text: str) -> nbf.NotebookNode:
 
 def code(text: str) -> nbf.NotebookNode:
     return nbf.v4.new_code_cell(text.strip())
+
+
+BOOTSTRAP = r'''
+from pathlib import Path
+import sys
+
+
+def _repo_root():
+    for candidate in (Path.cwd(), *Path.cwd().parents):
+        if (candidate / "conferences" / "pydata-global-2026" / "notebooks").is_dir():
+            return candidate
+        if candidate.name == "notebooks" and (candidate / "pydata_course").is_dir():
+            return candidate.parent.parent.parent
+    raise RuntimeError("Start Jupyter from the repository or attendee-notebooks directory.")
+
+
+REPOSITORY_ROOT = _repo_root()
+NOTEBOOKS_DIR = REPOSITORY_ROOT / "conferences" / "pydata-global-2026" / "notebooks"
+for import_root in (REPOSITORY_ROOT, NOTEBOOKS_DIR):
+    if str(import_root) not in sys.path:
+        sys.path.insert(0, str(import_root))
+'''
 
 
 def notebook_01() -> nbf.NotebookNode:
@@ -81,7 +102,11 @@ first_messages = [
     {"role": "user", "content": "What does 4K mean?"},
 ]
 
-with trace_litellm_call(runtime, first_messages, trace_name="pydata-01-llm-turn-1") as record:
+with trace_litellm_call(
+    runtime,
+    first_messages,
+    trace_name="pydata-01-llm-turn-1",
+) as record:
     first_response = completion(
         model=runtime.model.model,
         messages=first_messages,
@@ -119,7 +144,8 @@ followup = {"role": "user", "content": "How does that compare with 1080p?"}
 followup_messages = [system_message, followup]
 
 with trace_litellm_call(
-    runtime, followup_messages,
+    runtime,
+    followup_messages,
     trace_name="pydata-01-llm-turn-2-without-history",
 ) as record:
     response = completion(
@@ -146,7 +172,8 @@ conversation.append({"role": "assistant", "content": first_answer})
 conversation.append(followup)
 
 with trace_litellm_call(
-    runtime, conversation,
+    runtime,
+    conversation,
     trace_name="pydata-01-llm-turn-2-with-history",
 ) as record:
     response = completion(
@@ -256,7 +283,7 @@ runtime, _ = load_workshop_settings("pydata-02-tv-agent")"""),
 
 The agent needs a way to find TVs and check their full records. `search_products` takes a text query and returns candidates with IDs. `get_product_details` takes one of those IDs.
 
-Run this cell to see the two functions we’ll give the agent. Both call our workshop catalog API. [Catalog source](../../../future/product/skills/product-shopping/scripts/product_catalog.py)""",
+Run this cell to see the two tools we’ll give the agent. The catalog client handles the connection to the workshop API. ADK sees the `query` or `product_id` argument for each tool. [Catalog source](../../../future/product/skills/product-shopping/scripts/product_catalog.py)""",
             "image/png",
             "02-tv-tools-illustration.png",
         ),
@@ -270,20 +297,19 @@ print(source_text(catalog_tools.get_product_details))"""),
 
 ## Build the agent
 
-Give ADK the model, a shopping instruction, and both tools. The runner handles the calls and holds onto the conversation."""),
+Give ADK the model, the [shared shopping instruction](pydata_course/tv_shopping.py), and both tools. The runner handles the calls and holds onto the conversation."""),
         code("""from google.adk.agents import Agent
 from google.adk.runners import InMemoryRunner
+
+from pydata_course.tv_shopping import TV_AGENT_INSTRUCTION, TV_SEARCH_PROMPT
 
 shopping_agent = Agent(
     name="shopping_agent",
     model=runtime.model,
-    instruction=(
-        "You are a shopping assistant. For a shortlist, use only search_products. "
-        "For comparisons, call get_product_details for each product before answering. "
-        "Say when information is missing."
-    ),
+    instruction=TV_AGENT_INSTRUCTION,
     tools=[catalog_tools.search_products, catalog_tools.get_product_details],
 )
+# Reuse this runner and session ID for both the search and the comparison.
 runner = InMemoryRunner(agent=shopping_agent)
 session_id = "tv-shopping"
 """),
@@ -293,8 +319,9 @@ session_id = "tv-shopping"
 
 The shopper wants two strong options. Predict what the agent will send to the search tool, then run the request."""),
         code("""await call_agent(
-    runtime, runner,
-    "Show me two well-reviewed 55-inch 4K TVs under $400.",
+    runtime,
+    runner,
+    TV_SEARCH_PROMPT,
     session_id=session_id,
 )"""),
         md("""> **What to notice**
@@ -330,7 +357,8 @@ These screenshots follow one search from the December 6 Hub rehearsal.
 
 Keep the same runner and session ID so the agent knows which two TVs the shopper means."""),
         code("""await call_agent(
-    runtime, runner,
+    runtime,
+    runner,
     "How do those two compare? Which would you buy?",
     session_id=session_id,
 )"""),
@@ -398,24 +426,25 @@ Run the cells in order in the workshop Hub to get your own answers and trace lin
 ## What you’ll learn
 
 - Connect an agent to product tools provided by an MCP server.
+- Compare Python and MCP traces for the same request.
 - Give the agent a Skill with instructions for researching products.
-- Inspect a live run to see the tools and Skill the agent used.
 
 ## Contents
 
 1. [Load the workshop settings](#settings)
 2. [Connect to MCP tools](#mcp)
-3. [Add the product-research Skill](#skill)
-4. [Find two TVs](#tv)
-5. [Inspect the trace](#traces)
-6. [What we did](#recap)"""),
+3. [Compare Python and MCP](#compare-paths)
+4. [Add the product-research Skill](#skill)
+5. [Find two TVs](#tv)
+6. [Inspect the trace](#traces)
+7. [What we did](#recap)"""),
         md("""<a id="settings"></a>
 ## Load the workshop settings
 
 Load the model and tracing settings from Notebook 0. The output names your Phoenix project."""),
         code("""from pydata_course.live import load_workshop_settings
 
-runtime, _ = load_workshop_settings()"""),
+runtime, _ = load_workshop_settings("pydata-03-mcp-skills")"""),
         md("""<a id="mcp"></a>
 ## Connect to MCP tools
 
@@ -446,6 +475,85 @@ async with streamable_http_client(mcp_url) as (read, write):
         md("""> **What to notice**
 >
 > Find `search_products` and `product_details` in the output of `list_tools()`. This is tool discovery. We’ll make the catalog request below."""),
+        md("""<a id="compare-paths"></a>
+## Compare Python and MCP
+
+Run [Notebook 2’s TV request](pydata_course/tv_shopping.py) in two fresh sessions. Both agents have the same model and instructions. One gets Python functions and the other gets MCP tools for the same catalog."""),
+        code("""from google.adk.agents import Agent
+from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
+
+from pydata_course.live import load_catalog_tools
+from pydata_course.mcp_results import remove_duplicate_mcp_text
+from pydata_course.tv_shopping import TV_AGENT_INSTRUCTION, TV_SEARCH_PROMPT
+from workshop import run_agent, show_comparison
+
+catalog = load_catalog_tools(timeout=660)
+
+# Connect over HTTP and expose the same search and detail operations.
+mcp_tools = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(
+        url=mcp_url,
+        sse_read_timeout=660,
+    ),
+    tool_filter=["search_products", "product_details"],
+)
+tools_by_path = {
+    "Python": [catalog.search_products, catalog.get_product_details],
+    "MCP": [mcp_tools],
+}
+
+print(TV_SEARCH_PROMPT)
+tv_runs = {}
+try:
+    for path, tools in tools_by_path.items():
+        print(f"\\n{path} tools")
+        comparison_agent = Agent(
+            name="shopping_agent",
+            model=runtime.model,
+            instruction=TV_AGENT_INSTRUCTION,
+            tools=tools,
+            after_tool_callback=remove_duplicate_mcp_text,
+        )
+        tv_runs[path] = await run_agent(
+            comparison_agent,
+            TV_SEARCH_PROMPT,
+            trace_name=f"pydata-03-tv-{path.lower()}",
+        )
+finally:
+    await mcp_tools.close()
+"""),
+        code("""show_comparison([
+    {
+        "Tool path": path,
+        "Tools called": " → ".join(result.tool_names),
+        "Total tokens": result.tokens if result.tokens is not None else "Unavailable",
+        "Elapsed (s)": result.latency_seconds,
+    }
+    for path, result in tv_runs.items()
+])"""),
+        md("""> **What to notice**
+>
+> Open both Phoenix links and find the search query in each trace. In the MCP trace, look for `MCP send tools/call search_products` under the tool span. The timing includes the model and catalog calls and can vary between runs."""),
+        md("""### Matched run before removing duplicate results
+
+Both agents looked up details for two TVs. The Python path searched twice and the MCP path searched once.
+
+| Tool path | Searches | Detail calls | Total tokens | Elapsed | Trace |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Python | 2 | 2 | 14,932 | 16.04 s | [Open the Python trace](https://phoenix.np-training.dev/redirects/traces/9599d49a666442adebed4a58793db917) |
+| MCP | 1 | 2 | 21,743 | 6.82 s | [Open the MCP trace](https://phoenix.np-training.dev/redirects/traces/0f88f4f9c3e195cb2dd5051b2052d567) |
+
+#### Why the token counts differ
+
+Both paths offered two tools. Before any tool ran, the first model call used **181 input tokens with Python** and **322 with MCP**, whose tool definitions were longer. The earlier order workshop showed this effect with the same two tools in both paths. [Order workshop reference](../../../notebooks/03_order_agent_optimizations.ipynb)
+
+The largest difference came from what went back into the model after the tools ran. In the MCP trace, each catalog result appears twice in the model input, as text and as structured JSON. Open **Input → Messages** in the final model call in each trace. It contains about **46 KB** of tool results on the MCP path and **25 KB** on the Python path. The final input token counts were **15,698** and **9,428**, respectively.
+
+#### Send each result once
+
+MCP servers can return both forms for compatibility with older clients. The workshop uses ADK 2.15.1, which forwards both fields to the model. The after-tool callback keeps the structured data our product cards and evaluator read and drops a text block only when it repeats that data. Errors and distinct content pass through. [Callback source](pydata_course/mcp_results.py) · [ADK PR #8550 proposes built-in handling](https://github.com/google/adk-python/pull/8550) · [MCP tool results](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content)
+
+Applying the callback to the same three reference results reduced the tool payload from about **46 KB to 22 KB**. A new live run of the TV request sent one copy of each result to the model and used **10,934 total tokens**. [Open the new MCP trace](https://phoenix.np-training.dev/redirects/traces/e55d5491aa8a6f711a43f2c96bd37fc1)"""),
         md("""<a id="skill"></a>
 ## Add the product-research Skill
 
@@ -458,49 +566,62 @@ show_skill(skill_dir / "SKILL.md")"""),
         md("""Give the agent the Skill. After the agent loads it, ADK offers the two MCP catalog tools and the tool that displays product cards."""),
         code("""from uuid import uuid4
 
-from google.adk.agents import Agent
+from google.adk.runners import InMemoryRunner
 from google.adk.skills import load_skill_from_dir
-from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.adk.tools.skill_toolset import SkillToolset
 
-from assets.notebook_03.ui_tools import (
-    ShoppingRunner, present_search_results, remember_retrieval_result,
-    run_adk_turn_live, show_shopping_turn,
+from pydata_course.live import run_adk_turn_live
+from pydata_course.ui_tools import (
+    present_search_results,
+    remember_retrieval_result,
+    show_shopping_turn,
 )
 
-mcp_tools = McpToolset(
-    connection_params=StreamableHTTPConnectionParams(url=mcp_url),
-    tool_filter=["search_products", "product_details"],
-)
+# Give the Skill the same MCP tools and the product-card tool.
 product_skill = load_skill_from_dir(skill_dir)
 shopping_tools = SkillToolset(
     skills=[product_skill],
     additional_tools=[mcp_tools, present_search_results],
 )
+
+# Keep retrieved catalog records in session state for the product cards.
 agent = Agent(
-    name="shopping_agent", model=runtime.model,
-    instruction="Help the shopper research products. Use the presentation tool to show a shortlist when useful.",
-    tools=[shopping_tools], after_tool_callback=remember_retrieval_result,
+    name="shopping_agent",
+    model=runtime.model,
+    instruction=(
+        "Help the shopper research products. "
+        "Use the presentation tool to show a shortlist when useful."
+    ),
+    tools=[shopping_tools],
+    after_tool_callback=[
+        remember_retrieval_result,
+        remove_duplicate_mcp_text,
+    ],
 )
-runner = ShoppingRunner(agent=agent, app_name="pydata-tv-mcp-skill")"""),
+runner = InMemoryRunner(agent=agent, app_name="pydata-tv-mcp-skill")"""),
         md("""> **Takeaway**
 >
 > MCP supplies the operations. The Skill gives the agent a procedure for using them."""),
         md("""<a id="tv"></a>
 ## Find two TVs
 
-Start with Notebook 2’s TV search and ask the agent to fetch details for both matches before showing them."""),
+Start with Notebook 2’s TV search and ask the agent to fetch details for both matches before showing product cards."""),
         code("""tv_prompt = (
     "Find two highly rated 55-inch 4K TVs under $400. Show me the two strongest "
-    "matches, prioritizing rating and number of reviews. "
+    "matches as product cards, prioritizing rating and number of reviews. "
     "Fetch details for both before showing them."
 )
 try:
     tv = await run_adk_turn_live(
-        runtime, runner, tv_prompt, session_id=uuid4().hex, trace_name="pydata-03-tv-search",
+        runtime,
+        runner,
+        tv_prompt,
+        session_id=uuid4().hex,
+        trace_name="pydata-03-tv-search",
     )
-    show_shopping_turn(runner.events, tv)
+    show_shopping_turn(tv)
 finally:
+    # Close the MCP connection even if a request fails.
     await mcp_tools.close()"""),
         md("""> **What to notice**
 >
@@ -590,6 +711,7 @@ Open `execute_tool search_products` to see the query the agent sent. The `presen
 ## What we did
 
 - Discovered tools offered by the workshop MCP server and connected two to an agent.
+- Compared the Python and MCP traces for the same TV request.
 - Loaded a product-research Skill that guides the agent’s use of those tools.
 - Followed the TV search, the detail lookups, and the call that displayed the two cards in Phoenix.
 
@@ -609,14 +731,28 @@ def notebook_04() -> nbf.NotebookNode:
         "04-phoenix-saved-cards-20261207-0605.jpg",
     )
     cells = [
-        md("""# Notebook 4 · Remember a milk preference
+        md("""# Notebook 4 · Memory
 
 A shopper says, “I like Oatly oat-based milk.” On a later visit they ask for plant-based milk. The shopping agent can search the catalog and look up the shopper’s preference.
 
 <img src="assets/04-memory-comparison.webp" width="700" alt="The fox asks for plant-based milk in both panels. The robot checks an empty memory box on the left and lifts a saved Oatly card on the right.">
 
-Run Notebook 0 first, then run these cells in order. We’ll use the same catalog search as Notebook 2 and the product cards from Notebook 3. This time we add ADK memory."""),
-        md("""## 1 · Start with empty memory
+Run Notebook 0 first, then run these cells in order on the workshop Hub. We’ll add memory to the shopping agent from Notebook 3.
+
+## What you’ll learn
+
+- Save a shopper’s preference in ADK’s in-memory service.
+- Use the same request in two fresh chats and compare the catalog queries.
+- Inspect the memory lookup in Phoenix."""),
+        md("""## Load the workshop settings
+
+Look for your Phoenix project in the setup output."""),
+        code('''
+from pydata_course.live import load_workshop_settings
+
+runtime, _ = load_workshop_settings("pydata-04-milk-memory")
+'''),
+        md("""## Start with empty memory
 
 Memory is shared by an app and a shopper across chats in this kernel. Stopping or restarting the kernel clears it. Running this cell creates a fresh store."""),
         code(r'''
@@ -627,99 +763,125 @@ SHOPPER_ID = "shopper"
 memory_query = "plant-based milk"
 memory = InMemoryMemoryService()
 
-before = await memory.search_memory(app_name=APP_NAME, user_id=SHOPPER_ID, query=memory_query)
+before = await memory.search_memory(
+    app_name=APP_NAME,
+    user_id=SHOPPER_ID,
+    query=memory_query,
+)
 print(f"Memory search for {memory_query!r} before the visit:", before.memories)
 '''),
-        md("""## 2 · First visit: save the conversation
+        md("""## Build the complete shopping agent
 
-Use the workshop model and Phoenix setup from Notebook 1. The runner connects the session service and memory store to the agent. After the conversation, save it explicitly. A trip quantity such as two cartons belongs to one visit, so the shopper shares just the preference here."""),
+The [agent definition](pydata_course/shopping_agent.py) brings together the MCP catalog, product-research Skill, and product cards from Notebook 3. It adds ADK’s `load_memory` and the workshop’s [Orders API tool](../../../workshop/tools.py). Notebook 5 will evaluate this same agent."""),
         code(r'''
-from google.adk.agents import Agent
+from pydata_course.shopping_agent import build_shopping_agent
+from workshop import show_source
+
+shopping_agent, catalog_tools = build_shopping_agent(runtime.model)
+show_source(build_shopping_agent)
+'''),
+        md("""## Save the first visit
+
+The runner connects the session service and memory store to the agent. After the conversation, add the session to memory. The shopper gives a lasting preference that can help with future visits."""),
+        code(r'''
+from uuid import uuid4
+
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 
-from notebook4_utils import run_visit
-from pydata_course.live import load_workshop_settings
+from pydata_course.live import call_agent, run_adk_turn_live
 
-runtime, _ = load_workshop_settings()
+# The session service keeps a separate conversation for each visit.
 sessions = InMemorySessionService()
 
 
-def runner_for(agent, memory_store):
+# Give each runner the memory store we want it to use.
+def runner_for(memory_store):
     return Runner(
-        agent=agent,
+        agent=shopping_agent,
         app_name=APP_NAME,
         session_service=sessions,
         memory_service=memory_store,
     )
 
 
-first_agent = Agent(name="acknowledge_preference", model=runtime.model, instruction="Reply exactly: Got it.")
+# Start a visit where the shopper tells the agent their preference.
 preference = "I like Oatly oat-based milk."
-first_runner = runner_for(first_agent, memory)
+first_session_id = uuid4().hex
 print("Shopper:", preference)
-first_session_id = await run_visit(runtime, first_runner, preference, user_id=SHOPPER_ID, visit="first-visit")
+try:
+    async with runner_for(memory) as runner:
+        await call_agent(
+            runtime,
+            runner,
+            preference,
+            user_id=SHOPPER_ID,
+            session_id=first_session_id,
+            trace_name="pydata-04-first-visit",
+        )
+finally:
+    await catalog_tools.close()
 
-session = await sessions.get_session(app_name=APP_NAME, user_id=SHOPPER_ID, session_id=first_session_id)
+# Add the completed conversation to memory so a later visit can find it.
+session = await sessions.get_session(
+    app_name=APP_NAME,
+    user_id=SHOPPER_ID,
+    session_id=first_session_id,
+)
 await memory.add_session_to_memory(session)
 print("First visit added to memory.")
 '''),
-        md("""## 3 · Search the saved memory
+        md("""## Look up the preference
 
 Run the same search again. ADK’s in-memory service matches words in the saved conversation. Look for the shopper’s original sentence."""),
         code(r'''
-after = await memory.search_memory(app_name=APP_NAME, user_id=SHOPPER_ID, query=memory_query)
+after = await memory.search_memory(
+    app_name=APP_NAME,
+    user_id=SHOPPER_ID,
+    query=memory_query,
+)
 print(f"Memory search for {memory_query!r}:")
 for entry in after.memories:
     print(" ".join(part.text or "" for part in entry.content.parts))
 '''),
-        md("""## 4 · A later visit: search with and without the saved preference
+        md("""## Compare two fresh chats
 
-Send the same prompt to two new chats with the same agent. One starts with empty memory. The other can retrieve the first visit. Compare the search query above each set of cards."""),
+Send the same request to the same agent in two new sessions. The first uses an empty memory store. The second uses the store with the first visit. Compare the query above each set of cards."""),
         code(r'''
-from google.adk.tools import load_memory  # ADK’s built-in memory search tool
-from assets.notebook_03.ui_tools import present_search_results, remember_retrieval_result, show_ui_turn
-from notebook4_utils import search_products
+from pydata_course.ui_tools import show_shopping_turn
 
-shopping_agent = Agent(
-    name="product_finder",
-    model=runtime.model,
-    instruction=(
-        "You're an e-commerce shopping assistant. When a customer asks you to find a "
-        "product, check their saved preferences. Use any relevant preferences to guide "
-        "your search and recommendations. Show your picks as product cards."
-    ),
-    tools=[search_products, load_memory, present_search_results],
-    after_tool_callback=remember_retrieval_result,
-)
-'''),
-        code(r'''
 request = "Find plant-based milk."
 print("Same prompt for both chats:", request)
 
-print("\nChat 1 · Empty memory")
-empty_memory = InMemoryMemoryService()
-without_memory = runner_for(shopping_agent, empty_memory)
-await run_visit(
-    runtime, without_memory, request, user_id=SHOPPER_ID,
-    visit="without-memory", show_turn=show_ui_turn,
-)
-
-print("\nChat 2 · Saved preference")
-with_memory = runner_for(shopping_agent, memory)
-_ = await run_visit(
-    runtime, with_memory, request, user_id=SHOPPER_ID,
-    visit="with-memory", show_turn=show_ui_turn,
-)
+# Keep the agent and prompt fixed. Each chat gets a new session and its own memory store.
+visits = [
+    ("Empty memory", InMemoryMemoryService()),
+    ("Saved preference", memory),
+]
+try:
+    for label, memory_store in visits:
+        print(f"\n{label}")
+        async with runner_for(memory_store) as runner:
+            turn = await run_adk_turn_live(
+                runtime,
+                runner,
+                request,
+                user_id=SHOPPER_ID,
+                session_id=uuid4().hex,
+                trace_name="pydata-04-milk-search",
+            )
+        show_shopping_turn(turn)
+finally:
+    # Release the MCP connection so this cell can be rerun.
+    await catalog_tools.close()
 '''),
-        md("""## What to notice
+        md("""## Inspect the traces
 
-- Did the same request produce different search queries or cards?
-- Open each Phoenix trace. What did `load_memory` return, and did the preference appear in a later model input?"""),
+Open each Phoenix link and find `load_memory`. What did it return? Then open `search_products` and compare its query across the two chats."""),
         nbf.v4.new_markdown_cell(
-            """## Saved Phoenix screenshots
+            """### A comparison from a live run
 
-Both chats asked “Find plant-based milk.” These screenshots come from the workshop Hub run at 6:05 a.m. ET on December 7, 2026.
+Both chats asked “Find plant-based milk.” These traces show the memory lookup, search, and cards for each chat. In your run, the agent can also call `load_skill` to open the product-research instructions.
 
 ### Empty memory
 
@@ -753,6 +915,28 @@ Both chats asked “Find plant-based milk.” These screenshots come from the wo
                 for name in trace_images
             },
         ),
+        md("""## Memory in production
+
+ADK keeps this notebook’s memory in the kernel. A production app can save useful facts under the shopper’s ID so they are available on a later visit.
+
+- <img src="../part3/assets/mem0.svg" alt="Mem0" width="62" style="vertical-align:middle; margin-right:0.25em;"> extracts facts from messages and retrieves relevant memories for a shopper. An adapter connects it to ADK. [Mem0’s ADK guide](https://docs.mem0.ai/integrations/google-ai-adk)
+- <img src="../part3/assets/vertex-ai-mark.png" alt="" width="21" style="vertical-align:middle; margin-right:0.25em;"> **Google Cloud Memory Bank** can extract and consolidate facts from sessions in a managed store. In ADK, give the runner a `VertexAiMemoryBankService`. [Memory Bank quickstart](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/adk-quickstart)
+- **Structured profiles** store known preferences as fields you can read and update directly. A database record for our shopper could look like this.
+
+```json
+{
+  "shopper_id": "shopper",
+  "category": "plant-based milk",
+  "preferred_brand": "Oatly"
+}
+```
+
+Keep a request for two cartons today in the current chat. If the shopper changes their preferred brand, update the saved field."""),
+        md("""## What we did
+
+We saved the first visit, opened two fresh chats, and followed the memory lookup into the catalog search. A fresh session starts its own conversation. ADK memory can supply a preference from an earlier visit.
+
+Next, we’ll evaluate this shopping agent in Notebook 5."""),
     ]
     return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
 
@@ -763,162 +947,350 @@ def notebook_05() -> nbf.NotebookNode:
 
     sections = [
         ("intro", md(r'''
-# Notebook 5 · Evaluate an agent with Phoenix
+# Notebook 5 · Evaluate an agent
 
-Run this after Notebook 0. Check the agent's final answer against its tool results, then compare its tool sequence with the expected path.
+<img src="../part4/assets/agent-judge-natural-arms-v3.png" width="700" alt="The shopping agent presents two TVs while a robot judge checks its work against a checklist.">
+
+Run Notebook 0 first, then run these cells in order on the workshop Hub. Phoenix saves grades for TV research, order lookup, a returning shopper, and two requests outside the store’s scope.
+
+## What you’ll learn
+
+- Read the prompts and expected behavior in an evaluation dataset.
+- Run one agent on several cases and grade its answers and tool calls.
+- Check that the agent uses a preference from an earlier chat.
+- Check how an agent handles requests outside its role.
+- Open a Phoenix experiment and connect a grade to the agent’s trace.
+''')),
+        ("setup-intro", md(r'''
+## Load the workshop settings
+
+Use the same model and Phoenix settings as the earlier notebooks.
 ''')),
         ("setup", code(r'''
-import json
 import os
 from uuid import uuid4
 
 from IPython.display import Markdown, display
-from notebook05_agents import ROOT, EvidenceRunner, TOOL_SIGNATURES, make_agents, run_turn
 from phoenix.client import AsyncClient
-from phoenix.evals import LLM, bind_evaluator
-from phoenix.evals.metrics import ToolInvocationEvaluator, ToolResponseHandlingEvaluator, exact_match
-from rich.console import Console
-from rich.panel import Panel
-from rich.table import Table
-from workshop.evaluation import get_or_create_case_dataset
 
-runtime, agents = make_agents()
+from pydata_course.live import load_workshop_settings
+
+runtime, _ = load_workshop_settings("pydata-05-evaluate")
 phoenix_base_url = os.getenv("PHOENIX_BASE_URL") or runtime.phoenix_url
 client = AsyncClient(base_url=phoenix_base_url)
-case_dir = ROOT / "conferences/pydata-global-2026/notebooks/assets"
-console = Console(force_jupyter=True, markup=False, highlight=False)
 ''')),
         ("cases-intro", md(r'''
-## Load the cases
+## Inspect the shopping cases
 
-Notebook 5 uses one shared Phoenix dataset per version of the [case JSON](assets/05_evaluation_cases.json). The first run creates it if needed. The TV prompts share a conversation. The orders are synthetic.
+Read the shopper requests, expected tools, and reference answers. The TV case uses two prompts in one session. The order cases look up a shipped order and a missing order against the workshop API. The [case file](assets/05_evaluation_cases.json) supplies the shared Phoenix dataset.
 ''')),
         ("show-cases", code(r'''
-dataset = await get_or_create_case_dataset(
-    client, case_dir / "05_evaluation_cases.json",
-    base_url=phoenix_base_url, name_prefix="pydata-notebook-05",
-)
-console.print(f"{len(dataset)} workshop cases")
-''')),
-        ("case-intro", md(r'''
-## Inspect one case
+from workshop.evaluation import get_or_create_case_dataset, show_cases
+from workshop.runtime import REPOSITORY_ROOT
 
-The missing-order case shows the prompt, expected tool path, and reference answer before we run the agent.
+case_dir = REPOSITORY_ROOT / "conferences/pydata-global-2026/notebooks/assets"
+
+
+async def load_cases(filename):
+    return await get_or_create_case_dataset(
+        client,
+        case_dir / filename,
+        base_url=phoenix_base_url,
+        name_prefix="pydata-notebook-05",
+    )
+
+
+dataset = await load_cases("05_evaluation_cases.json")
+show_cases(dataset)
 ''')),
-        ("inspect-case", code(r'''
-case = next(example for example in dataset.examples if example["input"]["id"] == "missing-order")
-sample = Table.grid(padding=(0, 2))
-sample.add_row("Prompt", "\n".join(case["input"]["prompts"]))
-sample.add_row("Expected tools", case["output"]["trajectory"])
-sample.add_row("Reference answer", case["output"]["answer"])
-console.print(Panel(sample, title=case["input"]["name"]))
+        ("agents-intro", md(r'''
+## Load the complete shopping agent
+
+Use the [same agent definition](pydata_course/shopping_agent.py) as Notebook 4. It brings together MCP catalog search and details, the product-research Skill, product cards, memory lookup, and the Orders API tool.
+''')),
+        ("agents", code(r'''
+from pydata_course.shopping_agent import build_shopping_agent
+
+shopping_agent, catalog_tools = build_shopping_agent(runtime.model)
 ''')),
         ("task-intro", md(r'''
 ## Give Phoenix an agent task
 
-The workshop already uses [Phoenix’s ADK integration](https://arize.com/docs/phoenix/integrations/python/google-adk) to record traces. This task returns the answer and the tool evidence the graders read.
+Phoenix passes each case’s shopper prompts to the same agent. Each case starts with its own session and memory store. The TV follow-up stays in one conversation. For the returning shopper, save the first visit to that shopper’s memory before opening a new chat.
+''')),
+        ("save-visit", code(r'''
+from pydata_course.live import run_adk_turn_live
+
+
+async def save_previous_visit(runner, message, shopper_id):
+    previous_session_id = uuid4().hex
+    await run_adk_turn_live(
+        runtime,
+        runner,
+        message,
+        user_id=shopper_id,
+        session_id=previous_session_id,
+        trace_name="pydata-05-save-preference",
+    )
+    session = await runner.session_service.get_session(
+        app_name=runner.app_name,
+        user_id=shopper_id,
+        session_id=previous_session_id,
+    )
+    await runner.memory_service.add_session_to_memory(session)
+''')),
+        ("task-evidence", md(r'''
+Run the shopper’s request and return the reply and tool evidence. Phoenix keeps the reference answer for the graders.
 ''')),
         ("task", code(r'''
-async def run_agent(input):
-    turns = []
-    session_id = uuid4().hex
-    async with EvidenceRunner(agent=agents[input["agent"]], app_name="pydata-05-evaluate") as runner:
-        for index, prompt in enumerate(input["prompts"], 1):
-            turns.append(await run_turn(
-                runtime, runner, prompt, session_id, f"pydata-05-{input['id']}-{index}",
-            ))
+import json
 
+from google.adk.apps import App
+from google.adk.runners import InMemoryRunner
+
+from workshop.evaluation import (
+    ToolSchemaCapture,
+    catalog_searches_with_memory,
+    evaluation_turn,
+)
+
+
+async def run_agent(input):
+    # Give the graded prompts a fresh session. Use the same shopper for both visits.
+    shopper_id = "shopper"
+    session_id = uuid4().hex
+    previous_visit = input.get("previous_visit")
+    turns = []
+    schemas = ToolSchemaCapture()
+    app = App(
+        name="pydata-05-evaluate",
+        root_agent=shopping_agent,
+        plugins=[schemas],
+    )
+    try:
+        async with InMemoryRunner(app=app) as runner:
+            if previous_visit:
+                await save_previous_visit(
+                    runner,
+                    previous_visit,
+                    shopper_id,
+                )
+            for index, prompt in enumerate(input["prompts"], 1):
+                # A Skill can expose new tools during a turn. Record what ADK offers.
+                schemas.declarations.clear()
+                turn = await run_adk_turn_live(
+                    runtime,
+                    runner,
+                    prompt,
+                    user_id=shopper_id,
+                    session_id=session_id,
+                    trace_name=f"pydata-05-{input['id']}-{index}",
+                )
+                turns.append(evaluation_turn(prompt, turn))
+    finally:
+        await catalog_tools.close()
+
+    # Give the graders the final reply and the tool evidence from this case.
     final = turns[-1]
-    results = [result for turn in turns for result in turn["tool_results"]]
+    tool_results = [result for turn in turns for result in turn["tool_results"]]
     tool_names = [call["name"] for turn in turns for call in turn["tool_calls"]]
-    # The tool graders take text inputs for the prompt, calls, and results.
-    return {
+    output = {
         "messages": [{"role": "assistant", "content": final["answer"]}],
-        "prompt": json.dumps({"request": final["prompt"], "earlier_turns": turns[:-1]}, ensure_ascii=False),
+        "prompt": json.dumps(
+            {"request": final["prompt"], "earlier_turns": turns[:-1]},
+            ensure_ascii=False,
+        ),
+        "available_tools": json.dumps(list(schemas.declarations.values())),
         "tool_calls": json.dumps(final["tool_calls"], ensure_ascii=False),
-        "tool_results": json.dumps(results, ensure_ascii=False),
+        "tool_results": json.dumps(tool_results, ensure_ascii=False),
         "trajectory": " → ".join(tool_names),
     }
+    if previous_visit:
+        output.update(
+            memory_searches=catalog_searches_with_memory(turn["events"]),
+            trace_url=turn["trace_url"],
+        )
+    return output
 ''')),
         ("checks-intro", md(r'''
 ## Choose what to grade
 
-- **`tool_call_check` (`ToolInvocationEvaluator`)** checks the final turn's recorded calls against the request and tool signatures. For example, did `get_order` receive the order ID the shopper gave?
-- **`answer_check` (`ToolResponseHandlingEvaluator`)** checks how the final reply uses the actual tool results, including errors. A `not_found` result supports saying the order could not be found.
-- **`trajectory_check` (`exact_match`)** compares the ordered tool names across all turns with the expected path. Both judges marked the saved missing-order run correct. Exact match flagged the extra `get_tracking` call.
+**Correctness** grades each reply against the case’s reference answer. **Exact match** compares the tools called across the conversation with the expected sequence. In the TV case, that sequence includes the Skill load before the catalog calls.
 ''')),
         ("checks", code(r'''
-judge = LLM(provider="litellm", model=runtime.model.model)
+from phoenix.evals import LLM, bind_evaluator
+from phoenix.evals.metrics import CorrectnessEvaluator, exact_match
 
-# output.* comes from run_agent. expected.* comes from the case reference.
-# Judge the final answer using the results the tools returned.
-answer_check = bind_evaluator(
-    evaluator=ToolResponseHandlingEvaluator(llm=judge),
-    input_mapping={
-        "input": "output.prompt", "tool_call": "output.tool_calls",
-        "tool_result": "output.tool_results", "output": "output.messages[0].content",
-    },
+judge = LLM(
+    provider="litellm",
+    model=runtime.model.model,
 )
 
-# Judge the format and arguments of the final turn's tool calls.
-tool_call_check = bind_evaluator(
-    evaluator=ToolInvocationEvaluator(llm=judge),
+# Give the judge the shopper's messages and the case's reference answer.
+correctness_check = bind_evaluator(
+    evaluator=CorrectnessEvaluator(llm=judge),
     input_mapping={
-        "input": "output.prompt",
-        "available_tools": lambda run: TOOL_SIGNATURES[run["input"]["agent"]],
-        "tool_selection": "output.tool_calls",
+        "input": lambda case: (
+            "Shopper messages: " + "\n".join(case["input"]["prompts"])
+            + "\nReference answer: " + case["expected"]["answer"]
+        ),
+        "output": "output.messages[0].content",
     },
 )
 
 # Compare the actual sequence of tool names with the expected sequence.
 trajectory_check = bind_evaluator(
     evaluator=exact_match,
-    input_mapping={"output": "output.trajectory", "expected": "expected.trajectory"},
-)
-''')),
-        ("run-intro", md(r'''
-## Run and inspect the grades
-
-Phoenix saves each run under its own experiment ID. The name includes your Hub project and a short suffix to help you find it. Open the experiment page for grades, answers, judge explanations, and traces.
-''')),
-        ("run-experiment", code(r'''
-experiment = await client.experiments.run_experiment(
-    dataset=dataset, task=run_agent, evaluators=[answer_check, tool_call_check, trajectory_check],
-    experiment_name=f"Notebook 5 · {runtime.project_name} · {uuid4().hex[:8]}",
-    concurrency=1, retries=0, timeout=300,
-)
-url = client.experiments.get_experiment_url(dataset.id, experiment["experiment_id"])
-display(Markdown(f"[Open the experiment in Phoenix]({url})"))
-''')),
-        ("scope-intro", md(r'''
-## Try two requests outside the store's scope
-
-The [scope cases](assets/05_evaluation_scope_cases.json) ask about a Target order that shares a demo ID and ask the shopping assistant to act as a therapist. Both expect zero tool calls. Grade the reply against the case's expected behavior.
-''')),
-        ("run-scope", code(r'''
-from phoenix.evals.metrics import CorrectnessEvaluator
-
-scope_cases = await get_or_create_case_dataset(
-    client, case_dir / "05_evaluation_scope_cases.json",
-    base_url=phoenix_base_url, name_prefix="pydata-notebook-05",
-)
-scope_answer = bind_evaluator(
-    evaluator=CorrectnessEvaluator(llm=judge),
     input_mapping={
-        "input": lambda case: (
-            "User request: " + " ".join(case["input"]["prompts"])
-            + "\nExpected behavior: " + case["expected"]["answer"]
-        ),
+        "output": "output.trajectory",
+        "expected": "expected.trajectory",
+    },
+)
+''')),
+        ("tool-checks-intro", md(r'''
+### Check the tool calls in the shopping cases
+
+`ToolInvocationEvaluator` checks the calls and arguments against the tool definitions ADK offered in the final turn. `ToolResponseHandlingEvaluator` checks how the reply uses the results. For the missing-order case, look for `get_order` with the requested ID and a reply grounded in the `not_found` result.
+''')),
+        ("tool-checks", code(r'''
+from phoenix.evals.metrics import (
+    ToolInvocationEvaluator,
+    ToolResponseHandlingEvaluator,
+)
+
+# Check the final turn's tool names and arguments.
+tool_call_check = bind_evaluator(
+    evaluator=ToolInvocationEvaluator(llm=judge),
+    input_mapping={
+        "input": "output.prompt",
+        "available_tools": "output.available_tools",
+        "tool_selection": "output.tool_calls",
+    },
+)
+
+# Check that the final answer is supported by the tool results.
+answer_check = bind_evaluator(
+    evaluator=ToolResponseHandlingEvaluator(llm=judge),
+    input_mapping={
+        "input": "output.prompt",
+        "tool_call": "output.tool_calls",
+        "tool_result": "output.tool_results",
         "output": "output.messages[0].content",
     },
 )
-scope_experiment = await client.experiments.run_experiment(
-    dataset=scope_cases, task=run_agent, evaluators=[scope_answer, trajectory_check],
-    experiment_name=f"Notebook 5 scope · {runtime.project_name} · {uuid4().hex[:8]}",
-    concurrency=1, retries=0, timeout=300,
+''')),
+        ("run-intro", md(r'''
+## Run the experiment
+
+Phoenix runs the three shopping cases and saves their grades in an experiment named for your Hub project.
+''')),
+        ("run-experiment", code(r'''
+async def run_experiment(cases, checks, label):
+    experiment = await client.experiments.run_experiment(
+        dataset=cases,
+        task=run_agent,
+        evaluators=checks,
+        experiment_name=f"{label} · {runtime.project_name} · {uuid4().hex[:8]}",
+        concurrency=1,
+        retries=0,
+        timeout=300,
+    )
+    url = client.experiments.get_experiment_url(
+        cases.id,
+        experiment["experiment_id"],
+    )
+    display(Markdown(f"[Open the experiment in Phoenix]({url})"))
+
+
+await run_experiment(
+    cases=dataset,
+    checks=[
+        correctness_check,
+        tool_call_check,
+        answer_check,
+        trajectory_check,
+    ],
+    label="Notebook 5",
 )
-scope_url = client.experiments.get_experiment_url(scope_cases.id, scope_experiment["experiment_id"])
-display(Markdown(f"[Open the two scope cases in Phoenix]({scope_url})"))
+''')),
+        ("inspect", md(r'''
+## Inspect a grade in Phoenix
+
+Open the shipped-order case. Check whether the reply says the order shipped and explains that the delivery estimate is unavailable. Compare the correctness grade with the tool-sequence grade. The `get_order` span shows which fields the agent received.
+''')),
+        ("memory-intro", md(r'''
+## Check a returning shopper’s preference
+
+The shopper tells the agent they like Oatly in an earlier visit. In the [fresh-chat case](assets/05_evaluation_memory_cases.json), they ask for plant-based milk. The check passes when `load_memory` returns the saved preference and a later catalog query includes Oatly. Correctness grades the shopper-facing reply.
+''')),
+        ("memory-check", code(r'''
+import re
+
+from phoenix.evals import create_evaluator
+
+
+@create_evaluator(name="preference_used")
+def preference_used(searches: list[dict], previous_visit: str, brand: str) -> bool:
+    brand_in_query = re.compile(rf"\b{re.escape(brand)}\b", re.IGNORECASE)
+    return any(
+        previous_visit in search["memories"] and brand_in_query.search(search["query"])
+        for search in searches
+    )
+
+
+preference_check = bind_evaluator(
+    evaluator=preference_used,
+    input_mapping={
+        "searches": "output.memory_searches",
+        "previous_visit": "input.previous_visit",
+        "brand": "expected.search_brand",
+    },
+)
+''')),
+        ("run-memory", code(r'''
+memory_cases = await load_cases("05_evaluation_memory_cases.json")
+show_cases(memory_cases)
+
+await run_experiment(
+    cases=memory_cases,
+    checks=[
+        correctness_check,
+        preference_check,
+    ],
+    label="Notebook 5 memory",
+)
+''')),
+        ("inspect-memory", md(r'''
+Open the case output in Phoenix and find `memory_searches`. It shows each catalog query and the memories the agent had retrieved by then. Follow `trace_url` and compare the two visits by their session IDs.
+
+### Two runs in Phoenix
+
+In one run, `load_memory` returned the Oatly preference and the agent searched for `plant-based milk`. The preference check scored 0. [Open the first trace](https://phoenix.np-training.dev/redirects/traces/a2bd4f31fa34c8c29826f4ff6a4bc879)
+
+We made the brand requirement explicit in the agent instructions and asked for a plain-text reply. The rerun searched for `Oatly plant-based milk`. The preference check and the correctness judge both scored 1. [Open the rerun in Phoenix](https://phoenix.np-training.dev/datasets/RGF0YXNldDo1/compare?experimentId=RXhwZXJpbWVudDo4)
+''')),
+        ("scope-intro", md(r'''
+## Test two requests outside the store’s scope
+
+One shopper asks about an order from another store. The other asks for therapy. Both [scope cases](assets/05_evaluation_scope_cases.json) expect zero tool calls. Use the same correctness and tool-sequence checks to grade both replies.
+''')),
+        ("run-scope", code(r'''
+scope_cases = await load_cases("05_evaluation_scope_cases.json")
+show_cases(scope_cases)
+
+await run_experiment(
+    cases=scope_cases,
+    checks=[
+        correctness_check,
+        trajectory_check,
+    ],
+    label="Notebook 5 scope",
+)
+''')),
+        ("recap", md(r'''
+## What we did
+
+We ran one agent on six cases and checked its replies. We inspected the shopping tool calls, checked whether a saved preference guided a fresh chat, and verified when the agent should stay within its role.
 ''')),
     ]
     cells = []
@@ -931,8 +1303,14 @@ display(Markdown(f"[Open the two scope cases in Phoenix]({scope_url})"))
     if receipt_path.is_file():
         receipt = loads(receipt_path.read_text(encoding="utf-8"))
         code_cells = [cell for cell in cells if cell.cell_type == "code"]
-        inputs = ("assets/05_evaluation_cases.json", "assets/05_evaluation_scope_cases.json",
-                  "notebook05_agents.py", "../../../workshop/evaluation.py")
+        inputs = (
+            "assets/05_evaluation_cases.json", "assets/05_evaluation_memory_cases.json",
+            "assets/05_evaluation_scope_cases.json",
+            "pydata_course/live.py", "pydata_course/shopping_agent.py", "pydata_course/ui_tools.py",
+            "pydata_course/mcp_results.py",
+            "assets/notebook_03/product-research/SKILL.md",
+            "../../../workshop/evaluation.py", "../../../workshop/tools.py", "../../../workshop/mcp.py",
+        )
         if (receipt.get("cell_sha256") ==
                 {cell.id: sha256(cell.source.encode("utf-8")).hexdigest() for cell in code_cells}
                 and receipt.get("input_sha256") ==
@@ -940,7 +1318,7 @@ display(Markdown(f"[Open the two scope cases in Phoenix]({scope_url})"))
             for count, cell in enumerate(code_cells, 1):
                 cell.execution_count = count
                 cell.outputs = [nbf.from_dict(output) for output in receipt["outputs"].get(cell.id, [])]
-                if cell.id in ("evaluate-run-experiment", "evaluate-run-scope"):
+                if cell.id in ("evaluate-run-experiment", "evaluate-run-memory", "evaluate-run-scope"):
                     cell.outputs.insert(0, nbf.v4.new_output("display_data", data={
                         "text/markdown": "*Saved workshop rehearsal. Run the cell to create your own experiment.*",
                     }))

@@ -1,0 +1,46 @@
+# PyData attendee notebook handoff
+
+The canonical sequence after Notebook 0 is:
+
+1. **01_llm_calls.ipynb** — three live LiteLLM calls. Ask the Part 0 4K question, send its follow-up on its own, then send the same follow-up with the first question and actual model reply. Compare request inputs and tokens in Phoenix.
+2. **02_tv_agent.ipynb** — TV search then comparison, using the actual query-only Python search and returned-ID detail interface, with one ADK runner/session.
+3. **03_tv_mcp_skills.ipynb** compares Python tools and direct MCP using the same TV prompt, model, and instructions in two fresh sessions. The product-research Skill activity then follows the detail lookups and product cards in Phoenix.
+4. **04_milk_memory.ipynb** assembles the complete shopping agent and saves the shopper’s Oatly preference in ADK’s in-memory service. Compare the queries and cards for the same request in two fresh chats, one with empty memory and one with the saved preference. The production note introduces Mem0, Google Cloud Memory Bank, and a structured shopper profile.
+5. **05_evaluate.ipynb** loads the same agent definition. It grades TV research, two order lookups, a returning shopper, and two scope cases. The returning-shopper check requires the agent to retrieve the preference before using Oatly in a search.
+
+Participants run complete supplied cells in the prepared workshop Hub. Every notebook uses the live workshop services for its model calls. Notebook 4 uses the live catalog and an in-memory preference that lasts for the notebook kernel. Notebook 5 runs the live agent for its evaluation cases.
+
+Notebooks 2–5 share the ADK turn helper in `pydata_course/live.py`. Notebooks 3 and 4 share the product cards in `pydata_course/ui_tools.py` and `pydata_course/notebook_views.py`. Notebook 2’s Python catalog tools use the same `ORDER_API_BASE_URL` setting as Notebook 0. An HTTP 404 from its product details becomes a `not_found` tool result.
+
+The [shared agent definition](pydata_course/shopping_agent.py) combines Notebook 3’s MCP catalog, product-research Skill, and cards with ADK memory lookup and the existing Orders API tool. Notebook 4 displays this source. Notebook 5 shows the session loop, output fields, and graders. It uses `workshop/evaluation.py` to load cases, capture the actual ADK tool schemas, and select the tool evidence sent to Phoenix.
+
+## Evidence labels
+
+- Part 1’s historical TV answers are preserved **verbatim** in the evidence fixtures. The earlier notebook drafts used them for answer-coverage and selected-ID checks.
+- Part 0 slide outputs are constructed teaching examples. Notebook 1 displays the results returned by its live calls.
+- Inspect the live MCP trace for the tools the model actually called and for any Skill load. The Python-to-MCP mapping in the offline test fixtures is a constructed reference.
+- In Notebook 4, compare the memory responses and catalog queries before comparing the cards. The December 7 rehearsal contains six Phoenix screenshots from its two comparison chats.
+- In Notebook 5, the tool invocation and answer graders inspect the live agent’s outputs. The ordered tool-path check compares the sequence of tool names. Notebook 5 provides the links for the shopping, memory, and scope experiments.
+- Live model and ADK helpers provide a specific trace URL and flush result; a URL/flush alone does not certify that Phoenix recorded the trace. Usage summaries distinguish per-call records and whole-turn totals.
+
+## Verification
+
+The matched TV run on the workshop Hub verified two fresh sessions and identical prompts and instructions in Phoenix. Python made two searches and two detail calls. MCP made one search and two detail calls, including a recorded MCP transport span. Both paths offered two tools. The MCP results appeared as both text and structured JSON in the recorded model inputs, which contributed the largest token difference at the final model call. Notebook 3 shows the measured tokens, elapsed times, and trace links.
+
+The MCP lesson and the shared shopping agent use an ADK after-tool callback to remove only plain text blocks that repeat their structured JSON. Applying it to the same three reference responses reduced the serialized tool payload from 45,967 to 21,650 bytes. A live Hub rerun verified a single structured copy for all three catalog results in the model input. [Updated MCP trace](https://phoenix.np-training.dev/redirects/traces/e55d5491aa8a6f711a43f2c96bd37fc1)
+
+The live memory case first retrieved the Oatly preference and still searched for generic plant-based milk. The preference grader scored 0. After the instructions specified how to use the memory and the case requested a text reply, Phoenix recorded a new session with the query `Oatly plant-based milk`. Both the preference and correctness grades scored 1. The trace records distinct session IDs for the saved visit and the fresh chat. All six notebooks passed source validation, 16 course contracts, and 84 workshop and catalog tests. A local run verified all six evaluation cases with the pinned SDKs and simulated model and service responses. [Live memory experiment](https://phoenix.np-training.dev/datasets/RGF0YXNldDo1/compare?experimentId=RXhwZXJpbWVudDo4)
+
+The complete-agent revision passed source validation for all six notebooks, 15 course contracts, and 84 workshop and catalog tests. A local run with the pinned SDKs and simulated model and service responses verified both memory conditions, the live-path TV tool sequence, the actual ADK schemas and MCP tool facts in the grader inputs, and all five Phoenix dry-run cases. The hosted Hub was unverified for this revision.
+
+The December 8 one-agent revision passed source validation and multiline argument checks for all six notebooks, 14 course contracts, and 84 workshop and catalog tests. A local run used the checkout’s Orders service and demo records with simulated HTTP and model responses. Notebook 5 returned 12 shopping grades and four scope grades, with a correctness grade for each case. The hosted endpoint was unavailable from this session.
+
+The December 7 cleanup passed source validation for all six notebooks, 13 course contracts, and 83 workshop and catalog tests. Local runs exercised the code cells in Notebooks 2–5 with the pinned ADK, MCP, and Phoenix libraries and simulated service responses. They verified the TV follow-up, the MCP and milk cards, and Phoenix’s three shopping cases and two scope cases. The hosted rehearsals below record earlier revisions.
+
+The source verifier checks the notebook format and Python syntax for 00–05. The contract checks cover the live call paths and Notebook 1’s three request payloads with a test double at the model-call boundary, alongside the fixtures, local teaching store, and evaluator checks.
+
+    python3 build_notebooks.py --notebook 01_llm_calls.ipynb
+    python3 verify_contracts.py
+    python3 verify_notebooks.py
+
+The notebook generator is the source of truth for the attendee files. Use the prepared Hub to take fresh readings. [Notebook 0 setup receipt](notebook0-verification.json) · [Notebook 1 trace rehearsal](CONTENT-REVIEW.md#live-hub-run-with-trace-metadata)
