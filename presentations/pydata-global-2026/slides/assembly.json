@@ -31,7 +31,7 @@
       "frames": 21,
       "status": "review-draft",
       "previous_status": "reviewed",
-      "expected_preview_sha256": "f28328399ec1cc6fb466329f429f134bd1d27c15d6267864d56afa3c9bd1b266"
+      "expected_preview_sha256": "1e2c4f193688368ababa0596dbf4fa9132d3004f82dac1724c36b90b105dee8f"
     },
     {
       "key": "part2",
@@ -41,7 +41,7 @@
       "frames": 8,
       "status": "review-draft",
       "previous_status": "approved",
-      "expected_preview_sha256": "113d4deb68744b77b26485bb7feedaa8d59d3c1a44aac3a04a0aa8dfb62fed7e"
+      "expected_preview_sha256": "3737df0c8638d492f3334c43800eab4730db6a124c28a65938832317f6307ede"
     },
     {
       "key": "part3",
@@ -54,7 +54,7 @@
       "source_commit": "9e38940daefef8b0517632ca3b0e29998c3e2c42",
       "previous_status": "approved",
       "previous_approved_preview_sha256": "c167e499284ec2c7a423c3a12908d7a0fbf939fe0a22afa44e183a1b95611c8a",
-      "expected_preview_sha256": "9ea339e5a7e0e05d9aae04ae29733b1c62979eb3d4dd896e1cc241f7f5b8d279"
+      "expected_preview_sha256": "18827e34a3262579ae6cd3432d1cf2fcea16ec4f32e38bf13dc221089af27949"
     },
     {
       "key": "part4",
@@ -65,11 +65,11 @@
       "frames": 5,
       "source_pr": 34,
       "source_commit": "9721f3b1679a26a693864a644aa83a71c2ca7bc5",
-      "expected_preview_sha256": "75d583000887279c4a15e1b7abbe9c30ccd4f51301206531cd922e0b4b54e45b",
+      "expected_preview_sha256": "7c105857eb67f35312f3af233d0c6cd69c293271aa11209539c0350b2ca8f7c7",
       "build_helpers": [
         "verify_sources.py"
       ],
-      "supporting_preview": "../part4/preview/supporting-walkthrough.html",
+      "supporting_preview": "sections/part4/preview/supporting-walkthrough.html",
       "supporting_frames_excluded": 8,
       "browser_verification": "unverified following source chat local-file policy rejection; no alternate route attempted",
       "previous_status": "review-draft",

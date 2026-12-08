@@ -24,6 +24,7 @@ __pycache__/
 output/workshop-validation/
 
 # Rebuildable PyData slide artifacts
-/presentations/pydata-global-2026/slides/sections/*/preview/
+/presentations/pydata-global-2026/slides/sections/*/preview/*
+!/presentations/pydata-global-2026/slides/sections/part4/preview/supporting-walkthrough.html
 /presentations/pydata-global-2026/slides/sections/*/preview-manifest.json
 /presentations/pydata-global-2026/slides/pydata-shopping-agent.html

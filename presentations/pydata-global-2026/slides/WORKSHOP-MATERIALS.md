@@ -14,9 +14,9 @@ redirect_from:
 | Notebook | Activity |
 | --- | --- |
 | [1 · LLM calls and context](../notebooks/01_llm_calls.ipynb) | Compare the same follow-up with and without message history. |
-| [2 · TV agent](../notebooks/02_tv_agent.ipynb) | Find and compare TVs using Python tools. |
-| [3 · MCP and Skills](../notebooks/03_tv_mcp_skills.ipynb) | Compare Python and MCP traces, then add a product-research Skill. |
-| [4 · Memory](../notebooks/04_milk_memory.ipynb) | See how a saved preference changes a later search. |
+| [2 · Python function tools](../notebooks/02_function_tools.ipynb) | Find and compare TVs using Python tools. |
+| [3 · MCP and Skills](../notebooks/03_mcp_skills.ipynb) | Compare Python and MCP traces, then add a product-research Skill. |
+| [4 · Memory](../notebooks/04_memory.ipynb) | See how a saved preference changes a later search. |
 | [5 · Evaluate an agent](../notebooks/05_evaluate.ipynb) | Grade the agent’s answers, tools, and use of memory. |
 | [6 · Optional agent designs](../notebooks/06_optional_agent_designs.ipynb) | Follow an order lookup and compare Code Mode, Skills, and specialists. |
 

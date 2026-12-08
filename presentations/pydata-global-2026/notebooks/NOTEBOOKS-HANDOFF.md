@@ -3,9 +3,9 @@
 The canonical sequence after Notebook 0 is:
 
 1. **01_llm_calls.ipynb** — three live LiteLLM calls. Ask the Part 0 4K question, send its follow-up on its own, then send the same follow-up with the first question and actual model reply. Compare request inputs and tokens in Phoenix.
-2. **02_tv_agent.ipynb** — TV search then comparison, using the actual query-only Python search and returned-ID detail interface, with one ADK runner/session.
-3. **03_tv_mcp_skills.ipynb** compares Python tools and direct MCP using the same TV prompt, model, and instructions in two fresh sessions. The product-research Skill activity then follows the detail lookups and product cards in Phoenix.
-4. **04_milk_memory.ipynb** assembles the complete shopping agent and saves the shopper’s Oatly preference in ADK’s in-memory service. Compare the queries and cards for the same request in two fresh chats, one with empty memory and one with the saved preference. The production note introduces Mem0, Google Cloud Memory Bank, and a structured shopper profile.
+2. **02_function_tools.ipynb** — TV search then comparison, using the actual query-only Python search and returned-ID detail interface, with one ADK runner/session.
+3. **03_mcp_skills.ipynb** compares Python tools and direct MCP using the same TV prompt, model, and instructions in two fresh sessions. The product-research Skill activity then follows the detail lookups and product cards in Phoenix.
+4. **04_memory.ipynb** assembles the complete shopping agent and saves the shopper’s Oatly preference in ADK’s in-memory service. Compare the queries and cards for the same request in two fresh chats, one with empty memory and one with the saved preference. The production note introduces Mem0, Google Cloud Memory Bank, and a structured shopper profile.
 5. **05_evaluate.ipynb** loads the same agent definition. It grades TV research, two order lookups, a returning shopper, and two scope cases. The returning-shopper check requires the agent to retrieve the preference before using Oatly in a search.
 6. **06_optional_agent_designs.ipynb** discovers MCP tools and compares Python tools, direct MCP, Code Mode, and an MCP-backed Order Skill on the same request. It also compares a single agent with Skills and a parent with specialists.
 7. **07_optional_adk_callbacks.ipynb** demonstrates a trusted order-access rule, a per-turn model budget, and a direct reply from a successful tool result.

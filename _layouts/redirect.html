@@ -1,3 +1,10 @@
+{%- assign notebook_links = site.pages | where: "legacy_notebook_downloads", true | first -%}
+{%- assign notebook_links_url = notebook_links.url | absolute_url -%}
+{%- if notebook_links and page.redirect.to == notebook_links_url -%}
+  {%- assign old_notebook = page.redirect.from | split: "/" | last -%}
+  {%- assign notebook = notebook_links.notebook_filenames[old_notebook] | default: old_notebook -%}
+  {%- include {{ notebook }} -%}
+{%- else -%}
 {%- assign slide_links = site.pages | where: "legacy_slide_links", true | first -%}
 {%- assign slide_links_url = slide_links.url | absolute_url -%}
 {%- assign intro_links = site.pages | where: "legacy_intro_slide_links", true | first -%}
@@ -8,13 +15,13 @@
 {%- if page.legacy_slide_links or page.redirect.to == slide_links_url -%}
   {%- assign is_slide_link = true -%}
   {%- assign workshop = slide_links.url | split: "/slides/" | first -%}
-  {%- assign old_path = page.redirect.from | remove_first: legacy_workshop | remove_first: "/" -%}
+  {%- assign old_path = page.redirect.from | remove_first: legacy_workshop | remove_first: workshop | remove_first: "/" | remove_first: "slides/sections/" -%}
   {%- assign segments = old_path | split: "/" -%}
   {%- assign chapter = segments[0] -%}
   {%- assign folder = segments[1] -%}
   {%- assign override = slide_links.page_overrides[old_path] -%}
   {%- assign start = override.start | default: slide_links.chapter_starts[chapter] | default: "opening-title" -%}
-  {%- assign walkthrough = workshop | append: "/part4/preview/supporting-walkthrough.html" | relative_url -%}
+  {%- assign walkthrough = workshop | append: "/slides/sections/part4/preview/supporting-walkthrough.html" | relative_url -%}
   {%- assign destination = workshop | append: "/slides/pydata-shopping-agent-preview.html" | relative_url -%}
   {%- if override.walkthrough -%}
     {%- assign destination = walkthrough -%}
@@ -65,3 +72,4 @@
   {%- endif %}
 </body>
 </html>
+{%- endif -%}

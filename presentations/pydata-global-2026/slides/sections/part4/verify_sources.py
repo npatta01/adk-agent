@@ -72,6 +72,7 @@ checks['matched_pair_structure']=all('class="p4-matched-pair"' in b and 'class="
 # Standard-library builder must work outside the shared checkout as a portable bundle.
 with tempfile.TemporaryDirectory(prefix='pydata-part4-rebuild-') as temp:
     target=Path(temp)/'part4'
+    shutil.copytree(ROOT.parent/'shared', target.parent/'shared')
     shutil.copytree(ROOT,target,ignore=shutil.ignore_patterns('preview','review','output','__pycache__'))
     subprocess.run(['python3',str(target/'build_preview.py')],capture_output=True,text=True,check=True)
     checks['portable_byte_identical_rebuild']=sha(target/'preview/part4-preview.html')==sha(ROOT/'preview/part4-preview.html')

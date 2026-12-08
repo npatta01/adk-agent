@@ -38,7 +38,7 @@
       "frames": 21,
       "status": "review-draft",
       "previous_status": "reviewed",
-      "expected_preview_sha256": "f28328399ec1cc6fb466329f429f134bd1d27c15d6267864d56afa3c9bd1b266",
+      "expected_preview_sha256": "1e2c4f193688368ababa0596dbf4fa9132d3004f82dac1724c36b90b105dee8f",
       "first_slide": 17,
       "last_slide": 39
     },
@@ -50,7 +50,7 @@
       "frames": 8,
       "status": "review-draft",
       "previous_status": "approved",
-      "expected_preview_sha256": "113d4deb68744b77b26485bb7feedaa8d59d3c1a44aac3a04a0aa8dfb62fed7e",
+      "expected_preview_sha256": "3737df0c8638d492f3334c43800eab4730db6a124c28a65938832317f6307ede",
       "first_slide": 40,
       "last_slide": 48
     },
@@ -65,7 +65,7 @@
       "source_commit": "9e38940daefef8b0517632ca3b0e29998c3e2c42",
       "previous_status": "approved",
       "previous_approved_preview_sha256": "c167e499284ec2c7a423c3a12908d7a0fbf939fe0a22afa44e183a1b95611c8a",
-      "expected_preview_sha256": "9ea339e5a7e0e05d9aae04ae29733b1c62979eb3d4dd896e1cc241f7f5b8d279",
+      "expected_preview_sha256": "18827e34a3262579ae6cd3432d1cf2fcea16ec4f32e38bf13dc221089af27949",
       "first_slide": 49,
       "last_slide": 54
     },
@@ -78,11 +78,11 @@
       "frames": 5,
       "source_pr": 34,
       "source_commit": "9721f3b1679a26a693864a644aa83a71c2ca7bc5",
-      "expected_preview_sha256": "75d583000887279c4a15e1b7abbe9c30ccd4f51301206531cd922e0b4b54e45b",
+      "expected_preview_sha256": "7c105857eb67f35312f3af233d0c6cd69c293271aa11209539c0350b2ca8f7c7",
       "build_helpers": [
         "verify_sources.py"
       ],
-      "supporting_preview": "../part4/preview/supporting-walkthrough.html",
+      "supporting_preview": "sections/part4/preview/supporting-walkthrough.html",
       "supporting_frames_excluded": 8,
       "browser_verification": "unverified following source chat local-file policy rejection; no alternate route attempted",
       "previous_status": "review-draft",
@@ -690,9 +690,9 @@
       "number": 65
     }
   ],
-  "source_digest": "65c4e136b4a1a67ec8bc47de4c8a27238f70a81cfa203ac7bf18b6fb29b74192",
+  "source_digest": "7f0da0e855587b5f3cabd3a3bdf854ab7bc48ce9b45ab3c9dc4e66ec619120c6",
   "source_files": {
-    "slides/assembly.json": "3bc24c9209e97bb3d5596ce1b23f5905aa6c63161524486b52b4705f61933c2b",
+    "slides/assembly.json": "d9cfd0a0da4403b86a06038c1c2004f2efac5d810b5b98915e1fe81f06483ede",
     "slides/content/in-progress.html": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "slides/sections/closing/assets/cast-celebration-v1.png": "165f0aeb0be786b22343eeb90f36d9ef0d9577053074b977e0ba3db0b32e2095",
     "slides/sections/closing/assets/checkout-tv-oat-milk-v1.png": "c4738e48fadbd308c82ae232a7e324e1c4742055ff4d799a3f5dcff57dd76c97",
@@ -740,7 +740,7 @@
     "slides/sections/part1/build_preview.py": "5cc28f17db6e392baa50b9066614e3910ace52253266f259ba803fcdfbdc069d",
     "slides/sections/part1/content/introduction.html": "5194d17159d36a8f5ca369fdc136c9f7b21f5737e3aabcacc8a4fc91f00aaa47",
     "slides/sections/part1/content/sequences.json": "98e89e22c8ba843ccbe7b8939c678ecefa867f04611895f3e618168589326b7b",
-    "slides/sections/part1/content/slides.html": "893e997dbfbc132f1182dfe8f37fef06ca1167854ac0bdaed38fa2379d7f2a06",
+    "slides/sections/part1/content/slides.html": "57519cc0460e1ee98d7c9ada65f12bd4a19f49986be15b565ef28c689ac892dc",
     "slides/sections/part1/content/transferred-slides.html": "741a5df47fac1d162cc6c906cd809074faf42adb2dd126739e2d345e34a10c88",
     "slides/sections/part1/src/deck.js": "dec1475b1fb760be347f4ab352e03da682363a691b3b5539f450d6a87c5ead7a",
     "slides/sections/part1/src/part1.css": "469eab531ecaab167ed8d1955f64e03a64269087f0765abed1cc49e578b2e119",
@@ -762,7 +762,7 @@
     "slides/sections/part2/content/examples/mcp_client.py": "01f10682e9ad940220b173592e270821a83b688ae860952b979920475707d442",
     "slides/sections/part2/content/examples/product-research/SKILL.md": "098394231bf37b2c74f928c4f289c6b240507c2d63402855d6f91e00299ce763",
     "slides/sections/part2/content/review-baseline.json": "e74b5f8e5a095a695faf18f624378ecb6c6fb41329e97cf9620cdbca5273ca47",
-    "slides/sections/part2/content/slides.html": "480b0c3380ad666ffa9873fb20593a219c935f8b790f5484a4b972a0cab5ec8d",
+    "slides/sections/part2/content/slides.html": "31a2b9ae16e21e356b333c26874bd2c060ec8e09c1b00c854f426967df297ab0",
     "slides/sections/part2/content/snippets.json": "4379331ffc9f0f6174affbbf6db1b923eb24c44973a50efbe3540286a5f52d91",
     "slides/sections/part2/src/deck.js": "d9396b94355fd05353b26b71ece130a56e5b5ffe3396f4aa6b6ec242789f0f27",
     "slides/sections/part2/src/part2.css": "819157b310c201116104d7c13cf809a1b682badae978b8b61e5b0c83b81a2ad3",
@@ -778,7 +778,7 @@
     "slides/sections/part3/assets/vertex-ai-mark.png": "5a07416695e22b326514c35761050d20323d6b66e8bf715d09b7cd54ad736fa2",
     "slides/sections/part3/assets/workshop-memory-file.png": "765f6f21a84e32020fe0d0043f4b0ce300e4058b30baf1d60f8bde28762e67f4",
     "slides/sections/part3/build_preview.py": "1ea404cf7b7398340612617616132c05df1b9a5365bf0e85615b82c8879fd953",
-    "slides/sections/part3/content/slides.html": "a157e66244b704ec7aadb8ec7585c750fd6e93434f05c865ff7f87dd2ffe5aa9",
+    "slides/sections/part3/content/slides.html": "7a274ef6765adf2d5d3b5251d83213085e60c549368ef598ce1fd2dd806ac493",
     "slides/sections/part3/src/deck.js": "3a25d95ea822b8d042d0193988c79dc8cd7962905b2e07743070b630b0d3161a",
     "slides/sections/part3/src/memory.css": "70535cb984ca83c56c6614cb17fbe61d55e95d7490cd1a2632d18d4ab54a22e3",
     "slides/sections/part4/assets/PROVENANCE.md": "d427dd1011550d413fdc24755a852da55f5e9d8e6fde2056e2fd24d322c83d34",
@@ -791,12 +791,12 @@
     "slides/sections/part4/content/evidence/code-check.json": "fd36610f26f54eded4e2f84721995216098d26ff8faba00cc878e06f490ae309",
     "slides/sections/part4/content/evidence/historical-shopping.json": "11c270044a1e979feb4e1254cbfd99b93d0c0bb80e708184dc2f6695e2346661",
     "slides/sections/part4/content/examples/validate_detail_call.py": "baa3a9d637b77a1a422f804776522f58840bc55f9da00b7520d765324c76a228",
-    "slides/sections/part4/content/slides.html": "02998dec96e7d83faa739a7fe7aa9d5160ed7479890812065a84233dde9e16c9",
+    "slides/sections/part4/content/slides.html": "ba3a2d72a985af422e805cbc7bd3acb44c675d1c4a79ed765da6fd8cd5302aca",
     "slides/sections/part4/content/snippets.json": "372fc0a6e9f0b6855d5f2a2d235fd9f2a88679635e3a3d16d57b241348b8db56",
     "slides/sections/part4/content/supporting-slides.html": "13fac655d1690056998968e51c31d94abf1b5da1eff885f59a54acd8aaff3e8a",
     "slides/sections/part4/src/deck.js": "b91fad851450aab3138ff11b1e49cb1e2efe8842c32718a825f11b329cba91a3",
     "slides/sections/part4/src/evaluation.css": "7a7eac92d52e05b6eabd85dc4d8c5b521d9fb795db423b5eaae2668863e68951",
-    "slides/sections/part4/verify_sources.py": "21551f335b2d868591c109a03727140bb1e640484772341087cceced93526b4d",
+    "slides/sections/part4/verify_sources.py": "c76709f7557badc46e1148d7f0f106cb604743035def0ac6a000457913528998",
     "slides/sections/shared/assets/audience-expert-fox-v2.png": "dc074e0ad8fd03ed55fab2baf3c00b1556870da8e6495bd62c5219def5168b96",
     "slides/sections/shared/assets/divider-agent-associate-v2.png": "9fbcb874a3180343286e73ff46dcd54b4043b663a2a23fb78c75d91463d69537",
     "slides/sections/shared/assets/shopping-crew-associate-v4.png": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
@@ -810,7 +810,7 @@
     "slides/src/current_deck.py": "b5c39ec905bc16acdaa0ce5c622506f3c99729e5927e33ea496ad8d5b143e269",
     "slides/src/opening_setup.py": "7f57f2bc496d708d2d31d3a3161b34a28af36a9296d67fc2809059d0f65215ed"
   },
-  "preview_sha256": "5b5d0e1b5bad1927b356a51f2b10faab6c878d443fb1bfc626e7b812da7435d6",
+  "preview_sha256": "d17a58cc21125605e574f2f8f1c98c95a27c539db829e2c459ace5adbf756349",
   "model_tool_calls_made": 0,
   "in_progress_sections": 0,
   "responsive_adjustments": {

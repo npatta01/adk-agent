@@ -6,7 +6,7 @@ permalink: /presentations/intro-workshop-2026/
 
 1. [AI Agents & Google ADK](https://npatta01.github.io/adk-agent/presentations/intro-workshop-2026/agent-foundations/agent-foundations.html) · 43 slides
 
-   Start with model calls, context, and the agent loop. The PyData notebooks cover [stateless calls](../pydata-global-2026/notebooks/01_llm_calls.ipynb), [the tool loop](../pydata-global-2026/notebooks/02_tv_agent.ipynb), [agent designs](../pydata-global-2026/notebooks/06_optional_agent_designs.ipynb), and [ADK callbacks](../pydata-global-2026/notebooks/07_optional_adk_callbacks.ipynb).
+   Start with model calls, context, and the agent loop. The PyData notebooks cover [stateless calls](../pydata-global-2026/notebooks/01_llm_calls.ipynb), [the tool loop](../pydata-global-2026/notebooks/02_function_tools.ipynb), [agent designs](../pydata-global-2026/notebooks/06_optional_agent_designs.ipynb), and [ADK callbacks](../pydata-global-2026/notebooks/07_optional_adk_callbacks.ipynb).
 
 2. [Animal Orders Intro](https://npatta01.github.io/adk-agent/presentations/intro-workshop-2026/orders-agent-intro/orders-agent-intro.html) · 8 slides
 
@@ -14,6 +14,6 @@ permalink: /presentations/intro-workshop-2026/
 
 3. [MCP, Skills, and Subagents](https://npatta01.github.io/adk-agent/presentations/intro-workshop-2026/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html) · 17 slides
 
-   See how agents discover tools, load Skills, and delegate work. The [MCP and Skills notebook](../pydata-global-2026/notebooks/03_tv_mcp_skills.ipynb) runs discovery and Skill loading. The [agent designs notebook](../pydata-global-2026/notebooks/06_optional_agent_designs.ipynb) compares direct MCP, Code Mode, and specialist agents.
+   See how agents discover tools, load Skills, and delegate work. The [MCP and Skills notebook](../pydata-global-2026/notebooks/03_mcp_skills.ipynb) runs discovery and Skill loading. The [agent designs notebook](../pydata-global-2026/notebooks/06_optional_agent_designs.ipynb) compares direct MCP, Code Mode, and specialist agents.
 
 4. [Shopping Agent Demo](shopping-agent-demo/shopping_agent_demo.ipynb) · Demo notebook

@@ -83,7 +83,7 @@ check('duplicate_prerequisites_retired', 'basics-prerequisites' not in frames an
 check('retired_bookmark_alias', '"basics-prerequisites": "opening-audience"' in page)
 check('part0_custom_context_illustration', all(v in frames['part0-transition'] for v in ['context-divider-art','Earlier messages','New question','Response','warm-robot-portrait']))
 check('mcp_activity_after_code', ids[ids.index('part2-adk')+1]=='part2-notebook')
-check('mcp_activity_notebook_and_inspection', all(v in frames['part2-notebook'] for v in ['03_tv_mcp_skills.ipynb','Run the supplied cells','Open the trace','Skill loading','Compare with Python tools']))
+check('mcp_activity_notebook_and_inspection', all(v in frames['part2-notebook'] for v in ['03_mcp_skills.ipynb','Run the supplied cells','Open the trace','Skill loading','Compare with Python tools']))
 check('explicit_memory_handoffs', all(v in frames['part3-save-recall'] for v in ['recall-prior','recall-profile','recall-request','recall-lookup','recall-input','What we send to the LLM','Retrieved preference','The app retrieves the fact']))
 check('separate_agent_and_evaluator', all(v in frames['part4-section'] for v in ['p4-evaluator-scene','Shopping agent','Evaluator','judge robes','Checks against criteria']))
 check('speaker_about_me_name_in_body', '<h1 id="title-opening-speaker">About me</h1>' in frames['opening-speaker'] and plain(frames['opening-speaker'].split('<template')[0]).count('Nidhin Pattaniyil') == 1)
