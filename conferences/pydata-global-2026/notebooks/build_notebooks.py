@@ -1369,7 +1369,7 @@ We ran one agent on six cases and checked its replies. We inspected the shopping
 def notebook_06() -> nbf.NotebookNode:
     inspector_image = (
         HERE.parents[2]
-        / "presentations/mcp-skills-subagents-intro/public/images/mcp-inspector-orders.png"
+        / "presentations/archive/mcp-skills-subagents-intro/public/images/mcp-inspector-orders.png"
     )
     cells = [
         with_images(
@@ -1465,7 +1465,7 @@ Open **Input → Messages** on the later model calls. The summaries enter the ne
 
 When every agent carries its own service wrapper, each team has the same integration to maintain. An MCP server can publish the tools once for multiple clients. The agent can then choose a small set of relevant tools to offer the model.
 
-In this [MCP Inspector walkthrough](../../../presentations/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html#8), the **Tools** tab shows the published catalog. The protocol pane shows the `tools/list` request. Use the same request from Python below to see what the workshop server exposes now.
+In this [MCP Inspector walkthrough](../../../presentations/archive/mcp-skills-subagents-intro/mcp-skills-subagents-intro.html#8), the **Tools** tab shows the published catalog. The protocol pane shows the `tools/list` request. Use the same request from Python below to see what the workshop server exposes now.
 
 ![MCP Inspector showing a catalog with order and product tools, an unrelated animal-fact tool, and a tools/list request.](attachment:mcp-inspector-orders.png)""",
             str(inspector_image),
@@ -1713,7 +1713,7 @@ Use the same synthetic Orders API as Notebook 6. You’ll place three rules in t
 - Limit how many times the model can run in a turn.
 - Return a ready answer when a tool has supplied the requested status.
 
-Run Notebook 0 first. Each example starts its own session and produces a Phoenix trace. [Callback slides from Agent Foundations](../../../presentations/agent-foundations/agent-foundations.html#35)
+Run Notebook 0 first. Each example starts its own session and produces a Phoenix trace. [Callback slides from Agent Foundations](../../../presentations/archive/agent-foundations/agent-foundations.html#35)
 
 ## Load the workshop settings"""),
         code("""from uuid import uuid4
