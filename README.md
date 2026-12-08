@@ -2,14 +2,14 @@
 
 Build a Python agent that compares TVs and remembers a shopper’s milk preference. Follow its model and tool calls in Phoenix, then grade how well it handles sample shopping requests.
 
-[PyData Global 2026 tutorial](https://pretalx.com/pydata-global-2026/talk/3BCZT7/) · Thursday, December 10, 2026 · 1:45–3:15 p.m. ET
-
 ## Workshop materials
 
 - [Open the slides](https://npatta01.github.io/adk-agent/conferences/pydata-global-2026/slides/pydata-shopping-agent-preview.html#opening-title).
-- [Browse and download the notebooks](https://npatta01.github.io/adk-agent/conferences/pydata-global-2026/notebooks/). Notebooks 0–5 are the guided workshop. Notebooks 6–7 are optional labs.
+- [Notebooks](https://npatta01.github.io/adk-agent/conferences/pydata-global-2026/notebooks/)
 
 ## Join the live workshop
+
+[PyData Global 2026 tutorial](https://pretalx.com/pydata-global-2026/talk/3BCZT7/) · Thursday, December 10, 2026 · 1:45–3:15 p.m. ET
 
 - [Open JupyterHub](https://search-workshop.np-training.dev/). Run **Notebook 0 · Setup** first to check your environment.
 - [Open Phoenix](https://phoenix.np-training.dev/login). Use the workshop sign-in instructions to view the traces and evaluation results.
