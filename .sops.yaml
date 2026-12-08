@@ -1,3 +1,5 @@
 creation_rules:
   - path_regex: ^\.env\.workshop\.enc\.yaml$
     gcp_kms: projects/np-public-training/locations/us-east1/keyRings/walmart-demo-sops/cryptoKeys/deployment-secrets
+  - path_regex: ^infra/tljh-gcp/phoenix/operator-logins\.enc\.yaml$
+    gcp_kms: projects/np-public-training/locations/us-east1/keyRings/walmart-demo-sops/cryptoKeys/deployment-secrets
