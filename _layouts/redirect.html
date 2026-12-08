@@ -1,5 +1,7 @@
 {%- assign slide_links = site.pages | where: "legacy_slide_links", true | first -%}
 {%- assign slide_links_url = slide_links.url | absolute_url -%}
+{%- assign intro_links = site.pages | where: "legacy_intro_slide_links", true | first -%}
+{%- assign intro_links_url = intro_links.url | absolute_url -%}
 {%- assign destination = page.redirect.to -%}
 {%- assign legacy_workshop = "/conferences/pydata-global-2026" -%}
 {%- assign is_slide_link = false -%}
@@ -21,6 +23,12 @@
   {%- if folder == "preview" -%}
     {%- assign aliases = slide_links.preview_aliases[chapter] -%}
   {%- endif -%}
+{%- elsif intro_links and page.redirect.to == intro_links_url -%}
+  {%- assign old_file = page.redirect.from | split: "/" | last -%}
+  {%- assign destination = intro_links.targets[old_file] | relative_url -%}
+  {%- assign is_slide_link = true -%}
+{%- elsif page.legacy_intro_slide_links -%}
+  {%- assign destination = "/presentations/intro-workshop-2026/" | relative_url -%}
 {%- endif -%}
 <!doctype html>
 <html lang="en">
