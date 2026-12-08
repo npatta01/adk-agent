@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Parent ecommerce agent with two specialist subagents</title>
+  <desc id="desc">The ecommerce parent sees an order specialist and store specialist as callable tools. It delegates two independent jobs, which run in separate contexts and return bounded results.</desc>
+  <rect width="1200" height="540" fill="#f7fafc"/>
+  <text x="48" y="54" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#10243e">One parent · two callable specialists · separate contexts</text>
+  <rect x="48" y="120" width="300" height="245" rx="22" fill="#ffffff" stroke="#2f6fdb" stroke-width="4"/>
+  <text x="198" y="166" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#2f6fdb">PARENT AGENT</text>
+  <text x="198" y="205" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#10243e">ecommerce_agent</text>
+  <text x="198" y="246" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#52677f">owns the customer conversation</text>
+  <text x="198" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#52677f">routes bounded jobs</text>
+  <text x="198" y="314" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#52677f">combines returned facts</text>
+  <rect x="482" y="88" width="670" height="170" rx="22" fill="#ffffff" stroke="#14998e" stroke-width="4"/>
+  <text x="518" y="129" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#14998e">CALLABLE TOOL #1 · ORDER SPECIALIST</text>
+  <text x="518" y="168" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10243e">Own prompt · own context · own model loop</text>
+  <text x="518" y="207" font-family="Arial, sans-serif" font-size="18" fill="#52677f">Focused tools: list_orders → get_order</text>
+  <rect x="482" y="288" width="670" height="170" rx="22" fill="#ffffff" stroke="#dd7622" stroke-width="4"/>
+  <text x="518" y="329" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#dd7622">CALLABLE TOOL #2 · STORE SPECIALIST</text>
+  <text x="518" y="368" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10243e">Own prompt · own context · own model loop</text>
+  <text x="518" y="407" font-family="Arial, sans-serif" font-size="18" fill="#52677f">Focused tool: get_store_hours</text>
+  <path d="M348 205 H452" stroke="#14998e" stroke-width="5" fill="none"/>
+  <path d="M452 205 l-18 -12 v24 z" fill="#14998e"/>
+  <path d="M348 306 H452" stroke="#dd7622" stroke-width="5" fill="none"/>
+  <path d="M452 306 l-18 -12 v24 z" fill="#dd7622"/>
+  <text x="400" y="185" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#0d6c64">delegate</text>
+  <text x="400" y="286" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#a74c0b">delegate</text>
+  <path d="M482 233 H378" stroke="#52677f" stroke-width="3" stroke-dasharray="8 6" fill="none"/>
+  <path d="M378 233 l18 -10 v20 z" fill="#52677f"/>
+  <path d="M482 435 H378" stroke="#52677f" stroke-width="3" stroke-dasharray="8 6" fill="none"/>
+  <path d="M378 435 l18 -10 v20 z" fill="#52677f"/>
+  <text x="600" y="508" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#10243e">Independent calls in the same model response can execute concurrently.</text>
+</svg>

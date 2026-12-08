@@ -23,3 +23,5 @@ The [current Notebook 1 rehearsal](CONTENT-REVIEW.md#live-hub-run-with-trace-met
 Run every notebook live in the prepared workshop Hub. Notebook 4 keeps the shopper’s preference in ADK’s in-memory service for the life of the kernel. Notebook 5 saves grades in Phoenix for the shopping, memory, and scope experiments.
 
 [Workshop slides and past editions](../README.md)
+
+[Original diagrams, illustrations, and trace screenshots from earlier editions](https://github.com/npatta01/adk-agent/tree/1e389f7b9ceafeb1391e365169f5a9e41dae930f/notebooks/assets)
