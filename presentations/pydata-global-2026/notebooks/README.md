@@ -9,7 +9,16 @@ redirect_from:
 
 Open [JupyterHub](https://search-workshop.np-training.dev/) and find this folder in the PyData workshop checkout. Use the sign-in instructions shared in the session. For self-study, [start JupyterLab with the local catalog](../../../README.md#run-locally).
 
-Run complete supplied cells in order; no live coding is expected.
+## Choose your starting notebook
+
+- **Start with Notebook 0** on the workshop Hub or when you’ve configured
+  Phoenix for a local run. It checks the catalog, OpenRouter, and a recorded
+  Phoenix trace. Continue to Notebook 1 after it passes.
+- **Start with Notebook 1** for local self-study without Phoenix after
+  setting `OPENROUTER_API_KEY` and launching JupyterLab. You’ll get live model
+  answers without trace links. [Local setup](../../../README.md#run-locally)
+
+Run the supplied cells in order. The cells provide all the code you need.
 
 | Notebook | What to inspect |
 | --- | --- |

@@ -1,181 +1,82 @@
 # Ecommerce teaching demo API
 
-A compact public Python service for teaching REST and MCP tool use with ecommerce data.
+## Try a TV search
 
-## What it exposes
-
-| Route/tool | Data |
-| --- | --- |
-| `GET /v1/products/search?q=tablet` | Live Walmart search, then permanent cache |
-| `GET /v1/products/{product_id}` | Live Walmart PDP, then permanent cache |
-| `GET /v1/orders` | Four fake orders; defaults to the last 30 days |
-| `GET /v1/orders/{order_id}` | Fake order linked to real Walmart product IDs |
-| `GET /v1/animal-facts/random` | One randomly selected fact from the packaged dataset |
-| MCP `get_random_animal_fact` | One randomly selected fact from the packaged dataset |
-| `POST /mcp` | The five operations above as MCP tools |
-| `POST /mcp-code` | Ecommerce Code Mode through one `execute` tool |
-| `GET /health` | Typed service health status |
-| `GET /docs` | Swagger UI |
-
-Every REST route declares a JSON response model, including nested product,
-order, item, and address fields. Product and order models are shared with the
-MCP tools. The generated `/openapi.json` documents success responses, expected
-business/provider errors, and validation errors; Swagger displays their schemas
-at `/docs`. The MCP transports publish tool input/output schemas through
-`tools/list`.
-
-MCP clients discover the available tools automatically by initializing a session and calling `tools/list` on `POST /mcp`; no separately maintained tool registry is required. Each listed tool includes a description of when to use it, documented input fields, and a structured output schema so clients can select and call it correctly.
-
-The direct `/mcp` surface remains the compatibility and teaching baseline with five visible tools. The separate `/mcp-code` surface is an experimental FastMCP Code Mode demo: clients see `search` and `execute`, while its generated Python may call four prepared ecommerce tools inside a Monty sandbox: `search_products`, `product_details`, `list_orders`, and `get_order`. Each program is limited to 10 seconds, 50 MB, and six tool calls; it receives no filesystem, environment, subprocess, or arbitrary network capability. A generated program must end with a JSON-serializable `return` value; `print()` output is not returned to the agent.
-
-Only an uncached Bright Data attempt increments the atomic Firestore counter. The hard lifetime ceiling is 1,000 calls; cached products and fake orders continue working after exhaustion.
-
-Cloud Run is configured to **scale to zero** when idle and to run at most one instance. These settings, the 660-second request timeout, image, concurrency, and environment variables are declared in [the Cloud Run manifest](deploy/service.yaml). The encrypted deployment configuration allows Bright Data jobs up to 600 seconds; an uncached search can take several minutes, while cached results return immediately.
-
-## Run with uv
-
-Python 3.12 is required; any 3.12 patch release is supported. The project and container intentionally reject Python 3.13 so local development matches the hosted workshop runtime.
-
-The dependency baseline uses MCP Python SDK 2.3.0 and FastMCP 4.2.6. The direct server uses the SDK's `MCPServer`; HTTP transport options are applied by `create_mcp_http_app`. MCP test clients use `httpx2`, as required by SDK 2.x.
+Search the saved workshop catalog for a 55-inch 4K TV under $400, then look up
+one TV from the results. Run the check from the repository root.
+[Install uv](https://docs.astral.sh/uv/)
 
 ```bash
-uv sync
-cp .env.example .env
-uv run --env-file .env uvicorn ecommerce_demo_api.app:app --reload
+uv run --python 3.12 workshop/local.py --check
 ```
 
-For local use without Firestore, keep `USE_MEMORY_STORE=true`. Swagger is at <http://127.0.0.1:8000/docs>.
+Expect `returned 9 products` and `Verified product details` in the output.
+The check uses recorded catalog data and requires no API keys or cloud services.
+On the first run, `uv` may download Python and dependencies.
 
-### Offline fixture mode
+## Explore the API locally
 
-Set `PRODUCT_CATALOG_MODE=fixture` for a deterministic, fully local catalog
-run. Fixture mode always uses the in-memory store, never calls Bright Data or
-Firestore, and returns an empty result for unrelated searches. It covers the
-saved TV query (`55-inch 4K TV under $400`), the saved `plant-based milk`
-query, and the saved `Oatly oat-based milk` query. The fixture preserves the
-original normalized search payloads (9 TV results, 10 generic plant-milk
-results, and 10 Oatly results), including their product IDs, names, prices,
-ratings, images, and URLs. Five full product-detail payloads are also present,
-including TV IDs `14566603957`, `19117160038`, and `6832762774`; other returned
-IDs support search cards but return typed 404s for details. Search and detail
-data are read-only recordings, not fresh provider calls. Provenance and known
-limits are in [the fixture manifest](ecommerce_demo_api/data/fixture_catalog.json). The public response keeps the normal
-REST/MCP schema.
+From the repository root, start the service in fixture mode.
 
 ```bash
-PRODUCT_CATALOG_MODE=fixture \
-  uv run uvicorn ecommerce_demo_api.app:app --host 127.0.0.1 --port 8000
+cd services/ecommerce-demo-api
+PRODUCT_CATALOG_MODE=fixture uv run --python 3.12 uvicorn \
+  ecommerce_demo_api.app:app --host 127.0.0.1 --port 8000
 ```
 
-Run the focused tests:
+Open the interactive docs or use another terminal to repeat the search and look
+up the workshop TV. [Interactive API docs](http://127.0.0.1:8000/docs)
 
 ```bash
-uv run pytest -q
+curl --get --data-urlencode 'q=55-inch 4K TV under $400' \
+  http://127.0.0.1:8000/v1/products/search
+curl http://127.0.0.1:8000/v1/products/14566603957
 ```
 
-## Encrypted deployment secrets
+The fixture also covers plant-based milk and Oatly oat-based milk. Unrelated
+searches return zero results. Five products have recorded details. A valid ID
+without a saved detail returns HTTP 404. Prices and ratings come from the
+recordings. [Fixture manifest](ecommerce_demo_api/data/fixture_catalog.json)
 
-The repository contains `deploy/.env.deploy.enc.yaml`, encrypted by [SOPS](https://github.com/getsops/sops) with this GCP KMS key:
+## REST and MCP
+
+Call the REST routes directly from Python or `curl`. Connect an agent through
+the Model Context Protocol (MCP) endpoint at `/mcp` to discover and call the
+same operations as tools.
+
+| Task | REST route | MCP tool |
+| --- | --- | --- |
+| Find products | `GET /v1/products/search?q=...` | `search_products` |
+| Look up product details | `GET /v1/products/{product_id}` | `product_details` |
+| List synthetic orders | `GET /v1/orders` | `list_orders` |
+| Look up a synthetic order | `GET /v1/orders/{order_id}` | `get_order` |
+| Get a random animal fact | `GET /v1/animal-facts/random` | `get_random_animal_fact` |
+
+Order lists default to the last 30 days. `GET /health` shows service status.
+REST response schemas and errors are documented at `/docs` and `/openapi.json`.
+MCP clients get tool descriptions and input and output schemas through
+`tools/list`. [Shared product search implementation](ecommerce_demo_api/product_service.py)
+
+The experimental `/mcp-code` endpoint lets an agent run several product or
+order tools within a single sandboxed Python program. It exposes `search` for
+discovery and `execute` to run the program. End the program with a `return`
+statement that returns a JSON-serializable value.
+[Code Mode configuration and limits](ecommerce_demo_api/code_mode_mcp_server.py)
+
+## Run the tests
+
+From `services/ecommerce-demo-api`, run the service test suite.
 
 ```bash
-projects/np-public-training/locations/us-east1/keyRings/walmart-demo-sops/cryptoKeys/deployment-secrets
+uv run --python 3.12 pytest -q
 ```
 
-Only `BRIGHTDATA_API_KEY` is encrypted; non-secret deployment settings remain readable in the diff. A developer needs `roles/cloudkms.cryptoKeyEncrypterDecrypter` on that key and authenticated Google Application Default Credentials.
+## Live catalog and deployment
 
-Edit the encrypted file without creating plaintext in the repository:
+The hosted service checks Firestore for saved results before requesting fresh
+Walmart data from Bright Data. A cache miss reserves one of the service’s
+1,000 lifetime provider calls.
+[Hosted API docs](https://ecommerce-demo-api-222609509207.us-east1.run.app/docs)
 
-```bash
-sops --config deploy/.sops.yaml deploy/.env.deploy.enc.yaml
-```
-
-Verify that it decrypts:
-
-```bash
-sops decrypt deploy/.env.deploy.enc.yaml >/dev/null
-```
-
-Cloud Run ultimately stores these as service environment variables, visible to principals allowed to inspect the service. SOPS protects the secret in Git; it is not a substitute for Secret Manager at runtime.
-
-## Deploy to Cloud Run
-
-The Cloud Run service is named `ecommerce-demo-api`. Its public API documentation
-is at <https://ecommerce-demo-api-222609509207.us-east1.run.app/docs>; direct MCP
-uses `/mcp`, and Code Mode uses `/mcp-code` on the same host. See the
-[deployment record](docs/DEPLOYMENT-2026-12-05.md) for current verification evidence.
-
-The checked-in script builds with Cloud Build, captures that build's immutable image digest, asks SOPS to expose decrypted values only to `envsubst`, renders `deploy/service.yaml` to a temporary file, deploys it, restores public invocation, and deletes the rendered plaintext file on exit. Pinning the build result ensures Cloud Run deploys the intended image rather than treating the unchanged `latest` tag name as unchanged configuration:
-
-```bash
-./deploy/cloud-run.sh
-```
-
-The deployment manifest is the source of truth:
-
-```bash
-sed -n '1,240p' deploy/service.yaml
-```
-
-Its important scaling section is:
-
-```yaml
-metadata:
-  annotations:
-    run.googleapis.com/minScale: "0"
-    run.googleapis.com/maxScale: "1"
-spec:
-  template:
-    metadata:
-      annotations:
-        autoscaling.knative.dev/minScale: "0"
-        autoscaling.knative.dev/maxScale: "1"
-```
-
-Equivalent manual deployment steps:
-
-```bash
-export SERVICE=ecommerce-demo-api
-export IMAGE_REPOSITORY=us-east1-docker.pkg.dev/np-public-training/walmart-demo/ecommerce-demo-api
-export IMAGE_TAG="${IMAGE_REPOSITORY}:latest"
-export RENDERED_SERVICE="$(mktemp)"
-trap 'rm -f "${RENDERED_SERVICE}"' EXIT
-
-export BUILD_ID="$(
-  gcloud builds submit \
-    --project=np-public-training \
-    --tag="${IMAGE_TAG}" \
-    --suppress-logs \
-    --format='value(id)' \
-    .
-)"
-if [[ -z "${BUILD_ID}" ]]; then
-  echo "Cloud Build did not return a build ID" >&2
-  exit 1
-fi
-export IMAGE_DIGEST="$(
-  gcloud builds describe "${BUILD_ID}" \
-    --project=np-public-training \
-    --format='value(results.images[0].digest)'
-)"
-if [[ ! "${IMAGE_DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-  echo "Could not resolve an immutable digest for ${IMAGE_TAG}" >&2
-  exit 1
-fi
-export IMAGE="${IMAGE_REPOSITORY}@${IMAGE_DIGEST}"
-sops exec-env deploy/.env.deploy.enc.yaml \
-  'envsubst < deploy/service.yaml > "${RENDERED_SERVICE}"'
-gcloud run services replace "${RENDERED_SERVICE}" \
-  --project=np-public-training \
-  --region=us-east1 \
-  --quiet
-```
-
-The Cloud Run service account needs Firestore access. Cache documents live in `cache_entries`; quota state lives at `service_state/bright_data_quota`. To raise an existing deployment's limit, update that document's `limit` while preserving `used`.
-
-## Structure
-
-- [`ecommerce_demo_api/`](ecommerce_demo_api/) contains the REST and MCP entry points and the product, order, and animal fact services.
-- [`ecommerce_demo_api/data/`](ecommerce_demo_api/data/) contains the saved catalog responses, synthetic orders, and animal facts.
-- [`tests/`](tests/) covers the API, MCP tools, fixtures, and deployment script.
-- [`deploy/`](deploy/) contains the Cloud Run script, manifest, and encrypted settings.
-- [`docs/`](docs/) contains the deployment records.
+The deployment guide covers live provider setup, encrypted configuration, and
+Cloud Run. [Cloud Run deployment guide](deploy/README.md)

@@ -137,7 +137,16 @@ async def run_agent(
     session_id: str | None = None,
     trace_name: str | None = None,
 ) -> RunResult:
-    """Run one clean ADK turn and return only learner-useful information."""
+    """Run one isolated ADK turn in a fresh in-memory runner.
+
+    Pass a non-empty ``session_id`` to choose the ADK session ID for this
+    turn. Otherwise the helper generates a ``lesson-...`` ID. Tracing uses
+    the same ID when enabled.
+
+    Each call creates its own runner and starts with empty history, even
+    if you pass the same ID again. To continue a conversation, call
+    ``run_debug()`` on the same runner with the same session ID.
+    """
 
     runtime = _runtime_state or setup_workshop("adk-workshop")
     selected_session = session_id or f"lesson-{uuid4().hex[:8]}"

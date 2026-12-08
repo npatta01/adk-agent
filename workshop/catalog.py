@@ -17,7 +17,14 @@ REQUEST_TIMEOUT_SECONDS = 200.0
 
 
 class CatalogClient:
-    """Catalog tools with a request timeout scoped to this client."""
+    """Catalog tools with a request timeout scoped to this client.
+
+    A product detail request that returns HTTP 404 raises ``RuntimeError``
+    by default. With ``missing_product_as_result=True``, a detail 404 returns
+    ``{"product_id": product_id, "error": "not_found"}``.
+    HTTP errors from searches and other HTTP errors from detail lookups raise
+    ``RuntimeError`` in either mode.
+    """
 
     def __init__(
         self, *, timeout: float | None = None, missing_product_as_result: bool = False,
@@ -72,6 +79,7 @@ class CatalogClient:
         try:
             return self._get_json(f"/v1/products/{product_id}")
         except RuntimeError as error:
+            # _get_json preserves the HTTP status error as the cause.
             cause = error.__cause__
             if (
                 self.missing_product_as_result

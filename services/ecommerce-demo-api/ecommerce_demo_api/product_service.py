@@ -71,6 +71,41 @@ class ProductService:
         self.settings = settings
         self.store = store
 
+    async def search(self, query: str) -> dict[str, Any]:
+        query = " ".join(query.casefold().split())
+        if self.settings.product_catalog_mode == "fixture":
+            return await self._fixture_search(query)
+
+        cache_key = f"walmart:search:{query}"
+        cached_response = await self.store.get(cache_key)
+        if cached_response:
+            return self.normalize_search(cached_response, query, cached=True)
+
+        await self.store.reserve()
+        provider_records = await self.provider_search(query)
+        mapped_search = self.clean_search(provider_records, query)
+        response = self.normalize_search(mapped_search, query, cached=False)
+        await self.store.put(cache_key, "search", response)
+        return response
+
+    async def get(self, product_id: str) -> dict[str, Any]:
+        if not re.fullmatch(r"[0-9]{1,32}", product_id):
+            raise HTTPException(400, "Invalid Walmart product ID")
+        if self.settings.product_catalog_mode == "fixture":
+            return await self._fixture_product(product_id)
+
+        cache_key = f"walmart:product:{product_id}"
+        cached_response = await self.store.get(cache_key)
+        if cached_response:
+            return self.normalize_product(cached_response, product_id, cached=True)
+
+        await self.store.reserve()
+        provider_records = await self.provider_product(product_id)
+        mapped_product = self.clean_product(provider_records, product_id)
+        response = self.normalize_product(mapped_product, product_id, cached=False)
+        await self.store.put(cache_key, "product", response)
+        return response
+
     async def _request(self, method: str, path: str, **kwargs) -> Any:
         api_key = os.getenv("BRIGHTDATA_API_KEY", "").strip()
         if not api_key:
@@ -136,6 +171,7 @@ class ProductService:
 
     @staticmethod
     def clean_search(records: list[dict[str, Any]], query: str) -> dict[str, Any]:
+        """Map Bright Data search fields to the catalog's field names."""
         products = []
         for item in records:
             product_id = _product_id(item)
@@ -160,6 +196,7 @@ class ProductService:
 
     @staticmethod
     def clean_product(records: list[dict[str, Any]], product_id: str) -> dict[str, Any]:
+        """Find a product in Bright Data records and map its fields."""
         item = next((row for row in records if _product_id(row) == product_id), None)
         if not item:
             raise HTTPException(404, "Product not found")
@@ -189,6 +226,7 @@ class ProductService:
     def normalize_search(
         result: Mapping[str, Any], query: str, cached: bool
     ) -> dict[str, Any]:
+        """Build the public search response from mapped, cached, or recorded data."""
         products = []
         raw_products = result.get("products")
         if isinstance(raw_products, list):
@@ -218,6 +256,7 @@ class ProductService:
     def normalize_product(
         result: Mapping[str, Any], product_id: str, cached: bool
     ) -> dict[str, Any]:
+        """Build the public detail response from mapped, cached, or recorded data."""
         raw_images = result.get("images")
         images = (
             [str(image) for image in raw_images if image is not None]
@@ -258,60 +297,28 @@ class ProductService:
             "cached": cached,
         }
 
-    async def search(self, query: str) -> dict[str, Any]:
-        query = " ".join(query.casefold().split())
-        if self.settings.product_catalog_mode == "fixture":
-            return await self._fixture_search(query)
-        key = f"walmart:search:{query}"
-        if cached := await self.store.get(key):
-            return self.normalize_search(cached, query, cached=True)
-        await self.store.reserve()
-        result = self.normalize_search(
-            self.clean_search(await self.provider_search(query), query),
-            query,
-            cached=False,
-        )
-        await self.store.put(key, "search", result)
-        return result
-
-    async def get(self, product_id: str) -> dict[str, Any]:
-        if not re.fullmatch(r"[0-9]{1,32}", product_id):
-            raise HTTPException(400, "Invalid Walmart product ID")
-        if self.settings.product_catalog_mode == "fixture":
-            return await self._fixture_product(product_id)
-        key = f"walmart:product:{product_id}"
-        if cached := await self.store.get(key):
-            return self.normalize_product(cached, product_id, cached=True)
-        await self.store.reserve()
-        result = self.normalize_product(
-            self.clean_product(await self.provider_product(product_id), product_id),
-            product_id,
-            cached=False,
-        )
-        await self.store.put(key, "product", result)
-        return result
-
     async def _fixture_search(self, query: str) -> dict[str, Any]:
-        key = f"fixture:search:{query}"
-        if cached := await self.store.get(key):
-            return self.normalize_search(cached, query, cached=True)
-        result = self.normalize_search(
-            {
-                "products": fixture_catalog.search(query),
-            },
-            query,
-            cached=False,
+        cache_key = f"fixture:search:{query}"
+        cached_response = await self.store.get(cache_key)
+        if cached_response:
+            return self.normalize_search(cached_response, query, cached=True)
+
+        recorded_products = fixture_catalog.search(query)
+        response = self.normalize_search(
+            {"products": recorded_products}, query, cached=False
         )
-        await self.store.put(key, "fixture_search", result)
-        return result
+        await self.store.put(cache_key, "fixture_search", response)
+        return response
 
     async def _fixture_product(self, product_id: str) -> dict[str, Any]:
-        key = f"fixture:product:{product_id}"
-        if cached := await self.store.get(key):
-            return self.normalize_product(cached, product_id, cached=True)
-        record = fixture_catalog.get(product_id)
-        if record is None:
+        cache_key = f"fixture:product:{product_id}"
+        cached_response = await self.store.get(cache_key)
+        if cached_response:
+            return self.normalize_product(cached_response, product_id, cached=True)
+
+        recorded_product = fixture_catalog.get(product_id)
+        if recorded_product is None:
             raise HTTPException(404, "Product not found")
-        result = self.normalize_product(record, product_id, cached=False)
-        await self.store.put(key, "fixture_product", result)
-        return result
+        response = self.normalize_product(recorded_product, product_id, cached=False)
+        await self.store.put(cache_key, "fixture_product", response)
+        return response
