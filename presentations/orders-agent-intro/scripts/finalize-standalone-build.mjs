@@ -2,7 +2,7 @@
 import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { embedStandaloneScenes, scenePaths } from "./standalone-helpers.mjs";
+import { embedStandaloneScenes, encodeStandaloneScenes } from "./standalone-helpers.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const temporaryBuild = path.join(root, ".standalone-build");
@@ -12,11 +12,7 @@ const temporaryDestination = `${destination}.tmp-${process.pid}`;
 
 try {
   const html = await readFile(source, "utf8");
-  const dataUrls = await Promise.all(scenePaths.map(async (scenePath) => {
-    const bytes = await readFile(path.join(root, "public", scenePath));
-    return `data:image/png;base64,${bytes.toString("base64")}`;
-  }));
-  const embedded = embedStandaloneScenes(html, dataUrls);
+  const embedded = embedStandaloneScenes(html, encodeStandaloneScenes());
 
   await writeFile(temporaryDestination, embedded, "utf8");
   await rename(temporaryDestination, destination);

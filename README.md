@@ -18,4 +18,4 @@ Use synthetic requests. Phoenix records the prompts, tool calls, and results and
 - [Editable slides and build](conferences/pydata-global-2026/slides/README.md)
 - [Ecommerce teaching API](services/ecommerce-demo-api/README.md)
 - [Hub setup](infra/tljh-gcp/README.md) and [Phoenix setup](infra/tljh-gcp/phoenix/README.md)
-- [Other presentations](presentations/)
+- [Earlier workshop presentations](presentations/README.md)

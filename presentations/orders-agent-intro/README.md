@@ -1,6 +1,6 @@
 # Animal Orders Intro — Editable HTML Deck
 
-Play this eight-slide, one-to-two-minute storybook immediately before [Notebook 02 — local order tools](../../notebooks/02_order_agent_local_tools.ipynb). It introduces Otter, Owl, Panda, and Fox, then pays off with the ADK Squad: the team equips the agent with `list_orders` and `get_order` so the animals' orders can be resolved.
+Play this eight-slide, one-to-two-minute storybook immediately before [Find an order by date in Notebook 6](../../conferences/pydata-global-2026/notebooks/06_optional_agent_designs.ipynb). It introduces Otter, Owl, Panda, and Fox, then pays off with the ADK Squad: the team equips the agent with `list_orders` and `get_order` so the animals' orders can be resolved.
 
 ## Story arc
 
@@ -15,12 +15,13 @@ Play this eight-slide, one-to-two-minute storybook immediately before [Notebook 
 
 ## Develop and verify
 
-Use Node.js 22.12 or newer and install the checked-in lockfile with `npm ci`.
+Use Node.js 22.12 or newer and install the checked-in lockfile with `npm ci`. Building and checking the offline deck also uses Python 3.10 or newer with Pillow.
 
 From this directory:
 
 ```bash
 npm ci
+python3 -m pip install Pillow
 npm run dev
 npm run build
 npm test
@@ -48,4 +49,4 @@ The illustrations are locally generated. All visible prose remains editable sema
 
 ## Distribution
 
-The committed standalone HTML is self-contained and safe to download or serve as a static file. It has no external runtime dependencies; rebuild it from the editable project whenever the source or scene artwork changes.
+The committed standalone HTML embeds compact WebP copies of all eight scenes at their original dimensions. The [full-size PNG artwork](public/images/) is the source for the offline build and the local Vite preview.

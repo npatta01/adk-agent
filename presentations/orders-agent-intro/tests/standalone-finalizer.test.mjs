@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { embedStandaloneScenes, scenePaths, validateStandaloneHtml } from "../scripts/standalone-helpers.mjs";
 
-const dataUrls = scenePaths.map((_, index) => `data:image/png;base64,${Buffer.from(`scene-${index + 1}`).toString("base64")}`);
+const dataUrls = scenePaths.map((_, index) => `data:image/webp;base64,${Buffer.from(`scene-${index + 1}`).toString("base64")}`);
 
 function buildInput() {
   return `<!doctype html><html><head><style>body{margin:0}</style></head><body>${scenePaths
@@ -13,7 +13,7 @@ function buildInput() {
 test("embeds each exact scene once and validates the standalone result", () => {
   const result = embedStandaloneScenes(buildInput(), dataUrls);
 
-  assert.equal(result.match(/data:image\/png;base64,[A-Za-z0-9+/=]+/g)?.length, 8);
+  assert.equal(result.match(/data:image\/webp;base64,[A-Za-z0-9+/=]+/g)?.length, 8);
   for (const [index, scenePath] of scenePaths.entries()) {
     assert.equal(result.includes(scenePath), false);
     assert.equal(result.includes(dataUrls[index]), true);
@@ -34,7 +34,7 @@ test("rejects a build containing a duplicated scene path", () => {
 test("rejects malformed scene data and residual runtime sidecars", () => {
   const malformedData = [...dataUrls];
   malformedData[0] = "data:image/jpeg;base64,bm90LXBuZw==";
-  assert.throws(() => embedStandaloneScenes(buildInput(), malformedData), /valid PNG data URL/i);
+  assert.throws(() => embedStandaloneScenes(buildInput(), malformedData), /valid WebP data URL/i);
 
   const sidecarInput = buildInput().replace("</head>", '<script src="deck.js"></script></head>');
   assert.throws(() => embedStandaloneScenes(sidecarInput, dataUrls), /sidecar script or stylesheet/i);

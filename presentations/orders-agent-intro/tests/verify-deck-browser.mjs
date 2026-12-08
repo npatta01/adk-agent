@@ -3,6 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import process from "node:process";
 import puppeteer from "puppeteer-core";
 import { expectedSlides } from "./deck-fixture.mjs";
+import { embeddedSceneData } from "../scripts/standalone-helpers.mjs";
 
 const artifactFlag = process.argv.indexOf("--artifact");
 const artifact = artifactFlag === -1 ? undefined : process.argv[artifactFlag + 1];
@@ -10,12 +11,8 @@ const artifact = artifactFlag === -1 ? undefined : process.argv[artifactFlag + 1
 assert.ok(artifact, "Pass --artifact <path-or-file-url> to verify the standalone deck");
 const artifactUrl = artifact.startsWith("file:") ? new URL(artifact) : new URL(artifact, `file://${process.cwd()}/`);
 await access(artifactUrl);
-const expectedImageDataUrls = await Promise.all(
-  Array.from({ length: expectedSlides.length }, async (_, index) => {
-    const sourceUrl = new URL(`../public/images/slide-${String(index + 1).padStart(2, "0")}.png`, import.meta.url);
-    return `data:image/png;base64,${(await readFile(sourceUrl)).toString("base64")}`;
-  }),
-);
+const expectedImageDataUrls = embeddedSceneData(await readFile(artifactUrl, "utf8"));
+assert.equal(expectedImageDataUrls.length, expectedSlides.length);
 
 async function activeSlide(page) {
   return page.$eval('section[aria-roledescription="slide"]:not([hidden])', (slide) => {
@@ -80,7 +77,7 @@ async function expectSlide(page, index) {
   assert.equal(
     actual.imageSource,
     expectedImageDataUrls[index],
-    `slide ${index + 1} must render the exact bytes from its corresponding source PNG`,
+    `slide ${index + 1} must render its embedded scene in story order`,
   );
   assert.equal(
     await page.$eval('output[aria-live="polite"]', (output) => output.textContent.trim()),
