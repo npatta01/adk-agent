@@ -12,11 +12,12 @@ from this portable runbook.
 | Runtime size | `e2-medium`, 4 GB RAM; verified December 6, 2026 |
 | Boot disk | Existing 40 GB balanced persistent disk |
 | Reserved IP / hostname | `136.70.187.63` / `search-workshop.np-training.dev` |
-| Login | FirstUse; only the existing `npatta01` account |
-| Registration | Disabled |
-| HTTPS source | Operator-supplied home IPv4 (`/32`) |
+| Login | Clerk via GitHub, Google, email code, or username and password |
+| Registration | Open in Clerk with no attendee allowlist |
+| HTTPS source | Approved individual IPv4 addresses (`/32`) |
 | SSH recovery | Google IAP and OS Login |
 | Certificate validation | HTTP-01 on public port 80 |
+| Teaching source | Root-owned `/srv/search-workshop/course.git` snapshot of `npatta01/adk-agent` |
 | Phoenix viewer / collector | Separate authenticated HTTPS service; [setup and rollout](phoenix/README.md) |
 
 The IAP API is already enabled in this project. If a fresh project's IAP
@@ -80,6 +81,11 @@ concurrent users, then include 20–40% memory headroom as described in the
 [TLJH sizing guide](https://tljh.jupyter.org/en/latest/howto/admin/resource-estimation.html).
 
 ## Apply owner-only login
+
+Use this section only for recovery with the legacy FirstUse authenticator.
+Clerk controls sign-in on the current Hub. See the
+[authentication setup](README.md#3-configure-authentication) and
+[per-user reset procedure](README.md#reset-one-users-environment).
 
 This command targets the existing Hub. It refuses to reserve an owner username
 without an initialized password. No password value is printed or changed.
@@ -194,31 +200,25 @@ before the Hub so the Hub republishes routes after proxy regeneration.
 
 ## Reopen for the workshop
 
-Run this at the agreed workshop opening time. It removes the temporary home
-filter and lets new users choose a username and password:
+For a public workshop, use a production Clerk instance and verify its
+[OAuth flow](README.md#3-configure-authentication) before widening HTTPS
+access. The current private Hub uses Clerk development mode, which accepts
+[test email codes](https://clerk.com/docs/guides/development/testing/test-emails-and-phones).
+
+After a fresh OAuth sign-in opens Notebook 0 and its Phoenix trace, open
+HTTPS at the agreed time. These commands retain the preparation rules for
+rollback.
 
 ```bash
 for WORKSHOP_FIREWALL_RULE in tljh-deny-other-https tljh-home-https; do
-  if gcloud compute firewall-rules describe "$WORKSHOP_FIREWALL_RULE" \
-    --project=np-public-training >/dev/null 2>&1; then
-    gcloud compute firewall-rules delete "$WORKSHOP_FIREWALL_RULE" \
-      --project=np-public-training
-  fi
+  gcloud compute firewall-rules update "$WORKSHOP_FIREWALL_RULE" \
+    --project=np-public-training --disabled
 done
-gcloud compute ssh tljh \
-  --project=np-public-training --zone=us-east4-c --tunnel-through-iap \
-  --command='sudo bash -se' <<'REMOTE'
-set -euo pipefail
-tljh-config set auth.FirstUseAuthenticator.create_users true
-tljh-config set auth.FirstUseAuthenticator.allow_all true
-tljh-config reload hub
-REMOTE
 ```
 
-Keep the bootstrap administrator blocked and the HTTP certificate override in
-place. Verify a fresh login and notebook server after opening. Afterward,
-recreate the two HTTPS rules and reapply owner-only login. Reopening has not
-been scheduled automatically.
+At the end of the access window, re-enable those two rules with
+`gcloud compute firewall-rules update --no-disabled`. Keep the Clerk owner
+binding and the HTTP certificate override in place.
 
 ## Verify the running Hub
 

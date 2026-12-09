@@ -14,8 +14,8 @@ def test_config_starts_nbgitpuller():
     default_url = urlparse(config.Spawner.default_url)
     assert default_url.path == "/git-pull"
     assert parse_qs(default_url.query) == {
-        "repo": ["https://github.com/absurdwall/search-agent-study-group.git"],
+        "repo": ["file:///srv/search-workshop/course.git"],
         "branch": ["main"],
-        "targetPath": ["search-agent-study-group"],
-        "urlpath": ["lab/tree/search-agent-study-group"],
+        "targetPath": ["adk-agent"],
+        "urlpath": ["lab/tree/adk-agent/presentations/pydata-global-2026/notebooks/00_setup.ipynb"],
     }

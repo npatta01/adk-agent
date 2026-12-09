@@ -439,3 +439,6 @@
 @media(max-width:799px){
  .p2-search-result-cases dt,.p2-search-result-cases dd {font-size:18px;}
 }
+
+.p2-skills-server-map .p2-skill-library {margin-bottom:8px;}
+#part2-mcp-python .p2-code-takeaway {overflow-wrap:anywhere;}

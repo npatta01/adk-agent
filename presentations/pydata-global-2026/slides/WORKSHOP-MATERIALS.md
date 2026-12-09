@@ -9,16 +9,19 @@ redirect_from:
 
 # Workshop notebooks
 
-[Open the notebook sequence](../notebooks/README.md) and start with [Notebook 0 · Check your setup](../notebooks/00_setup.ipynb) in the [workshop JupyterHub](https://search-workshop.np-training.dev/). Use the sign-in instructions shared in the session.
+In [workshop JupyterHub](https://search-workshop.np-training.dev/), open `presentations/pydata-global-2026/notebooks/00_setup.ipynb` and choose **Run → Run All Cells**. Get the shared [Phoenix viewer](https://phoenix.np-training.dev/login) sign-in from the instructor. See the [notebook sequence](../notebooks/README.md) for the full course and optional labs.
+
+The links below download individual notebook files.
 
 | Notebook | Activity |
 | --- | --- |
-| [1 · LLM calls and context](../notebooks/01_llm_calls.ipynb) | Compare the same follow-up with and without message history. |
-| [2 · Python function tools](../notebooks/02_function_tools.ipynb) | Find and compare TVs using Python tools. |
-| [3 · MCP and Skills](../notebooks/03_mcp_skills.ipynb) | Compare Python and MCP traces, then add a product-research Skill. |
-| [4 · Memory](../notebooks/04_memory.ipynb) | See how a saved preference changes a later search. |
-| [5 · Evaluate an agent](../notebooks/05_evaluate.ipynb) | Grade the agent’s answers, tools, and use of memory. |
-| [6 · Optional agent designs](../notebooks/06_optional_agent_designs.ipynb) | Follow an order lookup and compare Code Mode, Skills, and specialists. |
+| <a href="../notebooks/00_setup.ipynb" download>Download 0 · Check your setup (.ipynb)</a> | Check that the notebook ends with **✅ If you got this far, your setup is ready!** |
+| <a href="../notebooks/01_llm_calls.ipynb" download>Download 1 · LLM calls and context (.ipynb)</a> | Compare the same follow-up with and without message history. |
+| <a href="../notebooks/02_function_tools.ipynb" download>Download 2 · Python function tools (.ipynb)</a> | Find and compare TVs using Python tools. |
+| <a href="../notebooks/03_mcp_skills.ipynb" download>Download 3 · MCP and Skills (.ipynb)</a> | Compare Python and MCP traces, then add a product-research Skill. |
+| <a href="../notebooks/04_memory.ipynb" download>Download 4 · Memory (.ipynb)</a> | See how a saved preference changes a later search. |
+| <a href="../notebooks/05_evaluate.ipynb" download>Download 5 · Evaluate an agent (.ipynb)</a> | Grade the agent’s answers, tools, and use of memory. |
+| <a href="../notebooks/06_optional_agent_designs.ipynb" download>Download 6 · Optional agent designs (.ipynb)</a> | Follow an order lookup and compare Code Mode, Skills, and specialists. |
 
 ## Evaluation notebook
 

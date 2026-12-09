@@ -34,7 +34,7 @@ PyData Global 2026
 
 ML engineer, Search · Walmart
 
-**Visual cue:** use the actual headshot extracted from the 2025 PyData deck's “About Us” page, beside the short role line. Keep the introduction simple and the name visible only once.
+**Visual cue:** use the speaker-supplied headshot beside the short role line. Keep the introduction simple and the name visible only once.
 
 **Presenter cue:** “I’m Nidhin, an ML engineer in Search at Walmart.” Move straight to the learning outcomes.
 
@@ -112,35 +112,41 @@ Notebook 0 belongs to the setup check; the learning outcomes describe the main t
 
 **Visible text**
 
-1. Open JupyterHub using the workshop link.
-2. Open **00_setup.ipynb** (Notebook 0).
-3. Run Notebook 0 to check that your workshop environment is working.
+1. [Open JupyterHub](https://search-workshop.np-training.dev/). Choose a unique username and a workshop password. Your GitHub handle is fine. Use the same login when you return.
+2. Open **Notebook 0**. In JupyterLab, choose **Run → Run All Cells**.
+3. [Open Phoenix](https://phoenix.np-training.dev/login). Get the shared viewer email and password from the instructor, then follow the trace link in Notebook 0.
 
-Username guidance: “**Choose a unique username.** Your GitHub handle is fine. This is a separate workshop login, not GitHub sign-in. Use the same username when you return.”
+Notebook path: “presentations/pydata-global-2026/notebooks/00_setup.ipynb”
 
-Small caption: “Run the complete supplied cells. Ask for help if a check fails.”
+Expected last line: “✅ If you got this far, your setup is ready!”
 
-**Visual cue:** the verified JupyterHub link and a clear pointer to Notebook 0.
+**Visual cue:** show the notebook path and expected last line beside the sign-in and run instructions.
 
-**Presenter cue:** “Open JupyterHub and run Notebook 0. The instructions are also in the README and this presentation.” Allow attendees to run the validation; do not walk through the notebook's contents or explain its code.
+**Presenter cue:** Share the Phoenix viewer sign-in with attendees. Point to the notebook path and the expected last line. Give attendees time to run the check, then ask them to follow their trace link.
 
 **Source/preparation note:** the user selected JupyterHub and Notebook 0 as the setup path and clarified that Notebook 0 only validates that things work. It is not a teaching walkthrough. The Hub is https://search-workshop.np-training.dev/. The conference-local entry is notebooks/00_setup.ipynb. Its separate validation chat owns execution evidence and access limits. A visible Hub link does not certify attendee access or successful model/tool calls.
 
-**Username presenter cue:** “I use my GitHub handle, npatta01, but this workshop account is not connected to GitHub.” Attendees choose their own unique name.
+**Username presenter cue:** “Choose your own unique username and a password for this workshop. I use my GitHub handle.”
 
-### S.3 — Run setup and check you’re ready
+### S.3 — Open your first Phoenix trace
 
 **Visible text**
 
-Check that **Notebook 0** finishes with “✅ If you got this far, your setup is ready!”
+✅ If you got this far, your setup is ready!
 
-If a check fails, ask for help before we continue.
+Open the Phoenix link under the agent reply. Ask for help if a setup check fails.
 
-**Visual cue:** Notebook 0's final validation result, once its actual output is verified. No code walkthrough.
+A **trace** shows one workshop turn. A **span** records one step in that turn.
 
-**Presenter cue:** confirm attendees see successful validation, resolve setup problems, then move to Part 0. Do not explain Notebook 0's internal checks or code.
+Select **call_llm → Messages** to see what the model received.
 
-**Source/preparation note:** Notebook 0's actual validation checks and success output remain to be supplied by the notebook owner. Insert a verified output excerpt when available; no literal success message is proposed here yet. The existing shared banner, `✅ Workshop ready · OpenRouter configured · Phoenix tracing enabled`, confirms configuration rather than a successful end-to-end request and must not stand in for Notebook 0's validation. Shared setup does not display a Phoenix link; `run_agent(...)` displays one after a run. Retain first-run trace inspection in the main teaching section. No fresh hosted-environment or model execution is claimed here.
+When the agent runs a tool, look for an **execute_tool** span.
+
+**Visual cue:** put the expected setup line beside a short guide to the first trace.
+
+**Presenter cue:** open the freshly generated Notebook 0 trace. Expand the model span and point to Messages. Pause to resolve setup errors.
+
+**Source note:** the Notebook 0 check verifies the catalog, a model response, and the recorded span for that run. The Notebook 0 receipt and the current attendee run supply the evidence.
 
 ## Basics and prerequisites
 

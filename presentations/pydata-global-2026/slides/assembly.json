@@ -1,7 +1,7 @@
 {
-  "revision": "2026-12-06-expert-fox-advisor-feedback-6",
+  "revision": "2026-12-09-speaker-photo-and-slide-copy",
   "target_minutes": 90,
-  "status": "Three-comment visual revision with expert-fox audience/Q&A bookend and advisor-informed MCP/Skills workbench; browser rendering unverified",
+  "status": "Workshop feedback revision with speaker portrait and simpler TV and memory slides",
   "sections": [
     {
       "key": "opening-setup",
@@ -11,7 +11,7 @@
       "frames": 9,
       "status": "review-draft",
       "previous_status": "approved",
-      "expected_preview_sha256": "4b3c3a0fcd713481a9b9ec527ddfdc19a289f5f5658f97c9a42e3de814a90cfe"
+      "expected_preview_sha256": "f10c603a0698de120cff2b0ddd91375506a2e3684a23fd2d79b3c15407b13eba"
     },
     {
       "key": "part0",
@@ -31,7 +31,7 @@
       "frames": 21,
       "status": "review-draft",
       "previous_status": "reviewed",
-      "expected_preview_sha256": "1e2c4f193688368ababa0596dbf4fa9132d3004f82dac1724c36b90b105dee8f"
+      "expected_preview_sha256": "aca06930db3e35b66a6d3fd6b13be53648ae5dccab4855974b289fcefba583a6"
     },
     {
       "key": "part2",
@@ -41,7 +41,7 @@
       "frames": 8,
       "status": "review-draft",
       "previous_status": "approved",
-      "expected_preview_sha256": "3737df0c8638d492f3334c43800eab4730db6a124c28a65938832317f6307ede"
+      "expected_preview_sha256": "0ff644666a11b70475868e0d7d23554357d06b3a7302fe347fadd88450c42801"
     },
     {
       "key": "part3",
@@ -54,7 +54,7 @@
       "source_commit": "9e38940daefef8b0517632ca3b0e29998c3e2c42",
       "previous_status": "approved",
       "previous_approved_preview_sha256": "c167e499284ec2c7a423c3a12908d7a0fbf939fe0a22afa44e183a1b95611c8a",
-      "expected_preview_sha256": "18827e34a3262579ae6cd3432d1cf2fcea16ec4f32e38bf13dc221089af27949"
+      "expected_preview_sha256": "1f88be881281ae5765faf74e39260a6a5b930e6b7b89aabc9044c719ebb0fddd"
     },
     {
       "key": "part4",
@@ -65,7 +65,7 @@
       "frames": 5,
       "source_pr": 34,
       "source_commit": "9721f3b1679a26a693864a644aa83a71c2ca7bc5",
-      "expected_preview_sha256": "7c105857eb67f35312f3af233d0c6cd69c293271aa11209539c0350b2ca8f7c7",
+      "expected_preview_sha256": "4e8a0aa95fd7de4fe7076337a8e57c342b4fd4fab55c6884c7ea6067deec235d",
       "build_helpers": [
         "verify_sources.py"
       ],
@@ -83,7 +83,7 @@
       "frames": 4,
       "status": "review-draft",
       "previous_status": "approved",
-      "expected_preview_sha256": "74138d4ac520528ec3bebb0b59b771297f7079e269246f64a1e51f8a3a2c089d"
+      "expected_preview_sha256": "f6b3f02f90fc88cf3cb12a7a894d26fd9eaebafc4500e37bbeca2b418db48ef5"
     }
   ],
   "responsive_adjustments": {
