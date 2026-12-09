@@ -19,7 +19,7 @@ All four cells ran in a fresh kernel on the existing Hub shared Python environme
 
 This PR snapshot is based on current `main` (`59f29e9`, Phoenix configuration PR #36). All 72 tracked repository tests passed, with three Pydantic warnings.
 
-Executed output is saved in `00_setup.ipynb`; details and source hashes are in `notebook0-verification.json`. Credentials were not printed or transferred. The temporary snapshot was removed. No deployment or browser action was performed.
+Executed output is saved in `00_setup.ipynb`; details and source hashes are in `../notebooks/notebook0-verification.json`. Credentials were not printed or transferred. The temporary snapshot was removed. No deployment or browser action was performed.
 
 ## Scope and handoff
 

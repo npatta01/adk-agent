@@ -1,8 +1,22 @@
 # Operate the workshop Hub
 
-Run these commands from `infra/tljh-gcp`. VM commands name the project and zone;
-global commands name the project. Keep private deployment evidence separately
-from this portable runbook.
+Use this runbook after the Hub has been provisioned. For a new VM, start with
+the [setup path](README.md#1-create-the-vm) in `README.md`. Run these commands
+from `infra/tljh-gcp`. VM commands specify the project and zone. Global
+commands specify the project. Keep private deployment evidence separately from
+this portable runbook.
+
+## Daily operations at a glance
+
+1. For a routine check, review the [preparation configuration](#current-preparation-configuration)
+   and run the [health check](#verify-the-running-hub).
+2. To change private access, update the [HTTPS firewall rules](#create-or-update-preparation-firewall-rules).
+3. For a teaching window, check [certificate renewal](#preserve-certificate-renewal-with-private-https)
+   and follow the [workshop opening procedure](#reopen-for-the-workshop).
+4. For capacity changes, use the [sizing procedure](#size-the-vm-resize-it-or-roll-back).
+   For an approved emergency login, use the [FirstUse recovery procedure](#apply-owner-only-login).
+5. To retire the VM, preview the [teardown command](README.md#7-teardown) and
+   follow the [firewall cleanup](#full-teardown-cleanup).
 
 ## Current preparation configuration
 
@@ -12,8 +26,9 @@ from this portable runbook.
 | Runtime size | `e2-medium`, 4 GB RAM; verified December 6, 2026 |
 | Boot disk | Existing 40 GB balanced persistent disk |
 | Reserved IP / hostname | `136.70.187.63` / `search-workshop.np-training.dev` |
-| Login | Clerk via GitHub, Google, email code, or username and password |
-| Registration | Open in Clerk with no attendee allowlist |
+| Current login | Clerk via GitHub, Google, email code, or username and password |
+| Current registration | Open in Clerk with no attendee allowlist |
+| Owner binding | Existing Clerk identity → `gh-npatta01` administrator |
 | HTTPS source | Approved individual IPv4 addresses (`/32`) |
 | SSH recovery | Google IAP and OS Login |
 | Certificate validation | HTTP-01 on public port 80 |
@@ -82,10 +97,11 @@ concurrent users, then include 20–40% memory headroom as described in the
 
 ## Apply owner-only login
 
-Use this section only for recovery with the legacy FirstUse authenticator.
-Clerk controls sign-in on the current Hub. See the
-[authentication setup](README.md#3-configure-authentication) and
-[per-user reset procedure](README.md#reset-one-users-environment).
+**Break-glass only.** Clerk controls sign-in on the current Hub. Use this
+legacy FirstUse authenticator only when the Clerk path is unavailable and an
+owner-only recovery window is explicitly approved. It is not the normal
+attendee setup. For the current path, see [authentication setup](README.md#3-configure-authentication)
+and [the per-user reset procedure](README.md#reset-one-users-environment).
 
 This command targets the existing Hub. It refuses to reserve an owner username
 without an initialized password. No password value is printed or changed.

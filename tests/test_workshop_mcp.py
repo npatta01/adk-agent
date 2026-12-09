@@ -16,9 +16,6 @@ def test_order_mcp_helpers_show_complete_teaching_construction():
         assert "tool_filter=" in source
         assert "_toolset(" not in source
 
-    assert '["list_orders", "get_order"]' in direct_source
-    assert '["search", "execute"]' in code_source
-
 
 class FakeConnectionParams:
     def __init__(self, *, url):

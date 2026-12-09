@@ -25,7 +25,7 @@ For milk, hold the request, catalog, instructions and model fixed; change only r
 
 The historical TV answer omits availability; abbreviated tool dictionaries do not establish a full grounding pass. Replay fixtures and supporting judge output are labelled historical/constructed/illustrative. Only a recorded model request with its actual input/rubric/verdict/reason counts as a live evaluator run.
 
-Current execution evidence: [Notebook 0](../notebooks/NOTEBOOK0.md), teaching suite (separate local record: `../notebooks/NOTEBOOKS-HANDOFF.md`). Notebook 0’s initial private-host snapshot reached the live services but lacked 01–05, so its 7/8 result is not delivered readiness. No deployment or attendee-access claim follows from that snapshot.
+Current execution evidence: [Notebook 0](../verification/NOTEBOOK0.md), teaching suite (separate local record: `../verification/NOTEBOOKS-HANDOFF.md`). Notebook 0’s initial private-host snapshot reached the live services but lacked 01–05, so its 7/8 result is not delivered readiness. No deployment or attendee-access claim follows from that snapshot.
 
 ---
 

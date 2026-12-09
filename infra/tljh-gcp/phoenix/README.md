@@ -22,8 +22,8 @@ Only synthetic prompts, orders, tool arguments/results and answers belong here.
 The private repository tracks [the SOPS-encrypted browser logins](operator-logins.enc.yaml).
 The [repository SOPS policy](../../../.sops.yaml) uses Google Cloud KMS. Use
 `secrets-sops` to retrieve the requested account for private delivery. Update
-the encrypted record when a browser password changes. The attendee mirror
-receives the reviewed teaching files only.
+the encrypted record when a browser password changes. The course snapshot
+ships the reviewed teaching files.
 
 The deployment credentials, API keys, and JupyterHub owner record are kept in
 the Git-ignored operator bundle at
@@ -103,19 +103,14 @@ sudo /opt/tljh/user/bin/python -m pip install -r /path/to/reviewed/workshop/requ
 sudo /opt/tljh/user/bin/python -m pip check
 ```
 
-The current startup config syncs the **public**
-`absurdwall/search-agent-study-group` mirror. This repository is private. Review
-and sync the intended teaching files to that mirror as a separate authorized
-publication step; this PR does not publish private code or repoint nbgitpuller.
-After that rollout, sync the mirror, start a fresh kernel and execute the setup
-and one synthetic agent request. Confirm its exact trace opens in Phoenix.
+The Hub syncs the reviewed course snapshot at `/srv/search-workshop/course.git`.
+Follow the [Hub sync instructions](../README.md#4-workshop-repository-and-packages)
+when updating the teaching files. Start a fresh attendee server after the sync
+and run Notebook 0 and a synthetic agent request. Open the exact trace in
+Phoenix to confirm collection.
 
-The four active notebooks use the shared runtime and link the new viewer. The
-two future product examples also use the endpoint defaults and an external
-`.env`, without overwriting a learner's credentials. Their original Google model
-requirements remain separate from the active OpenRouter course. Historical
-saved results/screenshots retain their original provenance; endpoint changes do
-not migrate old traces or mean the entire lesson was rerun.
+The PyData notebooks use the shared workshop runtime and link to the Phoenix
+viewer. Saved outputs and screenshots record the run that produced them.
 
 ## Experiments and evaluations
 

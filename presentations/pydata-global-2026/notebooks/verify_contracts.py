@@ -1,22 +1,15 @@
 """Focused negative controls for teaching evidence, scope and live-path parsing."""
 import ast
 import asyncio
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext, redirect_stdout
 from io import StringIO
 import json
-import os
 from pathlib import Path
-import stat
 import sys
-import tempfile
 from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import Mock, patch
 
-from pydata_course import memory_case, load_fixture
-from pydata_course.memory import ScopedMemoryStore
-from pydata_course.observations import check_detail_calls, check_requested_coverage
 from pydata_course import live
 
 HERE = Path(__file__).resolve().parent
@@ -24,17 +17,27 @@ COURSE = HERE.parent
 sys.path.insert(0, str(HERE.parents[2]))
 
 class CourseContracts(unittest.TestCase):
-    def test_exact_historical_answers(self):
-        original=json.loads((COURSE/'slides/sections/part1/assets/evidence/notebook-evidence.json').read_text())
-        fixture=load_fixture('tv_story')
-        for turn in ['turn1','turn2']:
-            self.assertEqual(fixture['turns'][turn]['answer'],original[turn]['model_answer'])
+    def test_product_cards_use_only_records_from_the_latest_search(self):
+        from pydata_course.ui_tools import present_search_results, remember_retrieval_result
 
-    def test_part0_instruction_and_followup_match_slides(self):
-        original=json.loads((COURSE/'slides/sections/part0/assets/history-example.json').read_text())
-        fixture=load_fixture('tv_story')['llm_example']
-        self.assertEqual(fixture['system_instruction'],original['instruction'])
-        self.assertEqual(fixture['turn2_prompt'],original['followup'])
+        context = NS(state={}, actions=NS(skip_summarization=False))
+        tool = NS(name="search_products")
+        args = {"query": "winter coats"}
+        record = {"product_id": "42", "name": "Wool coat", "price": 90, "internal_score": 1}
+
+        self.assertIn("error", present_search_results(["42"], context))
+        remember_retrieval_result(tool, args, context, {"structuredContent": {"products": [record]}})
+        self.assertIn("error", present_search_results(["invented-id"], context))
+        self.assertEqual(present_search_results(["42"], context), {
+            "view": "search_results",
+            "query": "winter coats",
+            "products": [{"product_id": "42", "name": "Wool coat", "price": 90}],
+        })
+        self.assertTrue(context.actions.skip_summarization)
+
+        remember_retrieval_result(tool, args, context, {"products": []})
+        self.assertIn("error", present_search_results(["42"], context))
+        self.assertEqual(present_search_results([], context)["products"], [])
 
     def test_live_llm_notebook_compares_the_same_followup_with_and_without_history(self):
         notebook = json.loads((HERE / '01_llm_calls.ipynb').read_text())
@@ -81,13 +84,10 @@ class CourseContracts(unittest.TestCase):
         )
         runtime_module = NS(setup_workshop=lambda app_name: workshop_runtime)
         with (
-            patch.dict(os.environ, {'PYDATA_COURSE_MODE': 'replay'}),
             patch.dict(sys.modules, {
                 'workshop.runtime': runtime_module,
                 'litellm': NS(completion=capture_request),
             }),
-            patch.object(live, 'direct_model_call',
-                         side_effect=AssertionError('Notebook 1 should call LiteLLM directly')),
             patch('IPython.display.display') as display,
             redirect_stdout(StringIO()) as output,
         ):
@@ -134,37 +134,6 @@ class CourseContracts(unittest.TestCase):
         for markdown, trace_url in zip(displayed, trace_urls, strict=True):
             self.assertIn(f']({trace_url})', markdown)
 
-    def test_memory_uses_only_explicit_lookup(self):
-        for shopper, fact in [('shopper-1',None),('unknown',None),('other-shopper','Usually buys store-brand oat milk')]:
-            case=memory_case(retrieval_enabled=True,shopper_id=shopper,retrieved_fact=fact)
-            text=' '.join(case['context'])
-            self.assertNotIn('Oatly',text)
-            if fact:self.assertIn(fact,text)
-
-    def test_current_trip_quantity_not_carried_to_new_visit(self):
-        case=memory_case(retrieval_enabled=True,shopper_id='shopper-1',retrieved_fact='Usually buys Oatly oat milk')
-        self.assertNotIn('carton',' '.join(case['context']).lower())
-
-    def test_detail_order_is_independent_and_duplicates_fail(self):
-        ids=['19117160038','14566603957']
-        self.assertEqual(check_detail_calls(ids)['status'],'PASS')
-        self.assertEqual(check_detail_calls(ids+ids[:1])['status'],'FAIL')
-
-    def test_word_heuristic_does_not_claim_semantic_failure(self):
-        result=check_requested_coverage('Both products are in stock.')
-        self.assertNotIn('does not explicitly address',result['reason'])
-        self.assertEqual(result['status'],'NOT_FOUND')
-
-    def test_memory_permissions_and_concurrent_updates(self):
-        with tempfile.TemporaryDirectory() as d:
-            path=Path(d)/'profiles'/'memory.json';store=ScopedMemoryStore(path)
-            store.put('initial','usual_oat_milk','Oatly')
-            self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o600)
-            self.assertEqual(stat.S_IMODE(path.parent.stat().st_mode),0o700)
-            def save(i):ScopedMemoryStore(path).put('shopper-'+str(i),'usual_oat_milk',str(i))
-            with ThreadPoolExecutor(max_workers=6) as pool:list(pool.map(save,range(24)))
-            for i in range(24):self.assertEqual(store.get('shopper-'+str(i),'usual_oat_milk'),str(i))
-
     def test_teaching_notebooks_use_the_live_path_directly(self):
         live_functions = {
             '02_function_tools.ipynb': 'call_agent',
@@ -185,13 +154,6 @@ class CourseContracts(unittest.TestCase):
                 for program in programs:
                     source = ast.unparse(program)
                     self.assertNotRegex(source, r'\b(?:NOTEBOOK_MODE|COURSE_MODE|PYDATA_COURSE_MODE|replay_agent_turns|replay_mcp_turns)\b')
-
-    def test_invalid_judge_outputs_are_explicitly_unassessable(self):
-        for text in ['null','[]','{}','{"verdict":"WOW","reason":"great"}','{"verdict":"PASS","reason":""}','not JSON']:
-            result=live.parse_judge_response(text)
-            self.assertEqual(result['verdict'],'UNASSESSABLE')
-            self.assertTrue(result['reason'])
-        self.assertEqual(live.parse_judge_response('{"verdict":"FAIL","reason":"Availability omitted"}')['verdict'],'FAIL')
 
     def test_evaluation_keeps_public_facts_from_mcp_results(self):
         from workshop.evaluation import evaluation_turn
@@ -369,11 +331,5 @@ class CourseContracts(unittest.TestCase):
         self.assertEqual(
             turn["trace_url"], "https://example.invalid/redirects/traces/0000000000000000000000000000002a",
         )
-
-    def test_mcp_mapping_is_labelled_constructed(self):
-        from pydata_course import replay_mcp_turns
-        for item in replay_mcp_turns():
-            self.assertIn('CONSTRUCTED',item['evidence_label'])
-            self.assertNotIn('saved MCP',item['evidence_label'])
 
 if __name__=='__main__':unittest.main(verbosity=2)

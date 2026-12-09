@@ -31,11 +31,14 @@ Run the supplied cells in order from the workshop checkout. The links below down
 | <a id="notebook-6" href="06_optional_agent_designs.ipynb" download>Download 6 · Optional agent designs (.ipynb)</a> | Find an order by date, discover MCP tools, compare four ways to run the same request, and compare Skills with specialist subagents. |
 | <a id="notebook-7" href="07_optional_adk_callbacks.ipynb" download>Download 7 · Optional ADK callbacks (.ipynb)</a> | Enforce order access before tool execution, limit model calls, and return a tool’s ready answer. |
 
-Learning goals are generic product-search and grocery-preference capabilities. TV carries the shopping journey; milk carries a preference useful on later visits. An original trip quantity is not silently saved as a durable preference.
+The TV example teaches product search and comparison. The milk example shows
+how a remembered preference can guide a search on a later visit.
 
-Current approved Notebook 0 is the four-cell [PR #37](https://github.com/npatta01/adk-agent/pull/37) bundle. Its final cell prints **✅ If you got this far, your setup is ready!** after exact trace confirmation. A fresh private attendee rehearsal completed all four cells and verified its own trace. See [the setup receipt](notebook0-verification.json). Earlier eight-check scores are historical.
+Notebook 0 prints **✅ If you got this far, your setup is ready!** after its
+catalog, model, and Phoenix checks finish.
 
-The [current Notebook 1 rehearsal](CONTENT-REVIEW.md#live-hub-run-with-trace-metadata) ran all three calls on the Hub and verified their messages, results, and model-call metadata in Phoenix. The notebook includes the saved results and a screenshot of **Messages**. See [the notebook handoff](NOTEBOOKS-HANDOFF.md) for the earlier package rehearsal.
+Instructor notes and trace receipts are available in the
+[notebook handoff](../verification/NOTEBOOKS-HANDOFF.md).
 
 Run every notebook live in the prepared workshop Hub. Notebook 4 keeps the shopper’s preference in ADK’s in-memory service for the life of the kernel. Notebook 5 saves grades in Phoenix for the shopping, memory, and scope experiments.
 

@@ -48,10 +48,6 @@ def load_catalog_tools(*, timeout: float | None = None) -> Any:
     return CatalogClient(timeout=timeout, missing_product_as_result=True)
 
 
-def _text_from_parts(parts: Iterable[Any]) -> str:
-    return "".join(getattr(part, "text", "") or "" for part in parts)
-
-
 @contextmanager
 def _trace_model_request(
     runtime: Any, inputs: dict[str, Any], *, trace_name: str
@@ -173,42 +169,6 @@ def trace_litellm_call(
         yield record_response
         if span is not None and "answer" in result:
             span.set_status(StatusCode.OK)
-
-
-async def direct_model_call(
-    runtime: Any, conversation: list[dict[str, str]], *, system_instruction: str, trace_name: str
-) -> dict[str, Any]:
-    """Call the configured shared LiteLlm adapter and summarize usage."""
-    from google.adk.models.llm_request import LlmRequest
-    from google.genai import types
-
-    contents = [
-        types.Content(
-            role="model" if item["role"] == "assistant" else item["role"],
-            parts=[types.Part.from_text(text=item["content"])],
-        )
-        for item in conversation
-    ]
-    request = LlmRequest(
-        model=runtime.model.model,
-        contents=contents,
-        config=types.GenerateContentConfig(system_instruction=system_instruction),
-    )
-    inputs = {"system_instruction": system_instruction, "messages": conversation}
-    with _trace_model_request(runtime, inputs, trace_name=trace_name) as (result, _):
-        responses = [
-            response
-            async for response in runtime.model.generate_content_async(request, stream=False)
-        ]
-        response = responses[-1]
-        result["answer"] = _text_from_parts(getattr(getattr(response, "content", None), "parts", None) or [])
-        usage = getattr(response, "usage_metadata", None)
-        result["usage"] = {
-            "input_tokens": getattr(usage, "prompt_token_count", None),
-            "output_tokens": getattr(usage, "candidates_token_count", None),
-            "total_tokens": getattr(usage, "total_token_count", None),
-        }
-    return result
 
 
 def show_direct_model_result(result: dict[str, Any], trace_label: str) -> None:
@@ -345,37 +305,3 @@ def summarize_adk_events(events: Iterable[Any]) -> dict[str, Any]:
         "usage_scope": "Sum of provider-reported model-call usage for this turn",
         "model_call_usage": usage,
     }
-
-
-def parse_judge_response(raw: str) -> dict[str, str]:
-    """Treat invalid output as unassessable, never as an empty successful verdict."""
-    text = raw.strip()
-    if text.startswith('```') and text.endswith('```'):
-        text = text.split('\n', 1)[-1].rsplit('```', 1)[0].strip()
-    try:
-        value = json.loads(text)
-    except (TypeError, ValueError):
-        value = None
-    if isinstance(value, dict):
-        verdict, reason = value.get('verdict'), value.get('reason')
-        if isinstance(verdict, str) and verdict.upper() in {'PASS', 'FAIL', 'NOT_APPLICABLE', 'UNASSESSABLE'} and isinstance(reason, str) and reason.strip():
-            return {'verdict': verdict.upper(), 'reason': reason.strip()}
-    return {'verdict': 'UNASSESSABLE', 'reason': 'Evaluator output did not contain an allowed verdict and a nonempty reason. Inspect the raw answer.'}
-
-
-async def live_judge(runtime: Any, rubric: str, case: dict[str, Any]) -> dict[str, Any]:
-    """Run a configurable JSON LLM rubric with the shared model."""
-
-    prompt = (
-        "Return JSON with keys verdict and reason only. verdict must be PASS, FAIL, NOT_APPLICABLE or UNASSESSABLE.\n"
-        f"Rubric: {rubric}\n"
-        f"Case JSON: {json.dumps(case, ensure_ascii=False)}"
-    )
-    result = await direct_model_call(
-        runtime,
-        [{"role": "user", "content": prompt}],
-        system_instruction="You are a careful evaluator. Judge only the supplied case evidence.",
-        trace_name="pydata-course-llm-judge",
-    )
-    parsed = parse_judge_response(result['answer'])
-    return {**result, "rubric": rubric, "judge": parsed}
