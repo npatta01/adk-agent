@@ -12,7 +12,7 @@ SLIDES = HERE
 OUTLINE = SLIDES / 'content/opening-and-setup-outline.md'
 OUTPUT = HERE / 'preview/opening-setup-preview.html'
 ART = SHARED / 'assets/shopping-crew-retail-v5.png'
-SPEAKER_PHOTO = HERE / 'assets/nidhin-pydata-2025.jpg'
+SPEAKER_PHOTO = HERE / 'assets/nidhin-headshot.png'
 source = OUTLINE.read_text()
 icons = json.loads((SHARED / 'assets/teaching-icons.json').read_text())
 
@@ -22,7 +22,12 @@ def esc(value):
 
 
 def inline(value):
-    return re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', esc(value))
+    text = re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', esc(value))
+    return re.sub(
+        r'\[([^\]]+)\]\((https://[^\s)]+)\)',
+        r'<a href="\2" target="_blank" rel="noopener noreferrer">\1</a>',
+        text,
+    )
 
 
 def icon(name):
@@ -59,7 +64,7 @@ def audience_team():
 
 def speaker_photo():
     data = base64.b64encode(SPEAKER_PHOTO.read_bytes()).decode()
-    return '<figure class="speaker-photo"><img src="data:image/jpeg;base64,' + data + '" alt="Portrait of Nidhin Pattaniyil from his PyData 2025 deck" width="250" height="250"></figure>'
+    return '<figure class="speaker-photo"><img src="data:image/png;base64,' + data + '" alt="Portrait of Nidhin Pattaniyil" width="830" height="1133"></figure>'
 
 
 def caption(text):
@@ -114,14 +119,27 @@ section('setup', title('S.1'), '', cls='section-transition setup-divider', art=f
 
 setup = visible('S.2')
 items = re.findall(r'^\d+\. (.+)$', setup, re.M)
-small = re.search(r'Small caption: “(.*?)”', setup).group(1)
-username = re.search(r'Username guidance: “(.*?)”', setup).group(1)
+notebook_path = re.search(r'Notebook path: “(.*?)”', setup).group(1)
+expected_output = re.search(r'Expected last line: “(.*?)”', setup).group(1)
 steps = '<ol class="setup-steps">' + ''.join('<li>' + inline(text) + '</li>' for text in items) + '</ol>'
-notebook = '<figure class="notebook-picture" aria-label="Illustration of the JupyterHub entry point and Notebook 0; not an application screenshot"><div class="browser-bar"><i></i><i></i><i></i><span>JupyterHub</span></div><div class="notebook-file">' + icon('book-open') + '<strong>Notebook 0</strong></div><div class="notebook-run" aria-hidden="true"><span>▶</span></div></figure>'
-section('setup-open', title('S.2'), '<div class="setup-layout"><div class="setup-copy">' + steps + paragraph(username, 'username-guidance') + '<a class="workshop-url" href="https://search-workshop.np-training.dev/" target="_blank" rel="noopener noreferrer">search-workshop.np-training.dev ↗</a>' + caption(small) + '</div>' + notebook + '</div>', chapter='Setup')
+checkpoint = (
+    '<aside class="notebook-check" aria-label="Notebook 0 checkpoint">'
+    '<div class="notebook-check-title">' + icon('book-open') + '<strong>Notebook 0 path</strong></div>'
+    '<code class="notebook-check-path">' + esc(notebook_path) + '</code>'
+    '<div class="notebook-check-output"><strong>Expected last line</strong>'
+    + paragraph(expected_output) + '</div></aside>'
+)
+section('setup-open', title('S.2'), '<div class="setup-layout">' + steps + checkpoint + '</div>', chapter='Setup')
 
 ready = visible('S.3').split('\n\n')
-section('setup-ready', title('S.3'), '<div class="ready-layout"><div class="ready-copy">' + paragraph(ready[0], 'ready-instruction') + paragraph(ready[1], 'ready-help') + '</div><div class="ready-symbol" aria-hidden="true">' + icon('circle-check') + '</div></div>', chapter='Setup')
+first_trace = (
+    '<div class="ready-layout"><div class="ready-copy">'
+    + paragraph(ready[0], 'ready-instruction') + paragraph(ready[1], 'ready-help')
+    + '</div><div class="notebook-check setup-trace">'
+    + ''.join(paragraph(text) for text in ready[2:])
+    + '</div></div>'
+)
+section('setup-ready', title('S.3'), first_trace, chapter='Setup')
 
 # The audience slide already states the prerequisites; B.1 is retired.
 
@@ -196,25 +214,22 @@ custom_css = r'''
 .setup-flow svg { width:58px;height:58px;stroke-width:1.5; }
 .setup-flow p { font-family:Georgia,serif;font-size:43px; }
 .setup-arrow { color:var(--muted);font-size:39px;padding-bottom:70px; }
-.setup-layout { display:grid;grid-template-columns:1.2fr .8fr;gap:50px;align-items:center; }
-.setup-copy { display:flex;flex-direction:column;gap:28px; }
-.setup-steps { margin:0;padding-left:32px;font-size:27px;line-height:1.45; }
+.setup-layout { display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px;align-items:start; }
+.setup-steps { margin:0;padding-left:32px;font-size:26px;line-height:1.4; }
 .setup-steps li+li { margin-top:22px; }
 .setup-steps li::marker { color:var(--teal);font-weight:600; }
-.setup-copy .caption { font-size:18px;line-height:1.5; }
-.workshop-url { align-self:flex-start;border:1px solid var(--line);border-radius:9px;padding:10px 16px;font-size:20px;color:var(--blue);overflow-wrap:anywhere;text-underline-offset:.2em; }
+.setup-steps a { color:var(--blue);font-weight:700;text-underline-offset:.18em; }
+.notebook-check { display:grid;gap:16px;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:16px; }
+.notebook-check-title { display:flex;align-items:center;gap:12px;font-size:23px; }
+.notebook-check-title .teaching-icon { color:var(--teal); }
+.notebook-check-path { display:block;padding:10px 12px;background:var(--code);border-radius:8px;font-size:18px;line-height:1.5;overflow-wrap:anywhere; }
+.notebook-check-output { display:grid;gap:7px;padding:13px 15px;background:var(--tint);border-radius:8px;font-size:18px; }
+.notebook-check-output p { font-size:22px;line-height:1.35; }
 .audience-wizard { font-size:48px;line-height:1.2;letter-spacing:.08em; }
-.notebook-picture { background:var(--surface);border:2px solid var(--line);border-radius:16px;overflow:hidden;min-height:285px;transform:rotate(2deg);box-shadow:10px 12px 0 var(--tint); }
-.browser-bar { padding:17px 18px;display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);background:var(--code); }
-.browser-bar i { width:7px;height:7px;border-radius:50%;background:var(--line); }
-.browser-bar span { margin-left:12px;font-size:16px;color:var(--muted); }
-.notebook-file { display:flex;align-items:center;justify-content:center;gap:12px;padding:36px 18px 20px;font-size:26px; }
-.notebook-file svg { color:var(--teal); }
-.notebook-run { display:flex;justify-content:center;padding:9px 0 34px; }
-.notebook-run span { display:flex;align-items:center;justify-content:center;width:66px;height:66px;padding-left:4px;border-radius:18px;background:var(--tint);color:var(--teal);font-size:32px; }
 .ready-layout { display:grid;grid-template-columns:1.5fr 1fr;gap:65px;align-items:center; }
 .ready-copy { display:flex;flex-direction:column;gap:32px; }
-.ready-instruction { font-size:37px;line-height:1.4; }
+.ready-instruction { font-size:31px;line-height:1.35;color:var(--teal); }
+.setup-trace p { font-size:22px;line-height:1.4; }
 .ready-help { font-size:24px;color:var(--muted);max-width:620px; }
 .ready-symbol { display:flex;align-items:center;justify-content:center;color:var(--teal);background:var(--tint);width:240px;height:240px;border-radius:50%;justify-self:center; }
 .ready-symbol svg { width:145px;height:145px;stroke-width:1.3; }
@@ -297,13 +312,13 @@ custom_css = r'''
  .setup-flow svg { width:clamp(28px,6vw,42px);height:clamp(28px,6vw,42px); }
  .setup-flow p { font-size:clamp(22px,4.7vw,32px); }
  .setup-arrow { transform:none;padding:0 0 44px;font-size:24px;line-height:1; }
- .setup-layout { grid-template-columns:minmax(0,1fr);gap:40px; }
- .setup-steps { font-size:23px;padding-left:26px; }
- .setup-copy { gap:25px; }
- .setup-copy .caption { font-size:17px; }
- .workshop-url { max-width:100%;font-size:18px; }
- .notebook-picture { min-height:240px;width:calc(100% - 15px);margin:0 8px 15px 0; }
- .notebook-file { font-size:24px;padding-top:28px; }
+ .setup-layout { grid-template-columns:minmax(0,1fr);gap:28px; }
+ .setup-steps { font-size:21px;padding-left:25px; }
+ .setup-steps li+li { margin-top:14px; }
+ .notebook-check { padding:16px;gap:12px; }
+ .notebook-check-title { font-size:20px; }
+ .notebook-check-path { font-size:15px; }
+ .notebook-check-output p { font-size:19px; }
  .ready-layout { grid-template-columns:minmax(0,1fr);gap:40px; }
  .ready-instruction { font-size:29px; }
  .ready-help { font-size:22px; }
@@ -436,7 +451,7 @@ manifest = {
     'css_sources': ['../shared/src/base.css', '../shared/src/workshop-theme.css'],
     'art_source': '../shared/' + str(ART.relative_to(SHARED)),
     'speaker_photo': str(SPEAKER_PHOTO.relative_to(SLIDES)),
-    'speaker_photo_source': 'deep-research-2025.pdf, page 2, embedded image object 22; unchanged JPEG',
+    'speaker_photo_source': 'Speaker-supplied portrait for PyData Global 2026',
     'original_art_source': 'Existing repository asset: conferences/pydata-global-2026/slides/assets/workshop/shopping-crew.png',
     'scope': 'Opening and setup preview only; no main-deck or teaching-content changes.',
     'review_status': 'Current revision from thirteen browser comments; original 2026-11-30 approval is historical.',

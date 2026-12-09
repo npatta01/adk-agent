@@ -1,18 +1,19 @@
 {
-  "version": "typed-services-and-utils",
-  "validated_at_utc": "2026-12-06T18:51:36.611099+00:00",
+  "version": "first-project-trace-retry",
+  "validated_at_utc": "2026-12-09T01:04:28.058247+00:00",
   "notebook": "00_setup.ipynb",
   "utility": "notebook0_utils.py",
   "code_cells": 4,
   "visible_code_lines": 17,
   "execution": "passed",
-  "environment": "Fresh kernel on existing Hub shared Python; temporary author snapshot",
-  "elapsed_seconds": 13.15,
+  "environment": "Private IAP browser signup from a fresh Hub account, then a clean notebook kernel as that attendee",
+  "elapsed_seconds": 13.67,
   "checks": {
-    "imports": "passed",
-    "typed_catalog_service": "passed: 9 Product objects returned; one example printed",
-    "adk_and_openrouter": "passed: one configured OpenRouter model call replied Hello, workshop!",
-    "phoenix_tracing": "passed: final notebook cell confirmed the exact setup trace and an LLM span; author readback confirmed 4 spans"
+    "new_hub_account": "passed: private browser signup landed directly in Notebook 0",
+    "fresh_kernel": "passed: all four code cells executed with cleared saved output",
+    "typed_catalog_service": "passed: catalog data was available to the final readiness check",
+    "adk_and_openrouter": "passed: a GPT-4.1-mini model span recorded the reply Hello, workshop!",
+    "phoenix_tracing": "passed: the final cell verified the exact new trace; the shared viewer opened call_llm and Messages"
   },
   "typed_interfaces": [
     "get_openrouter_model() -> LiteLlm",
@@ -21,7 +22,7 @@
     "run_agent(agent: Agent, prompt: str) -> RunResult",
     "confirm_setup(products: list[Product], result: RunResult) -> None"
   ],
-  "trace_url": "https://phoenix.np-training.dev/redirects/traces/ad93e0d3f67fe81a4b4ca1a9ed1eede3",
+  "trace_url": "https://phoenix.np-training.dev/redirects/traces/5646f0c3f0868ed4ca32bacb74c45ba2",
   "configured_model": "openai/gpt-4.1-mini",
   "requests": {
     "catalog_search": 1,
@@ -31,23 +32,23 @@
   "final_cell_output": "\u2705 If you got this far, your setup is ready!\n",
   "artifact_sha256": {
     "00_setup.ipynb": "ecd9f574ab1ec7a6427038b6f157213021812afb8b8434466a007d7201d8f641",
-    "notebook0_utils.py": "5cbfd5f7afc955b0b219c548813e23d40d9447edab52508de1329a7e4e7b819a"
+    "notebook0_utils.py": "f1f090ca737392b225ad0a0c655ad256f6df8f9477d46ad168fb414c1d7490b7"
   },
   "source_sha256": {
     "workshop/__init__.py": "68fea2aaca894c918f4e90b3638eaea03040100a71946bdd266e992a95183a2f",
     "workshop/display.py": "06b7c62dec6583d2c4e093a80166dd80efc4f46ebea2e3bfab460a267f363e71",
-    "workshop/environment.py": "b56b986f80127763efed593db8ee718eb9d9da53e8b154d9d12506191c79112a",
-    "workshop/tools.py": "2a2757843579d1aa9b1227ad1e6839a80828e8289e374d4cf628e51a82f36c75",
+    "workshop/environment.py": "ba58c3fc4e88b48dd075af4e410b42171220f038719565f9a6c66d1a09ee0db1",
+    "workshop/tools.py": "6fb0f03ea82414edfa8f8b7ce96457dd9a21227da8dfb3630d5bf7349aa0c536",
     "workshop/mcp.py": "ff16e1c3259b6e0c77af228fd96417fc0a0ee93f001fdd06db68c5e728964368",
     "workshop/models.py": "601a3868c4f3e0f33854c1b913bbc1f70d39eb99c4b296351060561ea8fad72e",
-    "workshop/runtime.py": "da0c2877eff3047eb29e3f6dfe2fb288d4e8a275d27de48b9b42dbab14a231cf"
+    "workshop/runtime.py": "92eec4170717e2f1961abeb3d952c5809eee366a3e0f644a210f1b6c95e053b3"
   },
-  "scope": "Notebook 0, its task-scoped utility and its own documentation/receipt only. Shared runtime, teaching notebooks and infrastructure unchanged.",
+  "scope": "The Hub installed a teaching-only snapshot of npatta01/adk-agent. A fresh attendee signed in and its downloaded Notebook 0 executed all four cells.",
   "credential_handling": "Existing hosted environment used; returned outputs checked against actual API-key values before transfer. No key values copied or printed.",
-  "temporary_snapshot_removed": true,
-  "deployment_performed": false,
-  "browser_used": false,
-  "remaining_step": "Include notebook0_utils.py with Notebook 0 when integrating; run it from its notebook folder in the actual attendee kernel.",
+  "temporary_snapshot_removed": false,
+  "deployment_performed": true,
+  "browser_used": true,
+  "remaining_step": "Verify identity-backed signup before widening Hub HTTPS access.",
   "historical_evidence": "Previous 7/8, 8/8 and three-cell results describe replaced versions; parent history is retained in NOTEBOOK0.md.",
   "presentation_update": {
     "checked_at_utc": "2026-12-06T18:41:44.122582+00:00",
@@ -79,5 +80,16 @@
       "NOTEBOOK0.md",
       "notebook0-verification.json"
     ]
-  }
+  },
+  "earlier_author_rehearsal": {
+    "validated_at_utc": "2026-12-06T18:51:36.611099+00:00",
+    "trace_url": "https://phoenix.np-training.dev/redirects/traces/ad93e0d3f67fe81a4b4ca1a9ed1eede3",
+    "elapsed_seconds": 13.15,
+    "artifact_sha256": {
+      "00_setup.ipynb": "ecd9f574ab1ec7a6427038b6f157213021812afb8b8434466a007d7201d8f641",
+      "notebook0_utils.py": "5cbfd5f7afc955b0b219c548813e23d40d9447edab52508de1329a7e4e7b819a"
+    }
+  },
+  "hub_course_commit": "8362674f332a2cc3f7e3505678fae2fe18122682",
+  "course_upstream_commit": "9a737ef853d125df4de2ee4cbe6934153b415249"
 }

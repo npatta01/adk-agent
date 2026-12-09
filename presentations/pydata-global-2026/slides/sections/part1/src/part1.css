@@ -75,7 +75,6 @@
 .p1-instruction p {font-size:21px;line-height:1.4;color:var(--muted);}
 .p1-config-labels {display:grid;grid-template-columns:repeat(3,1fr);gap:25px;font-size:20px;line-height:1.4;}
 .p1-config-labels b {display:block;font-family:ui-monospace,monospace;font-size:21px;color:var(--teal);margin-bottom:5px;}
-.p1-recorded {align-self:flex-start;font-size:15px;line-height:1.4;color:var(--warm);background:var(--warm-bg);border-left:3px solid var(--warm);padding:7px 12px;}
 .p1-shopper {border-left:4px solid var(--blue);padding:2px 0 2px 22px;font-size:27px;line-height:1.4;}
 .p1-result-shape {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.65fr) minmax(0,1.1fr);gap:26px;}
 .p1-result-shape>div {padding-top:15px;border-top:2px solid var(--teal);min-width:0;}
@@ -169,7 +168,6 @@
  .p1-framework-columns p,.p1-framework-columns li {font-size:22px;}
  .p1-instruction blockquote {font-size:22px;}
  .p1-config-labels {grid-template-columns:minmax(0,1fr);gap:18px;font-size:20px;}
- .p1-recorded {font-size:14px;}
  .p1-shopper,#part1-details .p1-shopper {font-size:23px;padding-left:16px;}
  .p1-result-shape {grid-template-columns:minmax(0,1fr);gap:22px;}
  .p1-result-shape p {font-size:21px;}
@@ -500,4 +498,18 @@
  .p1-section-title .content {grid-column:1;grid-row:2;}
  .p1-section-title .slide-footer {grid-row:3;}
  .p1-section-title .p1-title-art img {height:340px;}
+}
+
+/* Enlarge the selected span while leaving both original captures available. */
+#part1-trace .p1-trace-layout {grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:28px;}
+#part1-trace .p1-trace-detail {position:relative;overflow:hidden;aspect-ratio:650/292;border:1px solid var(--line);border-radius:9px;}
+#part1-trace .p1-trace-detail img {position:absolute;inset:0 auto auto 0;width:155.6%;height:auto;max-width:none;max-height:none;transform:translate(-32.6%,-65%);border:0;border-radius:0;}
+#part1-trace .p1-trace-capture figcaption {font-size:18px;line-height:1.32;}
+.p1-framework-logo {height:50px;}
+@media(max-width:799px) {
+  #part1-trace .p1-trace-layout {grid-template-columns:minmax(0,1fr);}
+}
+
+@media(max-width:360px) {
+  #part1-notebook .p1-handoff-steps code {white-space:normal;overflow-wrap:anywhere;}
 }

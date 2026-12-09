@@ -95,19 +95,21 @@ def confirm_setup(products: list[Product], result: RunResult) -> None:
     collector = os.environ["PHOENIX_COLLECTOR_ENDPOINT"].rstrip("/").removesuffix("/v1/traces")
     headers = {"Authorization": f"Bearer {os.environ['PHOENIX_API_KEY']}"} if os.getenv("PHOENIX_API_KEY") else {}
     try:
-        for attempt in range(3):
+        for attempt in range(5):
             response = httpx.get(
                 f"{collector}/v1/projects/{quote(runtime.project_name, safe='')}/spans",
                 params={"trace_id": trace_id, "limit": 10}, headers=headers, timeout=5,
             )
-            response.raise_for_status()
-            spans = [span for span in response.json()["data"]
-                     if span.get("context", {}).get("trace_id") == trace_id]
-            if (any(span.get("name") == _TRACE_NAME for span in spans)
-                    and any(span.get("span_kind") == "LLM" for span in spans)):
-                return
-            if attempt < 2:
-                sleep(1)
+            # Phoenix can create the project asynchronously when its first trace arrives.
+            if response.status_code != 404:
+                response.raise_for_status()
+                spans = [span for span in response.json()["data"]
+                         if span.get("context", {}).get("trace_id") == trace_id]
+                if (any(span.get("name") == _TRACE_NAME for span in spans)
+                        and any(span.get("span_kind") == "LLM" for span in spans)):
+                    return
+            if attempt < 4:
+                sleep(2)
     except (httpx.HTTPError, KeyError, TypeError, ValueError):
         pass
     raise RuntimeError("Phoenix has not confirmed this model trace. Ask the instructor to check tracing.") from None

@@ -68,51 +68,43 @@
 <section class="slide memory-slide" id="part3-save-recall">
 <header class="slide-header"><h1>Bring a saved preference into a new chat</h1></header>
 <div class="content memory-content">
-  <div class="memory-recall-map" role="group" aria-label="The app saves the shopper's stated preference outside chat history. On a later visit it retrieves that same shopper's fact and sends both the new request and retrieved preference to the LLM.">
-    <article class="recall-prior"><h2>Earlier visit</h2><blockquote>“I usually buy Oatly.”</blockquote></article>
-    <p class="recall-save">Save <span aria-hidden="true">→</span></p>
-    <article class="recall-profile"><h2>{{icon:database}} Shopper profile <code>shopper-1</code></h2><strong>Prefers Oatly oat milk</strong><p>Stored outside the chat history.</p></article>
-    <article class="recall-request"><h2>Later visit · new chat</h2><blockquote>“Recommend an oat milk for this trip.”</blockquote></article>
-    <p class="recall-send">New request <span aria-hidden="true">→</span></p>
-    <p class="recall-lookup"><span aria-hidden="true">↓</span> Look up this shopper’s saved fact</p>
-    <article class="recall-input"><h2>What we send to the LLM</h2><div><span>New request</span><p>Recommend an oat milk for this trip.</p></div><div class="recall-retrieved"><span>Retrieved preference</span><p>Prefers Oatly oat milk</p></div></article>
+  <div class="memory-recall-map" role="group" aria-label="ADK saves the earlier session for this shopper. In a fresh chat, the agent requests load_memory and ADK returns the saved visit as a tool result.">
+    <article class="recall-prior"><h2>Earlier visit</h2><blockquote>“I like Oatly oat-based milk.”</blockquote></article>
+    <p class="recall-save">Save the session <span aria-hidden="true">→</span></p>
+    <article class="recall-profile"><h2>{{icon:database}} ADK memory <code>shopper-1</code></h2><strong>Saved visit</strong><p>ADK keeps this visit available for the same shopper.</p></article>
+    <article class="recall-request"><h2>Later visit · new chat</h2><blockquote>“Find plant-based milk.”</blockquote></article>
+    <p class="recall-send">Model requests a tool <span aria-hidden="true">→</span></p>
+    <p class="recall-lookup"><span aria-hidden="true">↓</span> <code>load_memory</code> retrieves the saved visit</p>
+    <article class="recall-input"><h2>Tool result in the next model call</h2><div class="recall-retrieved"><span>Retrieved statement</span><p>“I like Oatly oat-based milk.”</p></div></article>
   </div>
-  <p class="recall-key">The app retrieves the fact. The LLM receives it as context.</p>
+  <p class="recall-key">The agent calls <code>load_memory</code>. ADK returns matching saved messages.</p>
 </div>
 <footer class="slide-footer"><span>Memory and personalization</span><span>4</span></footer>
-<template class="speaker-notes"><p>Follow the top arrow first: the app stores the explicitly stated usual brand under shopper-1. It is outside the chat history. On a later visit the new request enters a new chat, and the app looks up the same shopper. Both the request and retrieved fact enter this model call. The LLM has not independently remembered the previous chat; the app supplied the fact.</p><p>The original trip quantity is not stored as a durable preference or carried to this request. Another shopper does not receive this profile. Notebook 4 exposes the lookup and the two actual inputs; no winner flip is promised.</p><p><a href="https://adk.dev/sessions/memory/">ADK memory guide</a></p></template>
+<template class="speaker-notes"><p>Notebook 4 saves the earlier session with ADK's in-memory service. In a new session for the same shopper, the model requests load_memory with a query. ADK searches the saved session for matching words and returns the visit as a tool result. The next model call can use that result to form its catalog query. The service lives for the notebook kernel.</p><p><a href="https://adk.dev/sessions/memory/">ADK memory guide</a></p></template>
 </section>
 
 <section class="slide memory-slide" id="part3-compare">
-<header class="slide-header"><h1>Use the saved brand to pick a product</h1></header>
+<header class="slide-header"><p class="eyebrow">Your turn</p><h1>Compare two fresh chats</h1></header>
 <div class="content memory-content">
 <figure class="memory-prompt">
-  <figcaption>Example model input</figcaption>
+  <figcaption>Same shopper request</figcaption>
   <dl>
-    <div><dt>Instruction</dt><dd>Pick a matching item. Prefer the saved brand if it’s available.</dd></div>
-    <div><dt>Request</dt><dd>Recommend an oat milk for this trip.</dd></div>
-    <div><dt>Catalog</dt><dd>Oat milk, Oatly oat milk</dd></div>
-    <div class="memory-prompt-recall"><dt>Saved preference</dt><dd><strong>Prefers Oatly oat milk</strong> <span>With memory</span></dd></div>
+    <div><dt>Request</dt><dd>Find plant-based milk.</dd></div>
+    <div><dt>Hold fixed</dt><dd>Shopper, model, instructions, and catalog.</dd></div>
   </dl>
 </figure>
 <div class="memory-results">
   <article class="memory-pick">
-    <div class="memory-pick-copy">
-      <h2>Without memory</h2>
-      <p class="memory-product-name">Oat milk</p>
-    </div>
+    <div class="memory-pick-copy"><h2>Empty memory</h2><p class="memory-product-name">plant-based milk</p><p>Example catalog query</p></div>
     <div class="memory-pick-art">{{image:generic-oat-milk.webp|}}</div>
   </article>
   <article class="memory-pick with-memory">
-    <div class="memory-pick-copy">
-      <h2>With memory</h2>
-      <p class="memory-product-name">Oatly oat milk</p>
-    </div>
+    <div class="memory-pick-copy"><h2>Saved visit</h2><p class="memory-product-name">Oatly plant-based milk</p><p>Example catalog query</p></div>
     <div class="memory-pick-art">{{image:oatly-original-carton.webp|}}</div>
   </article>
 </div>
-<p class="memory-context">{{icon:eye}} <strong>In <code>04_memory.ipynb</code>,</strong> inspect the recalled fact and selected item.</p>
+<p class="memory-context">{{icon:eye}} <strong>Run <code>04_memory.ipynb</code>.</strong> Compare the <code>load_memory</code> result and <code>search_products</code> query in both traces.</p>
 </div>
-<footer class="slide-footer"><span>Illustrative comparison</span><span>5</span></footer>
-<template class="speaker-notes"><p>This is a simplified example of model input. The first three lines are shared. The memory lookup adds the fourth line for the with-memory run. Oatly is an available match, so the instruction gives the model a reason to choose it. In the notebook, hold the model, instructions, request, and catalog fixed, then inspect the fact and item in each trace. Use fresh sessions for the same shopper; only preference retrieval changes. The no-memory answer can still choose Oatly by chance: this illustrative pair does not promise a different winner. The app recommends an item; it does not mutate a shopping list.</p><p><a href="https://www.oatly.com/en-us/products/oatmilk/oatmilk-32-oz">Oatly carton image</a></p></template>
+<footer class="slide-footer"><span>5</span></footer>
+<template class="speaker-notes"><p>Use fresh sessions for the same shopper. Ask which visit was returned and whether it influenced the catalog query. The empty-memory run can pick the same brand by chance. This pair does not promise a different winner. The activity compares the observed traces from your own notebook run.</p><p><a href="https://www.oatly.com/en-us/products/oatmilk/oatmilk-32-oz">Oatly carton image</a></p></template>
 </section>

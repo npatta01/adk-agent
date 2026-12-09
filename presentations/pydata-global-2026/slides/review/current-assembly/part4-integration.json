@@ -16,10 +16,10 @@
     "part4-result-states",
     "part4-results"
   ],
-  "local_links_checked": 3,
-  "source_fingerprints": 117,
+  "local_links_checked": 2,
+  "source_fingerprints": 118,
   "repeat_and_portable_builds_byte_identical": true,
-  "preview_sha256": "d17a58cc21125605e574f2f8f1c98c95a27c539db829e2c459ace5adbf756349",
+  "preview_sha256": "324759491fda2f569c725eed3d5347c468cae6e2c98437d566a09bb2a99ad3b4",
   "browser_rendering": "unverified; no browser attempted after recorded source-chat policy rejection",
   "browser_interactions": "unverified",
   "live_model_or_judge_calls": 0

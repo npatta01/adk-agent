@@ -1,7 +1,7 @@
 # Small TLJH on Google Cloud
 
 The Hub uses one `e2-medium` (4 GB RAM), verified on December 6, 2026. It uses
-FirstUse username/password authentication, allows only `npatta01` during private
+FirstUse username/password authentication, uses an allowlist during private
 preparation, and limits HTTPS to the confirmed home IP. Phoenix runs on a separate
 VM at [phoenix.np-training.dev](https://phoenix.np-training.dev), with HTTPS and a
 shared viewer login. See the [Phoenix setup guide](phoenix/README.md).
@@ -127,28 +127,30 @@ use `generate_system_username` as shown in the cleanup procedure below.
 
 ## 4. Workshop repository and packages
 
-Each user's browser automatically opens nbgitpuller after their server is
-ready. The first visit clones the repository; later visits pull upstream
-changes while preserving local work, then open JupyterLab here:
+The course comes from the private source repository, `npatta01/adk-agent`.
+The Hub pulls a read-only teaching repository at `/srv/search-workshop/course.git`.
+Its `COURSE-SOURCE.txt` records the source revision. Only the workshop notebooks,
+helpers, assets, Skills, and shared requirements are exported. The course
+repository contains independent snapshot commits, so student servers can pull
+the files with their ordinary Linux permissions.
 
-```text
-~/search-agent-study-group
-```
+Each new server opens nbgitpuller, clones or updates `~/adk-agent`, and goes
+straight to `presentations/pydata-global-2026/notebooks/00_setup.ipynb`.
+Existing servers can [sync and open Notebook 0](https://search-workshop.np-training.dev/hub/user-redirect/git-pull?repo=file%3A%2F%2F%2Fsrv%2Fsearch-workshop%2Fcourse.git&branch=main&targetPath=adk-agent&urlpath=lab%2Ftree%2Fadk-agent%2Fpresentations%2Fpydata-global-2026%2Fnotebooks%2F00_setup.ipynb).
+The explicit `targetPath` keeps refreshes in the same checkout.
 
-Users can also refresh it immediately without stopping their server with this
-link:
+Prepare the course repository before enabling student access. Export the
+reviewed teaching paths from a pinned source revision, then commit the export
+to `main` of the server-local bare repository. For an update, fast-forward
+that branch so existing JupyterLab checkouts can pull the revision. Keep the
+bare repository root-owned with read access for students. Git needs the exact
+path configured as a trusted `safe.directory` for its local upload-pack.
+Verify `git ls-remote file:///srv/search-workshop/course.git refs/heads/main`
+as an ordinary local user.
 
-[Open or sync `search-agent-study-group`](https://search-workshop.np-training.dev/hub/user-redirect/git-pull?repo=https%3A%2F%2Fgithub.com%2Fabsurdwall%2Fsearch-agent-study-group.git&targetPath=search-agent-study-group&urlpath=lab%2Ftree%2Fsearch-agent-study-group&branch=main)
-
-The explicit `targetPath` keeps this link aligned with the automatic startup
-sync. Without it, nbgitpuller derives the folder name from the URL and may
-create a second folder named `search-agent-study-group.git`.
-
-If a sync fails, nbgitpuller shows the error in the browser without blocking
-access to the running server. The user can return to the Hub home page or open
-JupyterLab directly and retry the sync link later.
-
-nbgitpuller syncs files; it does not install Python packages. `create.sh` installs the combined dependencies from the project notebook requirements into TLJH's shared user environment, so all users see the same packages. Distributed notebooks never install packages into individual kernels.
+nbgitpuller syncs files. Manage the shared Python environment separately using
+the exported `workshop/requirements.txt`. Attendee notebooks use the Hub's
+installed dependencies.
 
 The shared environment pins **ADK 2.15.1** with **MCP 2.3.0** and **Google GenAI 2.34.0**. ADK 2.15.1 supports MCP 2.x but requires `google-genai<3`, so keep the GenAI SDK on the compatible 2.x release. Keep the shared environment and [`workshop/requirements.txt`](../../workshop/requirements.txt) aligned so every participant runs the APIs shown in the workshop. Updating the requirements in Git does not update an already running hub; install them into its shared user environment before teaching with this baseline.
 
@@ -174,7 +176,7 @@ TLJH's `/etc/skel` creates this link in each new user's home directory:
 
 The link always reads the shared file; credentials are not copied into user
 homes. The workshop notebooks use `load_dotenv()`, which finds `.env` in the
-parent home directory when they run inside `~/search-agent-study-group`.
+parent home directory when they run inside `~/adk-agent`.
 
 Restart running kernels or user servers after changing the shared file so code
 loads the new values.
@@ -266,7 +268,7 @@ sudo userdel --remove "$SYSTEM_USER"
 ```
 
 Afterward, an allowed user can sign in again and TLJH will create a
-new home. Deleting only `~/search-agent-study-group` is less destructive: the
+new home. Deleting only `~/adk-agent` is less destructive: the
 next server start will clone/sync that repository again. Deleting an entire
 home while leaving its Unix account in place is not supported; remove the
 account with the procedure above so TLJH can recreate it.

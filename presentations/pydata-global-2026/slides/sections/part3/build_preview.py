@@ -39,7 +39,7 @@ out = ROOT / 'preview'
 out.mkdir(exist_ok=True)
 target = out / 'part3-preview.html'
 target.write_text(page)
-frames = re.findall(r'<section class="slide memory-slide" id="([^"]+)">\s*<header class="slide-header"><h1>(.*?)</h1>', source)
+frames = re.findall(r'<section class="slide memory-slide" id="([^"]+)">\s*<header class="slide-header">(?:<p class="eyebrow">[^<]*</p>)?<h1>(.*?)</h1>', source)
 assert len(frames) == len({sid for sid, _ in frames}) == 5
 manifest = {
     'status': 'Part 3 review draft',

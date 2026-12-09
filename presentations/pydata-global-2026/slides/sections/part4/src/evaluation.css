@@ -142,3 +142,15 @@
 .p4-submission-layout .p4-evaluator-scene figcaption {font-size:21px;gap:12px;}
 .p4-submission-layout .p4-evaluator-scene figcaption strong {font-size:17px;}
 @media(max-width:799px){.p4-submission-layout{grid-template-columns:minmax(0,1fr);gap:24px;}.p4-criteria-card{width:min(100%,460px);box-sizing:border-box;justify-self:center;}.p4-submission-layout .p4-evaluator-scene img{height:auto;max-height:270px;}}
+
+#part4-criteria .content {gap:14px;}
+#part4-criteria .p4-live-cases {font-size:21px;line-height:1.35;}
+#part4-criteria .p4-grader-map {font-size:21px;table-layout:fixed;}
+#part4-criteria .p4-grader-map th,#part4-criteria .p4-grader-map td {padding:10px 14px;}
+#part4-criteria .p4-grader-map code {font-size:.92em;overflow-wrap:anywhere;}
+#part4-criteria .p4-visual-line {font-size:21px;line-height:1.35;}
+@media(max-width:799px) {
+  #part4-criteria .p4-grader-map {font-size:17px;}
+  #part4-criteria .p4-grader-map th,#part4-criteria .p4-grader-map td {padding:10px 7px;}
+  #part4-criteria .p4-live-cases,#part4-criteria .p4-visual-line {font-size:18px;}
+}

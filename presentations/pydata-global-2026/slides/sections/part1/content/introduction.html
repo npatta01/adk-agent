@@ -52,7 +52,7 @@
   <header class="slide-header"><h1>What does the model receive?</h1></header>
   <div class="content">
     <div class="p1-input-pair"><article class="p1-conversation-input"><h2>Conversation</h2><div><h3>System instruction</h3><p>“You are a helpful shopping assistant. Use the available tools when needed and base your answer on their results.”</p></div><div><h3>Shopper request</h3><p>“Find two highly rated 55-inch 4K TVs under $400.”</p></div></article><article class="p1-tool-input"><h2>Available tool <span>definition summary</span></h2><dl class="p1-contract"><div><dt>Name</dt><dd><code>search_products</code></dd></div><div><dt>Purpose</dt><dd>Search the catalog</dd></div><div><dt>Input</dt><dd><code>query: string</code></dd></div></dl></article></div>
-    <div class="p1-model-inputs"><span class="p1-input-conversation">Conversation</span><b>+</b><span>Tool definitions</span><b aria-hidden="true">→</b><strong>LLM</strong></div>
+    <div class="p1-model-inputs"><span class="p1-input-conversation">Conversation</span><b>+</b><span>Tool metadata</span><b aria-hidden="true">→</b><strong>LLM</strong></div>
   </div>
   <template class="speaker-notes"><h3>Presenter cue</h3><p>Separate the two inputs. Instructions guide the task; tool definitions describe operations the model can request. At this point the program has supplied the inputs, but no function has run. The next slide shows the model's request.</p><h3>Source and preparation</h3><p>First of the smaller steps replacing the dense exchange from browser comment 4. System instruction matches the selected notebook; the shopper request is its first sentence. The right block is a simplified definition summary, not provider wire format. Keep this provider/framework-independent until the later comparison.</p></template>
 </section>
@@ -71,7 +71,6 @@
   <header class="slide-header"><h1>Our program runs the function</h1></header>
   <div class="content">
     <div class="p1-execution-flow"><div><h2>Input</h2><p><code>query</code></p><blockquote>“{{call_query}}”</blockquote></div><span class="p1-arrow" aria-hidden="true">→</span><div class="p1-executing-function">{{icon:braces}}<h2>Python function</h2><code>search_products</code></div><span class="p1-arrow" aria-hidden="true">→</span><div class="p1-returned-result"><h2>Result</h2><p><strong>{{search_count}} candidates</strong></p><p>Product records with IDs, names, prices and ratings.</p></div></div>
-    <span class="p1-recorded">Selected saved search result · historical example</span>
     <p class="p1-key">The function returns data to our program.</p>
   </div>
   <template class="speaker-notes"><h3>Presenter cue</h3><p>Our program takes the name and arguments from the request and executes the function. The function does the actual catalog lookup. Keep the result at the program boundary here; the next slide explains how it reaches the model.</p><h3>Source and preparation</h3><p>Third step for browser comment 4. Query comes from the saved call arguments. Candidate count is an available saved response field. Product-field names follow the actual catalog preview schema; the saved candidate dictionaries are truncated, so no unseen candidate values are supplied. This preview makes no catalog request.</p></template>
@@ -88,6 +87,6 @@
 
 <section class="slide p1-slide p1-framework-transition" id="part1-framework-transition" data-time="Transition to implementation">
   <header class="slide-header"><h1>Who manages this loop?</h1></header>
-  <div class="content"><div class="p1-coordination-roles"><div>{{icon:messages-square}}<h2>Call the model</h2></div><div>{{icon:wrench}}<h2>Run tools</h2></div><div>{{icon:refresh-cw}}<h2>Keep the conversation</h2></div></div><p class="p1-transition-line">We can write this coordination code ourselves,<br>or use an agent framework.</p></div>
+  <div class="content"><div class="p1-coordination-roles"><div>{{icon:messages-square}}<h2>Call the model</h2></div><div>{{icon:wrench}}<h2>Run tools</h2></div><div>{{icon:refresh-cw}}<h2>Keep the conversation</h2></div></div><p class="p1-transition-line">We can write this coordination code ourselves, <br>or use an agent framework.</p></div>
   <template class="speaker-notes"><h3>Presenter cue</h3><p>Pause after the complete exchange. We have seen what must happen; now ask who coordinates it. This motivates the client/framework comparison on the next slide.</p><h3>Source and preparation</h3><p>Added for browser comment 5. This transition introduces no new capability or claim that a framework is required. The same ordinary catalog functions are used in either approach.</p></template>
 </section>

@@ -66,8 +66,8 @@ NOTES = {
     'opening-outcomes': 'Introduce the five outcomes: context/tool loop, TV tracing, MCP plus a Skill, milk recall and recommendation checks. Live and replay execution evidence is tracked in the notebook receipts.',
     'opening-agenda': 'Tracing begins with the first LLM call and is inspected throughout. The later failure walkthrough is deeper diagnosis.',
     'setup': 'Invite attendees to validate their environment before the teaching begins.',
-    'setup-open': 'Open https://search-workshop.np-training.dev/ and the conference-local notebooks/00_setup.ipynb. Notebook 0 is validation only; do not walk through its code. Hosted access and observed checks remain separate evidence.',
-    'setup-ready': 'Run the approved four-cell Notebook 0 with notebook0_utils.py beside it. Its final cell confirms the exact model trace, then prints: ✅ If you got this far, your setup is ready! PR #37 records current execution. Previous eight-check scores are historical; actual attendee access after deployment is separate.',
+    'setup-open': 'Share the Phoenix viewer sign-in with attendees. Ask them to open presentations/pydata-global-2026/notebooks/00_setup.ipynb in JupyterHub and choose Run → Run All Cells. Wait for the green check, then ask them to open the trace from their run.',
+    'setup-ready': 'Open the new Phoenix trace from Notebook 0. A trace groups one workshop turn. Select the call_llm span and open Messages. Later, execute_tool spans will show the runtime’s tool calls.',
     'basics-prerequisites': 'Briefly confirm the familiar Python and LLM-call starting point.',
     'part0-transition': 'Hand off to the Part 0 content under review in the main chat.',
 }

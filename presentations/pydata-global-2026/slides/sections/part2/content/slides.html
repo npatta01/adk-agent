@@ -3,7 +3,7 @@
   <div class="content">
     <figure class="p2-skills-server-map" role="group" aria-label="On a shared workbench, the open Search Skill provides reusable guidance to the agent. Separately, the application's MCP client carries tool calls and results between the agent application and the MCP server.">
       <div class="p2-guidance-workspace">
-        <div class="p2-skill-library"><h2>Skills</h2><p>Reusable guidance</p><div class="p2-closed-skill-tabs"><span>Compare</span><span>Recommend</span></div><article class="p2-skill-open" aria-label="Open Skill: Search guidance"><div class="p2-open-skill-heading">{{icon:folder-open}}<h3>Search</h3><span>Open</span></div><ul><li>Put constraints in one query.</li><li>Fetch full details to compare.</li></ul></article></div>
+        <div class="p2-skill-library"><h2>Skills</h2><p>Folders of instructions the agent can load.</p><div class="p2-closed-skill-tabs"><span>Compare</span><span>Recommend</span></div><article class="p2-skill-open" aria-label="Open Skill: Search guidance"><div class="p2-open-skill-heading">{{icon:folder-open}}<h3>Search</h3><span>Open</span></div><ul><li>Put constraints in one query.</li><li>Fetch full details to compare.</li></ul></article></div>
         <div class="p2-skill-guidance-arrow" aria-hidden="true"><span>guides</span><i></i></div>
         <div class="p2-search-reader"><img src="{{section_art}}" alt="The familiar smiling robot leans attentively toward the open guidance card, with relaxed arms behind the workbench and no handheld book."><h2>Agent</h2></div>
       </div>
@@ -36,7 +36,7 @@
           <div class="p2-service-link" aria-hidden="true">{{icon:arrow-right}}</div>
           <div class="p2-service">{{icon:database}}<span>Catalog API</span></div>
         </div>
-        <p class="p2-problem-takeaway">Our app owns the integration code.</p>
+        <p class="p2-problem-takeaway">MCP supplies a standard tool interface.</p>
       </div>
       <div class="p2-problem p2-guidance">
         <h2>Building a capability</h2>
@@ -46,7 +46,7 @@
           <p class="p2-search-preparation">Clarify the need, budget and features. Choose useful queries.</p>
           <dl class="p2-search-result-cases"><div><dt>Too many matches</dt><dd>Narrow the query</dd></div><div><dt>No matches</dt><dd>Broaden or clarify</dd></div><div><dt>Unclear request</dt><dd>Ask a question</dd></div><div><dt>Unavailable item</dt><dd>Offer alternatives</dd></div></dl>
         </div>
-        <p class="p2-problem-takeaway">We need reusable guidance for the task.</p>
+        <p class="p2-problem-takeaway">A Skill packages reusable task guidance.</p>
       </div>
     </figure>
   </div>
@@ -103,13 +103,13 @@
   </header>
   <div class="content">
     <div class="p2-client-example">
-      <figure class="code-block p2-python-code"><figcaption><span>Inside an initialized MCP session</span><span class="p2-code-scroll-hint">Swipe code ↔</span></figcaption><pre tabindex="0" aria-label="Python MCP discovery and calling excerpt"><code data-snippet="mcp-client">{{snippet:mcp-client}}</code></pre></figure>
+      <figure class="code-block p2-python-code"><figcaption><span>Manual client call · Python chooses the tool</span><span class="p2-code-scroll-hint">Swipe code ↔</span></figcaption><pre tabindex="0" aria-label="Python MCP discovery and calling excerpt"><code data-snippet="mcp-client">{{snippet:mcp-client}}</code></pre></figure>
       <div class="p2-client-reading">
         <div><h2>{{icon:eye}} Discover</h2><p>Display the names of the server's tools.</p></div>
         <div><h2>{{icon:arrow-right}} Call</h2><p><code>result</code> contains the tool's response.</p></div>
       </div>
     </div>
-    <p class="p2-code-takeaway">The server supplies the tool definitions and handles the call.</p>
+    <p class="p2-code-takeaway">Product detail lookup · Python <code>get_product_details</code> → MCP <code>product_details</code>.</p>
   </div>
   <template class="speaker-notes">
     <h3>Presenter cues</h3>
@@ -209,7 +209,7 @@
   <header class="slide-header"><p class="eyebrow">Your turn</p><h1>Run the agent with MCP and a Skill</h1></header>
   <div class="content"><div class="p2-activity-layout"><div>
     <p class="p2-activity-file">Open <code>03_mcp_skills.ipynb</code></p>
-    <ol class="p2-activity-steps"><li><strong>Run the supplied cells.</strong><span>Search for TVs, then ask for the follow-up comparison.</span></li><li><strong>Open the trace.</strong><span>Find Skill loading and the catalog tool calls.</span></li><li><strong>Compare with Python tools.</strong><span>What stayed the same? What now comes through MCP?</span></li></ol>
-  </div><figure><img src="{{activity_art}}" alt="The fox shopper uses a laptop while the upright agent consults Search guidance beside the shopping results."><figcaption>Same shopper and request · guidance + MCP tools</figcaption></figure></div></div>
-  <template class="speaker-notes"><h3>Presenter cue</h3><p>Pause here for the notebook session. Participants run complete supplied cells; no live coding. Use the same two shopping requests as Notebook 2. Inspect actual Skill loading, tool names and returned-ID dependencies; do not require one rigid sequence of calls per turn.</p><p>The MCP detail operation is product_details. The prior notebook used get_product_details. The notebook closes its MCP connection. Live and constructed replay outputs remain clearly labelled.</p></template>
+    <ol class="p2-activity-steps"><li><strong>Run the supplied cells.</strong><span>Compare one TV search using Python tools and MCP. Then run the search with the Skill.</span></li><li><strong>Open the trace.</strong><span>Find Skill loading and the catalog tool calls.</span></li><li><strong>Compare with Python tools.</strong><span>What stayed the same? What now comes through MCP?</span></li></ol>
+  </div><figure><img src="{{activity_art}}" alt="The fox shopper uses a laptop while the upright agent consults Search guidance beside the shopping results."><figcaption>Same search · different tool connections</figcaption></figure></div></div>
+  <template class="speaker-notes"><h3>Presenter cue</h3><p>Pause here for the notebook session. Participants run complete supplied cells; no live coding. First compare Python and MCP on the same TV request in two fresh sessions. Then run the Skill example and open its trace. Inspect actual Skill loading, tool names and returned-ID dependencies; do not require one rigid sequence of calls per turn.</p><p>The MCP detail operation is product_details. The prior notebook used get_product_details. The notebook closes its MCP connection. Live and constructed replay outputs remain clearly labelled.</p></template>
 </section>
