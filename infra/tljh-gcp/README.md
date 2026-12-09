@@ -1,8 +1,8 @@
 # Small TLJH on Google Cloud
 
 The Hub uses one `e2-medium` (4 GB RAM), verified on December 6, 2026. It uses
-FirstUse username/password authentication, uses an allowlist during private
-preparation, and limits HTTPS to the confirmed home IP. Phoenix runs on a separate
+Clerk authentication and limits HTTPS to approved IP addresses during private
+preparation. Phoenix runs on a separate
 VM at [phoenix.np-training.dev](https://phoenix.np-training.dev), with HTTPS and a
 shared viewer login. See the [Phoenix setup guide](phoenix/README.md).
 
@@ -58,72 +58,33 @@ configuring login. Install the [HTTP certificate override](OPERATIONS.md#preserv
 
 ## 3. Configure authentication
 
-The live deployment uses `firstuseauthenticator.FirstUseAuthenticator`.
-Returning users supply the password they chose on their first login. The
-[owner-only login](OPERATIONS.md#apply-owner-only-login) and
-[workshop-opening](OPERATIONS.md#reopen-for-the-workshop) commands are in the
-operations runbook.
+The private Hub uses the **Search ADK Workshop** Clerk development instance.
+From the [Hub login page](https://search-workshop.np-training.dev/hub/login),
+choose **Sign in with Clerk**. Clerk keeps GitHub and Google sign-in enabled.
+The manual signup form asks for a username and password and works without an
+email address. An account with a verified email can also sign in with an email
+code.
 
-On a fresh deployment, first establish HTTPS and the home-IP firewall. Then,
-over IAP, temporarily enable FirstUse registration while keeping the bootstrap
-administrator blocked:
-
-```bash
-sudo tljh-config set auth.type firstuseauthenticator.FirstUseAuthenticator
-sudo tljh-config add-item auth.FirstUseAuthenticator.blocked_users gh-npatta01
-sudo tljh-config set auth.FirstUseAuthenticator.min_password_length 8
-sudo tljh-config set auth.FirstUseAuthenticator.create_users true
-sudo tljh-config set auth.FirstUseAuthenticator.allow_all true
-sudo tljh-config reload hub
-```
-
-Create the normal `npatta01` account from the allowed home connection, then
-apply the runbook's guarded owner-only command. Do not grant administrator
-privileges to an unclaimed username.
-
-### Optional: switch to Clerk OIDC
-
-Clerk is an alternative to the current FirstUse flow. Enable Google and GitHub in the Clerk
-application, and add this redirect URL:
+In TLJH, the root-only override at
+`/opt/tljh/config/jupyterhub_config.d/95-workshop-clerk.py` configures
+`oauthenticator.generic.GenericOAuthenticator` with Clerk's OAuth endpoints and
+the `openid` scope. The OAuth application uses this callback.
 
 ```text
 https://search-workshop.np-training.dev/hub/oauth_callback
 ```
 
-Create a Clerk OAuth application and configure TLJH with its client ID and
-secret. The following is the complete OIDC setup; replace the client ID and
-secret, but keep the Clerk instance URLs:
+Keep the Clerk OAuth client secret in the encrypted operator bundle. The Hub
+uses the Clerk subject claim (`sub`) to resolve a stable workspace. The
+existing owner's Clerk identity maps to the `gh-npatta01` administrator
+account. New attendees receive separate `clerk-…` workspaces. An attendee
+keeps their workspace when they change profile details or add a sign-in method
+to the same Clerk account.
 
-```bash
-sudo tljh-config set auth.type oauthenticator.generic.GenericOAuthenticator
-sudo tljh-config set auth.GenericOAuthenticator.client_id CLERK_CLIENT_ID
-sudo tljh-config set auth.GenericOAuthenticator.authorize_url https://next-shark-17.clerk.accounts.dev/oauth/authorize
-sudo tljh-config set auth.GenericOAuthenticator.token_url https://next-shark-17.clerk.accounts.dev/oauth/token
-sudo tljh-config set auth.GenericOAuthenticator.userdata_url https://next-shark-17.clerk.accounts.dev/oauth/userinfo
-sudo tljh-config set auth.GenericOAuthenticator.oauth_callback_url https://search-workshop.np-training.dev/hub/oauth_callback
-sudo tljh-config set auth.GenericOAuthenticator.username_claim email
-sudo tljh-config set auth.GenericOAuthenticator.userdata_from_id_token False
-sudo tljh-config set auth.GenericOAuthenticator.allow_all True
-sudo tljh-config add-item auth.GenericOAuthenticator.scope openid
-sudo tljh-config add-item auth.GenericOAuthenticator.scope email
-sudo tljh-config remove-item users.admin gh-npatta01
-sudo tljh-config add-item users.admin npatta01@gmail.com
-read -rsp 'Clerk client secret: ' CLERK_CLIENT_SECRET; echo
-sudo tljh-config set auth.GenericOAuthenticator.client_secret "$CLERK_CLIENT_SECRET"
-unset CLERK_CLIENT_SECRET
-sudo tljh-config reload
-```
-
-The Clerk-hosted sign-in page provides both Google and GitHub buttons. User
-names are their verified primary email addresses. The `email` scope already
-provides this value, so no custom authenticator or mapping is needed. Manage
-access and admin status from **Hub Control Panel → Admin**.
-
-Email punctuation such as `.` and `@` is valid in the Hub username. TLJH keeps
-that email visible in JupyterHub and deterministically derives a separate Linux
-account name for the user's server and home directory. The Linux name can be
-shortened and given a numeric suffix, so never strip punctuation or guess it;
-use `generate_system_username` as shown in the cleanup procedure below.
+A completed Clerk sign-in is sufficient once the client can reach the private
+Hub. The Hub uses no attendee allowlist and requests no verified-email claim.
+The [preparation firewall rules](OPERATIONS.md#create-or-update-preparation-firewall-rules)
+control who can reach it.
 
 ## 4. Workshop repository and packages
 
@@ -227,55 +188,98 @@ These commands do not delete user homes, notebooks, or repository checkouts.
 
 ## 6. Manage users
 
-With the current FirstUse flow, registration and the owner allowlist are
-managed through `tljh-config` using the operations runbook. To block an account,
-add its exact username to `auth.FirstUseAuthenticator.blocked_users` and reload
-the Hub.
+Open [Hub Admin](https://search-workshop.np-training.dev/hub/admin) to find a
+user and manage their server. Ask the attendee for the username in their
+JupyterLab address, the segment after `/user/`. Match it to the exact name in
+Admin. Clerk display names and email addresses can differ from Hub names.
 
-If the optional Clerk flow is enabled, Clerk controls authentication: approve
-people through its dashboard or waitlist and limit its sign-up window. Hub
-accounts are created on the first permitted sign-in.
+### Reset one user's environment
 
-Use **Hub Control Panel → Admin** to manage admin status and running servers.
-To revoke access, block the account in the active authenticator, then stop and
-delete the Hub user. Stock TLJH deliberately leaves the Unix account and home
-directory in place, so removing the Hub record alone does not remove the
-user's files.
+For a stuck kernel, have the attendee save their notebook and select
+**Kernel → Restart Kernel**. For a bad workshop checkout, reset the checkout
+below. To clear user-installed packages and settings as well, reset the home.
 
-### Permanently delete a user's files
-
-First stop the user's server from the Hub Admin page. Then run this manually
-over SSH when you want a clean reset. Replace `person@example.com` with the
-exact Hub username shown in the Admin page. The helper computes TLJH's
-shortened Unix name (including its collision-avoidance hash), and the
-home-directory check prevents deleting the wrong account:
+1. Ask the attendee to save their notebooks and wait before opening the Hub
+   again. In Hub Admin, select **Stop Server** beside their exact username.
+2. Connect to the VM over IAP.
 
 ```bash
-HUB_USER='person@example.com'
-SYSTEM_USER="$(sudo /opt/tljh/hub/bin/python3 - "$HUB_USER" <<'PY'
+gcloud compute ssh tljh \
+  --project=np-public-training --zone=us-east4-c --tunnel-through-iap
+```
+
+3. Copy the exact Hub username into `HUB_USER`. Use `checkout` to refresh the
+   course files, or change `RESET_SCOPE` to `home` for a fresh user environment.
+
+```bash
+HUB_USER='PASTE_EXACT_HUB_USERNAME'
+RESET_SCOPE=checkout
+
+sudo bash -s -- "$HUB_USER" "$RESET_SCOPE" <<'RESET'
+set -euo pipefail
+hub_user=$1
+scope=$2
+system_user="$(/opt/tljh/hub/bin/python3 - "$hub_user" <<'PY'
 import sys
 from tljh.user_creating_spawner import generate_system_username
 
 print(generate_system_username("jupyter-" + sys.argv[1]))
 PY
 )"
-HOME_DIR="$(getent passwd "$SYSTEM_USER" | cut -d: -f6)"
-test "$HOME_DIR" = "/home/$SYSTEM_USER" || {
-  echo "Refusing to delete unexpected account/home: $SYSTEM_USER $HOME_DIR" >&2
+home_dir="$(getent passwd "$system_user" | cut -d: -f6)"
+if [[ "$home_dir" != "/home/$system_user" || ! -d "$home_dir" || -L "$home_dir" ]]; then
+  echo "Expected a regular home for $system_user. Check the Hub username." >&2
   exit 1
-}
-sudo userdel --remove "$SYSTEM_USER"
+fi
+
+process_status=0
+pgrep -u "$system_user" >/dev/null || process_status=$?
+if [[ "$process_status" != 1 ]]; then
+  echo "Stop the attendee's server and confirm its processes have exited." >&2
+  exit 1
+fi
+
+case "$scope" in
+  checkout) source="$home_dir/adk-agent" ;;
+  home) source="$home_dir" ;;
+  *) echo "Choose checkout or home." >&2
+     exit 1 ;;
+esac
+if [[ ! -d "$source" || -L "$source" ]]; then
+  echo "Expected a regular directory at $source." >&2
+  exit 1
+fi
+
+backup="$(mktemp -d /home/.workshop-reset.XXXXXXXX)"
+saved="$backup/$(basename "$source")"
+printf 'Backup directory %s\n' "$backup"
+mv -T -- "$source" "$saved"
+
+if [[ "$scope" == home ]]; then
+  if ! /usr/sbin/mkhomedir_helper "$system_user" 0077 /etc/skel \
+    || ! test -L "$home_dir/.env" \
+    || ! runuser -u "$system_user" -- test -r "$home_dir/.env"; then
+    if [[ -e "$home_dir" || -L "$home_dir" ]]; then
+      mv -T -- "$home_dir" "$backup/incomplete-home"
+    fi
+    mv -T -- "$saved" "$home_dir"
+    echo "Could not initialize the fresh home. Restored the original." >&2
+    exit 1
+  fi
+fi
+printf 'Reset complete. Original files are at %s\n' "$saved"
+RESET
 ```
 
-Afterward, an allowed user can sign in again and TLJH will create a
-new home. Deleting only `~/adk-agent` is less destructive: the
-next server start will clone/sync that repository again. Deleting an entire
-home while leaving its Unix account in place is not supported; remove the
-account with the procedure above so TLJH can recreate it.
+4. Ask the attendee to start their server and open Notebook 0. The Hub
+   restores the course checkout from its teaching repository. Run the setup
+   check to confirm the shared environment is readable.
 
-Use `gcloud` and IAP for the VM and Hub configuration. FirstUse is the current
-login method; Clerk applies only if explicitly enabled. The existing owner is
-a normal user, while `/hub/admin` is available only to configured administrators.
+The reset preserves the attendee's Clerk account, Hub username, and Linux
+UID. The original checkout or home is moved to the root-only backup printed
+by the command. To restore it, stop the same server again, move the
+replacement directory aside, and move the saved directory back to its
+original path.
 
 ## 7. Teardown
 

@@ -12,9 +12,9 @@ from this portable runbook.
 | Runtime size | `e2-medium`, 4 GB RAM; verified December 6, 2026 |
 | Boot disk | Existing 40 GB balanced persistent disk |
 | Reserved IP / hostname | `136.70.187.63` / `search-workshop.np-training.dev` |
-| Login | FirstUse with an allowlist during preparation |
-| Registration | Disabled |
-| HTTPS source | Operator-supplied home IPv4 (`/32`) |
+| Login | Clerk via GitHub, Google, email code, or username and password |
+| Registration | Open in Clerk with no attendee allowlist |
+| HTTPS source | Approved individual IPv4 addresses (`/32`) |
 | SSH recovery | Google IAP and OS Login |
 | Certificate validation | HTTP-01 on public port 80 |
 | Teaching source | Root-owned `/srv/search-workshop/course.git` snapshot of `npatta01/adk-agent` |
@@ -81,6 +81,11 @@ concurrent users, then include 20–40% memory headroom as described in the
 [TLJH sizing guide](https://tljh.jupyter.org/en/latest/howto/admin/resource-estimation.html).
 
 ## Apply owner-only login
+
+Use this section only for recovery with the legacy FirstUse authenticator.
+Clerk controls sign-in on the current Hub. See the
+[authentication setup](README.md#3-configure-authentication) and
+[per-user reset procedure](README.md#reset-one-users-environment).
 
 This command targets the existing Hub. It refuses to reserve an owner username
 without an initialized password. No password value is printed or changed.
@@ -195,10 +200,10 @@ before the Hub so the Hub republishes routes after proxy regeneration.
 
 ## Reopen for the workshop
 
-Public access requires verified identity sign-in. Configure and verify the
-[OAuth flow](README.md#optional-switch-to-clerk-oidc) before widening HTTPS
-access. For a password-only rehearsal, use private IAP and one temporary
-allowlisted test account.
+For a public workshop, use a production Clerk instance and verify its
+[OAuth flow](README.md#3-configure-authentication) before widening HTTPS
+access. The current private Hub uses Clerk development mode, which accepts
+[test email codes](https://clerk.com/docs/guides/development/testing/test-emails-and-phones).
 
 After a fresh OAuth sign-in opens Notebook 0 and its Phoenix trace, open
 HTTPS at the agreed time. These commands retain the preparation rules for
@@ -212,8 +217,8 @@ done
 ```
 
 At the end of the access window, re-enable those two rules with
-`gcloud compute firewall-rules update --no-disabled`. Keep the bootstrap
-administrator blocked and the HTTP certificate override in place.
+`gcloud compute firewall-rules update --no-disabled`. Keep the Clerk owner
+binding and the HTTP certificate override in place.
 
 ## Verify the running Hub
 
