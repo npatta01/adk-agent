@@ -14,13 +14,13 @@ Participants run complete supplied cells in the prepared workshop Hub. Every not
 
 Notebooks 2–5 share the ADK turn helper in `pydata_course/live.py`. Notebooks 3 and 4 share the product cards in `pydata_course/ui_tools.py` and `pydata_course/notebook_views.py`. Notebook 2’s Python catalog tools use the same `ORDER_API_BASE_URL` setting as Notebook 0. An HTTP 404 from its product details becomes a `not_found` tool result.
 
-The [shared agent definition](pydata_course/shopping_agent.py) combines Notebook 3’s MCP catalog, product-research Skill, and cards with ADK memory lookup and the existing Orders API tool. Notebook 4 displays this source. Notebook 5 shows the session loop, output fields, and graders. It uses `workshop/evaluation.py` to load cases, capture the actual ADK tool schemas, and select the tool evidence sent to Phoenix.
+The [shared agent definition](../notebooks/pydata_course/shopping_agent.py) combines Notebook 3’s MCP catalog, product-research Skill, and cards with ADK memory lookup and the existing Orders API tool. Notebook 4 displays this source. Notebook 5 shows the session loop, output fields, and graders. It uses `workshop/evaluation.py` to load cases, capture the actual ADK tool schemas, and select the tool evidence sent to Phoenix.
 
 ## Evidence labels
 
 - Part 1’s historical TV answers are preserved **verbatim** in the evidence fixtures. The earlier notebook drafts used them for answer-coverage and selected-ID checks.
 - Part 0 slide outputs are constructed teaching examples. Notebook 1 displays the results returned by its live calls.
-- Inspect the live MCP trace for the tools the model actually called and for any Skill load. The Python-to-MCP mapping in the offline test fixtures is a constructed reference.
+- Inspect the live MCP trace for the tools the model actually called and for any Skill load. The historical TV examples are in the slide deck’s teaching evidence.
 - In Notebook 4, compare the memory responses and catalog queries before comparing the cards. The December 7 rehearsal contains six Phoenix screenshots from its two comparison chats.
 - In Notebook 5, the tool invocation and answer graders inspect the live agent’s outputs. The ordered tool-path check compares the sequence of tool names. Notebook 5 provides the links for the shopping, memory, and scope experiments.
 - Live model and ADK helpers provide a specific trace URL and flush result; a URL/flush alone does not certify that Phoenix recorded the trace. Usage summaries distinguish per-call records and whole-turn totals.
@@ -41,22 +41,26 @@ The December 8 one-agent revision passed source validation and multiline argumen
 
 The December 7 cleanup passed source validation for all six notebooks, 13 course contracts, and 83 workshop and catalog tests. Local runs exercised the code cells in Notebooks 2–5 with the pinned ADK, MCP, and Phoenix libraries and simulated service responses. They verified the TV follow-up, the MCP and milk cards, and Phoenix’s three shopping cases and two scope cases. The hosted rehearsals below record earlier revisions.
 
-The source verifier checks the notebook format and Python syntax for 00–07. The contract checks cover the live call paths and Notebook 1’s three request payloads with a test double at the model-call boundary, alongside the fixtures, local teaching store, and evaluator checks.
+The source verifier checks notebook format and Python syntax for 00–07. The
+contract checks exercise the live call paths with test doubles and check
+Notebook 1’s three request payloads, product-card state, and the memory evaluator.
 
     python3 build_notebooks.py --notebook 01_llm_calls.ipynb
     python3 verify_contracts.py
     python3 verify_notebooks.py
 
-The notebook generator is the source of truth for the attendee files. Use the prepared Hub to take fresh readings. [Notebook 0 setup receipt](notebook0-verification.json) · [Notebook 1 trace rehearsal](CONTENT-REVIEW.md#live-hub-run-with-trace-metadata)
+The notebook generator is the source of truth for the attendee files. Use the prepared Hub to take fresh readings. [Notebook 0 setup receipt](../notebooks/notebook0-verification.json) · [Notebook 1 trace rehearsal](CONTENT-REVIEW.md#live-hub-run-with-trace-metadata)
 
 
 ## Source and local checks
 
-Use the Python 3.12 environment from [the workshop requirements](../../../workshop/requirements-dev.txt). From this notebook directory, run the checked-in builders and validators.
+Use the Python 3.12 environment from [the workshop requirements](../../../workshop/requirements-dev.txt). Run the checked-in builders and validators from `presentations/pydata-global-2026/notebooks`.
 
     python build_notebooks.py --notebook 06_optional_agent_designs.ipynb
     python build_notebooks.py --notebook 07_optional_adk_callbacks.ipynb
     python verify_notebooks.py
     python verify_contracts.py
 
-The optional lab uses the same settings as the core course. Its MCP Code Mode activity uses the teaching service's /mcp-code endpoint, or MCP_CODE_ENDPOINT if configured. The [earlier editions](../README.md#past-editions) preserve the original standalone notebooks and recorded comparisons.
+The optional lab uses the same settings as the core course. Its MCP Code Mode activity uses the teaching service's /mcp-code endpoint, or MCP_CODE_ENDPOINT if configured. The [earlier editions](../README.md) preserve the original standalone notebooks and recorded comparisons.
+
+[Notebook 4 rehearsal and trace links](notebook-4.md)

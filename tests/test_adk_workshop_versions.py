@@ -66,6 +66,7 @@ def test_active_notebook_builder_does_not_manage_the_environment() -> None:
 
     assert "google-adk[extensions]" not in source
     assert "%pip install" not in source
+    assert "!pip install" not in source
 
 
 def test_active_generated_notebooks_use_the_preinstalled_environment() -> None:
@@ -105,22 +106,10 @@ def test_tljh_bootstrap_uses_the_exact_workshop_baseline() -> None:
 
 
 def test_tljh_readme_names_the_compatibility_boundary() -> None:
-    source = (ROOT / "infra" / "tljh-gcp" / "README.md").read_text(
-        encoding="utf-8"
-    )
+    readme = (ROOT / "infra" / "tljh-gcp" / "README.md").read_text(encoding="utf-8")
+    source = " ".join(readme.split())
 
     assert "ADK 2.15.1" in source
     assert "MCP 2.3.0" in source
     assert "Google GenAI 2.34.0" in source
     assert "google-genai<3" in source
-
-
-def test_distributed_notebooks_and_builders_never_install_packages() -> None:
-    forbidden = ("%pip install", "!pip install")
-    paths = tuple(sorted(COURSE.glob("*.ipynb"))) + (
-        COURSE / "build_notebooks.py",
-    )
-
-    for path in paths:
-        source = path.read_text(encoding="utf-8")
-        assert not any(command in source for command in forbidden), path

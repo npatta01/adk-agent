@@ -30,7 +30,7 @@ This repository teaches Python developers to build, trace, and evaluate a person
 
 ## Verification
 
-- For notebook edits, run the [source verifier](presentations/pydata-global-2026/notebooks/verify_notebooks.py) and [course contract checks](presentations/pydata-global-2026/notebooks/verify_contracts.py) with the [workshop dependencies](workshop/requirements-dev.txt). For live verification, run affected lessons in fresh kernels with the authorized services, check the outputs, and record the exact traces in the [notebook handoff](presentations/pydata-global-2026/notebooks/NOTEBOOKS-HANDOFF.md).
+- For notebook edits, run the [source verifier](presentations/pydata-global-2026/notebooks/verify_notebooks.py) and [course contract checks](presentations/pydata-global-2026/notebooks/verify_contracts.py) with the [workshop dependencies](workshop/requirements-dev.txt). For live verification, run affected lessons in fresh kernels with the authorized services, check the outputs, and record the exact traces in the [notebook handoff](presentations/pydata-global-2026/verification/NOTEBOOKS-HANDOFF.md).
 - Run the workshop tests from the repository root with `uv run --python 3.12 --with-requirements workshop/requirements-dev.txt python -m pytest -q tests`. For API changes, run `uv run pytest -q` from `services/ecommerce-demo-api/`.
 - For slide changes, use the build and verification commands in the [slide README](presentations/pydata-global-2026/slides/README.md). Check the affected published links and notebook downloads when moving files or changing routes.
 

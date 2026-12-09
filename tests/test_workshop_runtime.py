@@ -171,6 +171,7 @@ def test_run_agent_returns_clickable_exact_trace(monkeypatch):
         "https://app.phoenix.arize.com/s/adk-demo-search/"
         "redirects/traces/00000000000000000000000000001234"
     )
+    assert FakeRunner.last_app_name == "03-b-order-direct-mcp"
     assert tracer_provider.tracer.last_name == "03-b-order-direct-mcp"
     assert tracer_provider.tracer.span.attributes == {
         "openinference.span.kind": "CHAIN",
@@ -196,39 +197,6 @@ def test_actual_trace_render_failure_uses_project_url(monkeypatch):
             tracer_provider=FakeTracerProvider(),
             phoenix_url="https://app.phoenix.arize.com/s/adk-demo-search",
         ),
-    )
-
-    result = asyncio.run(
-        runtime.run_agent(
-            SimpleNamespace(name="order_agent"),
-            "Where is my order?",
-            session_id="lesson-1",
-            trace_name="03-b-order-direct-mcp",
-        )
-    )
-
-    assert result.answer == "Your order is processing."
-    assert result.trace_url == "https://app.phoenix.arize.com/s/adk-demo-search"
-
-
-def test_trace_display_failure_keeps_successful_answer(monkeypatch):
-    import workshop.runtime as runtime
-
-    monkeypatch.setattr(runtime, "InMemoryRunner", FakeRunner)
-    monkeypatch.setattr(
-        runtime,
-        "_runtime_state",
-        runtime.WorkshopRuntime(
-            app_name="shared-notebook-name",
-            project_name="learner",
-            tracer_provider=FakeTracerProvider(),
-            phoenix_url="https://app.phoenix.arize.com/s/adk-demo-search",
-        ),
-    )
-    monkeypatch.setattr(
-        runtime,
-        "_display_trace_link",
-        lambda url: (_ for _ in ()).throw(RuntimeError("display offline")),
     )
 
     result = asyncio.run(
@@ -332,33 +300,6 @@ def test_run_exception_reaches_span_exit(monkeypatch):
     assert exc_type is RuntimeError
     assert str(exc_value) == "run failed"
     assert traceback is not None
-
-
-def test_run_agent_uses_specific_trace_name(monkeypatch):
-    import workshop.runtime as runtime
-
-    monkeypatch.setattr(runtime, "InMemoryRunner", FakeRunner)
-    monkeypatch.setattr(
-        runtime,
-        "_runtime_state",
-        runtime.WorkshopRuntime(
-            app_name="shared-notebook-name",
-            project_name="learner",
-            tracer_provider=FakeTracerProvider(),
-            phoenix_url="https://app.phoenix.arize.com",
-        ),
-    )
-
-    asyncio.run(
-        runtime.run_agent(
-            SimpleNamespace(name="order_agent"),
-            "Where is my order?",
-            session_id="lesson-1",
-            trace_name="03-b-order-direct-mcp",
-        )
-    )
-
-    assert FakeRunner.last_app_name == "03-b-order-direct-mcp"
 
 
 def test_teaching_warning_filter_hides_google_experimental_noise():

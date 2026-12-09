@@ -36,7 +36,7 @@ On December 6, 2026, all four code cells ran in 13.6 seconds in a fresh author k
 | [Follow-up without history](https://phoenix.np-training.dev/redirects/traces/a7102dbb51cc20ac83c8285d83293fbe) | 28 | 54 |
 | [Follow-up with history](https://phoenix.np-training.dev/redirects/traces/5bb070a0b684b1dfa0457b7c3b9cbed1) | 141 | 185 |
 
-The follow-up on its own asked what “that” meant. With the earlier exchange, the response compared the two resolutions. This rehearsal supplied the original [Phoenix Raw input screenshot](assets/01-phoenix-follow-up-with-history-20261206.jpg). The temporary Hub snapshot was removed after the run.
+The follow-up on its own asked what “that” meant. With the earlier exchange, the response compared the two resolutions. This rehearsal supplied the original [Phoenix Raw input screenshot](../notebooks/assets/01-phoenix-follow-up-with-history-20261206.jpg). The temporary Hub snapshot was removed after the run.
 
 ### Live Hub run with Messages view
 
@@ -50,7 +50,7 @@ On December 6, 2026, all four code cells ran in 13.52 seconds on the existing Hu
 | [Follow-up without history](https://phoenix.np-training.dev/redirects/traces/b6159624fd93ec99c6c4962458f3b208) | 28 | 48 |
 | [Follow-up with history](https://phoenix.np-training.dev/redirects/traces/6bd65a2c95f2dcd39e9e13d3a277f634) | 147 | 221 |
 
-This rehearsal supplied the first [formatted Phoenix screenshot](assets/01-phoenix-follow-up-with-history-messages-20261206.jpg).
+This rehearsal supplied the first [formatted Phoenix screenshot](../notebooks/assets/01-phoenix-follow-up-with-history-messages-20261206.jpg).
 
 ### Live Hub run with trace metadata
 
@@ -64,6 +64,6 @@ On December 6, 2026, all four code cells ran in 13.74 seconds on the existing Hu
 | [Follow-up without history](https://phoenix.np-training.dev/redirects/traces/075f025ade167614330467d0c4b60299) | 28 | 43 | <$0.0001 |
 | [Follow-up with history](https://phoenix.np-training.dev/redirects/traces/89d7d222e82e51a284675842f7a47dfd) | 157 | 241 | $0.0004 |
 
-The cost column uses the display precision of the **Tokens and cost** popover. The notebook saves these outputs and embeds the initial call’s [Messages view](assets/01-phoenix-initial-request-messages-20261206.jpg) and [usage breakdown](assets/01-phoenix-initial-request-usage-20261206.jpg) beside its answer.
+The cost column uses the display precision of the **Tokens and cost** popover. The notebook saves these outputs and embeds the initial call’s [Messages view](../notebooks/assets/01-phoenix-initial-request-messages-20261206.jpg) and [usage breakdown](../notebooks/assets/01-phoenix-initial-request-usage-20261206.jpg) beside its answer.
 
-The standalone follow-up asked for clarification. With history, it compared 4K with 1080p. The notebook embeds the [Messages capture](assets/01-phoenix-follow-up-with-history-metadata-messages-20261206.jpg) from the with-history span. The [Attributes capture](assets/01-phoenix-follow-up-with-history-metadata-attributes-20261206.jpg) shows metadata on the same span. The temporary Hub snapshot was removed after the run.
+The standalone follow-up asked for clarification. With history, it compared 4K with 1080p. The notebook embeds the [Messages capture](../notebooks/assets/01-phoenix-follow-up-with-history-metadata-messages-20261206.jpg) from the with-history span. The [Attributes capture](../notebooks/assets/01-phoenix-follow-up-with-history-metadata-attributes-20261206.jpg) shows metadata on the same span. The temporary Hub snapshot was removed after the run.

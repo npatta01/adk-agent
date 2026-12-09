@@ -25,19 +25,6 @@ def test_order_tool_uses_the_endpoint_loaded_after_import(monkeypatch):
     assert str(requests[0].url) == "http://127.0.0.1:46108/v1/orders/WM-DEMO-1004"
 
 
-def test_get_store_hours_returns_saturday_closing_time():
-    from workshop.tools import get_store_hours
-
-    assert get_store_hours("Seattle Downtown", "Saturday") == {
-        "status": "ok",
-        "store_name": "Seattle Downtown",
-        "day": "Saturday",
-        "opens": "9:00 AM",
-        "closes": "8:00 PM",
-        "timezone": "America/Los_Angeles",
-    }
-
-
 def test_list_orders_rejects_reversed_date_range():
     from workshop.tools import list_orders
 

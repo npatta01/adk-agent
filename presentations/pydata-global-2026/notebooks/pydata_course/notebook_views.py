@@ -1,7 +1,6 @@
 """HTML rendering for notebook presentation views."""
 
 from base64 import b64encode
-from datetime import date
 from decimal import Decimal, InvalidOperation
 from html import escape
 from pathlib import Path
@@ -105,39 +104,24 @@ STYLE = """
 }
 .shopping-view .price { font-size: 1.68rem; font-weight: 740; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .shopping-view .listing { color: var(--accent); font-size: .88rem; font-weight: 670; text-underline-offset: 3px; }
-.shopping-view .detail-panel, .shopping-view .order-panel { overflow: hidden; border: 1px solid var(--rule); border-radius: 14px; }
+.shopping-view .detail-panel { overflow: hidden; border: 1px solid var(--rule); border-radius: 14px; }
 .shopping-view .detail-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #f8fafd; }
 .shopping-view .detail-media { display: grid; align-items: center; background: #fff; }
 .shopping-view .detail-copy { padding: 17px 20px; border-left: 1px solid var(--rule); min-width: 0; }
 .shopping-view .detail-copy .product-footer { margin: 0 0 13px; border-top: 0; padding-top: 1px; }
 .shopping-view .description { margin: 0 0 12px; color: var(--muted); }
 .shopping-view .specs { margin: 0; }
-.shopping-view .specs > div, .shopping-view .order-total {
+.shopping-view .specs > div {
   display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--rule);
 }
 .shopping-view dl.specs :is(dt, dd) { width: auto; margin: 0; padding: 0; }
 .shopping-view dl.specs dt { flex: 0 1 48%; color: var(--muted); }
 .shopping-view dl.specs dd { font-weight: 610; text-align: right; overflow-wrap: anywhere; }
-.shopping-view .order-panel { padding: 16px 19px 13px; background: #f8fafd; }
-.shopping-view .order-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 13px; margin-bottom: 11px; }
-.shopping-view .status {
-  color: #1f4d37; background: #e7f2e9; border-radius: 999px;
-  padding: 3px 9px; font-size: .86rem; font-weight: 680;
-}
-.shopping-view .order-panel .order-items { list-style: none; margin: 0; padding: 0; }
-.shopping-view .order-item {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 15px; padding: 9px 0; border-top: 1px solid var(--rule);
-}
-.shopping-view .order-item p { margin: 0; overflow-wrap: anywhere; }
-.shopping-view .order-item strong { white-space: nowrap; }
-.shopping-view .order-history .order-item:first-child { border-top: 0; }
-.shopping-view .order-history .order-meta { margin: 4px 0 0; }
-.shopping-view .order-total { align-items: baseline; margin-top: 3px; font-weight: 670; }
 @media (max-width: 560px) {
   .shopping-view { padding: 17px 13px 13px; }
   .shopping-view .product-carousel { grid-auto-columns: 86%; gap: 10px; }
   .shopping-view .carousel-hint { display: block; }
-  .shopping-view .product-body, .shopping-view .detail-copy, .shopping-view .order-panel { padding: 12px; }
+  .shopping-view .product-body, .shopping-view .detail-copy { padding: 12px; }
   .shopping-view .detail-panel { grid-template-columns: minmax(0, 1fr); }
   .shopping-view .detail-copy { border-left: 0; border-top: 1px solid var(--rule); }
   .shopping-view .brand { font-size: 1.28rem; }
@@ -329,81 +313,11 @@ def _product_details(view: dict[str, Any], photos: dict[str, str]) -> str:
     """
 
 
-def _date_label(value: Any) -> str:
-    raw = str(value or "Unreported")
-    try:
-        parsed = date.fromisoformat(raw)
-    except ValueError:
-        return escape(raw)
-    return f"{parsed:%b} {parsed.day}, {parsed.year}"
-
-
-def _status_label(order: dict[str, Any]) -> str:
-    return escape(str(order.get("status") or "Unreported").replace("_", " ").title())
-
-
-def _order_history(view: dict[str, Any], photos: dict[str, str]) -> str:
-    start, end = view.get("start_date"), view.get("end_date")
-    period = ""
-    if start and end:
-        period = f"{_date_label(start)} – {_date_label(end)}"
-    elif start:
-        period = f"From {_date_label(start)}"
-    elif end:
-        period = f"Through {_date_label(end)}"
-    date_range = f'<p class="subtle result-count">{period}</p>' if period else ""
-
-    rows = "".join(
-        f'<li class="order-item"><div><p><strong>{escape(str(order["order_id"]))}</strong></p>'
-        f'<div class="order-meta"><span class="subtle">{_date_label(order.get("order_date"))}</span>'
-        f'<span class="status">{_status_label(order)}</span></div></div>'
-        f'<strong>{_price(order.get("total"), order.get("currency") or "USD")}</strong></li>'
-        for order in view["orders"]
-    )
-    empty = "No orders in this date range." if period else "No orders found."
-    results = (
-        f'<div class="order-panel order-history"><ul class="order-items" aria-label="Orders">{rows}</ul></div>'
-        if rows else f'<p>{empty}</p>'
-    )
-    return f"""
-      <header class="view-header"><h1 class="view-title">Order history</h1>{date_range}</header>
-      {results}
-    """
-
-
-def _order(view: dict[str, Any], photos: dict[str, str]) -> str:
-    order = view["order"]
-    order_date = _date_label(order.get("order_date"))
-    status = _status_label(order)
-    currency = order.get("currency") or "USD"
-    items = "".join(
-        f'<li class="order-item"><div><p>{escape(str(item.get("name") or "Item"))}</p>'
-        f'<p class="subtle">Qty {escape(str(item.get("quantity", "unreported")))}</p></div>'
-        f'<strong>{_price(item.get("subtotal"), item.get("currency") or currency)}</strong></li>'
-        for item in order.get("items", [])
-    )
-    return f"""
-      <header class="view-header">
-        <p class="kicker">Order details</p>
-        <h1 class="view-title">Order {escape(str(order["order_id"]))}</h1>
-      </header>
-      <article class="order-panel">
-        <div class="order-meta">
-          <span class="status">{status}</span><span class="subtle">Placed {order_date}</span>
-        </div>
-        <ul class="order-items" aria-label="Items in this order">{items}</ul>
-        <div class="order-total"><span>Order total</span><strong class="price">{_price(order.get("total"), currency)}</strong></div>
-      </article>
-    """
-
-
 def render_view(view: dict[str, Any], photos: dict[str, str] | None = None, source_note: str = "") -> str:
     """Render a tool payload as HTML for use with IPython.display.HTML."""
     render = {
         "search_results": _search_results,
         "product_details": _product_details,
-        "orders": _order_history,
-        "order": _order,
     }
     content = render[view["view"]](view, photos or {})
     note = f'<p class="view-note subtle">{escape(source_note)}</p>' if source_note else ""

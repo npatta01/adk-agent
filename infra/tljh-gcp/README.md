@@ -1,28 +1,37 @@
 # Small TLJH on Google Cloud
 
-The Hub uses one `e2-medium` (4 GB RAM), verified on December 6, 2026. It uses
-Clerk authentication and limits HTTPS to approved IP addresses during private
-preparation. Phoenix runs on a separate
-VM at [phoenix.np-training.dev](https://phoenix.np-training.dev), with HTTPS and a
-shared viewer login. See the [Phoenix setup guide](phoenix/README.md).
+This directory provisions and operates the private JupyterHub used for the
+PyData workshop. The current Hub is an `e2-medium` (4 GB RAM), verified on
+December 6, 2026. Clerk handles sign-in. During preparation, only approved IP addresses can reach HTTPS. Phoenix runs on a separate VM at
+[phoenix.np-training.dev](https://phoenix.np-training.dev) with a shared viewer
+login. See the [Phoenix setup guide](phoenix/README.md) for its credentials,
+configuration helper, and verification record.
 
-Use the [operations runbook](OPERATIONS.md) for the exact `gcloud` and IAP
-commands to resize or roll back, reapply login/firewall settings, update the
-home IP, preserve certificate renewal, reopen conference access, and verify
-the running Hub. It also records the measured preparation workload used for
-the sizing decision.
+## Start here
 
-The earlier 2 GB preparation size ran out of memory during concurrent evaluation.
-The subsequent two-user check on 4 GB is not a classroom capacity estimate. Size
-conference capacity from representative notebook memory and concurrent users.
+| Job | Path |
+| --- | --- |
+| Build a Hub from scratch | Follow the [setup path](#1-create-the-vm) in this file, in order. |
+| Operate the existing private Hub | Use the [operations runbook](OPERATIONS.md), starting with [the current configuration](OPERATIONS.md#current-preparation-configuration) and [the health check](OPERATIONS.md#verify-the-running-hub). |
+| Prepare for or close a teaching window | Use [reopen for the workshop](OPERATIONS.md#reopen-for-the-workshop) and re-enable the preparation rules afterward. |
+| Repair one attendee's environment | Use [reset one user's environment](#reset-one-users-environment). |
+| Retire the deployment | Preview [teardown](#7-teardown), then follow [additional firewall cleanup](OPERATIONS.md#full-teardown-cleanup). |
 
-The deployment project is `np-public-training`. The existing hostname remains
-`search-workshop.np-training.dev`; a DNS name is independent of the GCP
+The deployment project is `np-public-training`, and the hostname is
+`search-workshop.np-training.dev`. A DNS name is independent of the GCP
 project that hosts the VM.
 
-## 1. Create the VM
+## Setup path
 
-The included script creates the static IP, firewall rules, and Compute Engine VM, then installs TLJH in the background. It uses the project's existing `default` network.
+The steps below are for a new VM or a deliberate rebuild. For changes to the
+existing Hub, use the operations runbook so access and rollback checks stay
+together.
+
+### 1. Create the VM
+
+Run the included script from this directory. It creates the static IP, base
+firewall rules, and Compute Engine VM, then installs TLJH in the background on
+the project's existing `default` network.
 
 ```bash
 gcloud auth login
@@ -31,15 +40,23 @@ ADMIN_USER=gh-npatta01 \
 ./create.sh
 ```
 
-Bootstrap defaults are `us-east4-c`, VM name `tljh`, Ubuntu 24.04, `e2-medium`, and a 40-GB balanced disk. Override the first two with `GCP_ZONE` and `HUB_NAME`. The VM has no service account. The base script allows web traffic on 80/443 and adds an IAP SSH rule; apply the additional rules in the [operations runbook](OPERATIONS.md#create-or-update-preparation-firewall-rules) to override the default network's broader SSH access and restrict preparation HTTPS.
+Bootstrap defaults are `us-east4-c`, VM name `tljh`, Ubuntu 24.04,
+`e2-medium`, and a 40-GB balanced disk. Override the zone or name with
+`GCP_ZONE` or `HUB_NAME`. The VM has no service account. The base script allows
+web traffic on ports 80/443 and adds an IAP SSH rule. Apply the additional
+[preparation firewall rules](OPERATIONS.md#create-or-update-preparation-firewall-rules)
+before private testing.
 
-Create a DNS `A` record for `search-workshop.np-training.dev` pointing to the static IP printed by the script. Installation takes several minutes. Wait for bootstrap to finish, then configure HTTPS and authentication over IAP SSH. Daily disk snapshots are optional.
+Create a DNS `A` record for `search-workshop.np-training.dev` pointing to the
+static IP printed by the script. Installation takes several minutes. Wait for
+bootstrap to finish before configuring HTTPS and authentication over IAP SSH.
+Daily disk snapshots are optional.
 
 Recreating this VM in another GCP project assigns a new static IP. Update the
 Squarespace `A` record to that new IP before enabling HTTPS; the Clerk callback
 URL does not change because the hostname stays the same.
 
-## 2. Enable HTTPS
+### 2. Enable HTTPS
 
 Run these commands on the VM over IAP SSH, replacing the contact email:
 
@@ -54,9 +71,10 @@ sudo tljh-config reload hub
 DNS must already resolve before Let's Encrypt can issue the certificate. Reload
 the proxy first so Traefik creates its HTTPS entrypoint before JupyterHub starts
 using it. Confirm `https://search-workshop.np-training.dev` works before
-configuring login. Install the [HTTP certificate override](OPERATIONS.md#preserve-certificate-renewal-with-private-https) before limiting HTTPS to the home IP.
+configuring login. Install the [HTTP certificate override](OPERATIONS.md#preserve-certificate-renewal-with-private-https)
+before limiting HTTPS to the home IP.
 
-## 3. Configure authentication
+### 3. Configure authentication
 
 The private Hub uses the **Search ADK Workshop** Clerk development instance.
 From the [Hub login page](https://search-workshop.np-training.dev/hub/login),
@@ -81,12 +99,11 @@ account. New attendees receive separate `clerk-…` workspaces. An attendee
 keeps their workspace when they change profile details or add a sign-in method
 to the same Clerk account.
 
-A completed Clerk sign-in is sufficient once the client can reach the private
-Hub. The Hub uses no attendee allowlist and requests no verified-email claim.
-The [preparation firewall rules](OPERATIONS.md#create-or-update-preparation-firewall-rules)
-control who can reach it.
+Anyone who can reach the private Hub can register through Clerk. Attendees
+can create a username and password without providing an email address.
+Network access follows the [preparation firewall rules](OPERATIONS.md#create-or-update-preparation-firewall-rules).
 
-## 4. Workshop repository and packages
+### 4. Workshop repository and packages
 
 The course comes from the private source repository, `npatta01/adk-agent`.
 The Hub pulls a read-only teaching repository at `/srv/search-workshop/course.git`.
@@ -113,9 +130,19 @@ nbgitpuller syncs files. Manage the shared Python environment separately using
 the exported `workshop/requirements.txt`. Attendee notebooks use the Hub's
 installed dependencies.
 
-The shared environment pins **ADK 2.15.1** with **MCP 2.3.0** and **Google GenAI 2.34.0**. ADK 2.15.1 supports MCP 2.x but requires `google-genai<3`, so keep the GenAI SDK on the compatible 2.x release. Keep the shared environment and [`workshop/requirements.txt`](../../workshop/requirements.txt) aligned so every participant runs the APIs shown in the workshop. Updating the requirements in Git does not update an already running hub; install them into its shared user environment before teaching with this baseline.
+The shared environment pins **ADK 2.15.1** with **MCP 2.3.0** and **Google
+GenAI 2.34.0**. ADK 2.15.1 supports MCP 2.x but requires `google-genai<3`,
+so keep the GenAI SDK on the compatible 2.x release. Keep the shared
+environment and [`workshop/requirements.txt`](../../workshop/requirements.txt)
+aligned. Updating requirements in Git does not update an already running Hub;
+install them into its shared user environment before teaching with this
+baseline.
 
-The active workshop routes model calls through OpenRouter using LiteLLM 1.111.1 with filelock 4.3.2. The ADK OpenInference instrumentor captures its model calls as well as agent/tool spans. Fill in `OPENROUTER_API_KEY`; `OPENROUTER_MODEL` defaults to `google/gemini-3.1-flash-lite`. Set `ORDER_API_BASE_URL` to a working teaching API and configure the Phoenix collector independently.
+The active workshop routes model calls through OpenRouter using LiteLLM 1.111.1
+with filelock 4.3.2. The ADK OpenInference instrumentor captures model calls
+as well as agent/tool spans. Fill in `OPENROUTER_API_KEY`. `OPENROUTER_MODEL` defaults to `google/gemini-3.1-flash-lite`. Set
+`ORDER_API_BASE_URL` only when overriding the default teaching API, and
+configure the Phoenix collector independently.
 
 `create.sh` also creates one shared `/srv/search-workshop/.env`, readable by the
 `jupyterhub-users` group. Fill in the model/API settings once over SSH:
@@ -128,6 +155,8 @@ For Phoenix, use the [SOPS/IAP configuration helper](phoenix/README.md#configure
 to validate a dedicated MEMBER writer key and merge only the Phoenix settings.
 It supports a read-only dry run, keeps other credentials, and restarts no users.
 The viewer password belongs in the browser login, never in the notebook env.
+The Phoenix guide owns the detailed package, credential, and trace-verification
+workflow.
 
 TLJH's `/etc/skel` creates this link in each new user's home directory:
 
@@ -153,7 +182,7 @@ sudo /opt/tljh/user/bin/python -m pip install PACKAGE_NAME
 
 Restart running user servers afterward so notebooks load the new package. Do not use the system Python's `pip`.
 
-## 5. Apply configuration updates
+### 5. Apply configuration updates
 
 `workshop.py` is the complete workshop-specific JupyterHub configuration. To
 apply a newer copy and the shared link to an existing VM, run from this
@@ -186,14 +215,20 @@ done'
 
 These commands do not delete user homes, notebooks, or repository checkouts.
 
-## 6. Manage users
+## Daily operations
+
+The [operations runbook](OPERATIONS.md) is the front door for access windows,
+firewall changes, capacity changes, and health checks. Use the procedure below
+when one attendee needs a safe checkout or home reset.
+
+### 6. Manage users
 
 Open [Hub Admin](https://search-workshop.np-training.dev/hub/admin) to find a
 user and manage their server. Ask the attendee for the username in their
 JupyterLab address, the segment after `/user/`. Match it to the exact name in
 Admin. Clerk display names and email addresses can differ from Hub names.
 
-### Reset one user's environment
+#### Reset one user's environment
 
 For a stuck kernel, have the attendee save their notebook and select
 **Kernel → Restart Kernel**. For a bad workshop checkout, reset the checkout
@@ -281,7 +316,9 @@ by the command. To restore it, stop the same server again, move the
 replacement directory aside, and move the saved directory back to its
 original path.
 
-## 7. Teardown
+## Retire the deployment
+
+### 7. Teardown
 
 Preview the exact resources first:
 
