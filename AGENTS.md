@@ -5,7 +5,7 @@ This repository teaches Python developers to build, trace, and evaluate a person
 ## Repository layout
 
 - [PyData workshop](presentations/pydata-global-2026/README.md) is the active course. Notebooks 0–5 are the guided workshop, and Notebooks 6–7 are optional labs.
-- The [slides directory](presentations/pydata-global-2026/slides/README.md) contains editable chapter sources and the generated HTML deck. Follow the [slide instructions](presentations/pydata-global-2026/slides/AGENTS.md) for rebuilds, published routes, and slide anchors.
+- The [slides directory](presentations/pydata-global-2026/slides/README.md) contains the final workshop deck and attendee links. Its README points to the archived editable sources and build instructions.
 - [Intro Workshop 2026](presentations/intro-workshop-2026/README.md) contains the earlier standalone decks, original artwork, and the shopping agent demo. The PyData guide links earlier notebook editions.
 - [`workshop/`](workshop/) contains shared Python helpers for environment loading, models, catalog tools, MCP, tracing, and evaluation.
 - [Ecommerce teaching API](services/ecommerce-demo-api/README.md) owns the REST and MCP contracts and the recorded catalog responses used for local study.
@@ -32,6 +32,6 @@ This repository teaches Python developers to build, trace, and evaluate a person
 
 - For notebook edits, run the [source verifier](presentations/pydata-global-2026/notebooks/verify_notebooks.py) and [course contract checks](presentations/pydata-global-2026/notebooks/verify_contracts.py) with the [workshop dependencies](workshop/requirements-dev.txt). For live verification, run affected lessons in fresh kernels with the authorized services, check the outputs, and record the exact traces in the [notebook handoff](presentations/pydata-global-2026/verification/NOTEBOOKS-HANDOFF.md).
 - Run the workshop tests from the repository root with `uv run --python 3.12 --with-requirements workshop/requirements-dev.txt python -m pytest -q tests`. For API changes, run `uv run pytest -q` from `services/ecommerce-demo-api/`.
-- For slide changes, use the build and verification commands in the [slide README](presentations/pydata-global-2026/slides/README.md). Check the affected published links and notebook downloads when moving files or changing routes.
+- Check affected published links and notebook downloads when moving slide files or changing workshop routes. The [slide README](presentations/pydata-global-2026/slides/README.md) links to the archived build and verification instructions.
 
 This repository is the source for the workshop. For an authorized Hub sync, include the notebooks, helper code, Skills, and required dependencies described in the Hub setup guide. Follow the operations runbook for authorized deployments and access changes.
