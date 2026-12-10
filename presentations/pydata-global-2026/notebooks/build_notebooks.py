@@ -611,7 +611,15 @@ from workshop import show_skill
 
 skill_dir = Path("assets/skills/product-research")
 show_skill(skill_dir / "SKILL.md")"""),
-        md("""Give the agent the Skill. After the agent loads it, ADK offers the two MCP catalog tools and the tool that displays product cards."""),
+        md("""Give the agent the Skill. After the agent loads it, ADK offers the two MCP catalog tools and the local `present_search_results` tool.
+
+The model gives `present_search_results` the product IDs to show, in order. This example uses IDs from the recorded TV search below.
+
+```json
+{"product_ids": ["533225197", "20258610909"]}
+```
+
+The tool looks up those IDs in the latest search so the cards use the catalog's prices and photos. The callback setup saves that search for the cards and trims repeated MCP text."""),
         code("""from uuid import uuid4
 
 from google.adk.runners import InMemoryRunner
@@ -620,8 +628,8 @@ from google.adk.tools.skill_toolset import SkillToolset
 
 from pydata_course.live import run_adk_turn_live
 from pydata_course.ui_tools import (
+    MCP_CARD_CALLBACKS,
     present_search_results,
-    remember_retrieval_result,
     show_shopping_turn,
 )
 
@@ -632,7 +640,6 @@ shopping_tools = SkillToolset(
     additional_tools=[mcp_tools, present_search_results],
 )
 
-# Keep retrieved catalog records in session state for the product cards.
 agent = Agent(
     name="shopping_agent",
     model=runtime.model,
@@ -641,10 +648,7 @@ agent = Agent(
         "Use the presentation tool to show a shortlist when useful."
     ),
     tools=[shopping_tools],
-    after_tool_callback=[
-        remember_retrieval_result,
-        remove_duplicate_mcp_text,
-    ],
+    after_tool_callback=MCP_CARD_CALLBACKS,
 )
 runner = InMemoryRunner(agent=agent, app_name="pydata-tv-mcp-skill")"""),
         md("""> **Takeaway**
