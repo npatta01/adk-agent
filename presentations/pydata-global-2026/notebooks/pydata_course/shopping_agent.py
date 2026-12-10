@@ -7,16 +7,23 @@ from google.adk.models.base_llm import BaseLlm
 from google.adk.skills import load_skill_from_dir
 from google.adk.tools import load_memory
 from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
-from google.adk.tools.skill_toolset import SkillToolset
+from google.adk.tools.skill_toolset import SkillLifecycleConfig, SkillLifecycleMode, SkillToolset
 
 from workshop.mcp import _direct_endpoint
 from workshop.tools import get_order
 
 from .mcp_results import remove_duplicate_mcp_text
+from .recipe_shopping import shop_recipe_ingredients
 from .ui_tools import present_search_results, remember_retrieval_result
 
 
-PRODUCT_RESEARCH_SKILL_DIR = Path(__file__).resolve().parents[1] / "assets/skills/product-research"
+SHOPPING_SKILLS = Path(__file__).resolve().parents[1] / "assets/skills"
+PRODUCT_RESEARCH_SKILL_DIR = SHOPPING_SKILLS / "product-research"
+RECIPE_ROUTING = (
+    "Load the recipe-shopping Skill only for a meal or a recipe. "
+    "For a product search or comparison, including a single grocery item, use product-research. "
+    "Use concise plain text in the chat."
+)
 
 
 def product_mcp_toolset() -> McpToolset:
@@ -30,13 +37,19 @@ def product_mcp_toolset() -> McpToolset:
     )
 
 
-def build_shopping_agent(model: BaseLlm) -> tuple[Agent, McpToolset]:
+def build_shopping_agent(model: BaseLlm, *, include_recipe: bool = False) -> tuple[Agent, McpToolset]:
     """Build the agent and return its catalog connection for cleanup."""
     # Reuse Notebook 3's Skill and MCP tools to find and compare products.
     catalog = product_mcp_toolset()
-    product_research = SkillToolset(
-        skills=[load_skill_from_dir(PRODUCT_RESEARCH_SKILL_DIR)],
-        additional_tools=[catalog, present_search_results],
+    skills = [load_skill_from_dir(PRODUCT_RESEARCH_SKILL_DIR)]
+    skill_tools = [catalog, present_search_results]
+    lifecycle = None
+    if include_recipe:
+        skills.append(load_skill_from_dir(SHOPPING_SKILLS / "recipe-shopping"))
+        skill_tools.append(shop_recipe_ingredients)
+        lifecycle = SkillLifecycleConfig(skill_overrides={"recipe-shopping": SkillLifecycleMode.EPHEMERAL})
+    shopping_skills = SkillToolset(
+        skills=skills, additional_tools=skill_tools, lifecycle_config=lifecycle,
     )
 
     # The runner supplies memory. The existing order tool calls the Orders API.
@@ -58,8 +71,8 @@ def build_shopping_agent(model: BaseLlm) -> tuple[Agent, McpToolset]:
             "Use get_order for this store's orders and explain any missing information. "
             "For another store's order or an unrelated request, explain your role "
             "without calling tools."
-        ),
-        tools=[product_research, load_memory, get_order],
+        ) + (f" {RECIPE_ROUTING}" if include_recipe else ""),
+        tools=[shopping_skills, load_memory, get_order],
         after_tool_callback=[remember_retrieval_result, remove_duplicate_mcp_text],
     )
     return agent, catalog
