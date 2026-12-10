@@ -18,6 +18,26 @@ Open [JupyterHub](https://search-workshop.np-training.dev/) and run `presentatio
   setting `OPENROUTER_API_KEY` and launching JupyterLab. You’ll get live model
   answers without trace links. [Local setup](../../../README.md#run-locally)
 
+## Sync or reset workshop notebooks
+
+When you start a new server from the Hub landing page, it syncs `adk-agent`
+and opens Notebook 0. If you already have JupyterLab open, save and close
+your course notebooks. Use the sync link below and wait for Notebook 0 to
+open, then reopen the notebook you want to use.
+[Sync the workshop notebooks](https://search-workshop.np-training.dev/hub/user-redirect/git-pull?repo=file%3A%2F%2F%2Fsrv%2Fsearch-workshop%2Fcourse.git&branch=main&targetPath=adk-agent&urlpath=lab%2Ftree%2Fadk-agent%2Fpresentations%2Fpydata-global-2026%2Fnotebooks%2F00_setup.ipynb)
+
+- **Restart Python.** Select **Kernel → Restart Kernel** to clear the
+  notebook’s Python state, then run its cells from the top.
+- **Restore one notebook.** Sync keeps your edits when they overlap a course
+  update. To get the published copy, save and close the notebook and move it
+  to a folder outside `adk-agent` in the file browser. Sync again to restore
+  the published file at its original path.
+- **Reset the course folder.** Save and close your course notebooks. In the
+  file browser, rename `adk-agent` to an unused name such as `adk-agent-backup`.
+  Sync again to create a fresh `adk-agent`. Your work stays in the renamed folder.
+
+## Workshop notebooks
+
 Run the supplied cells in order from the workshop checkout. The links below download individual notebook files.
 
 | Notebook | What to inspect |

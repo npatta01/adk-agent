@@ -114,8 +114,9 @@ the files with their ordinary Linux permissions.
 
 Each new server opens nbgitpuller, clones or updates `~/adk-agent`, and goes
 straight to `presentations/pydata-global-2026/notebooks/00_setup.ipynb`.
-Existing servers can [sync and open Notebook 0](https://search-workshop.np-training.dev/hub/user-redirect/git-pull?repo=file%3A%2F%2F%2Fsrv%2Fsearch-workshop%2Fcourse.git&branch=main&targetPath=adk-agent&urlpath=lab%2Ftree%2Fadk-agent%2Fpresentations%2Fpydata-global-2026%2Fnotebooks%2F00_setup.ipynb).
-The explicit `targetPath` keeps refreshes in the same checkout.
+For an already-running JupyterLab session, share the
+[attendee sync and reset steps](../../presentations/pydata-global-2026/notebooks/README.md#sync-or-reset-workshop-notebooks).
+The sync link uses the same `targetPath=adk-agent` as server startup.
 
 Prepare the course repository before enabling student access. Export the
 reviewed teaching paths from a pinned source revision, then commit the export
@@ -230,9 +231,10 @@ Admin. Clerk display names and email addresses can differ from Hub names.
 
 #### Reset one user's environment
 
-For a stuck kernel, have the attendee save their notebook and select
-**Kernel → Restart Kernel**. For a bad workshop checkout, reset the checkout
-below. To clear user-installed packages and settings as well, reset the home.
+Start with the [attendee sync and reset steps](../../presentations/pydata-global-2026/notebooks/README.md#sync-or-reset-workshop-notebooks)
+for a stuck kernel or stale course files. Use the procedure below if an
+administrator needs to replace the attendee’s checkout or reset their home
+directory to clear user-installed packages and settings.
 
 1. Ask the attendee to save their notebooks and wait before opening the Hub
    again. In Hub Admin, select **Stop Server** beside their exact username.
