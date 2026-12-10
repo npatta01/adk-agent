@@ -22,7 +22,7 @@
   {%- assign override = slide_links.page_overrides[old_path] -%}
   {%- assign start = override.start | default: slide_links.chapter_starts[chapter] | default: "opening-title" -%}
   {%- assign walkthrough = workshop | append: "/slides/sections/part4/preview/supporting-walkthrough.html" | relative_url -%}
-  {%- assign destination = workshop | append: "/slides/pydata-shopping-agent-preview.html" | relative_url -%}
+  {%- assign destination = workshop | append: "/slides/pydata-shopping-agent.html" | relative_url -%}
   {%- if override.walkthrough -%}
     {%- assign destination = walkthrough -%}
   {%- endif -%}

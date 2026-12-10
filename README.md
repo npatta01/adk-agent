@@ -4,7 +4,7 @@ Build a Python agent that compares TVs and remembers a shopper’s milk preferen
 
 ## Workshop materials
 
-- [Open the slides](https://npatta01.github.io/adk-agent/conferences/pydata-global-2026/slides/pydata-shopping-agent-preview.html#opening-title).
+- [Open the slides](https://npatta01.github.io/adk-agent/presentations/pydata-global-2026/slides/pydata-shopping-agent.html#opening-title).
 - [Notebooks](https://npatta01.github.io/adk-agent/conferences/pydata-global-2026/notebooks/)
 
 ## Join the live workshop

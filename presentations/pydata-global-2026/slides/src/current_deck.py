@@ -283,7 +283,7 @@ def build():
     parser=IDs(); parser.feed(page)
     assert len(parser.ids) == len(set(parser.ids)), 'Duplicate document IDs'
     assert not re.search(r'\{\{[^}]+\}\}', page), 'Unresolved source token'
-    target=ROOT/'pydata-shopping-agent.html'; target.write_text(page)
+    target=ROOT/'pydata-shopping-agent-full.html'; target.write_text(page)
     manifest={'revision':config['revision'], 'status':config['status'], 'main_slides':len(records), 'appendix_slides':0, 'target_minutes':config['target_minutes'], 'minutes':None, 'sections':sections, 'slides':records, 'source_digest':source_digest, 'source_files':inputs, 'preview_sha256':sha(page.encode()), 'model_tool_calls_made':0, 'in_progress_sections':pending_count}
     manifest['responsive_adjustments'] = config.get('responsive_adjustments', {})
     manifest['contents'] = contents

@@ -7,14 +7,14 @@ import runpy
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--compact', action='store_true', help='Also build the offline preview below 5 MB (requires Pillow).')
+    parser.add_argument('--compact', action='store_true', help='Also build the published compact HTML below 5 MB (requires Pillow).')
     args = parser.parse_args()
     source = Path(__file__).resolve().parent / 'src/current_deck.py'
     runpy.run_path(str(source))['build']()
     if args.compact:
         root = source.parents[1]
         runpy.run_path(str(root / 'scripts/build_compact_preview.py'))['build'](
-            root / 'pydata-shopping-agent.html', root / 'pydata-shopping-agent-preview.html',
+            root / 'pydata-shopping-agent-full.html', root / 'pydata-shopping-agent.html',
             root / 'review/compact-preview/verification.json')
 
 
