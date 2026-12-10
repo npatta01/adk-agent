@@ -140,6 +140,7 @@ class CourseContracts(unittest.TestCase):
             '03_mcp_skills.ipynb': 'run_adk_turn_live',
             '04_memory.ipynb': 'run_adk_turn_live',
             '05_evaluate.ipynb': 'client.experiments.run_experiment',
+            '05c_shopping_agent_scenarios.ipynb': 'run_agent',
         }
         for filename, live_function in live_functions.items():
             path = HERE / filename
@@ -331,5 +332,59 @@ class CourseContracts(unittest.TestCase):
         self.assertEqual(
             turn["trace_url"], "https://example.invalid/redirects/traces/0000000000000000000000000000002a",
         )
+
+class RecipeShoppingContracts(unittest.IsolatedAsyncioTestCase):
+    async def test_recipe_tool_is_available_only_in_the_turn_that_loads_its_skill(self):
+        from google.adk.models.lite_llm import LiteLlm
+        from pydata_course.shopping_agent import build_shopping_agent
+
+        model = LiteLlm(model="openrouter/test-model")
+        guided_agent, _ = build_shopping_agent(model)
+        capstone_agent, catalog = build_shopping_agent(model, include_recipe=True)
+        context = NS(state={}, agent_name=capstone_agent.name, invocation_id="recipe-turn")
+        skills = capstone_agent.tools[0]
+
+        with patch.object(catalog, "get_tools_with_prefix", return_value=[]):
+            self.assertNotIn("shop_recipe_ingredients", {tool.name for tool in await skills.get_tools(context)})
+            await skills.load_skill(context, "recipe-shopping")
+            self.assertIn("shop_recipe_ingredients", {tool.name for tool in await skills.get_tools(context)})
+            context.invocation_id = "product-turn"
+            self.assertNotIn("shop_recipe_ingredients", {tool.name for tool in await skills.get_tools(context)})
+        with self.assertRaisesRegex(ValueError, "not found"):
+            guided_context = NS(state={}, agent_name=guided_agent.name, invocation_id="guided-turn")
+            await guided_agent.tools[0].load_skill(guided_context, "recipe-shopping")
+
+    async def test_recipe_keeps_successful_catalog_groups_when_one_search_fails(self):
+        from pydata_course.recipe_shopping import shop_recipe_ingredients
+
+        tortillas = {"product_id": "42", "name": "Corn tortillas", "price": 3.49}
+
+        def search(query):
+            if query == "black beans":
+                raise RuntimeError("Private diagnostic")
+            return {"products": [tortillas] if query == "corn tortillas" else []}
+
+        catalog = Mock(search_products=Mock(side_effect=search))
+        with patch("pydata_course.recipe_shopping.load_catalog_tools", return_value=catalog):
+            result = await shop_recipe_ingredients(["corn  tortillas", "black beans", "salsa"])
+
+        self.assertCountEqual(
+            [call.args[0] for call in catalog.search_products.call_args_list],
+            ["corn tortillas", "black beans", "salsa"],
+        )
+        groups = result["ingredients"]
+        self.assertEqual(groups[0]["products"], [tortillas])
+        self.assertEqual(groups[1]["error"], "Catalog lookup unavailable.")
+        self.assertEqual(groups[2]["products"], [])
+
+    async def test_recipe_rejects_more_than_three_lookups(self):
+        from pydata_course.recipe_shopping import shop_recipe_ingredients
+
+        with patch("pydata_course.recipe_shopping.load_catalog_tools") as catalog:
+            result = await shop_recipe_ingredients(["bread", "lettuce", "tomatoes", "cheese"])
+
+        self.assertIn("error", result)
+        catalog.assert_not_called()
+
 
 if __name__=='__main__':unittest.main(verbosity=2)

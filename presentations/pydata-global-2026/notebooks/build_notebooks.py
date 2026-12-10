@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from base64 import b64encode
 from pathlib import Path
+from textwrap import wrap
 
 import nbformat as nbf
 
@@ -1345,6 +1346,8 @@ await run_experiment(
 ## What we did
 
 We ran one agent on six cases and checked its replies. We inspected the shopping tool calls, checked whether a saved preference guided a fresh chat, and verified when the agent should stay within its role.
+
+Next, open [Notebook 5c · Shopping agent scenarios](05c_shopping_agent_scenarios.ipynb) to run an order lookup, a produce search, and a recipe request.
 ''')),
     ]
     cells = []
@@ -1377,6 +1380,69 @@ We ran one agent on six cases and checked its replies. We inspected the shopping
                         "text/markdown": "*Saved workshop rehearsal. Run the cell to create your own experiment.*",
                     }))
 
+    return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
+
+
+def notebook_shopping_scenarios() -> nbf.NotebookNode:
+    from pydata_course.shopping_scenarios import SCENARIOS
+
+    def scenario_cell(scenario: str) -> nbf.NotebookNode:
+        lines = wrap(SCENARIOS[scenario], width=74, drop_whitespace=False,
+                     break_long_words=False, break_on_hyphens=False)
+        prompt = "\n".join(f"    {line!r}" for line in lines)
+        cell = code(f'''
+{scenario} = await run_agent(
+    agent,
+{prompt},
+    trace_name="pydata-shopping-{scenario}",
+)
+show_scenario_tools({scenario})
+''')
+        cell.id = f"shopping-scenario-{scenario}"
+        cell.metadata.jupyter = {"source_hidden": False, "outputs_hidden": False}
+        return cell
+
+    cells = [
+        md("""# Notebook 5c · Shopping agent scenarios
+
+Try three requests with the same shopping agent. Run the cells in order to get fresh responses from the workshop services. Each request starts a fresh session and shows its tool calls and Phoenix trace.
+"""),
+        code('''
+from pydata_course.live import load_workshop_settings
+
+runtime, _ = load_workshop_settings("pydata-shopping-scenarios")
+
+from pydata_course.shopping_agent import build_shopping_agent
+from pydata_course.shopping_scenarios import show_scenario_tools
+from workshop import run_agent
+
+agent, _ = build_shopping_agent(runtime.model, include_recipe=True)
+'''),
+        md("""## Check a demo order
+
+Find `get_order` in the tool calls. In Phoenix, compare the order status and any delivery information in the tool response with what the agent tells the shopper.
+"""),
+        scenario_cell("order"),
+        md("""## Find fresh produce
+
+Look for the product-research Skill and `search_products`. Check the avocado listings and prices against the catalog results in the trace.
+"""),
+        scenario_cell("produce"),
+        md("""## Plan taco night
+
+Ask for a recipe and two ingredients from the store. Look for the recipe-shopping Skill and `shop_recipe_ingredients`. Check which ingredients the agent searched for and which listings it found.
+"""),
+        scenario_cell("recipe"),
+        md("""## Run these scenarios from a terminal
+
+Use the workshop Python environment and settings. From the checkout root, run the same requests in order.
+
+```bash
+cd presentations/pydata-global-2026/notebooks
+python -m pydata_course.shopping_scenarios
+```
+"""),
+    ]
     return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
 
 
@@ -1902,6 +1968,7 @@ NOTEBOOKS = {
     "03_mcp_skills.ipynb": notebook_03,
     "04_memory.ipynb": notebook_04,
     "05_evaluate.ipynb": notebook_05,
+    "05c_shopping_agent_scenarios.ipynb": notebook_shopping_scenarios,
     "06_optional_agent_designs.ipynb": notebook_06,
     "07_optional_adk_callbacks.ipynb": notebook_07,
 }

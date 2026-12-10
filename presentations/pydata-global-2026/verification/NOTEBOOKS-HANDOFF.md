@@ -27,6 +27,18 @@ The [shared agent definition](../notebooks/pydata_course/shopping_agent.py) comb
 
 ## Verification
 
+### Notebook 5c on the workshop Hub
+
+On December 10, 2026, a fresh ordinary-attendee kernel executed all four code cells in [Notebook 5c](../notebooks/05c_shopping_agent_scenarios.ipynb). The three prompts were expanded, and Phoenix recorded each tool call.
+
+- The demo order lookup returned processing status. [Order trace](https://phoenix.np-training.dev/redirects/traces/288f97f9a27f192f4d08e9fac2ae0b42)
+- The fresh Hass avocado search returned three catalog matches. [Produce trace](https://phoenix.np-training.dev/redirects/traces/89bb7a472c757b672d082e1a4d300139)
+- The recipe search returned two matches each for corn tortillas and canned black beans. [Recipe trace](https://phoenix.np-training.dev/redirects/traces/619fc8e28bf45f045510d8d64cd0a7a3)
+
+The Hub course advanced to snapshot `7b669e0994fc9f12e89cab61467b4e51322499f6` from source `4db517ea8193164cf97989accb921dcfe43b6421`. An ordinary returning-attendee checkout pulled the release with `gitpuller` and received the verified notebook.
+
+### Guided notebooks and optional labs
+
 The optional labs ran end to end locally with a scripted model, the pinned ADK and MCP SDKs, and an in-process teaching service. Notebook 6 ran each of the four order paths through its real tool implementation, including the FastMCP sandbox, and completed both mixed-request designs. Notebook 7 blocked the unauthorized order before the API call, cut off the run after one model call at the lower budget, and returned the ready status from the tool in one model call.
 
 The matched TV run on the workshop Hub verified two fresh sessions and identical prompts and instructions in Phoenix. Python made two searches and two detail calls. MCP made one search and two detail calls, including a recorded MCP transport span. Both paths offered two tools. The MCP results appeared as both text and structured JSON in the recorded model inputs, which contributed the largest token difference at the final model call. Notebook 3 shows the measured tokens, elapsed times, and trace links.
