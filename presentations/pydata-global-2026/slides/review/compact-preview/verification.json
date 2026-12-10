@@ -1,13 +1,13 @@
 {
   "source": "pydata-shopping-agent-full.html",
-  "source_sha256": "385487f44d53c731702f91be5e635c0c28341623cdbfb3917b282b5f09062271",
-  "source_bytes": 54601266,
+  "source_sha256": "ffd7cc5f1a0805360ec65f3c64f58efc74b6470489819d6e7ab17fa3f202442c",
+  "source_bytes": 50866120,
   "output": "pydata-shopping-agent.html",
-  "output_sha256": "1f55b15ee08818e07fabdc99bd663cc2bab57a0d0d6df5fde2a649fbecd114f9",
-  "output_bytes": 4648826,
-  "reduction_percent": 91.49,
-  "slides": 65,
-  "image_references": 30,
+  "output_sha256": "e9f6be24ed386453f4d651d9c36a6e7ba33f31246cce3563211abbc5bcd0975d",
+  "output_bytes": 4643528,
+  "reduction_percent": 90.87,
+  "slides": 64,
+  "image_references": 28,
   "unique_images": 23,
   "non_image_markup_css_notes_and_controls": "byte-identical after restoring image attributes",
   "original_sources_and_full_quality_html": "unchanged",
@@ -85,7 +85,7 @@
       ],
       "preview_sha256": "ddbb221f72aab253f53cf100db6f7cf2a535cdc2226e68e69d224256e8680b64",
       "key": "image-4",
-      "references": 6
+      "references": 4
     },
     {
       "source_sha256": "7de87bb6ecad7d877ea6f7c30df806e1c6da33ff1cf2fe2269ab560cc1798660",

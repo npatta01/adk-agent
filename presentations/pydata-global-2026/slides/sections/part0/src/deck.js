@@ -2,7 +2,7 @@
   'use strict';
   const slides = [...document.querySelectorAll('.slide')];
   const ids = slides.map(s => s.id);
-  const aliases = {start:'part0-call', code:'part0-code', context:'part0-history', turn1:'part0-history', turn2:'part0-history-turn2', agent:'part0-notebook', tools:'part0-notebook', 'part0-agent':'part0-notebook', 'part0-loop':'part0-notebook', notebook:'part0-notebook'};
+  const aliases = {start:'part0-history', 'part0-call':'part0-history', 'part0-request':'part0-history', code:'part0-code', context:'part0-history', turn1:'part0-history', turn2:'part0-history-turn2', agent:'part0-notebook', tools:'part0-notebook', 'part0-agent':'part0-notebook', 'part0-loop':'part0-notebook', notebook:'part0-notebook'};
   const resolveId = id => aliases[id] || id;
   const $ = id => document.getElementById(id);
   const overview = $('overview');

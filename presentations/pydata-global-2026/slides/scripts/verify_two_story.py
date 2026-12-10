@@ -2,6 +2,7 @@
 """Check the integrated teaching contract without invoking a browser or service."""
 import base64
 import hashlib
+from html import unescape
 import io
 import json
 import re
@@ -20,7 +21,7 @@ def check(name, condition):
     checks[name] = bool(condition)
     assert condition, name
 
-check('65_frames_and_no_pending', len(frames) == config['main_slides'] == 65 and config['in_progress_sections'] == 0)
+check('64_frames_and_no_pending', len(frames) == config['main_slides'] == 64 and config['in_progress_sections'] == 0)
 check('cover_still_first', config['slides'][0]['id'] == 'opening-title')
 old_art_sha = '8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf'
 check('original_v4_source_preserved', hashlib.sha256((SECTIONS/'shared/assets/shopping-crew-associate-v4.png').read_bytes()).hexdigest() == old_art_sha)
@@ -38,9 +39,32 @@ check('five_actual_outcomes', outcomes.count('<li>') == 5 and all(v in plain(out
 check('hub_is_clickable', 'href="https://search-workshop.np-training.dev/"' in frames['setup-open'])
 check('notebook_zero_path', 'presentations/pydata-global-2026/notebooks/00_setup.ipynb' in frames['setup-open'])
 check('no_hub_placeholder', '[JupyterHub link]' not in page and 'url-placeholder' not in frames['setup-open'])
-check('model_bot_and_label', 'p0-model-face' in frames['part0-call'] and 'p0-warm-model' in frames['part0-call'].split('p0-model-face', 1)[1].split('p0-model-name', 1)[0] and 'LLM' in plain(frames['part0-call']))
+first_call = frames['part0-history']
+check('model_bot_and_label', 'p0-model-face' in first_call and 'p0-warm-model' in first_call and 'LLM' in plain(first_call))
+check('merged_first_call_copy', all(value in plain(first_call.split('<template', 1)[0]) for value in (
+    'Turn 1 — One LLM call', '20 tokens', '30 tokens', 'Example token counts',
+    'Input context', 'How the assistant should behave', 'The current question',
+    'Tokens are pieces of text', 'Our program keeps the user message and assistant response',
+)))
+check('first_call_bookmarks', all(
+    sid not in frames and f'"{sid}": "part0-history"' in page for sid in ('part0-call', 'part0-request')
+))
 check('agent_title_action_image', 'p1-title-art' in frames['part1-title'] and 'several available tools' in frames['part1-title'] and 'p1-function-caption' not in frames['part1-title'].split('<template')[0])
 rows = config['slides']; ids = [r['id'] for r in rows]
+check('part0_sequence', [r['id'] for r in rows if r['section'] == 'part0'] == [
+    'part0-history', 'part0-code', 'part0-history-turn2', 'part0-code-turn2', 'part0-notebook',
+])
+check('one_python_slide_per_turn', all(
+    next(r['title'] for r in rows if r['id'] == sid) == title
+    for sid, title in [('part0-code', 'Turn 1 in Python'), ('part0-code-turn2', 'Turn 2 in Python')]
+))
+followup_frame = frames['part0-code-turn2'].split('<template', 1)[0]
+followup_code = unescape(re.sub(r'<[^>]+>', '', re.search(r'<code\b[^>]*>(.*?)</code>', followup_frame, re.S)[1]))
+check('followup_code_shows_four_messages', re.findall(r'"role": "(\w+)"', followup_code) == [
+    'system', 'user', 'assistant', 'user',
+])
+check('followup_code_shows_example_reply', 'Example Turn 1 reply' in followup_frame
+      and 'For TVs, 4K typically means 3840 × 2160 pixels.' in followup_frame)
 check('flow_checkpoint_before_walkthrough', ids[ids.index('part1-request') - 1] == 'contents-part1-flow' and ids[ids.index('part1-walkthrough') - 1] == 'part1-request')
 flow = rows[ids.index('part1-request'):ids.index('contents-part2')]
 check('flow_chapter_highlight', all(r['contents_key'] == 'part1-flow' for r in flow))
