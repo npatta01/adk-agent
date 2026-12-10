@@ -1,0 +1,9 @@
+{% extends "templates/login.html" %}
+
+{% block login_container %}
+  {{ super() | replace(
+      "Sign in with " ~ (login_service | e),
+      workshop_login_button_label | default("Sign in") | e,
+      1
+  ) }}
+{% endblock login_container %}

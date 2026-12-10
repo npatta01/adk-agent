@@ -76,9 +76,12 @@ before limiting HTTPS to the home IP.
 
 ### 3. Configure authentication
 
-The private Hub uses the **Search ADK Workshop** Clerk development instance.
+The private Hub uses the **Agent Workshop** Clerk development instance.
 From the [Hub login page](https://search-workshop.np-training.dev/hub/login),
-choose **Sign in with Clerk**. Clerk keeps GitHub and Google sign-in enabled.
+choose **Sign in**. New attendees can choose **Sign up** on the Clerk page.
+On the consent screen, check for **Agent Workshop Notebooks** and
+**Verify your identity**. Select **Allow** to open your notebook workspace.
+Clerk offers GitHub and Google sign-in.
 The manual signup form asks for a username and password and works without an
 email address. An account with a verified email can also sign in with an email
 code.
@@ -102,6 +105,47 @@ to the same Clerk account.
 Anyone who can reach the private Hub can register through Clerk. Attendees
 can create a username and password without providing an email address.
 Network access follows the [preparation firewall rules](OPERATIONS.md#create-or-update-preparation-firewall-rules).
+
+#### Change the sign-in names
+
+For the Hub button, connect to the VM over IAP.
+
+```bash
+gcloud compute ssh tljh \
+  --project=np-public-training --zone=us-east4-c --tunnel-through-iap
+```
+
+On the VM, open the file that holds the display name.
+
+```bash
+sudoedit /opt/tljh/config/jupyterhub_config.d/96-workshop-login-label.py
+```
+
+Set `workshop_login_button_label` to the exact text for the Hub button. The
+current label configuration is below.
+
+```python
+c.GenericOAuthenticator.login_service = "Agent Workshop"
+c.JupyterHub.template_paths = ["/opt/tljh/config/workshop-templates"]
+c.JupyterHub.template_vars = {"workshop_login_button_label": "Sign in"}
+```
+
+When rebuilding the Hub, install the [login template](templates/login.html)
+at `/opt/tljh/config/workshop-templates/login.html`. It inherits the built-in
+page and sets the button text. [JupyterHub template reference](https://jupyterhub.readthedocs.io/en/stable/reference/templates.html)
+
+Save the file, then reload the Hub from the VM.
+
+```bash
+sudo /opt/tljh/hub/bin/tljh-config reload hub
+```
+
+For the consent heading, select the **Agent Workshop** development instance
+in the Clerk Dashboard and open **OAuth applications**. Select the Hub client
+with the callback URL above, edit its **Name**, and save. [Clerk OAuth application settings](https://clerk.com/docs/guides/configure/auth-strategies/oauth/how-clerk-implements-oauth)
+
+Start a fresh [Hub sign-in](https://search-workshop.np-training.dev/hub/login) to
+check the button and the consent heading.
 
 ### 4. Workshop repository and packages
 
