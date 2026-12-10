@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[2]
-DECK = ROOT/'pydata-shopping-agent.html'
+DECK = ROOT/'pydata-shopping-agent-full.html'
 allowed = {'/':DECK, '/pydata-shopping-agent.html':DECK}
 for href in re.findall(r'href="([^"]+)"', DECK.read_text()):
     value = html.unescape(href)

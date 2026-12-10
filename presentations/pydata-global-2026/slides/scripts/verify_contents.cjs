@@ -10,7 +10,7 @@ let browser;
   browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_PATH});
   const context=await browser.newContext({reducedMotion:'reduce'});await context.setOffline(true);
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.setContent(fs.readFileSync(path.join(root,'pydata-shopping-agent.html'),'utf8'));
+  await page.setContent(fs.readFileSync(path.join(root,'pydata-shopping-agent-full.html'),'utf8'));
   const go=async(id,theme)=>{await page.evaluate(({id,theme})=>{
     const select=document.getElementById('theme');select.value=theme;select.dispatchEvent(new Event('change'));location.hash=id;
   },{id,theme});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));};

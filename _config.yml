@@ -10,6 +10,6 @@ redirect_from:
 exclude:
   - CNAME
   - .env.workshop.enc.yaml
-  # Local slide builds at URLs served by Pages redirects.
-  - presentations/pydata-global-2026/slides/pydata-shopping-agent.html
+  # Local-only slide builds.
+  - presentations/pydata-global-2026/slides/pydata-shopping-agent-full.html
   - presentations/pydata-global-2026/slides/sections/part4/preview/part4-preview.html

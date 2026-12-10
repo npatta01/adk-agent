@@ -1,9 +1,9 @@
 {
-  "source": "pydata-shopping-agent.html",
-  "source_sha256": "324759491fda2f569c725eed3d5347c468cae6e2c98437d566a09bb2a99ad3b4",
+  "source": "pydata-shopping-agent-full.html",
+  "source_sha256": "30bfe854bb674bdec694533bb178531df8de4ed9567029ecfe3310d5bc8044b2",
   "source_bytes": 54599213,
-  "output": "pydata-shopping-agent-preview.html",
-  "output_sha256": "8f6aab3584fe78f312bc46eccde942619a687a6d13c42dd6112f2e2ccd7abce6",
+  "output": "pydata-shopping-agent.html",
+  "output_sha256": "202bc5f01c2f2b4a78f3325e7904f52fce657b80a84a502f4ee96ba6ae60fd7d",
   "output_bytes": 4646773,
   "reduction_percent": 91.49,
   "slides": 65,

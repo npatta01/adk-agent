@@ -65,7 +65,7 @@ async function signature(page, id) {
   await context.setOffline(true);
   context.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-  await page.setContent(read(path.join(root,'pydata-shopping-agent.html')), {waitUntil:'load'});
+  await page.setContent(read(path.join(root,'pydata-shopping-agent-full.html')), {waitUntil:'load'});
   await settle(page);
   check(await page.locator('#slides > .slide').count()===config.main_slides,'Expected configured assembled frames');
   const quickIDs=['opening-title','opening-agenda','contents-part0','contents-part1','contents-part2','contents-part3','contents-part4','contents-closing','part0-code','part0-history-turn2','part0-agent','part0-loop','part1-frameworks','part1-answer','part2-implementation','part2-adk','part3-in-progress','part4-in-progress','closing-references'];
