@@ -1,7 +1,7 @@
 {
-  "revision": "2026-12-10-part0-four-messages-in-python",
+  "revision": "2026-12-10-evaluation-clarity-review",
   "target_minutes": 90,
-  "status": "Part 0 workshop review with paired diagrams and Python examples",
+  "status": "Local review of the expanded evaluation checklist",
   "sections": [
     {
       "key": "opening-setup",
@@ -11,7 +11,7 @@
       "frames": 9,
       "status": "review-draft",
       "previous_status": "approved",
-      "expected_preview_sha256": "f10c603a0698de120cff2b0ddd91375506a2e3684a23fd2d79b3c15407b13eba"
+      "expected_preview_sha256": "c9c83109729237dee63981a006a4d4fc1ab7f0bd801d580ba3e7eb33a9d3b93b"
     },
     {
       "key": "part0",
@@ -31,17 +31,17 @@
       "frames": 21,
       "status": "review-draft",
       "previous_status": "reviewed",
-      "expected_preview_sha256": "aca06930db3e35b66a6d3fd6b13be53648ae5dccab4855974b289fcefba583a6"
+      "expected_preview_sha256": "d886b89c1aa430c91a571dc514b48f3346ebf2651f40a52bdcbf6c3c8db04b79"
     },
     {
       "key": "part2",
       "label": "Part 2 \u2014 MCP and Skills",
       "source": "sections/part2",
       "preview": "preview/part2-preview.html",
-      "frames": 8,
+      "frames": 9,
       "status": "review-draft",
       "previous_status": "approved",
-      "expected_preview_sha256": "0ff644666a11b70475868e0d7d23554357d06b3a7302fe347fadd88450c42801"
+      "expected_preview_sha256": "91161cbae822a522b311949c3405e6ecaf2062d948ff570f208320c002b96d77"
     },
     {
       "key": "part3",
@@ -54,7 +54,7 @@
       "source_commit": "9e38940daefef8b0517632ca3b0e29998c3e2c42",
       "previous_status": "approved",
       "previous_approved_preview_sha256": "c167e499284ec2c7a423c3a12908d7a0fbf939fe0a22afa44e183a1b95611c8a",
-      "expected_preview_sha256": "1f88be881281ae5765faf74e39260a6a5b930e6b7b89aabc9044c719ebb0fddd"
+      "expected_preview_sha256": "9c85e736a9c913b08f62d9993d26c2dc6c6629791f7b3a6de143c2d44510033a"
     },
     {
       "key": "part4",
@@ -62,10 +62,10 @@
       "status": "review-draft",
       "source": "sections/part4",
       "preview": "preview/part4-preview.html",
-      "frames": 5,
+      "frames": 7,
       "source_pr": 34,
       "source_commit": "9721f3b1679a26a693864a644aa83a71c2ca7bc5",
-      "expected_preview_sha256": "4e8a0aa95fd7de4fe7076337a8e57c342b4fd4fab55c6884c7ea6067deec235d",
+      "expected_preview_sha256": "704efaaf64293ded66ae6d0f64edae609da26e5476ab094b9cbfdaae22a741b5",
       "build_helpers": [
         "verify_sources.py"
       ],
@@ -80,10 +80,10 @@
       "label": "Conclusion and questions",
       "source": "sections/closing",
       "preview": "preview/closing-preview.html",
-      "frames": 4,
+      "frames": 5,
       "status": "review-draft",
       "previous_status": "approved",
-      "expected_preview_sha256": "f6b3f02f90fc88cf3cb12a7a894d26fd9eaebafc4500e37bbeca2b418db48ef5"
+      "expected_preview_sha256": "c146087b00c410f36a906d233169ec3eec6df41efd820d008d1decc5cbd4ed1f"
     }
   ],
   "responsive_adjustments": {

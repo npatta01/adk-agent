@@ -1,8 +1,8 @@
 {
   "source_checks_passed": true,
-  "slides": 65,
-  "section_content_comparisons": 57,
-  "section_notes_comparisons": 49,
+  "slides": 68,
+  "section_content_comparisons": 60,
+  "section_notes_comparisons": 52,
   "contents_frames": 8,
   "section_links": 64,
   "pending_markers": 0,
@@ -19,7 +19,7 @@
   "local_links_checked": 2,
   "source_fingerprints": 118,
   "repeat_and_portable_builds_byte_identical": true,
-  "preview_sha256": "30bfe854bb674bdec694533bb178531df8de4ed9567029ecfe3310d5bc8044b2",
+  "preview_sha256": "cb8092f179fd384bad581910acd754aa1ffc5e0296f13aefdc2d6c6c71795ea9",
   "browser_rendering": "unverified; no browser attempted after recorded source-chat policy rejection",
   "browser_interactions": "unverified",
   "live_model_or_judge_calls": 0

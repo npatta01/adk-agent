@@ -1,3 +1,41 @@
+# December 10 visual feedback
+
+Part 4 slide `part4-checks` shows the request, the trace and the final answer in reading order. The trace covers tool calls, sequence and scope, and context use. The answer checks correctness, completeness, grounding, instruction following, and clarity. Notes cover the saved-preference example, missing evidence under grounding, and evaluator methods. The [standalone chapter](sections/part4/preview/part4-preview.html#part4-checks) and the [68-slide local deck](pydata-shopping-agent.html) are rebuilt.
+
+Only the check slide changed. The eight checks retain their icon-led layout. Verification passed 114 deck checks, repeat and portable assembly, and 18 offline Chrome layout checks of the check and notebook slides across Workshop, Light and Dark at desktop and phone widths.
+
+### Part 2 divider options
+
+The standard advisor panel ranked the app boundary first. It locates Skills inside the agent app as guidance the app can load, with one bidirectional MCP connector to a separate tool server. Sol and Astra recommended small icons. Opus also supported a small character if its gaze makes the relationship clearer. All three put separate two-role cues last because they make it harder to see the same app uses both.
+
+The private Codex review includes the recommended icon version and a second sketch of the associate looking at the Skills card. Its generated expression is open-eyed and attentive, with a small smile. Both sketches passed offline Chrome checks at four widths. Keep them under review before changing the chapter source.
+
+The panel received a frozen, text-only packet drawn from the authorized public-shareable teaching material. GPT-6.2 Sol and Astra answered through ChatGPT sign-in, and Claude Opus through Claude.ai. Gemini 4 Hydrogen High passed Antigravity OAuth preflight and failed during review. The standard profile recorded provider data use as none and training-use permission as disabled. No OpenCode lanes were selected.
+
+# December 10 follow-up browser review
+
+The [68-slide local preview](pydata-shopping-agent.html) applies the five follow-up comments. Part 2 shows Skills guiding the agent app and MCP connecting it to a tool server. The server example includes the FastMCP import and initialization. Both Part 3 chats open with the same milk request, and a divider marks the change from saving the original visit to recalling it in a new chat. Part 4 retains the approved recommendations and adds a pair of answers with the same meaning and different wording.
+
+The source and portable-build checks passed, including 114 deck checks and exact preservation of the approved recommendations slide. The six reviewed chapter slides passed 54 offline layout checks at three widths in Workshop, Light, and Dark. The combined deck was verified from source and build receipts.
+
+# December 10 browser review
+
+Started from the published Part 0 revision at commit `3d5fd67`. The objective is a local review preview addressing all twenty browser comments. Keep the existing slide anchors, compact delivery, presenter notes, workshop theme, approved art, and notebook behavior.
+
+| Comments | Deck revision |
+| --- | --- |
+| 1–5 | Show the shopper UI, application runtime and model API on the loop. Remove the early TV tool footnote. Label the initial and follow-up requests, clarify the two-turn roadmap, and use the Notebook 1 layout for Notebook 2. |
+| 6–9 | Simplify the MCP and Skills divider. The user chose a short server-side tool definition after the protocol overview, followed by the existing client example. Explain `tool_filter` beside the ADK code. |
+| 10–11 | Compare the same milk-search prompt across chats. Show how the app saves a visit and how the memory tool returns the prior preference to a later model call. |
+| 12 | Add a consistent numbered label to the lesson dividers. |
+| 13–16 | Compare two grounded TV recommendations. Keep availability on the incomplete-answer example and put the example provenance in Notes. |
+| 17–18 | Add a framework-neutral slide on what to check before the Notebook 5 activity. Give the activity the earlier notebook layout. |
+| 19–20 | Link to DoorDash’s engineering articles and move the notebooks, optional labs and local setup to a separate materials slide. |
+
+**Review preview:** [Open the editable HTML](pydata-shopping-agent.html). The 67-slide file is 4,651,630 bytes. The 64 prior slide anchors remain in order. The new anchors are `part2-mcp-server`, `part4-checks`, and `closing-materials`.
+
+**Verification:** 112 integrated checks, 59 frame comparisons, 51 Notes comparisons, 64 section links, byte-identical repeat and portable builds, and 180 offline layout checks on the edited chapter slides. The layout checks used desktop, compact desktop, and phone widths in the Workshop, Light, and Dark themes.
+
 # PR-packaged deck — 2026-12-06
 
 The current compact copy is 4,571,857 bytes, SHA-256 `3ac2b5a4f56457905c7a8fd27fe07f2c5d637a703c6872b6b85f79d4c0f04a65`. The source HTML is SHA-256 `d35e4f4b5f5966ae286d6b4660862a648417d33295bfb48e6f4152f73b8224f9`. The dated and canonical compact copies are identical. Two links point to the deck-owned materials index until the independent notebook review lands; all visible slides, art, code, styles and controls are preserved. Current verification is [the PR package receipt](review/pr-savepoint/verification.json), with [exact review fidelity](review/pr-savepoint/review-fidelity.json). Earlier receipts below describe the original local review, before this link-only packaging adjustment.

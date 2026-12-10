@@ -4,9 +4,15 @@
 **Source:** ../slides/content/part4-outline.md. The user authorized standalone previews on 2026-12-05; latest feedback explicitly considers ending the section after slide 5.
 **Ownership:** Only part4/ and the two owned slides/content/part4-{outline,review}.md files. Preserve concurrent edits elsewhere; no main integration, notebooks, services, runtime or live model/catalog/judge calls. On 2026-12-06 the user explicitly requested a scoped PR and main-chat handoff; commits and a branch push to the existing private repository are authorized for that save point. No merge or public-site publication is requested.
 
+## Current revision — 2026-12-10
+
+The seven-frame core follows this order
+
+Transition → two valid TV recommendations → two phrasings of the same price comparison → valid trajectories → historical availability gap → generic checks → `05_evaluate.ipynb` handoff. The opener uses the saved TCL/Hisense prices, ratings and review counts; its authored/human-label provenance is in Notes. `part4-evidence` remains the concrete historical availability example. The eight supporting frames, stable IDs, art, evidence and provenance remain intact.
+
 ## Current decision for review — 2026-12-06
 
-The main sequence now has five slides: transition → valid answers → valid trajectories → incomplete answer → choose checks. Preserve their audience-facing content. Move former slides 6–13 into a separate eight-frame supporting walkthrough with a return path. Put verified industry examples and framework links in slide 5’s Notes; avoid adding another catalog of metrics.
+The previous five-slide core remains preserved in review history. The current sequence adds a generic checks frame and a Notebook 5 handoff before the eight-frame supporting walkthrough. Keep framework class names in Notes/source rather than audience copy.
 
 The core lesson is shorter, but the small actual LLM evaluator remains a promised notebook demonstration. A captured input/rubric/verdict is still preparation. The authored supporting verdict is not an executed result. No new time allocation is inferred.
 
@@ -15,7 +21,7 @@ The core lesson is shorter, but the small actual LLM evaluator remains a promise
 - [x] Preserve the prior 13-frame sources/preview and review records in review/before-five-slide-core-2026-12-06/.
 - [x] Separate main and supporting sources/navigation while preserving stable IDs, Workshop shell, art, themes, code and Notes.
 - [x] Check first-party DoorDash/Spotify accounts and current official ADK/DeepEval/Phoenix evaluation documentation; capture a bounded source matrix in review/industry-evaluation-sources.md.
-- [x] Verify five main/eight supporting frames, evidence labels, source/preview hashes, offline grader controls, return links, JavaScript syntax and portable byte-identical builds.
+- [x] Verify seven main and eight supporting frames, evidence labels, source/preview hashes, offline grader controls, return links, JavaScript syntax and portable byte-identical builds.
 - [ ] Inspect desktop/phone rendering, themes, keyboard/copy/Notes and print when permitted. Browser file navigation was denied; no workaround is attempted.
 - [ ] Notebook owner: prepare actual evaluator demonstration and captured evidence. Outside this chat’s implementation scope.
 - [ ] User review of the shorter section; parent reconciliation/integration and rehearsal afterward.

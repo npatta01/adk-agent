@@ -77,7 +77,8 @@ def paragraph(text, cls=''):
 
 def section(identifier, heading, body, chapter='', cls='', overlay='', footer='', art=''):
     number = len(rendered) + 1
-    eyebrow = '<p class="eyebrow">' + icon('circle-check') + esc(chapter) + '</p>' if chapter else ''
+    eyebrow_class = 'eyebrow workshop-section-number' if chapter.startswith('Part ') else 'eyebrow'
+    eyebrow = f'<p class="{eyebrow_class}">' + icon('circle-check') + esc(chapter) + '</p>' if chapter else ''
     header = f'<header class="slide-header">{eyebrow}<h1 id="title-{identifier}">{esc(heading)}</h1></header>'
     content = f'<div class="content">{body}</div>'
     main = '<div class="transition-band"><div class="transition-text">' + header + content + '</div><div class="transition-art" aria-hidden="true">' + art + '</div></div>' if 'section-transition' in cls.split() else header + content
@@ -145,7 +146,7 @@ section('setup-ready', title('S.3'), first_trace, chapter='Setup')
 
 transition = source.split('## Transition into Part 0', 1)[1].split('## Items to settle', 1)[0]
 heading = transition.split('**Section title**', 1)[1].split('**Visible text**', 1)[0].strip()
-section('part0-transition', heading, '', cls='section-transition part0-handoff', art='<div class="context-divider-art"><div class="context-divider-inputs"><span>Earlier messages</span><span>New question</span></div><span class="context-divider-arrow">→</span><figure>' + robot_portrait() + '<figcaption>LLM</figcaption></figure><span class="context-divider-arrow">→</span><span class="context-divider-output">Response</span></div>')
+section('part0-transition', heading, '', chapter='Part 0', cls='section-transition part0-handoff', art='<div class="context-divider-art"><div class="context-divider-inputs"><span>Earlier messages</span><span>New question</span></div><span class="context-divider-arrow">→</span><figure>' + robot_portrait() + '<figcaption>LLM</figcaption></figure><span class="context-divider-arrow">→</span><span class="context-divider-output">Response</span></div>')
 
 # Preserve the stylesheet separator in the accepted preview.
 base_css = (SHARED / 'src/base.css').read_text() + '\n' + (SHARED / 'src/workshop-theme.css').read_text() + '\n\n\n'

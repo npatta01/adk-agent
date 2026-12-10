@@ -152,6 +152,14 @@ const sha = value => crypto.createHash('sha256').update(value).digest('hex');
     if (await page.locator('#part1-llm-agent .p1-single-call strong .teaching-icon').count()!==1 || await page.locator('#part1-llm-agent .p1-clear-tool .teaching-icon').count()!==1) issues.push({icons:'model/tool icons missing from comparison'});
     if (content.some(t=>/thought_signature|GOOGLE_API_KEY|PHOENIX_API_KEY/.test(t))) issues.push({privacy:'unexpected sensitive fields in visible content'});
     if (!content.some(t=>t.includes('Both approaches can implement the same agent loop.'))) issues.push({copy:'framework comparison missing'});
+    if (await page.locator('#part1-title .workshop-section-number').count()!==1 || await page.locator('#part1-title .workshop-section-number').textContent()!=='Part 1A') issues.push({copy:'Part 1A divider badge missing'});
+    if (await page.locator('#part1-request .workshop-section-number').count()!==1 || await page.locator('#part1-request .workshop-section-number').textContent()!=='Part 1B · Agent flow') issues.push({copy:'Part 1B entry badge missing'});
+    if (await page.locator('#part1-walkthrough .workshop-section-number').count()) issues.push({copy:'roadmap repeats Part 1B badge'});
+    if (await page.locator('#part1-request .p1-request-message').count()!==2 || await page.locator('#part1-request .p1-request-separator').count()) issues.push({copy:'request/follow-up labels or single-turn copy missing'});
+    const requestText=await page.locator('#part1-request .content').textContent();
+    if (!requestText.includes('Recorded walkthrough · original user turn') || !requestText.includes('Notebook 2 · subsequent user turn') || !requestText.includes('One message')) issues.push({copy:'request turn labels missing'});
+    if (await page.locator('#part0-agent .p0-map-lane').count()!==3 || !await page.locator('#part0-agent .content').textContent().then(t=>t.includes('Shopper UI')&&t.includes('Workshop app / runtime')&&t.includes('Hosted model API')&&t.includes('Subsequent model call'))) issues.push({diagram:'runtime/model/shopper boundaries missing'});
+    if (!await page.locator('#part1-notebook h1').textContent().then(t=>t.includes('02_function_tools.ipynb')) || await page.locator('#part1-notebook .p0-notebook-steps>li').count()!==3 || !await page.locator('#part1-notebook .p0-notebook-next').count()) issues.push({activity:'Notebook 2 title, three steps or next action missing'});
     if (!await page.locator('#part1-details .content').textContent().then(t=>t.includes('14566603957')&&t.includes('19117160038'))) issues.push({evidence:'recorded detail-call IDs missing'});
     for (const id of ['part1-search','part1-shortlist','part1-details','part1-answer','part1-trace']) {
       if (!await page.locator('#'+id+' .p1-recorded').count()) issues.push({id,evidence:'saved output not labelled'});

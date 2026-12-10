@@ -482,6 +482,92 @@ body { font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sa
   #part4-criteria .p4-grader-map th,#part4-criteria .p4-grader-map td {padding:10px 7px;}
   #part4-criteria .p4-live-cases,#part4-criteria .p4-visual-line {font-size:18px;}
 }
+
+/* Notebook 5 handoff: reuse the previous notebook layout with a compact outcome. */
+.p4-tv-options {display:flex;flex-direction:column;gap:9px;margin-top:2px;}
+.p4-tv-options p {font-size:18px!important;line-height:1.28!important;margin:0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--tint);}
+.p4-tv-options strong {font-size:19px;color:var(--ink);}
+.p4-run-review {
+  display: grid;
+  grid-template-columns: minmax(0, .64fr) 32px minmax(0, 1.17fr) 32px minmax(0, 1.29fr);
+  align-items: center;
+  gap: 16px;
+}
+.p4-run-stage {
+  --stage-accent: var(--teal);
+  min-width: 0;
+  padding: 23px 22px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--stage-accent);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.p4-run-request {
+  --stage-accent: var(--blue);
+}
+.p4-run-answer { --stage-accent: var(--purple); }
+.p4-run-stage h2 {
+  margin: 0;
+  font-size: 29px;
+  color: var(--stage-accent);
+}
+.p4-run-stage p {
+  margin: 4px 0 0;
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.p4-run-request > .teaching-icon { margin-bottom: 12px; }
+.p4-run-request > .teaching-icon svg { width: 36px; height: 36px; }
+.p4-run-stage ul {
+  display: grid;
+  gap: 18px;
+  margin: 21px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p4-run-answer ul { gap: 13px; }
+.p4-run-stage li {
+  display: grid;
+  grid-template-columns: 31px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.p4-run-stage .teaching-icon { color: var(--stage-accent); }
+.p4-run-stage li .teaching-icon { padding-top: 1px; }
+.p4-run-stage li svg { width: 27px; height: 27px; }
+.p4-run-arrow {
+  align-self: center;
+  justify-self: center;
+  color: var(--teal);
+}
+.p4-run-arrow svg { width: 30px; height: 30px; }
+.p4-notebook-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.86fr);gap:48px;align-items:center;}
+.p4-notebook-steps {display:flex;flex-direction:column;gap:25px;}
+.p4-notebook-steps>div {display:grid;grid-template-columns:35px minmax(0,1fr);gap:7px 16px;}
+.p4-notebook-steps .teaching-icon {color:var(--teal);grid-row:1/3;padding-top:2px;}
+.p4-notebook-steps h2 {font-size:26px;margin:0;}
+.p4-notebook-steps p {font-size:21px!important;line-height:1.35!important;margin:0;}
+.p4-notebook-next {display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px 15px;border-top:3px solid var(--purple);padding:20px 0 0;align-items:start;}
+.p4-notebook-next>strong {font-size:16px;color:var(--purple);line-height:1.25;}
+.p4-notebook-next>span {font-size:24px;line-height:1.38;}
+@media(max-width:799px){
+ .p4-tv-options p {font-size:18px!important;}
+ .p4-run-review {grid-template-columns:minmax(0,1fr);gap:10px;}
+ .p4-run-stage {padding:18px;}
+ .p4-run-stage h2 {font-size:25px;}
+ .p4-run-stage ul {margin-top:15px;}
+ .p4-run-stage li {font-size:20px;}
+ .p4-run-arrow {transform:rotate(90deg);}
+ .p4-notebook-layout {grid-template-columns:minmax(0,1fr);gap:29px;}
+ .p4-notebook-steps {gap:23px;}
+ .p4-notebook-steps h2 {font-size:24px;}
+ .p4-notebook-steps p {font-size:20px!important;}
+ .p4-notebook-next {grid-template-columns:minmax(0,1fr);gap:7px;padding-top:15px;}
+ .p4-notebook-next>span {font-size:21px;}
+}
 </style></head><body><a class="skip-link" href="#stage">Skip to slide</a><nav class="toolbar" aria-label="Presentation controls"><span class="toolbar-title">Part 4 · Supporting walkthrough</span><div class="toolbar-actions"><a class="p4-support-return" href="part4-preview.html#part4-criteria">Back to main slides</a><button id="previous" aria-label="Previous slide">←</button><span id="counter"></span><button id="next" aria-label="Next slide">→</button><button id="show-overview">Slides</button><button id="show-notes">Notes</button><label class="theme-label">Theme <select id="theme"><option value="storybook">Workshop</option><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></label></div></nav><main id="stage" tabindex="-1" aria-label="Part 4 slides"><div id="slides"><section class="slide p4-slide p4-visual " id="part4-invocation"><header class="slide-header"><p class="eyebrow"><span class="teaching-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span> Part 4 / Diagnose and evaluate</p><h1>Check that the selected TVs have detail calls</h1></header><div class="content"><div class="p4-visual-call-data"><div><p class="label">Prepared returned IDs</p><code>14566603957 · 19117160038</code><span class="caption">Both selected for this case.</span></div><div><p class="label">Saved detail calls</p><code>get_product_details × 2</code><code>14566603957 · 19117160038</code></div></div><figure class="code-block"><figcaption><span>Python checks · excerpt</span><button class="copy-code" type="button" aria-label="Copy Python excerpt">Copy code</button></figcaption><pre tabindex="0" aria-label="Required detail-call checks"><code data-snippet="validate-detail"><span class="syn-keyword">assert</span> selected_ids &lt;= detail_call_ids
 <span class="syn-keyword">assert</span> detail_call_ids &lt;= returned_ids</code></pre></figure><div class="p4-code-result"><strong><span class="teaching-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg></span> Executed Python output</strong><samp>PASS: selected IDs have detail calls</samp></div></div><footer class="slide-footer"><span>1</span></footer><template class="speaker-notes"><h3>Presenter cue</h3><p>The first assertion requires a detail call for every selected ID. The second checks that every called ID came from the prepared returned set. Sets ignore independent call order. A missing selected call fails; reversing the two valid calls passes.</p><details><summary>Sources and limits</summary><p>The two local get_product_details call records are copied unchanged from the historical second turn in content/evidence/historical-shopping.json. Returned and selected ID sets are authored test inputs, not recovered complete historical search data. Only the actual expected tool name contributes to detail_call_ids.</p><p>This grades requests for tool calls. It does not establish successful returned results, their factual accuracy, search quality, event order, timing, latency or full task completion. These criteria allow either order and do not impose an exact call count. Complete results and other criteria need their own checks.</p><p>The example executes offline without ADK, provider credentials, HTTP or telemetry. Wrong-tool, missing-call and unreturned-ID controls fail; a reversed valid-call control passes. These are grader controls, not new agent runs.</p></details><details><summary>Complete runnable example</summary><figure class="code-block"><figcaption><span>Complete offline code-grader example</span><button class="copy-code" type="button" aria-label="Copy complete Python example">Copy code</button></figcaption><pre tabindex="0"><code data-snippet="validate-detail-full"><span class="syn-comment"># Authored search/selection IDs; calls copied from saved Turn 2.</span>
 returned_ids = {<span class="syn-string">&quot;14566603957&quot;</span>, <span class="syn-string">&quot;19117160038&quot;</span>}

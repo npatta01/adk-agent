@@ -1,7 +1,7 @@
 {
-  "revision": "2026-12-10-part0-four-messages-in-python",
-  "status": "Part 0 workshop review with paired diagrams and Python examples",
-  "main_slides": 64,
+  "revision": "2026-12-10-evaluation-clarity-review",
+  "status": "Local review of the expanded evaluation checklist",
+  "main_slides": 68,
   "appendix_slides": 0,
   "target_minutes": 90,
   "minutes": null,
@@ -14,7 +14,7 @@
       "frames": 9,
       "status": "review-draft",
       "previous_status": "approved",
-      "expected_preview_sha256": "f10c603a0698de120cff2b0ddd91375506a2e3684a23fd2d79b3c15407b13eba",
+      "expected_preview_sha256": "c9c83109729237dee63981a006a4d4fc1ab7f0bd801d580ba3e7eb33a9d3b93b",
       "first_slide": 1,
       "last_slide": 10
     },
@@ -38,7 +38,7 @@
       "frames": 21,
       "status": "review-draft",
       "previous_status": "reviewed",
-      "expected_preview_sha256": "aca06930db3e35b66a6d3fd6b13be53648ae5dccab4855974b289fcefba583a6",
+      "expected_preview_sha256": "d886b89c1aa430c91a571dc514b48f3346ebf2651f40a52bdcbf6c3c8db04b79",
       "first_slide": 16,
       "last_slide": 38
     },
@@ -47,12 +47,12 @@
       "label": "Part 2 \u2014 MCP and Skills",
       "source": "sections/part2",
       "preview": "preview/part2-preview.html",
-      "frames": 8,
+      "frames": 9,
       "status": "review-draft",
       "previous_status": "approved",
-      "expected_preview_sha256": "0ff644666a11b70475868e0d7d23554357d06b3a7302fe347fadd88450c42801",
+      "expected_preview_sha256": "91161cbae822a522b311949c3405e6ecaf2062d948ff570f208320c002b96d77",
       "first_slide": 39,
-      "last_slide": 47
+      "last_slide": 48
     },
     {
       "key": "part3",
@@ -65,9 +65,9 @@
       "source_commit": "9e38940daefef8b0517632ca3b0e29998c3e2c42",
       "previous_status": "approved",
       "previous_approved_preview_sha256": "c167e499284ec2c7a423c3a12908d7a0fbf939fe0a22afa44e183a1b95611c8a",
-      "expected_preview_sha256": "1f88be881281ae5765faf74e39260a6a5b930e6b7b89aabc9044c719ebb0fddd",
-      "first_slide": 48,
-      "last_slide": 53
+      "expected_preview_sha256": "9c85e736a9c913b08f62d9993d26c2dc6c6629791f7b3a6de143c2d44510033a",
+      "first_slide": 49,
+      "last_slide": 54
     },
     {
       "key": "part4",
@@ -75,10 +75,10 @@
       "status": "review-draft",
       "source": "sections/part4",
       "preview": "preview/part4-preview.html",
-      "frames": 5,
+      "frames": 7,
       "source_pr": 34,
       "source_commit": "9721f3b1679a26a693864a644aa83a71c2ca7bc5",
-      "expected_preview_sha256": "4e8a0aa95fd7de4fe7076337a8e57c342b4fd4fab55c6884c7ea6067deec235d",
+      "expected_preview_sha256": "704efaaf64293ded66ae6d0f64edae609da26e5476ab094b9cbfdaae22a741b5",
       "build_helpers": [
         "verify_sources.py"
       ],
@@ -87,20 +87,20 @@
       "browser_verification": "unverified following source chat local-file policy rejection; no alternate route attempted",
       "previous_status": "review-draft",
       "previous_expected_preview_sha256": "854f9fe476b70448010361ac441e047be48f42c3367bf05fc579ebeed22e6eb1",
-      "first_slide": 54,
-      "last_slide": 59
+      "first_slide": 55,
+      "last_slide": 62
     },
     {
       "key": "closing",
       "label": "Conclusion and questions",
       "source": "sections/closing",
       "preview": "preview/closing-preview.html",
-      "frames": 4,
+      "frames": 5,
       "status": "review-draft",
       "previous_status": "approved",
-      "expected_preview_sha256": "f6b3f02f90fc88cf3cb12a7a894d26fd9eaebafc4500e37bbeca2b418db48ef5",
-      "first_slide": 60,
-      "last_slide": 64
+      "expected_preview_sha256": "c146087b00c410f36a906d233169ec3eec6df41efd820d008d1decc5cbd4ed1f",
+      "first_slide": 63,
+      "last_slide": 68
     }
   ],
   "slides": [
@@ -187,7 +187,7 @@
     },
     {
       "id": "part0-transition",
-      "title": "Part 0 \u2014 LLM calls and context",
+      "title": "LLM calls and context",
       "section": "opening-setup",
       "status": "review-draft",
       "kind": "section",
@@ -376,7 +376,7 @@
     },
     {
       "id": "part1-walkthrough",
-      "title": "Follow the TV shopping journey",
+      "title": "From TV search to comparison",
       "section": "part1",
       "status": "review-draft",
       "kind": "section",
@@ -439,7 +439,7 @@
     },
     {
       "id": "part1-notebook",
-      "title": "Your turn: follow the shopping agent",
+      "title": "Notebook 2 \u00b7 02_function_tools.ipynb",
       "section": "part1",
       "status": "review-draft",
       "kind": "section",
@@ -483,13 +483,22 @@
       "number": 42
     },
     {
+      "id": "part2-mcp-server",
+      "title": "Define a tool on the MCP server",
+      "section": "part2",
+      "status": "review-draft",
+      "kind": "section",
+      "contents_key": "part2",
+      "number": 43
+    },
+    {
       "id": "part2-mcp-python",
       "title": "Discover and call tools from Python",
       "section": "part2",
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part2",
-      "number": 43
+      "number": 44
     },
     {
       "id": "part2-skills",
@@ -498,7 +507,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part2",
-      "number": 44
+      "number": 45
     },
     {
       "id": "part2-skill-mcp",
@@ -507,7 +516,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part2",
-      "number": 45
+      "number": 46
     },
     {
       "id": "part2-adk",
@@ -516,7 +525,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part2",
-      "number": 46
+      "number": 47
     },
     {
       "id": "part2-notebook",
@@ -525,7 +534,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part2",
-      "number": 47
+      "number": 48
     },
     {
       "id": "contents-part3",
@@ -534,7 +543,7 @@
       "status": "navigation",
       "kind": "contents",
       "contents_key": "part3",
-      "number": 48
+      "number": 49
     },
     {
       "id": "part3-section",
@@ -543,7 +552,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part3",
-      "number": 49
+      "number": 50
     },
     {
       "id": "part3-context",
@@ -552,7 +561,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part3",
-      "number": 50
+      "number": 51
     },
     {
       "id": "part3-persistence",
@@ -561,7 +570,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part3",
-      "number": 51
+      "number": 52
     },
     {
       "id": "part3-save-recall",
@@ -570,7 +579,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part3",
-      "number": 52
+      "number": 53
     },
     {
       "id": "part3-compare",
@@ -579,7 +588,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part3",
-      "number": 53
+      "number": 54
     },
     {
       "id": "contents-part4",
@@ -588,7 +597,7 @@
       "status": "navigation",
       "kind": "contents",
       "contents_key": "part4",
-      "number": 54
+      "number": 55
     },
     {
       "id": "part4-section",
@@ -597,7 +606,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part4",
-      "number": 55
+      "number": 56
     },
     {
       "id": "part4-evaluation",
@@ -606,7 +615,16 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part4",
-      "number": 56
+      "number": 57
+    },
+    {
+      "id": "part4-same-meaning",
+      "title": "Same answer, different wording",
+      "section": "part4",
+      "status": "review-draft",
+      "kind": "section",
+      "contents_key": "part4",
+      "number": 58
     },
     {
       "id": "part4-variation",
@@ -615,7 +633,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part4",
-      "number": 57
+      "number": 59
     },
     {
       "id": "part4-evidence",
@@ -624,16 +642,25 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part4",
-      "number": 58
+      "number": 60
     },
     {
-      "id": "part4-criteria",
-      "title": "Grade the agent in Notebook 5",
+      "id": "part4-checks",
+      "title": "What can we check in a run?",
       "section": "part4",
       "status": "review-draft",
       "kind": "section",
       "contents_key": "part4",
-      "number": 59
+      "number": 61
+    },
+    {
+      "id": "part4-criteria",
+      "title": "Notebook 5 \u00b7 05_evaluate.ipynb",
+      "section": "part4",
+      "status": "review-draft",
+      "kind": "section",
+      "contents_key": "part4",
+      "number": 62
     },
     {
       "id": "contents-closing",
@@ -642,7 +669,7 @@
       "status": "navigation",
       "kind": "contents",
       "contents_key": "closing",
-      "number": 60
+      "number": 63
     },
     {
       "id": "closing-transition",
@@ -651,7 +678,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "closing",
-      "number": 61
+      "number": 64
     },
     {
       "id": "closing-recap",
@@ -660,7 +687,7 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "closing",
-      "number": 62
+      "number": 65
     },
     {
       "id": "closing-references",
@@ -669,7 +696,16 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "closing",
-      "number": 63
+      "number": 66
+    },
+    {
+      "id": "closing-materials",
+      "title": "Workshop materials",
+      "section": "closing",
+      "status": "review-draft",
+      "kind": "section",
+      "contents_key": "closing",
+      "number": 67
     },
     {
       "id": "closing-questions",
@@ -678,19 +714,19 @@
       "status": "review-draft",
       "kind": "section",
       "contents_key": "closing",
-      "number": 64
+      "number": 68
     }
   ],
-  "source_digest": "301c4d3fcb4bd65793912fba08ac83d9fc61c819972e3eedb7191c8ec74c4329",
+  "source_digest": "5979335954864b9d98606ad63a9cefa55b3a89e2fcf391a4f84ae7894a249628",
   "source_files": {
-    "slides/assembly.json": "f0c1260c5aeb680f89a28b8aa877f3effcad7046fbe7919bc6377981fcbbd9b2",
+    "slides/assembly.json": "1cc13a6a6eb9247c8f3e67b562cf03a855403c1ed34d50fd2e4d3ab64dce7b32",
     "slides/content/in-progress.html": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "slides/sections/closing/assets/cast-celebration-v1.png": "165f0aeb0be786b22343eeb90f36d9ef0d9577053074b977e0ba3db0b32e2095",
     "slides/sections/closing/assets/checkout-tv-oat-milk-v1.png": "c4738e48fadbd308c82ae232a7e324e1c4742055ff4d799a3f5dcff57dd76c97",
     "slides/sections/closing/assets/teaching-icons.json": "266befd33769793357c13b5c02c5fddc62f7d4a31733b316919b5bf49a5ca7e9",
     "slides/sections/closing/assets/workshop/PROVENANCE.md": "dc09dc4b639c0c336ba54e92410ddb47f1d5711db03324193ab02806de673d3a",
-    "slides/sections/closing/build_preview.py": "78504644657d10d7f0b0cf9186f9334bb6dfe11a2ba1e01d78928dec8d660d53",
-    "slides/sections/closing/content/closing-and-references-outline.md": "eee45b63a94c73bd50134f08709bebc75e2e85ba68248b2d9c3dcd0319185141",
+    "slides/sections/closing/build_preview.py": "ae69ab47aa0ac21d2f13e562ee434771a88f75d16dfc411848ef52ac47cac7b0",
+    "slides/sections/closing/content/closing-and-references-outline.md": "f142dd732580062767e78b4f1dd2b92f8a40aa7cc5e350442a73f6a0a598bd93",
     "slides/sections/closing/content/closing-and-references-review.md": "a6f90818fb7854747262ebbacea3082d6d433cd56c10fa2601e879eca6d626ea",
     "slides/sections/closing/src/closing.css": "3393404f7dc462f16d2db4917b327945fa15862714c697bbee33229aa50b32e6",
     "slides/sections/closing/src/deck.js": "85f029b72d7d09cfb08d181dcc79d3af5ab42b573601e192549229fbe5b16ea7",
@@ -699,8 +735,8 @@
     "slides/sections/opening-setup/assets/nidhin-pydata-2025-provenance.md": "cee0a74d59cc1966eaa57c67ea515910d46f75d5617f86cd2eadac189c15c6f1",
     "slides/sections/opening-setup/assets/nidhin-pydata-2025.jpg": "324c2bcbeacd027abab15fe73a6e28b35991c20a4efc6bfd552533e78780b7a0",
     "slides/sections/opening-setup/assets/shopping-crew-associate-v4-prompt.md": "9d871767d4863725e47c34328fa8229a1f266e4964db5c32ea7654d928cda41e",
-    "slides/sections/opening-setup/build_preview.py": "570e8a6cd40227c61f0e13bf45c6333e519fae0338d5698607c6443b53ca308e",
-    "slides/sections/opening-setup/content/opening-and-setup-outline.md": "c8e892ae266a9f1d904567903a2464e4a1bbc3c139d5db6671348874c0bcc036",
+    "slides/sections/opening-setup/build_preview.py": "875a8890dd8bcd635a2f3d041feec0e77d521bf7c787e46a5ab1e21ccdeca89c",
+    "slides/sections/opening-setup/content/opening-and-setup-outline.md": "284e8f0996d40cb7fb197482e86e0f00b7e5f18319069aef7e33608fba5914d4",
     "slides/sections/part0/assets/PROVENANCE.md": "4c38b66504003166c4faf7cc4cf8599f105c343201166f1ecac47bc23ec3ef2e",
     "slides/sections/part0/assets/history-example.json": "0af0d403ee9870a6bbf8a47ee6b054c83f0e7a48baa7098bcdc89fc2c4192622",
     "slides/sections/part0/assets/history-final.png": "aedd54511d474a37c4e2ef2290db3f04cdc78a765ee15d3415b91b8b82546ca5",
@@ -729,14 +765,14 @@
     "slides/sections/part1/assets/robot-function-execution-v1.png": "fc10a4d3136d1204897d26048c42ef7d77abaf869f13f47b028743ad32a8a648",
     "slides/sections/part1/assets/robot-tv-tools-v1.png": "04f768f3ab408f3707e3ef8a31ef17818b2cfd9da0253fec8d3ab2f0e4a0d9dd",
     "slides/sections/part1/assets/source-provenance.json": "904e1c36cb20f862f77246fda0cb98961b8511129e6be3fc67c7f73a00addf60",
-    "slides/sections/part1/build_preview.py": "5cc28f17db6e392baa50b9066614e3910ace52253266f259ba803fcdfbdc069d",
-    "slides/sections/part1/content/introduction.html": "1555084461164db5e575e7d49ac630dfe0b2ad78045a229dcecceb335f8d9a9a",
+    "slides/sections/part1/build_preview.py": "6be6518c2027b46a05af88056ec3e2c8cfd85f757689d38d34a9a23905167b92",
+    "slides/sections/part1/content/introduction.html": "ab127b13cf71a85551d3c8aa167c05b3c6973e85949a2f6036f741157b4b5262",
     "slides/sections/part1/content/sequences.json": "98e89e22c8ba843ccbe7b8939c678ecefa867f04611895f3e618168589326b7b",
-    "slides/sections/part1/content/slides.html": "a7cf0498dcfc1cfee6c86bdc51605334e2d2e61528a629b5209aaa2b3a0a4e37",
+    "slides/sections/part1/content/slides.html": "aab52b7538e1a67b8301497b739caa6475d3a79e5c1aa9f4e0f2af1ddbc68351",
     "slides/sections/part1/content/transferred-slides.html": "741a5df47fac1d162cc6c906cd809074faf42adb2dd126739e2d345e34a10c88",
     "slides/sections/part1/src/deck.js": "dec1475b1fb760be347f4ab352e03da682363a691b3b5539f450d6a87c5ead7a",
-    "slides/sections/part1/src/part1.css": "f6dc4125a7920cedb473a75d2679d7729561c9712d8a32da5cbb66bfb8849a09",
-    "slides/sections/part1/src/transferred.css": "7e53262110b5320ee9a29272c4e41ef2fc1415dae2b94c01b2be06727df6f1b0",
+    "slides/sections/part1/src/part1.css": "3ba05076bb1521f167e5aad53ce3740e3d5ab558a90242816bc621c264e36f39",
+    "slides/sections/part1/src/transferred.css": "4899809c1af50dd42a8b5c2256ef10dd458666dcaded09dcf55b16ce19f42448",
     "slides/sections/part2/assets/capability-playbook-tools-v1-prompt.md": "1e66fa1b2e6814059c4a5304d78ed276a63c501e1874796d6013468f8d3033b4",
     "slides/sections/part2/assets/capability-playbook-tools-v1.png": "275bd97b5034d3b002ccb1848b2e6a210836a84d02cc0805a458907c67880d11",
     "slides/sections/part2/assets/divider-agent-associate-v2-prompt.md": "58740ad6686d39f3a507c06bb3dbba3ec0eb305bbff8e30bd14cd2fc2f1758e0",
@@ -748,16 +784,16 @@
     "slides/sections/part2/assets/robot-reading-search-skill-v3.png": "e311a00ef02af6ed1e960b60989276c0914ae552aad10ca33ec53958dc415e99",
     "slides/sections/part2/assets/robot-skill-guidance-v1.png": "bbd77db39d350591bae26f1b50382ff0eb2ce0ac3fede59dd90ee0776b3ee047",
     "slides/sections/part2/assets/robot-skill-manual-v2.png": "55d1c237b638c9bd74e8b7acc0b9aa94c289d7d396f7d2ce9e72580c57aa2480",
-    "slides/sections/part2/build_preview.py": "dd7be64167564c80447618643adb4e3f1cf20d9455d308aa9d49a1441b01d7c8",
+    "slides/sections/part2/build_preview.py": "240d613b761a339ef37d4459d7575615939a3bbf762026b6ce31c5d61db07e5f",
     "slides/sections/part2/content/examples/README.md": "88c26fce545e6eec3a17b521aa302cea628851955d7d54ee7ec95ac4ea5b5c3b",
     "slides/sections/part2/content/examples/adk_product_agent.py": "7f8e8c6317b9b218405f66543ab1d6afa0de7c58fbe98a401513c035b314514f",
     "slides/sections/part2/content/examples/mcp_client.py": "01f10682e9ad940220b173592e270821a83b688ae860952b979920475707d442",
     "slides/sections/part2/content/examples/product-research/SKILL.md": "098394231bf37b2c74f928c4f289c6b240507c2d63402855d6f91e00299ce763",
     "slides/sections/part2/content/review-baseline.json": "e74b5f8e5a095a695faf18f624378ecb6c6fb41329e97cf9620cdbca5273ca47",
-    "slides/sections/part2/content/slides.html": "5bac223d8f14c35d94a21d2a9f56302e2b611dacee74506583538c29bd731381",
-    "slides/sections/part2/content/snippets.json": "4379331ffc9f0f6174affbbf6db1b923eb24c44973a50efbe3540286a5f52d91",
+    "slides/sections/part2/content/slides.html": "94c3e4f4c93bdc814592b10ab2770b31579284d70956c903fc9df9f29b9ffb60",
+    "slides/sections/part2/content/snippets.json": "175f9943b325a8555cd9a31632b532400d3a387e55a57e2c5c8cb4ccd196acd0",
     "slides/sections/part2/src/deck.js": "d9396b94355fd05353b26b71ece130a56e5b5ffe3396f4aa6b6ec242789f0f27",
-    "slides/sections/part2/src/part2.css": "2c8e555e49c1b0ca2dcf64748b46424a2c167606bae0da70874c34e4ff1808f2",
+    "slides/sections/part2/src/part2.css": "fc8a594fafcc80797fd6ccb836a97422ec6341541b13d545732a9e2029aa5b79",
     "slides/sections/part3/assets/PROVENANCE.md": "8b062824072a1cd89f87441a9b25e5e49eb10b6d4afcb0f2b9fe49678fd8f057",
     "slides/sections/part3/assets/adk.png": "7b3a16ca4417a134f1463ae3722ac0a437467fdbf3f7d7c9f29a08fc0cff0fbf",
     "slides/sections/part3/assets/doordash.svg": "4d0799fd9f374f8eb5d3c66d0b2635cd37e5806641c74db35353ac81e5acc60b",
@@ -769,26 +805,26 @@
     "slides/sections/part3/assets/teaching-icons.json": "7530b95f16cef06bbfeaff574ca232c9c4b50381f5fbe891ef64f35d3deaf18f",
     "slides/sections/part3/assets/vertex-ai-mark.png": "5a07416695e22b326514c35761050d20323d6b66e8bf715d09b7cd54ad736fa2",
     "slides/sections/part3/assets/workshop-memory-file.png": "765f6f21a84e32020fe0d0043f4b0ce300e4058b30baf1d60f8bde28762e67f4",
-    "slides/sections/part3/build_preview.py": "e845e22bc5d369165c4eb02fc4cef3ec560b139ae900bec987d1732768c88ee8",
-    "slides/sections/part3/content/slides.html": "74977b0cd83324460e06621d3346598aad82cf6071ea43adf170b8f396387057",
+    "slides/sections/part3/build_preview.py": "4aff3ae37e60ac346fd3a460fc18f3d06df957115640533c42fcffc083b97b43",
+    "slides/sections/part3/content/slides.html": "63521462ea70ffba8f444a93bb85bc96c2e153422fa7c738ef27885e927f5c37",
     "slides/sections/part3/src/deck.js": "3a25d95ea822b8d042d0193988c79dc8cd7962905b2e07743070b630b0d3161a",
-    "slides/sections/part3/src/memory.css": "70535cb984ca83c56c6614cb17fbe61d55e95d7490cd1a2632d18d4ab54a22e3",
+    "slides/sections/part3/src/memory.css": "6e63caebc27b6c75f774696d1db6cc967fbed666567127a1d1a45b6bce04b427",
     "slides/sections/part4/assets/PROVENANCE.md": "d427dd1011550d413fdc24755a852da55f5e9d8e6fde2056e2fd24d322c83d34",
     "slides/sections/part4/assets/agent-and-robot-judge-v1.png": "5ed96f88935e08e07ab578f52b75cfe03889654db301ba6189b934542c01e463",
     "slides/sections/part4/assets/agent-judge-natural-arms-v3.png": "e4838a33ae3352c4d7256042e2f605577c7c0f3fd7be20858aa04ee1ff7381ee",
     "slides/sections/part4/assets/agent-submits-criteria-v2.png": "ebe9ab0c836529b29e1bbe2284849c946041fa966ce24177b00601c22af7dec1",
     "slides/sections/part4/assets/robot-evaluation-v1.png": "e7780d97584055c8153429547cb8c62d81d9dc6b586c93cf258ac57cdea251db",
     "slides/sections/part4/assets/teaching-icons.json": "73392c1511ec3dda33121316dba7e52734350dfb8eb6fece5e6bfc9811568f3c",
-    "slides/sections/part4/build_preview.py": "75c88c759bed94d17c1dfe0e10ccb00ee2008db9775812dfd0e808d626c45953",
+    "slides/sections/part4/build_preview.py": "b7e53485dec1dba8b14e6394e2db3d594c51c144cc792b9b8b377d25fce9eb3a",
     "slides/sections/part4/content/evidence/code-check.json": "fd36610f26f54eded4e2f84721995216098d26ff8faba00cc878e06f490ae309",
     "slides/sections/part4/content/evidence/historical-shopping.json": "11c270044a1e979feb4e1254cbfd99b93d0c0bb80e708184dc2f6695e2346661",
     "slides/sections/part4/content/examples/validate_detail_call.py": "baa3a9d637b77a1a422f804776522f58840bc55f9da00b7520d765324c76a228",
-    "slides/sections/part4/content/slides.html": "6486e66d491f12897da6e12ca96234354cc662193655319f7b6cf7269484270b",
+    "slides/sections/part4/content/slides.html": "aab967fb77c886cb28988b87c0f6c71e4cea00e7ff029eadf371d38ed0674df2",
     "slides/sections/part4/content/snippets.json": "372fc0a6e9f0b6855d5f2a2d235fd9f2a88679635e3a3d16d57b241348b8db56",
     "slides/sections/part4/content/supporting-slides.html": "13fac655d1690056998968e51c31d94abf1b5da1eff885f59a54acd8aaff3e8a",
     "slides/sections/part4/src/deck.js": "b91fad851450aab3138ff11b1e49cb1e2efe8842c32718a825f11b329cba91a3",
-    "slides/sections/part4/src/evaluation.css": "8b7428d8c1bc484c5b6e3beedccdf3761f06759cde2a6e72436ef1d69b6e60bf",
-    "slides/sections/part4/verify_sources.py": "c76709f7557badc46e1148d7f0f106cb604743035def0ac6a000457913528998",
+    "slides/sections/part4/src/evaluation.css": "4cf20b3a6f64a4ff35f6303bd665dd9d123b7cc22e0cd0c02ad928b43b77a1f4",
+    "slides/sections/part4/verify_sources.py": "459f983bd001b4aa31cf45aa9bfa652e9b892b23ce538d71a18038c4538dfd14",
     "slides/sections/shared/assets/audience-expert-fox-v2.png": "dc074e0ad8fd03ed55fab2baf3c00b1556870da8e6495bd62c5219def5168b96",
     "slides/sections/shared/assets/divider-agent-associate-v2.png": "9fbcb874a3180343286e73ff46dcd54b4043b663a2a23fb78c75d91463d69537",
     "slides/sections/shared/assets/shopping-crew-associate-v4.png": "8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf",
@@ -797,12 +833,12 @@
     "slides/sections/shared/assets/warm-model-portrait-v1.png": "197b4751ee33b89bfe55824db0852949afc6d7a42aa72dda0974105c272bd08a",
     "slides/sections/shared/src/base.css": "0bf10f65b7e4a8ca50a5ada75b3ab34321089fd2d82c3ea9d4b6f55aa51d82c4",
     "slides/sections/shared/src/workshop-theme.css": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec",
-    "slides/src/current-deck.css": "973c82f12423a3e34c4d353d832e75ff08f65b223305971f2f3e4652a2ba5847",
+    "slides/src/current-deck.css": "2bc8b246432f788e54bfd731231655caaf15ae5007852a630e392e4760c5f7d5",
     "slides/src/current-deck.js": "2fbd5a4d935dd7e1562930eacc30a06333ae378ba9f87e8334aa624d156a9a06",
     "slides/src/current_deck.py": "c121252d0ba8d280e2c410ba24e7b8205ad19ae7ec4de2e7b800e1026575fcb3",
     "slides/src/opening_setup.py": "7dcc92aad9e5be60f46bbd2d505e3387f7ed805eba8d29f742f4a39ec117252a"
   },
-  "preview_sha256": "ffd7cc5f1a0805360ec65f3c64f58efc74b6470489819d6e7ab17fa3f202442c",
+  "preview_sha256": "cb8092f179fd384bad581910acd754aa1ffc5e0296f13aefdc2d6c6c71795ea9",
   "model_tool_calls_made": 0,
   "in_progress_sections": 0,
   "responsive_adjustments": {

@@ -29,7 +29,17 @@ adk_excerpt = textwrap.dedent(adk_source[adk_source.index('    mcp_tools ='):adk
 skill_name = re.search(r'^name: .+$', skill_source, re.M).group(0)
 skill_description = re.search(r'^description: .+$', skill_source, re.M).group(0)
 skill_excerpt = '---\n' + skill_name + '\n' + skill_description + '\n---\n\n' + skill_source[skill_source.index('# Procedure'):skill_source.index('\n## Grounding')].strip()
+server_excerpt = """from fastmcp import FastMCP
+
+mcp = FastMCP("Catalog")
+
+@mcp.tool()
+async def search_products(query: str):
+    \"\"\"Search for products using a natural-language query.\"\"\"
+    return await products.search(query)"""
+compile(server_excerpt, "mcp-server", "exec")
 snippets = {
+    'mcp-server': {'language': 'python', 'text': server_excerpt, 'source': 'FastMCP teaching example using the search interface from services/ecommerce-demo-api/ecommerce_demo_api/mcp_server.py'},
     'mcp-client': {'language': 'python', 'text': client_excerpt, 'source': 'content/examples/mcp_client.py; MCP 2.3.0 client API from service test source'},
     'skill-file': {'language': 'markdown', 'text': skill_excerpt, 'source': 'Selected fields and complete Procedure from content/examples/product-research/SKILL.md; ADK metadata omitted on slide'},
     'adk-wiring': {'language': 'python', 'text': adk_excerpt, 'source': 'content/examples/adk_product_agent.py; workshop/mcp.py and Order notebook cells 28–30 pattern'},
@@ -110,7 +120,7 @@ for index, section in enumerate(re.findall(r'<section\b.*?</section>', source, r
     section = section.replace('<template class="speaker-notes">', f'<footer class="slide-footer"><span>{index}</span></footer><template class="speaker-notes">', 1)
     records.append({'id': sid, 'title': title})
     built.append(section)
-assert [r['id'] for r in records] == ['part2-section', 'part2-implementation', 'part2-mcp', 'part2-mcp-python', 'part2-skills', 'part2-skill-mcp', 'part2-adk', 'part2-notebook']
+assert [r['id'] for r in records] == ['part2-section', 'part2-implementation', 'part2-mcp', 'part2-mcp-server', 'part2-mcp-python', 'part2-skills', 'part2-skill-mcp', 'part2-adk', 'part2-notebook']
 
 styles = [
     SHARED / "src/base.css",
@@ -130,7 +140,7 @@ page = '''<!doctype html><html lang="en" data-theme="storybook"><head><meta char
 out = ROOT / 'preview/part2-preview.html'
 out.parent.mkdir(exist_ok=True)
 out.write_text(page)
-manifest = {'status': 'Eight-frame walkthrough: large ADK code followed by a dedicated notebook activity; current review revision', 'slides': records, 'raster_images': 1, 'section_art_sha256': sha(section_art), 'preview_sha256': sha(page.encode()), 'agent_model_catalog_mcp_calls': 0, 'illustrative_flow': True, 'code_validation': 'Syntax and source-contract checks only; no live Product run'}
+manifest = {'status': 'Section divider, server and client examples, Skill guidance, and the notebook handoff', 'slides': records, 'raster_images': 1, 'section_art_sha256': sha(section_art), 'preview_sha256': sha(page.encode()), 'agent_model_catalog_mcp_calls': 0, 'illustrative_flow': True, 'code_validation': 'Syntax and source-contract checks only; no live Product run'}
 manifest['source_files'] = {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in [ROOT/'content/slides.html', *[ROOT/'src'/name for name in ['part2.css','deck.js']]]}
 manifest['source_files'][str(section_art_path.relative_to(ROOT))] = sha(section_art)
 manifest['source_files'][str(activity_art_path.relative_to(ROOT))] = sha(activity_art)

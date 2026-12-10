@@ -1,4 +1,8 @@
-# Current browser revision — 2026-12-06
+# Browser review — December 10, 2026
+
+Further reading gives direct links to DoorDash’s engineering overview, memory, evaluation, and grounded shopping interface posts. Workshop materials and local setup have their own slide before questions.
+
+## Prior browser revision — December 6, 2026
 
 The recap uses generic product-search and grocery-preference goals. The thanks scene returns to the confident fox coordinating two assistants, tying back to the audience vignette. This is a playful connection, not a claim that the workshop certifies expertise. The separate Conclusion checkout still closes the TV and milk shopping story. Four closing frames and their IDs remain; earlier cover/thanks art is historical.
 
@@ -52,16 +56,25 @@ Further reading
 
 **Exact visible text and link labels**
 
-- DoorDash — Ask DoorDash: [Engineering overview](https://careersatdoordash.com/blog/building-doordash-assistant-an-engineering-overview/) · [Evaluation](https://careersatdoordash.com/blog/building-ask-doordash-part-three-evaluation/)
+- DoorDash — Ask DoorDash: [Engineering overview](https://careersatdoordash.com/blog/building-doordash-assistant-an-engineering-overview/) · [Memory and personalization](https://careersatdoordash.com/blog/building-ask-doordash-part-two-intelligence/) · [Evaluation](https://careersatdoordash.com/blog/building-ask-doordash-part-three-evaluation/) · [Grounded shopping interface](https://careersatdoordash.com/blog/building-ask-doordash-part-5-a-grounded-interface-for-shopping-agents/)
 - Anthropic — Commerce agents: [Architecture guide](https://claude.com/resources/articles/the-anatomy-of-effective-commerce-agents) · [Reference repository](https://github.com/anthropics/commerce-agents)
 
-Workshop notebooks + README
+**Visual cue:** one entry per organization with individually clickable resource labels. Let the DoorDash links wrap naturally.
 
-**Visual cue:** one entry per organization with individually clickable resource labels; keep natural line wrapping and editable text.
+## C.4 — Workshop materials
 
-**Materials destination, outside visible copy:** this slide save point links to slides/WORKSHOP-MATERIALS.md, which links the merged Notebook 0 and lists teaching notebooks under separate review. Relative source links require the repository alongside the HTML. Do not infer that the updated notebooks have been deployed to the known Hub or add an unverified public URL or QR code. Framework/protocol/tracing documentation can accompany the notebook or README; its relocation is an integration recommendation, not an edit made by this chat. All four reading destinations were opened and checked on 2026-11-30. Anthropic's repository is a reference blueprint, not the tutorial notebook or evidence that its implementation has been run here.
+**Exact visible title**
 
-## C.4 — Thank you!
+Workshop materials
+
+**Exact visible text and link labels**
+
+- [Workshop notebooks](../../../WORKSHOP-MATERIALS.md): Work through Notebooks 0–5. Optional labs 6–7 cover subagents, Code Mode, and callbacks.
+- [Run locally](https://npatta01.github.io/adk-agent/#run-locally): Use your own OpenRouter key.
+
+**Visual cue:** two stacked actions with a short description beneath each link. The materials index is a relative link within the workshop deck and repository.
+
+## C.5 — Thank you!
 
 **Exact visible title**
 
