@@ -89,3 +89,21 @@
   #part2-skill-mcp .p2-server-code { padding-inline:12px; }
   #part2-skill-mcp .p2-tool-signature code { font-size:15px; }
 }
+
+/* Keep the chapter number treatment on section dividers. */
+.slide .workshop-section-number {
+    display: flex;
+    align-items: center;
+    gap: .45em;
+    color: var(--teal);
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: .09em;
+    line-height: 1.2;
+    margin: 0 0 9px;
+    text-transform: uppercase;
+}
+.slide .workshop-section-number svg {
+    width: 22px;
+    height: 22px;
+}

@@ -27,23 +27,34 @@ def block(number):
 transition_title,_=block(0)
 recap_title,recap=block(1)
 refs_title,refs=block(3)
-thanks_title,thanks=block(4)
+materials_title,materials=block(4)
+thanks_title,thanks=block(5)
 icons=json.loads((slides/'assets/teaching-icons.json').read_text())
 recap_icons=['messages-square','eye','network','database','circle-check']
 recap_topics=[line[2:] for line in recap.splitlines() if line.startswith('- ')]
 recap_body='<ul class="closing-recap-list">'+''.join('<li><span class="teaching-icon" aria-hidden="true">'+icons[symbol]+'</span><span>'+html.escape(topic)+'</span></li>' for symbol,topic in zip(recap_icons,recap_topics))+'</ul>'
-ref_entries=[]
-for line in refs.splitlines():
-    if line.startswith('- '):
-        company,resources=line[2:].split(': ',1)
-        escaped=html.escape(resources)
-        linked=re.sub(r'\[([^\]]+)\]\((https://[^)]+)\)',lambda m:f'<a href="{m.group(2)}" target="_blank" rel="noopener noreferrer">{m.group(1)}</a>',escaped)
-        ref_entries.append(f'<div class="closing-resource"><h2>{html.escape(company)}</h2><p>{linked}</p></div>')
-ref_body='<div class="closing-resources">'+''.join(ref_entries)+'<div class="materials-label"><p><a href="../../../WORKSHOP-MATERIALS.md">Workshop notebooks</a> · Optional labs 6–7 cover subagents, Code Mode, and callbacks.</p><p><a href="https://npatta01.github.io/adk-agent/#run-locally">Run locally</a> with your own OpenRouter key.</p></div></div>'
+def resource_link_text(text):
+    return re.sub(
+        r'\[([^\]]+)\]\(((?:https://|\.\./)[^)]+)\)',
+        lambda match: f'<a href="{match[2]}" target="_blank" rel="noopener noreferrer">{match[1]}</a>',
+        html.escape(text),
+    )
+
+
+def resource_list(content):
+    entries = []
+    for line in content.splitlines():
+        if line.startswith('- '):
+            label, details = line[2:].split(': ', 1)
+            entries.append(f'<div class="closing-resource"><h2>{resource_link_text(label)}</h2><p>{resource_link_text(details)}</p></div>')
+    return '<div class="closing-resources">' + ''.join(entries) + '</div>'
+
+
 items=[
     ('closing-transition',transition_title,image('checkout-tv-oat-milk-v1.png','At checkout, the fox shopper has a boxed television and oat milk in the cart and waves goodbye to the upright robot associate.'),'Close the shopping story: the fox waves goodbye with TV and oat milk, then recap. Checkout is a narrative illustration; the workshop does not place an order or execute payment.'),
     ('closing-recap',recap_title,recap_body,'Outcome-focused recap, replacing the separate generic takeaway. Participants run complete supplied cells; no live coding is implied. Skills is included at the user\'s suggestion but remains conditional on its delivered teaching scope. Simple memory refers to the small shopper-preference path. Tracing starts with the first run.'),
-    ('closing-references',refs_title,ref_body,'DoorDash links are first-party engineering accounts. Anthropic provides a guide and reference blueprint. The local materials index links the merged Notebook 0 and identifies the separately reviewed teaching notebooks. This slide save point does not certify attendee deployment.'),
+    ('closing-references',refs_title,resource_list(refs),'Point to the first-party DoorDash posts on the assistant architecture, memory, evaluation and shopping interface. Anthropic provides a separate commerce-agent guide and reference blueprint.'),
+    ('closing-materials',materials_title,resource_list(materials),'Share the workshop materials index. The local setup instructions are for attendees who want to run the examples with their own OpenRouter key.'),
     ('closing-questions',thanks_title,'<div class="closing-split thanks-split"><div class="closing-followup"><p class="closing-question">'+html.escape(thanks)+'</p><a href="https://npatta01.github.io/adk-agent/">npatta01.github.io/adk-agent</a></div>'+image('audience-expert-fox-v2.png','The familiar fox confidently coordinates two friendly assistant robots from a laptop at a workbench.')+'</div>','Thank attendees and invite questions. Return to the familiar fox coordinating assistants, connecting to the experienced-builder vignette on the audience slide. This playful bookend does not claim that the workshop certifies expertise. The separate Conclusion checkout still closes the TV and milk shopping story; earlier cover/thanks art remains historical source.')
 ]
 sections=[]
@@ -59,5 +70,5 @@ page='''<!doctype html><html lang="en" data-theme="storybook"><head><meta charse
 <dialog id="overview" aria-labelledby="overview-title"><div class="dialog-header"><h2 id="overview-title">Choose a slide</h2><button id="close-overview">Close</button></div><div id="overview-list"></div></dialog>
 <dialog id="notes" aria-labelledby="notes-title"><div class="dialog-header"><h2 id="notes-title">Speaker notes</h2><button id="close-notes">Close</button></div><div id="notes-body"></div></dialog><script>'''+js+'''</script></body></html>'''
 (out/'closing-preview.html').write_text(page)
-(ROOT/'preview-manifest.json').write_text(json.dumps({'source':'content/closing-and-references-outline.md','outline_sha256':hashlib.sha256(outline.encode()).hexdigest(),'slides':[{'id':item[0],'title':item[1]} for item in items],'status':'accepted closing section, saved independently'},indent=2)+'\n')
+(ROOT/'preview-manifest.json').write_text(json.dumps({'source':'content/closing-and-references-outline.md','outline_sha256':hashlib.sha256(outline.encode()).hexdigest(),'slides':[{'id':item[0],'title':item[1]} for item in items],'status':'December 10 browser review with a separate materials slide'},indent=2)+'\n')
 print(json.dumps({'output':str(out/'closing-preview.html'),'slides':len(items),'bytes':len(page.encode())}))

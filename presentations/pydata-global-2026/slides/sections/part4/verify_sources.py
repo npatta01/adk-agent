@@ -24,10 +24,10 @@ supporting=manifest['supporting_preview']
 support_page=(ROOT/supporting['path']).read_text()
 support_parser=CheckHTML();support_parser.feed(support_page)
 checks={}
-checks['five_main_slides']=parser.sections==[v['id'] for v in manifest['slides']] and len(parser.sections)==5 and parser.sections[-1]=='part4-criteria'
+checks['seven_main_slides']=parser.sections==[v['id'] for v in manifest['slides']] and len(parser.sections)==7 and parser.sections[-1]=='part4-criteria'
 checks['eight_separate_supporting_slides']=support_parser.sections==[v['id'] for v in supporting['slides']] and len(support_parser.sections)==8 and set(parser.sections).isdisjoint(support_parser.sections)
 checks['unique_ids']=all(len(p.ids)==len(set(p.ids)) for p in (parser,support_parser))
-checks['notes_on_every_slide']=parser.notes==5 and support_parser.notes==8
+checks['notes_on_every_slide']=parser.notes==7 and support_parser.notes==8
 checks['all_images_have_alt']=all(x.get('alt') for p in (parser,support_parser) for x in p.images)
 checks['standalone_resources']=all(not p.external for p in (parser,support_parser)) and '{{' not in page+support_page
 checks['preview_hash']=sha(ROOT/'preview/part4-preview.html')==manifest['preview_sha256']
@@ -44,8 +44,9 @@ checks['prepared_ids_labeled']='Prepared returned IDs' in support_page
 checks['no_extra_provider_or_framework_plumbing']='AgentEvaluator' not in page+support_page and 'OPENAI_API_KEY' not in page+support_page
 checks['supporting_return_link']='href="part4-preview.html#part4-criteria"' in support_page
 checks['main_optional_support_link']='href="supporting-walkthrough.html#part4-invocation"' in page
-checks['notebook_and_illustrative_judge_evidence_separate']='observed live judge run over the complete historical TV answer' in page and 'verdict remains illustrative' in page
-checks['industry_source_links']=all(url in page for url in ('https://careersatdoordash.com/blog/building-ask-doordash-part-three-evaluation/','https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3'))
+checks['notebook_and_illustrative_judge_evidence_separate']='actual judge input/rubric/output remains notebook preparation' in (page+support_page) and 'Illustrative judge response · not a captured model result' in support_page
+source_matrix=(ROOT/'review/industry-evaluation-sources.md').read_text()
+checks['industry_source_links']=all(url in source_matrix for url in ('https://careersatdoordash.com/blog/building-ask-doordash-part-three-evaluation/','https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3'))
 code=(ROOT/'content/examples/validate_detail_call.py').read_text()
 observed=io.StringIO()
 with redirect_stdout(observed):runpy.run_path(str(ROOT/'content/examples/validate_detail_call.py'),run_name='__main__')
@@ -66,8 +67,15 @@ checks['allow_reordered_valid_calls']=reordered_output.getvalue().strip()=='PASS
 opening=manifest['opening_preview']
 checks['opening_preview_hash']=sha(ROOT/opening['path'])==opening['sha256']
 checks['opening_starts_at_answers']='if (!location.hash) history.replaceState(null, "", "#part4-evaluation");' in (ROOT/opening['path']).read_text()
-pair_sections=[re.search(r'<section\b[^>]*id="'+sid+r'".*?</section>',page,re.S).group(0).split('<template class="speaker-notes">',1)[0] for sid in ['part4-evaluation','part4-variation']]
+pair_sections=[re.search(r'<section\b[^>]*id="'+sid+r'".*?</section>',page,re.S).group(0).split('<template class="speaker-notes">',1)[0] for sid in ['part4-evaluation','part4-same-meaning','part4-variation']]
 checks['matched_pair_structure']=all('class="p4-matched-pair"' in b and 'class="p4-pair-given"' in b and b.count('class="p4-pair-row"')==2 for b in pair_sections)
+main_visible=re.sub(r'<template class="speaker-notes">.*?</template>','',page,flags=re.S)
+checks['same_meaning_after_recommendations']=parser.sections.index('part4-same-meaning')==parser.sections.index('part4-evaluation')+1
+checks['checks_slide_before_criteria']=parser.sections.index('part4-checks')<parser.sections.index('part4-criteria')
+checks['answer_provenance_in_notes']='Illustrative answer excerpts · human labels' not in main_visible and 'illustrative answer excerpts use recorded product values and human labels' in page
+checks['framework_class_names_hidden_from_audience']=all(name not in main_visible for name in ('CorrectnessEvaluator','ToolInvocationEvaluator','ToolResponseHandlingEvaluator','exact_match','preference_used'))
+checks['notebook_handoff_layout']='class="p4-notebook-layout"' in main_visible and '05_evaluate.ipynb' in main_visible and main_visible.count('class="p4-notebook-steps"')==1
+checks['section_number_class']='class="eyebrow workshop-section-number"' in main_visible
 
 # Standard-library builder must work outside the shared checkout as a portable bundle.
 with tempfile.TemporaryDirectory(prefix='pydata-part4-rebuild-') as temp:

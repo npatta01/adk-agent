@@ -88,15 +88,27 @@ def framework_options():
 
 transferred = (ROOT / 'content/transferred-slides.html').read_text()
 
+AGENT_MAP = """<div class="p0-agent-map" role="group" aria-label="The shopper UI sends a request to the workshop app and runtime. The runtime sends context and tool definitions to a separate hosted model API. The model requests a Python function. The runtime executes it, keeps the returned data in conversation state, and passes the tool result into a subsequent model call before returning a response to the shopper.">
+  <article class="p0-map-lane p0-map-shopper"><header><h2>Shopper UI</h2><p>The request and answer appear here.</p></header><div class="p0-map-card"><span>Original request</span><p>Find two matching TVs.</p></div><div class="p0-map-arrow" aria-hidden="true">↓</div><div class="p0-map-card p0-map-card-response"><span>Response to shopper</span><p>Shortlist or comparison</p></div></article>
+  <div class="p0-map-connector p0-map-connector-left" aria-hidden="true"><span>request →</span><span>← response</span></div>
+  <article class="p0-map-lane p0-map-runtime"><header><h2>Workshop app / runtime</h2><p class="p0-runtime-note">Notebook kernel on the workshop server.</p></header><div class="p0-runtime-step"><strong>1</strong><div><h3>Send context + tools</h3><p>Request, instructions and tool definitions</p></div></div><div class="p0-runtime-step"><strong>2</strong><div><h3>Execute Python function</h3><p>Run the operation the model requested</p></div></div><div class="p0-runtime-step"><strong>3</strong><div><h3>Keep conversation state</h3><p>Retain the tool call and returned data</p></div></div><div class="p0-runtime-step"><strong>4</strong><div><h3>Return the tool result</h3><p>Pass it into the subsequent model call</p></div></div></article>
+  <div class="p0-map-connector p0-map-connector-right" aria-hidden="true"><span>context + tools →</span><span>← tool request</span><span>tool result →</span><span>← model reply</span></div>
+  <article class="p0-map-lane p0-map-model"><header><h2>Hosted model API</h2><p>The model provider’s server.</p></header><div class="p0-map-card p0-map-model-card"><span>Model call 1</span><p>Choose a tool and arguments, or answer.</p></div><div class="p0-map-arrow" aria-hidden="true">↓</div><div class="p0-map-card p0-map-model-card p0-map-card-result"><span>Subsequent model call</span><p>Use the result to answer or request another tool.</p></div></article>
+</div>"""
+
 
 def transfer(sid):
     match = re.search(r'<section\b[^>]*\bid="' + re.escape(sid) + r'".*?</section>', transferred, re.S)
     result = match.group(0)
     if sid == 'part0-agent':
-        notes = ('The model chooses the next step. The runtime is our program: it executes tools and records their results. '
-                 'Follow the tool path back into the next model call. The separate response branch returns an answer. '
-                 'A tool request can continue the loop; answering can end the user turn. There is no no-tool ADK exercise. '
-                 'Conversation state here means message/tool history, not named session.state or durable shopper preferences.')
+        chart = '<div class="content"><div class="p0-agent-world">' + AGENT_MAP + '</div></div>'
+        result = re.sub(r'<div class="content">.*?(?=<footer class="slide-footer">)', lambda match: chart, result, count=1, flags=re.S)
+        notes = ('The shopper UI sends a request to the workshop app/runtime. The workshop runtime runs in the notebook kernel. It sends '
+                 'conversation context and tool definitions to a separate hosted model API, executes the requested Python '
+                 'function, keeps the returned data in conversation state, and sends that result into the subsequent model call. '
+                 'The runtime then returns the model response to the shopper UI. A tool request can continue the loop. Answering '
+                 'can end the user turn. Conversation state here means the message and tool history supplied to the next call. The application separately handles '
+                 'durable shopper preferences.')
     else:
         notes = ('Show the separate instruction and tool-definition inputs. The requested operation is displayed in Python notation, '
                  'not as a provider protocol envelope. Python executes the function, records its result and sends the updated context '
@@ -117,10 +129,15 @@ source = re.sub(r'\{\{logo:([^}]+)\}\}', lambda m: logo_image(m.group(1)), sourc
 source = source.replace('{{framework_options}}', framework_options())
 source = re.sub(r'\{\{code:([^}]+)\}\}', lambda m: code_frame(m.group(1)), source)
 source = source.replace('{{first_prompt}}', esc(first_prompt)).replace('{{second_prompt}}', esc(second_prompt))
-request_main, separator, request_preference = first_prompt.partition('. ')
-assert separator and request_preference, 'Expected the recorded two-sentence request'
-request_blocks = ('<p>“' + esc(request_main + '.') + '</p><hr class="p1-request-separator">'
-                  '<p class="p1-request-preference">' + esc(request_preference) + '”</p>')
+assert first_prompt, 'Expected the recorded original request'
+request_blocks = (
+    '<div class="p1-request-message"><p class="p1-message-label">Turn 1 · Search request</p>'
+    '<p class="p1-message-copy">“' + esc(first_prompt) + '”</p>'
+    '<p class="p1-message-note">The ranking preference belongs to this first turn.</p></div>'
+    '<div class="p1-request-message p1-follow-up-message"><p class="p1-message-label">Turn 2 · Follow-up</p>'
+    '<p class="p1-message-copy">“How do those two compare? Which would you buy?”</p>'
+    '<p class="p1-message-note">The same runner and session retain the shortlist for this follow-up.</p></div>'
+)
 source = source.replace('{{first_prompt_blocks}}', request_blocks)
 source = source.replace('{{second_prompt_opening}}', esc(second_prompt.partition('. ')[0].rstrip('.') + '.'))
 source = source.replace('{{search_query}}', esc(query)).replace('{{search_count}}', str(count))

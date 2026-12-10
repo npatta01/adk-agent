@@ -381,3 +381,45 @@
  nav.toolbar,.view-status,.progress,.skip-link,dialog { display:none!important; }
  .copy-code { display:none!important; }
 }
+
+/* Part 1 feedback: keep the shopper UI, workshop runtime and hosted model API distinct. */
+.p0-agent-slide .p0-agent-world>.p0-agent-boundary { display:none; }
+.p0-agent-slide .p0-agent-world { width:100%; max-width:1176px; margin:0 auto; }
+.p0-agent-map { display:grid; grid-template-columns:minmax(150px,1fr) 108px minmax(270px,1.7fr) 118px minmax(150px,1fr); gap:14px; align-items:stretch; }
+.p0-map-lane { min-width:0; display:flex; flex-direction:column; gap:14px; padding:17px 16px 19px; border:1px solid var(--line); border-top:4px solid var(--teal); border-radius:0 0 12px 12px; background:var(--surface); }
+.p0-map-lane header { display:flex; flex-direction:column; gap:5px; margin-bottom:2px; }
+.p0-map-lane header h2 { font-size:24px; line-height:1.2; color:var(--teal); }
+.p0-map-lane header p { font-size:16px; line-height:1.35; color:var(--muted); }
+.p0-map-shopper { border-top-color:var(--blue); }
+.p0-map-shopper header h2 { color:var(--blue); }
+.p0-map-model { border-top-color:var(--purple); }
+.p0-map-model header h2 { color:var(--purple); }
+.p0-map-card { min-width:0; padding:13px 14px; border-left:3px solid var(--blue); border-radius:0 8px 8px 0; background:var(--code); }
+.p0-map-card>span { display:block; margin-bottom:7px; color:var(--blue); font-size:14px; font-weight:700; }
+.p0-map-card p { font-size:21px; line-height:1.3; overflow-wrap:anywhere; }
+.p0-map-card-response { border-color:var(--warm); background:var(--warm-bg); }
+.p0-map-card-response>span { color:var(--warm); }
+.p0-map-model-card { border-color:var(--purple); background:var(--tint); }
+.p0-map-model-card>span { color:var(--purple); }
+.p0-map-card-result { background:var(--code); }
+.p0-map-arrow { display:flex; justify-content:center; align-items:center; color:var(--teal); font-size:27px; line-height:1; }
+.p0-map-connector { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:20px; color:var(--teal); font-size:16px; line-height:1.25; text-align:center; }
+.p0-map-connector-left { color:var(--blue); }
+.p0-map-connector-right { color:var(--purple); }
+.p0-runtime-note { color:var(--warm)!important; }
+.p0-runtime-step { min-width:0; display:grid; grid-template-columns:28px minmax(0,1fr); gap:10px; align-items:start; padding:10px 0; border-top:1px solid var(--line); }
+.p0-runtime-step>strong { display:flex; align-items:center; justify-content:center; width:27px; height:27px; border-radius:50%; background:var(--tint); color:var(--teal); font-size:15px; }
+.p0-runtime-step h3 { font-size:19px; line-height:1.25; color:var(--ink); }
+.p0-runtime-step p { margin-top:5px; color:var(--muted); font-size:16px; line-height:1.3; }
+@media(max-width:799px) {
+ .p0-agent-slide .p0-agent-world { max-width:none; }
+ .p0-agent-map { display:flex; flex-direction:column; gap:13px; }
+ .p0-map-lane { padding:16px 15px 18px; }
+ .p0-map-lane header h2 { font-size:23px; }
+ .p0-map-card p { font-size:21px; }
+ .p0-map-connector { flex-direction:row; flex-wrap:wrap; gap:8px 18px; min-height:25px; }
+ .p0-map-connector-right { gap:8px 14px; }
+ .p0-map-arrow { font-size:25px; }
+ .p0-runtime-step h3 { font-size:19px; }
+ .p0-runtime-step p { font-size:17px; }
+}

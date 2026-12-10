@@ -1,4 +1,9 @@
 {
+  "mcp-server": {
+    "language": "python",
+    "text": "from fastmcp import FastMCP\n\nmcp = FastMCP(\"Catalog\")\n\n@mcp.tool()\nasync def search_products(query: str):\n    \"\"\"Search for products using a natural-language query.\"\"\"\n    return await products.search(query)",
+    "source": "FastMCP teaching example using the search interface from services/ecommerce-demo-api/ecommerce_demo_api/mcp_server.py"
+  },
   "mcp-client": {
     "language": "python",
     "text": "available = await session.list_tools()\nprint([tool.name for tool in available.tools])\n\nresult = await session.call_tool(\n    \"search_products\",\n    {\"query\": \"55-inch 4K TV under $400\"},\n)",

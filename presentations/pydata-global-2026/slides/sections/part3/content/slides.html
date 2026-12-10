@@ -1,5 +1,5 @@
 <section class="slide memory-slide" id="part3-section">
-<header class="slide-header"><h1>Memory and personalization</h1></header>
+<header class="slide-header"><p class="eyebrow workshop-section-number">Part 3</p><h1>Memory and personalization</h1></header>
 <div class="content memory-content"><figure class="memory-return-art">{{image:milk-preference-recall-v1.png|The returning fox shopper watches the robot retrieve this shopper’s oat-milk preference card.}}</figure><p class="memory-return-caption">A later grocery trip. The same shopper.</p></div>
 <footer class="slide-footer"><span>Part 3</span><span>1</span></footer>
 <template class="speaker-notes"><p>We’ve seen this fox ask for TV help in Part 1B. Now follow the same shopper on a later grocery visit: what should carry across chats? The TV request illustration uses this memory scene as the strict face/outfit reference.</p></template>
@@ -9,25 +9,25 @@
 <header class="slide-header"><h1>Each chat has its own history</h1></header>
 <div class="content memory-content">
 <p class="memory-shopper"><strong>Same shopper</strong> <span class="memory-id"><code>user_id</code> <strong><code>shopper-1</code></strong></span></p>
-<div class="memory-chat-grid">
+<div class="memory-chat-grid" role="group" aria-label="Both chats begin with the same milk search and the same question about brand. The shopper supplies the Oatly preference during the original chat.">
   <figure class="memory-chat">
-    <figcaption>Original chat <span class="memory-id"><code>session_id</code> <strong><code>chat-a</code></strong></span></figcaption>
-    <p class="memory-bubble prior">“Here are two options.”</p>
-    <p class="memory-bubble ask">“Compare those two.”</p>
-    <p class="memory-thread-result"><strong>Earlier messages</strong> give “those two” a meaning.</p>
+    <figcaption>Original chat <span class="memory-id"><code>session_id</code> <strong><code>chat-a</code></strong></span><span class="memory-chat-state">Preference shared here</span></figcaption>
+    <p class="memory-bubble shopper">Shopper: “Find plant-based milk.”</p>
+    <p class="memory-bubble agent">Agent: “Which brand would you like?”</p>
+    <p class="memory-bubble shopper">Shopper: “I like Oatly oat-based milk.”</p>
+    <p class="memory-bubble agent">Agent: “Got it. I’ll look for Oatly.”</p>
   </figure>
-  <p class="memory-chat-transition">Open a new chat {{icon:arrow-down}}</p>
+  <p class="memory-chat-transition"><span>New chat<br><strong>same request</strong></span>{{icon:arrow-down}}</p>
   <figure class="memory-chat new-session">
-    <figcaption>New chat <span class="memory-id"><code>session_id</code> <strong><code>chat-b</code></strong></span></figcaption>
-    <p class="memory-bubble ask">“Compare those two.”</p>
-    <p class="memory-bubble prior">“Which two?”</p>
-    <p class="memory-thread-result">A new session starts with <strong>its own history</strong>.</p>
+    <figcaption>Fresh chat <span class="memory-id"><code>session_id</code> <strong><code>chat-b</code></strong></span><span class="memory-chat-state">No memory loaded</span></figcaption>
+    <p class="memory-bubble shopper">Shopper: “Find plant-based milk.”</p>
+    <p class="memory-bubble agent">Agent: “Which brand would you like?”</p>
   </figure>
 </div>
-<p class="memory-context">{{icon:layers}} <strong>LLMs are stateless between calls.</strong> ADK uses the session ID to load chat history and send it with the new message.</p>
+<p class="memory-context">{{icon:layers}} <strong>Same shopper, separate sessions.</strong> A fresh chat starts with its own conversation history.</p>
 </div>
 <footer class="slide-footer"><span>Memory and personalization</span><span>2</span></footer>
-<template class="speaker-notes"><p>The model sees the context supplied for this call. A framework or hosted API can store prior turns and supply them again. Point to the shared <code>user_id</code>, then follow <code>chat-a</code> to <code>chat-b</code>. ADK looks up a session by app, user, and session ID. Conversation history records messages. Session state tracks task data, such as current filters.</p><p><a href="https://adk.dev/sessions/session/">ADK session guide</a></p></template>
+<template class="speaker-notes"><p>These two illustrative chats begin with the identical search request and brand question. The shopper gives the Oatly preference in the first chat. A fresh session starts with its own history, so the agent asks for the brand again.</p><p>The model sees the context supplied for this call. ADK looks up a session by app, user, and session ID, while conversation history records messages. Session state tracks task data such as current filters; it is separate from the later user-scoped memory example.</p><p><a href="https://adk.dev/sessions/session/">ADK session guide</a></p></template>
 </section>
 
 <section class="slide memory-slide" id="part3-persistence">
@@ -68,19 +68,20 @@
 <section class="slide memory-slide" id="part3-save-recall">
 <header class="slide-header"><h1>Bring a saved preference into a new chat</h1></header>
 <div class="content memory-content">
-  <div class="memory-recall-map" role="group" aria-label="ADK saves the earlier session for this shopper. In a fresh chat, the agent requests load_memory and ADK returns the saved visit as a tool result.">
-    <article class="recall-prior"><h2>Earlier visit</h2><blockquote>“I like Oatly oat-based milk.”</blockquote></article>
-    <p class="recall-save">Save the session <span aria-hidden="true">→</span></p>
-    <article class="recall-profile"><h2>{{icon:database}} ADK memory <code>shopper-1</code></h2><strong>Saved visit</strong><p>ADK keeps this visit available for the same shopper.</p></article>
-    <article class="recall-request"><h2>Later visit · new chat</h2><blockquote>“Find plant-based milk.”</blockquote></article>
-    <p class="recall-send">Model requests a tool <span aria-hidden="true">→</span></p>
-    <p class="recall-lookup"><span aria-hidden="true">↓</span> <code>load_memory</code> retrieves the saved visit</p>
-    <article class="recall-input"><h2>Tool result in the next model call</h2><div class="recall-retrieved"><span>Retrieved statement</span><p>“I like Oatly oat-based milk.”</p></div></article>
+  <div class="memory-recall-map" role="group" aria-label="Constructed flow: the app saves an earlier session to ADK memory. In a fresh chat, the model requests load_memory, the runtime executes it, and the retrieved message becomes tool evidence in the next model call.">
+    <article class="recall-prior"><h2>Earlier visit · original chat</h2><blockquote>“I like Oatly oat-based milk.”</blockquote></article>
+    <p class="recall-save"><strong>App saves</strong> the session <span aria-hidden="true">→</span></p>
+    <article class="recall-profile"><h2>{{icon:database}} ADK memory <code>shopper-1</code></h2><strong>App-saved visit</strong><p>The app adds this completed session to the memory store.</p></article>
+    <hr class="recall-phase-divider" aria-hidden="true">
+    <article class="recall-request"><h2>Fresh chat · new message</h2><blockquote>“Find plant-based milk.”</blockquote></article>
+    <p class="recall-send"><strong>Model requests</strong> <code>load_memory</code><span aria-hidden="true">→</span></p>
+    <p class="recall-lookup"><span aria-hidden="true">↓</span> Saved messages for this shopper</p>
+    <article class="recall-input"><p class="recall-runtime"><strong>Runtime runs</strong> <code>load_memory</code></p><h2>Tool result in the next model call</h2><div class="recall-retrieved"><span>Retrieved message</span><p>“I like Oatly oat-based milk.”</p></div></article>
   </div>
-  <p class="recall-key">The agent calls <code>load_memory</code>. ADK returns matching saved messages.</p>
+  <p class="recall-key">The next model call can use the retrieved preference to form its <code>search_products</code> query.</p>
 </div>
 <footer class="slide-footer"><span>Memory and personalization</span><span>4</span></footer>
-<template class="speaker-notes"><p>Notebook 4 saves the earlier session with ADK's in-memory service. In a new session for the same shopper, the model requests load_memory with a query. ADK searches the saved session for matching words and returns the visit as a tool result. The next model call can use that result to form its catalog query. The service lives for the notebook kernel.</p><p><a href="https://adk.dev/sessions/memory/">ADK memory guide</a></p></template>
+<template class="speaker-notes"><p>This is a constructed teaching flow, not a live trace. Notebook 4 first runs the preference visit, then the application saves the completed session with <code>await memory.add_session_to_memory(session)</code>. After the new message arrives in a fresh session for the same shopper, the model can request the registered <code>load_memory</code> tool. The ADK runtime executes that request, searches the saved session, and returns the retrieved message as tool evidence in the next model call. That next call can use the result to form the later catalog query.</p><p>Point out the app saving the visit, the model asking for memory, and the runtime returning the result to the next model call. The in-memory service lasts for the notebook kernel. The later product search is still required: Notebook 4 compares the <code>search_products</code> query in both fresh chats.</p><p><a href="https://adk.dev/sessions/memory/">ADK memory guide</a></p></template>
 </section>
 
 <section class="slide memory-slide" id="part3-compare">

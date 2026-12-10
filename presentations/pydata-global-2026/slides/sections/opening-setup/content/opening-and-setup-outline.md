@@ -176,7 +176,7 @@ Agents, MCP, tracing and evaluation can be new to you.
 
 **Section title**
 
-Part 0 — LLM calls and context
+LLM calls and context
 
 **Visible text**
 

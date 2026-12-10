@@ -21,7 +21,7 @@ def check(name, condition):
     checks[name] = bool(condition)
     assert condition, name
 
-check('64_frames_and_no_pending', len(frames) == config['main_slides'] == 64 and config['in_progress_sections'] == 0)
+check('68_frames_and_no_pending', len(frames) == config['main_slides'] == 68 and config['in_progress_sections'] == 0)
 check('cover_still_first', config['slides'][0]['id'] == 'opening-title')
 old_art_sha = '8957c72e7a5ca541c5ffbf60a3d07aef4f3ff85309c8e190957e6104ba956bdf'
 check('original_v4_source_preserved', hashlib.sha256((SECTIONS/'shared/assets/shopping-crew-associate-v4.png').read_bytes()).hexdigest() == old_art_sha)
@@ -76,7 +76,13 @@ for key in ['part1', 'part1-flow', 'part2', 'part3', 'part4']:
     check(sid + '_current', 'aria-current="step"' in frames[sid] and 'data-contents-key="' + key + '"' in frames[sid])
 check('milk_recommendation_no_list_write', all('Add oat milk to my list' not in frames[sid] for sid in ['part3-save-recall', 'part3-compare']))
 check('memory_example_without_footer_disclaimer', 'Illustrative comparison' not in frames['part3-compare'] and 'Example catalog query' in frames['part3-compare'] and 'does not promise a different winner' in frames['part3-compare'])
-check('evaluation_both_stories', all(v in frames['part4-criteria'] for v in ['milk preference', 'TV comparison', 'actually received a preference']))
+one_meaning = frames['part4-same-meaning'].split('<template', 1)[0]
+check('same_meaning_follows_two_recommendations', ids[ids.index('part4-evaluation') + 1] == 'part4-same-meaning'
+      and one_meaning.count('class="p4-pair-row"') == 2 and one_meaning.count('$70') == 2)
+check('evaluation_checks_before_notebook', ids[ids.index('part4-checks') + 1] == 'part4-criteria')
+check('availability_stays_in_evidence', 'availability' not in plain(frames['part4-evaluation'].split('<template', 1)[0]).lower()
+      and 'Availability: not addressed' in frames['part4-evidence'])
+check('tv_answer_example_without_caption', 'Illustrative answer excerpts' not in frames['part4-evaluation'].split('<template', 1)[0])
 for sid in ['part4-invocation', 'part4-judge-input', 'part4-judge-verdict', 'part4-cases', 'part4-recovery', 'part4-judge-check', 'part4-result-states', 'part4-results']:
     check(sid + '_stays_supporting', sid not in frames)
 art_paths = [
@@ -112,23 +118,47 @@ check('retired_bookmark_alias', '"basics-prerequisites": "opening-audience"' in 
 check('part0_custom_context_illustration', all(v in frames['part0-transition'] for v in ['context-divider-art','Earlier messages','New question','Response','warm-robot-portrait']))
 check('mcp_activity_after_code', ids[ids.index('part2-adk')+1]=='part2-notebook')
 check('mcp_activity_notebook_and_inspection', all(v in frames['part2-notebook'] for v in ['03_mcp_skills.ipynb','Run the supplied cells','Open the trace','Skill loading','Compare with Python tools']))
-check('explicit_memory_handoffs', all(v in frames['part3-save-recall'] for v in ['recall-prior','recall-profile','recall-request','recall-lookup','recall-input','Tool result in the next model call','load_memory','ADK returns matching saved messages']))
+chat = frames['part3-context'].split('<template', 1)[0]
+check('same_prompt_in_both_chats', chat.count('Find plant-based milk.') == 2
+      and chat.count('Which brand would you like?') == 2
+      and chat.index('Find plant-based milk.') < chat.index('I like Oatly oat-based milk.'))
+recall = frames['part3-save-recall'].split('<template', 1)[0]
+check('divider_between_visits', recall.index('App-saved visit') < recall.index('recall-phase-divider') < recall.index('Fresh chat'))
+check('explicit_memory_handoffs', all(v in frames['part3-save-recall'] for v in ['add_session_to_memory', 'load_memory', 'Find plant-based milk.']))
 check('separate_agent_and_evaluator', all(v in frames['part4-section'] for v in ['p4-evaluator-scene','Shopping agent','Evaluator','judge robes','Checks against criteria']))
 check('speaker_about_me_name_in_body', '<h1 id="title-opening-speaker">About me</h1>' in frames['opening-speaker'] and plain(frames['opening-speaker'].split('<template')[0]).count('Nidhin Pattaniyil') == 1)
 check('tv_request_before_route', 'Find two highly rated 55-inch 4K TVs under $400.' in frames['part1-request'] and 'p1-request-layout' in frames['part1-request'] and 'p1-shopper' not in frames['part1-walkthrough'].split('<template')[0])
 check('shortlist_exact_ratings_and_stars', all(value in frames['part1-shortlist'] for value in ['p1-rating-stars', '4.4', '4.7', '11,451', '80 reviews', '$248.00', '$318.00']))
-check('ecommerce_choices_remain_conceptual', all(value in frames['part1-ecommerce'] for value in ['p1-tools-map', 'search_products(query)', 'get_product_details(product_id)', 'get_order(order_id)', 'uses search + item details']))
-check('skills_agent_mcp_server_divider', all(value in frames['part2-section'] for value in ['p2-skills-server-map','p2-skill-open','Search','MCP server','search_products','product_details','get_order']))
+check('ecommerce_choices_remain_conceptual', all(value in frames['part1-ecommerce'] for value in [
+    'p1-tools-map', 'search_products(query)', 'get_product_details(product_id)', 'get_order(order_id)',
+]) and 'uses search + item details' not in frames['part1-ecommerce'].split('<template', 1)[0])
+mcp_divider = frames['part2-section'].split('<template', 1)[0]
+check('mcp_divider_introduces_the_section', all(value in mcp_divider for value in ['Skills', 'Agent app', 'MCP', 'Tool server', 'p2-divider-map'])
+      and not any(value in mcp_divider for value in ('p2-skills-server-map', 'search_products', 'Publishes tools')))
+check('numbered_lesson_dividers', all('workshop-section-number' in frames[sid].split('<template', 1)[0]
+      for sid in ['part0-transition', 'part1-title', 'part1-request', 'part2-section', 'part3-section', 'part4-section']))
 check('judge_has_visible_criteria', all(value in frames['part4-section'].split('<template')[0] for value in ['p4-criteria-card','Tool use','Coverage','Clarity','Submits an answer']))
 check('conclusion_fox_checkout', all(value in frames['closing-transition'] for value in ['fox shopper','boxed television and oat milk','waves goodbye','upright robot']))
-check('request_has_visual_separator', 'p1-request-separator' in frames['part1-request'] and 'p1-request-preference' in frames['part1-request'])
+check('request_labels_followup', 'follow-up' in plain(frames['part1-request'].split('<template', 1)[0]).lower()
+      and 'How do those two compare? Which would you buy?' in frames['part1-request'])
+check('notebook_two_handoff', '02_function_tools.ipynb' in frames['part1-notebook'].split('<template', 1)[0])
+check('agent_loop_responsibilities', all(label in plain(frames['part0-agent'].split('<template', 1)[0]) for label in [
+    'Shopper UI', 'Workshop app / runtime', 'Hosted model API', 'Execute Python function', 'Subsequent model call',
+]))
 check('shopper_roles_in_activities', all('fox shopper' in frames[sid].lower().split('<template')[0] and 'human attendee' not in frames[sid].lower().split('<template')[0] for sid in ['part1-notebook','part2-notebook']))
 check('search_result_handling_cases', all(value in frames['part2-implementation'].split('<template')[0] for value in ['Too many matches','No matches','Unclear request','Unavailable item','Narrow the query','Broaden or clarify','Ask a question','Offer alternatives']))
 check('distinct_mcp_activity_image', 'Same search · different tool connections' in frames['part2-notebook'] and 'p2-skills-server-map' not in frames['part2-notebook'])
 check('store_context_in_tool_scene', 'Inside a retail store' in frames['part1-ecommerce'])
 check('detail_turn_badge_removed_not_provenance', 'Recorded notebook output · Turn 2' not in frames['part1-details'].split('<template')[0] and 'older recorded comparison' in frames['part1-details'])
 check('memory_source_in_notes_only', 'How Ask DoorDash uses these signals' not in frames['part3-persistence'].split('<template')[0] and 'building-ask-doordash-part-two-intelligence' in frames['part3-persistence'].split('<template')[1])
-check('workbench_guidance_and_mcp_handoffs', all(value in frames['part2-section'] for value in ['p2-guidance-workspace', 'p2-open-skill-heading', 'p2-call-lane', 'p2-result-lane', 'via app client', 'no handheld book', 'Put constraints in one query.', 'Fetch full details to compare.']))
+mcp_start = ids.index('part2-mcp')
+check('mcp_server_then_client', ids[mcp_start:mcp_start + 3] == ['part2-mcp', 'part2-mcp-server', 'part2-mcp-python'])
+server_frame = frames['part2-mcp-server'].split('<template', 1)[0]
+server_code = unescape(re.sub(r'<[^>]+>', '', re.search(r'<code data-snippet="mcp-server">(.*?)</code>', server_frame, re.S)[1]))
+check('mcp_server_definition', all(value in server_code
+      for value in ['from fastmcp import FastMCP', 'mcp = FastMCP("Catalog")', '@mcp.tool()',
+                    'async def search_products(query: str)', 'return await products.search(query)']))
+check('adk_filter_explanation', 'exposes only product search and product details' in plain(frames['part2-adk'].split('<template', 1)[0]))
 check('phoenix_first_trace_terms', all(value in frames['setup-ready'].split('<template')[0] for value in [
     'trace', 'span', 'call_llm', 'Messages', 'execute_tool',
 ]))
@@ -145,10 +175,24 @@ check('manual_mcp_and_detail_names', all(value in frames['part2-mcp-python'] for
 check('notebook_four_actual_comparison', all(value in frames['part3-compare'] for value in [
     '04_memory.ipynb', 'Find plant-based milk.', 'load_memory', 'search_products',
 ]))
-check('notebook_five_evaluator_bindings', all(value in frames['part4-criteria'].split('<template')[0] for value in [
-    'Six cases', 'shipped order', 'missing order', 'out-of-scope', 'CorrectnessEvaluator',
-    'exact_match', 'ToolInvocationEvaluator', 'ToolResponseHandlingEvaluator', 'preference_used',
+notebook_five = frames['part4-criteria'].split('<template', 1)[0]
+check('notebook_five_handoff', all(value in notebook_five for value in ['05_evaluate.ipynb', 'Phoenix', 'trace']))
+check('framework_neutral_checks', not any(
+    value in frames[sid].split('<template', 1)[0]
+    for sid in ['part4-checks', 'part4-criteria']
+    for value in ['CorrectnessEvaluator', 'ToolInvocationEvaluator', 'ToolResponseHandlingEvaluator', 'exact_match', 'preference_used']
+))
+references = frames['closing-references'].split('<template', 1)[0]
+check('direct_doordash_readings', all(value in references for value in [
+    '/building-doordash-assistant-an-engineering-overview/',
+    '/building-ask-doordash-part-two-intelligence/',
+    '/building-ask-doordash-part-three-evaluation/',
+    '/building-ask-doordash-part-5-a-grounded-interface-for-shopping-agents/',
 ]))
+materials = frames['closing-materials'].split('<template', 1)[0]
+check('workshop_materials_own_slide', ids[ids.index('closing-references') + 1] == 'closing-materials'
+      and 'Workshop notebooks' not in references
+      and all(value in materials for value in ['WORKSHOP-MATERIALS.md', 'run-locally', 'Optional labs 6–7']))
 zero = json.loads((COURSE/'notebooks/00_setup.ipynb').read_text())
 zero_receipt = json.loads((COURSE/'notebooks/notebook0-verification.json').read_text())
 check('approved_minimal_notebook0_scope', sum(c['cell_type']=='code' for c in zero['cells'])==4 and (COURSE/'notebooks/notebook0_utils.py').is_file())
