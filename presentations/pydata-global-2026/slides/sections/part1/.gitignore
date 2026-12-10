@@ -1,8 +1,0 @@
-__pycache__/
-*.py[cod]
-review/*
-!review/contact-sheet.png
-!review/user-comments-12-part1-frameworks.png
-!review/phone-12-part1-frameworks.png
-!review/dark-part1-frameworks.png
-!review/user-comments-1-part1-title.png

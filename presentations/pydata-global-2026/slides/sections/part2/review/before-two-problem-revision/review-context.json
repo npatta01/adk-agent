@@ -1,9 +1,0 @@
-{
-  "date": "2026-12-04",
-  "feedback": [
-    "Add the approved image to the section divider.",
-    "Explain both client implementation/maintenance and missing task guidance before MCP."
-  ],
-  "preserved_slide": "part2-skill-mcp",
-  "baseline_source_sha256": "74632c4ac9b4343f30563199f8a3a4ff7ce09943a4fdb95ccf2c1913d9c9590e"
-}
