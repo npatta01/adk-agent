@@ -1406,9 +1406,10 @@ from pydata_course.live import (
     show_trace_link,
 )
 from pydata_course.mcp_results import remove_duplicate_mcp_text
-from workshop.display import show_comparison
 
 runtime, _ = load_workshop_settings("pydata-06-agent-designs")
+
+from workshop.display import show_comparison
 
 
 async def run_example(agent, request):
@@ -1517,12 +1518,27 @@ finally:
     await close_mcp_tools()"""),
         md("""## Run the same request through MCP Code Mode
 
-This endpoint exposes two tools. <code>search</code> discovers matching tool schemas and <code>execute</code> runs a short Python program on the server. The agent gets the program’s returned result. The <code>orders</code> tag narrows discovery. The server’s sandbox and tool configuration enforce execution limits."""),
-        code("""code_guidance = (
+This endpoint exposes two tools. <code>search</code> discovers matching tool schemas and <code>execute</code> runs the supplied Python program on the server. The program makes both order calls inside one execution and returns the fields the agent needs. The <code>orders</code> tag narrows discovery. The server’s sandbox and tool configuration enforce execution limits."""),
+        code('''order_program = """\
+summaries = await call_tool(
+    "list_orders", {"start_date": "2026-07-01", "end_date": "2026-07-31"}
+)
+if not summaries["result"]:
+    return {"message": "No orders found in this date range."}
+
+order_id = summaries["result"][0]["order_id"]
+order = await call_tool("get_order", {"order_id": order_id})
+return {
+    "status": order["status"],
+    "total": order["total"],
+    "currency": order["currency"],
+    "items": [{"name": item["name"], "quantity": item["quantity"]} for item in order["items"]],
+}
+"""
+code_guidance = (
     'Discover both Order tools with one search using tags=["orders"]. '
-    "Use the returned schemas to write one short program for execute. "
-    "Call the tools with await call_tool(...), and return the requested fields "
-    "as a JSON-serializable result."
+    "Then copy this Python program into the execute tool's code argument.\\n"
+    f"```python\\n{order_program}```"
 )
 
 try:
@@ -1535,7 +1551,7 @@ try:
     )
     code_turn = await run_example(code_agent, order_request)
 finally:
-    await close_mcp_tools()"""),
+    await close_mcp_tools()'''),
         md("""## Run the same request with the Order Skill
 
 The Skill packages the order lookup procedure. The agent can discover and load that guidance when the shopper asks about an order. The same MCP tools handle the lookup."""),
@@ -1554,7 +1570,7 @@ try:
     order_skill_agent = Agent(
         name="skill_orders",
         model=runtime.model,
-        instruction=f"Load the Order Skill before looking up the order. {order_instruction}",
+        instruction=f"Call load_skill with name '{order_skill.name}' before looking up the order. {order_instruction}",
         tools=[order_skill_tools],
         after_tool_callback=remove_duplicate_mcp_text,
     )
@@ -1608,11 +1624,9 @@ mixed_request = (
 )
 grounding = "Use returned facts and say when information is missing."
 
+product_skill = load_skill_from_dir(PRODUCT_RESEARCH_SKILL_DIR)
 shopping_skills = SkillToolset(
-    skills=[
-        order_skill,
-        load_skill_from_dir(PRODUCT_RESEARCH_SKILL_DIR),
-    ],
+    skills=[order_skill, product_skill],
     additional_tools=[
         list_orders,
         get_order,
@@ -1623,7 +1637,10 @@ shopping_skills = SkillToolset(
 skills_agent = Agent(
     name="shopping_with_skills",
     model=runtime.model,
-    instruction=f"Load the relevant Skills for orders and product research. {grounding}",
+    instruction=(
+        f"Call load_skill with name '{order_skill.name}' for orders and "
+        f"'{product_skill.name}' for product research. {grounding}"
+    ),
     tools=[shopping_skills],
     after_tool_callback=[remember_retrieval_result, remove_duplicate_mcp_text],
 )
@@ -1738,9 +1755,10 @@ from pydata_course.live import (
     run_adk_turn_live,
     show_trace_link,
 )
-from workshop.tools import get_order
 
-runtime, _ = load_workshop_settings("pydata-07-adk-callbacks")"""),
+runtime, _ = load_workshop_settings("pydata-07-adk-callbacks")
+
+from workshop.tools import get_order"""),
         md("""## Check the order before calling the API
 
 The application puts the allowed order IDs into the session. ADK calls `before_tool_callback` with the proposed tool and arguments. Returning a dictionary gives the model that result in place of calling the tool. Returning `None` lets the call proceed."""),

@@ -84,9 +84,10 @@ async def get_or_create_case_dataset(
             raise
 
         # The REST create action returns 409 if another attendee gets there first.
+        api_key = os.getenv("PHOENIX_API_KEY", "").strip()
         async with httpx.AsyncClient(
             base_url=base_url,
-            headers={"Authorization": f"Bearer {os.environ['PHOENIX_API_KEY']}"},
+            headers={"Authorization": f"Bearer {api_key}"} if api_key else None,
         ) as http:
             response = await http.post(
                 "v1/datasets/upload", params={"sync": "true"},
