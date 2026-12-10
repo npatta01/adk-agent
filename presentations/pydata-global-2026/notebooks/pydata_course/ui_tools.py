@@ -6,6 +6,7 @@ from google.adk.tools import ToolContext
 from google.adk.tools.base_tool import BaseTool
 
 from .live import show_trace_link
+from .mcp_results import remove_duplicate_mcp_text
 
 _SEARCH = "presentation.search"
 _DETAILS = "presentation.details"
@@ -53,6 +54,10 @@ def remember_retrieval_result(
     elif result.get("product_id"):
         product_id = str(result["product_id"])
         state[_DETAILS] = {**state.get(_DETAILS, {}), product_id: _fields(result, _DETAIL_FIELDS)}
+
+
+# Save the catalog records first, then trim repeated text in the MCP result.
+MCP_CARD_CALLBACKS = [remember_retrieval_result, remove_duplicate_mcp_text]
 
 
 def present_search_results(product_ids: list[str], tool_context: ToolContext) -> dict[str, Any]:
