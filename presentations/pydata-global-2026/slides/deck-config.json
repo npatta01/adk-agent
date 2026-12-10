@@ -690,7 +690,7 @@
       "number": 65
     }
   ],
-  "source_digest": "7a3fe6f6af150836b57cb81e1854798474747f592b6e2fc5574137535adbbdc0",
+  "source_digest": "d69bb91d9d1a573ae25a1869e679b1948662bccdea4b2ee22904c7b14243b5c5",
   "source_files": {
     "slides/assembly.json": "c09cec186d1ea90deae2930c1a4bb6c0201c9d9658dd32562d99a16bad5d5b00",
     "slides/content/in-progress.html": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -806,12 +806,12 @@
     "slides/sections/shared/assets/warm-model-portrait-v1.png": "197b4751ee33b89bfe55824db0852949afc6d7a42aa72dda0974105c272bd08a",
     "slides/sections/shared/src/base.css": "0bf10f65b7e4a8ca50a5ada75b3ab34321089fd2d82c3ea9d4b6f55aa51d82c4",
     "slides/sections/shared/src/workshop-theme.css": "1cc952b827d50ce40aa471e763e34a185a601a0df4690ec123980086246fbaec",
-    "slides/src/current-deck.css": "69055e4deac695a57d3031c8159743e957a2a85e0581458ad917489d765646b1",
-    "slides/src/current-deck.js": "12edb215c70e1a44edbb3dfc41a77a247044063dfbc79a9e4b5e76569523ecad",
-    "slides/src/current_deck.py": "8e48111b084de11552136ff473eca3046c296e2580100ab00f9a09a0ee4e9d25",
+    "slides/src/current-deck.css": "973c82f12423a3e34c4d353d832e75ff08f65b223305971f2f3e4652a2ba5847",
+    "slides/src/current-deck.js": "2fbd5a4d935dd7e1562930eacc30a06333ae378ba9f87e8334aa624d156a9a06",
+    "slides/src/current_deck.py": "c121252d0ba8d280e2c410ba24e7b8205ad19ae7ec4de2e7b800e1026575fcb3",
     "slides/src/opening_setup.py": "7dcc92aad9e5be60f46bbd2d505e3387f7ed805eba8d29f742f4a39ec117252a"
   },
-  "preview_sha256": "30bfe854bb674bdec694533bb178531df8de4ed9567029ecfe3310d5bc8044b2",
+  "preview_sha256": "385487f44d53c731702f91be5e635c0c28341623cdbfb3917b282b5f09062271",
   "model_tool_calls_made": 0,
   "in_progress_sections": 0,
   "responsive_adjustments": {

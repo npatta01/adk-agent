@@ -8,6 +8,42 @@
   const overview = $('overview');
   const notes = $('notes');
   const theme = $('theme');
+  const stage = $('stage');
+  const pointerToggle = $('pointer-toggle');
+  const pointer = $('presentation-pointer');
+  let pointerEnabled = false;
+  let pointerPosition = null;
+
+  function drawPointer() {
+    pointer.hidden = !pointerEnabled || pointerPosition === null;
+    if (!pointer.hidden) {
+      const {x, y} = pointerPosition;
+      pointer.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    }
+  }
+
+  function clearPointer() {
+    pointerPosition = null;
+    drawPointer();
+  }
+
+  function togglePointer() {
+    pointerEnabled = !pointerEnabled;
+    pointerToggle.setAttribute('aria-pressed', String(pointerEnabled));
+    drawPointer();
+  }
+
+  stage.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch') return;
+    pointerPosition = {x: event.clientX, y: event.clientY};
+    drawPointer();
+  });
+  stage.addEventListener('pointerleave', clearPointer);
+  stage.addEventListener('pointercancel', clearPointer);
+  addEventListener('blur', clearPointer);
+  addEventListener('resize', clearPointer);
+  pointerToggle.addEventListener('click', togglePointer);
+
   function headingText(slide) {
     const heading = slide.querySelector('h1').cloneNode(true);
     heading.querySelectorAll('br').forEach(br => br.replaceWith(' '));
@@ -114,7 +150,8 @@
     if (codeRegion && codeRegion.scrollWidth > codeRegion.clientWidth && /^(ArrowLeft|ArrowRight)$/.test(event.key)) return;
     if (overview.open || notes.open || $('capture').open || event.ctrlKey || event.altKey || event.metaKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
     if (event.target.closest('button,a') && (event.key === ' ' || event.key === 'Enter')) return;
-    const actions = {ArrowRight: () => go(index + 1), ArrowDown: () => go(index + 1), PageDown: () => go(index + 1), ' ': () => go(index + 1), ArrowLeft: () => go(index - 1), ArrowUp: () => go(index - 1), PageUp: () => go(index - 1), Home: () => go(0), End: () => go(slides.length - 1), o: showOverview, O: showOverview, n: showNotes, N: showNotes};
+    if (event.repeat && (event.key === 'p' || event.key === 'P')) return;
+    const actions = {ArrowRight: () => go(index + 1), ArrowDown: () => go(index + 1), PageDown: () => go(index + 1), ' ': () => go(index + 1), ArrowLeft: () => go(index - 1), ArrowUp: () => go(index - 1), PageUp: () => go(index - 1), Home: () => go(0), End: () => go(slides.length - 1), o: showOverview, O: showOverview, n: showNotes, N: showNotes, p: togglePointer, P: togglePointer};
     if (actions[event.key]) {event.preventDefault(); actions[event.key]();}
   });
   const initialId = resolveId(location.hash.slice(1));

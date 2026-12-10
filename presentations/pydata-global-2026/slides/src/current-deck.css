@@ -1,4 +1,31 @@
 /* Integration-only controls and the two explicitly unfinished section slots. */
+#pointer-toggle kbd {
+  margin-inline-start: 4px;
+  font: inherit;
+  opacity: .75;
+}
+#pointer-toggle[aria-pressed="true"] {
+  border-color: #9e1f36;
+  background: #ffeaee;
+  color: #501322;
+}
+#presentation-pointer {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  background: #ff1538;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #301b23, 0 1px 4px #301b2359;
+  pointer-events: none;
+}
+#presentation-pointer[hidden], body:has(dialog[open]) #presentation-pointer {
+  display: none;
+}
 .assembly-pending { text-align:center; }
 .assembly-pending .eyebrow { margin-bottom:15px; }
 .assembly-pending h1 { margin-inline:auto; }
@@ -49,7 +76,10 @@
   .assembly-contents .content { padding-block:8px; }
   #overview .dialog-header { flex-wrap:wrap; }
 }
-@media print { .assembly-pending { break-inside:avoid; } }
+@media print {
+  .assembly-pending { break-inside:avoid; }
+  #presentation-pointer { display:none; }
+}
 /* Integration adjustments for the two inherited 320px overflows. */
 @media(max-width:360px) {
   #part1-llm-agent .p1-simple-flow { grid-template-columns:minmax(0,1fr) 14px auto 14px minmax(0,1fr); gap:4px; font-size:17px; }
