@@ -12,6 +12,7 @@ Build a Python agent that compares TVs and remembers a shopper’s milk preferen
 [PyData Global 2026 tutorial](https://pretalx.com/pydata-global-2026/talk/3BCZT7/) · Thursday, December 10, 2026 · 1:45–3:15 p.m. ET
 
 - [Open JupyterHub](https://search-workshop.np-training.dev/). Run **Notebook 0 · Setup** first to check your environment.
+- If JupyterLab is already open, follow the [notebook sync and reset steps](presentations/pydata-global-2026/notebooks/README.md#sync-or-reset-workshop-notebooks).
 - [Open Phoenix](https://phoenix.np-training.dev/login). Use the workshop sign-in instructions to view the traces and evaluation results.
 
 Use sample shopping requests in the shared workshop. Traces record prompts and tool results.
