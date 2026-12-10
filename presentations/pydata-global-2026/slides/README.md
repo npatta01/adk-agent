@@ -1,6 +1,6 @@
 # PyData workshop slides
 
-[Open the 65-slide workshop deck](pydata-shopping-agent.html#opening-title). The self-contained HTML stays under 5 MB by reusing embedded images and compressing large illustrations. To follow the hands-on activities, open the [workshop materials](WORKSHOP-MATERIALS.md).
+[Open the 64-slide workshop deck](pydata-shopping-agent.html#opening-title). The self-contained HTML stays under 5 MB by reusing embedded images and compressing large illustrations. To follow the hands-on activities, open the [workshop materials](WORKSHOP-MATERIALS.md).
 
 [Deck outline](DECK-MAP.md) · [Optional evaluation walkthrough](sections/part4/preview/supporting-walkthrough.html#part4-invocation)
 

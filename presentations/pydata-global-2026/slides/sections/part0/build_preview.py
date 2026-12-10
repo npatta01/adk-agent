@@ -169,44 +169,40 @@ def section(sid, number, body, cls, target, title=None, extra_note=""):
     records.append({"id": sid, "title": heading, "outline_section": f"0.{number}" if number else "Notebook handoff", "speaker_target": target})
 
 
-# 1. One familiar exchange; the two directions introduce token terminology.
-q = quotes(subsection(block(1), "Exact visible wording and diagram labels"))
-call = paragraph(q[0], "p0-lead")
-call += '<div class="p0-call-flow" role="group" aria-label="Input context enters the LLM, which generates the response">'
-call += '<div class="p0-payload input"><h2>Input tokens</h2>' + paragraph(q[2], "p0-description") + paragraph(q[4], "p0-example") + '</div>'
-call += arrow() + model() + arrow()
-call += '<div class="p0-payload output"><h2>Output tokens</h2>' + paragraph(q[3], "p0-description") + paragraph(q[5], "p0-example") + '</div></div>'
-call += '<div class="p0-token-line">' + icon("braces") + paragraph(q[1]) + '</div>'
-section("part0-call", 1, call, "p0-call-slide", "0:30")
-
-
-# 2. The whole request, before its code representation.
-q = quotes(subsection(block(2), "Exact visible wording and example"))
-request = '<div class="p0-request-flow"><div class="p0-context-envelope"><div class="p0-message system"><h2>System instructions <span>— how the assistant should behave</span></h2>' + paragraph(q[0]) + '</div><div class="p0-message user"><h2>User message <span>— the current question</span></h2>' + paragraph(q[1]) + '</div><div class="p0-context-label">' + icon("messages-square") + '<strong>Input context</strong>' + paragraph(q[2]) + '</div></div>' + arrow() + model() + '</div>'
-section("part0-request", 2, request, "p0-request-slide", "0:30")
-
-
-# 3. A whole code frame; it is actual selectable text, not an image.
-b = block(3)
-main_code = code_source(subsection(b, "Exact visible code"))
-q = quotes(subsection(b, "Exact visible output"))
-code_body = code_frame(main_code, "Python", copy=True) + '<div class="p0-code-response"><span class="p0-output-label">Response</span>' + paragraph(q[0]) + '</div>'
-section("part0-code", 3, code_body, "p0-code-slide", "0:30")
-
-
-# 4a. A complete first exchange; static and selectable.
-q = quotes(subsection(block("4a"), "Exact visible wording and example"))
+# Show the first exchange and define tokens alongside the example counts.
+q = quotes(subsection(block(1), "Exact visible wording and example"))
 assert q[1:4] == [example["instruction"], example["question"], example["answer"]]
 turn1 = paragraph(q[0], "p0-lead")
-turn1 += '<div class="p0-turn1-flow"><div class="p0-turn-input"><div class="p0-call-heading"><h2>Input</h2>' + turn_tokens(example["call1"]["input"]) + '</div><div class="p0-turn-system"><h3>System instructions</h3>' + paragraph(q[1]) + '</div><div class="p0-turn-question"><h3>User</h3>' + paragraph(q[2]) + '</div></div>'
+turn1 += (
+    '<div class="p0-turn1-flow"><div class="p0-turn-input">'
+    '<div class="p0-call-heading"><h2>Input context</h2>'
+    + turn_tokens(example["call1"]["input"]) + '</div>'
+    '<div class="p0-turn-system"><h3>System instructions <span>How the assistant should behave</span></h3>'
+    + paragraph(q[1]) + '</div>'
+    '<div class="p0-turn-question"><h3>User message <span>The current question</span></h3>'
+    + paragraph(q[2]) + '</div></div>'
+)
 turn1 += arrow() + model() + arrow()
 turn1 += '<div class="p0-turn-output"><div class="p0-call-heading"><h2>Output</h2>' + turn_tokens(example["call1"]["output"]) + '</div><h3>Assistant</h3>' + paragraph(q[3], "p0-turn-answer") + '</div></div>'
-turn1 += paragraph(q[4], "p0-history-keep") + paragraph("Example token counts", "p0-example-counts")
-section("part0-history", "4a", turn1, "p0-turn1-slide", "0:20")
+turn1 += paragraph(q[4], "p0-history-keep")
+turn1 += (
+    '<div class="p0-turn-accounting"><div class="p0-token-line">'
+    + icon("braces") + paragraph(q[5]) + '</div>'
+    + paragraph("Example token counts", "p0-example-counts") + '</div>'
+)
+section("part0-history", 1, turn1, "p0-turn1-slide", "0:45")
 
 
-# 4b. The next assembled request includes retained history and the follow-up.
-q = quotes(subsection(block("4b"), "Exact visible wording and example"))
+# Implement the first call immediately after its diagram.
+b = block(2)
+main_code = code_source(subsection(b, "Exact visible code"))
+q = quotes(subsection(b, "Exact visible output"))
+code_body = code_frame(main_code, "Python", copy=True) + '<div class="p0-code-caption"><span class="p0-output-label">Response</span>' + paragraph(q[0]) + '</div>'
+section("part0-code", 2, code_body, "p0-code-slide", "0:30")
+
+
+# The follow-up request includes the retained exchange.
+q = quotes(subsection(block(3), "Exact visible wording and example"))
 assert q[1:5] == [example["instruction"], example["question"], example["answer"], example["followup"]]
 turn2 = paragraph(q[0], "p0-lead")
 turn2 += '<div class="p0-turn2-flow"><div class="p0-turn2-input"><div class="p0-call-heading"><h2>Input for turn 2</h2>' + turn_tokens(example["call2"]["input"]) + '</div><div class="p0-turn-system"><h3>System instructions</h3>' + paragraph(q[1]) + '</div>'
@@ -214,10 +210,23 @@ turn2 += '<div class="p0-retained-history"><h3>Conversation history · Turn 1</h
 turn2 += '<div class="p0-history-message new-user"><span>New user message · Turn 2</span>' + paragraph(q[4]) + '</div></div>' + arrow() + model() + '</div>'
 turn2 += '<div class="p0-turn-accounting">' + paragraph(q[5], "p0-token-equation") + paragraph("Example token counts", "p0-example-counts") + '</div>'
 turn2 += paragraph(q[6], "p0-history-description")
-section("part0-history-turn2", "4b", turn2, "p0-turn2-slide", "0:25")
+section("part0-history-turn2", 3, turn2, "p0-turn2-slide", "0:25")
 
 
-# 6. The LLM-only activity prompt; there is no unverified notebook URL or output capture.
+# Show all four messages sent on the second call.
+b = block(4)
+followup_code = code_source(subsection(b, "Exact visible code"))
+example_reply, = quotes(subsection(b, "Exact visible example reply"))
+assert example_reply == example["answer"]
+followup_body = (
+    code_frame(followup_code, "Python", copy=True)
+    + '<div class="p0-code-caption p0-example-reply"><span class="p0-output-label">Example Turn 1 reply</span>'
+    + paragraph(example_reply) + '</div>'
+)
+section("part0-code-turn2", 4, followup_body, "p0-code-slide", "0:35")
+
+
+# Hand off to the direct-call activity in Notebook 1.
 b = source.split("## Notebook handoff — LLM calls and traces", 1)[1].split("\n## ", 1)[0]
 q = quotes(subsection(b, "Exact visible wording"))
 assert [q[1], q[2], q[4]] == [example["instruction"], example["question"], example["followup"]]
@@ -233,24 +242,24 @@ styles = [
 ]
 css = "\n".join(path.read_text() for path in styles)
 js = (ROOT / "src/deck.js").read_text()
-asset = SHARED / "assets/shopping-crew-associate-v4.png"
+asset = SHARED / "assets/warm-model-portrait-v1.png"
 manifest = {
     "source": "content/part0-outline.md",
-    "discussion_source": "../slides/content/part0-outline.md",
+    "discussion_source": "../../content/part0-outline.md",
     "outline_sha256": hashlib.sha256(source.encode()).hexdigest(),
     "css_sources": ["../shared/src/base.css", "../shared/src/workshop-theme.css", "src/part0.css"],
     "art_sha256": hashlib.sha256(asset.read_bytes()).hexdigest(),
-    "art_source": "Approved opening-setup/assets/shopping-crew-associate-v4.png; unchanged copy",
+    "art_source": "../shared/assets/warm-model-portrait-v1.png",
     "slides": records,
-    "code": {"part0-code": main_code},
+    "code": {"part0-code": main_code, "part0-code-turn2": followup_code},
     "transferred_slides": {"part0-agent": "Part 1; transfers/part1-outline.md and transfers/part1-slides.html", "part0-loop": "Part 1; transfers/part1-outline.md and transfers/part1-slides.html"},
     "notebook_scope": "LLM-only: direct call, follow-up with retained history, separate input/output tokens and trace inspection; no ADK activity.",
     "example_token_counts": {key: example[key] for key in ("call1", "call2", "new_message", "provenance")},
     "history_format": "Two static turn slides; no embedded media, animation or playback controls.",
     "animations": [],
-    "revision": "2026-12-01 six-frame Part 0: transferred agent/tool slides and LLM-only notebook handoff",
-    "status": "User authorized the standalone slide preview after text discussion; visual review pending.",
-    "scope": "Part 0 only; no main-deck integration, notebook implementation, model/catalog request or public publication.",
+    "revision": "2026-12-10 Part 0: four explicit messages in the second Python example",
+    "status": "The user approved the revised Part 0 sequence for a local deck preview.",
+    "scope": "Part 0 slide sequence for the standalone and workshop deck previews.",
 }
 meta = json.dumps(manifest, ensure_ascii=False).replace('<', '\\u003c')
 page = '''<!doctype html><html lang="en" data-theme="storybook"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Part 0 of Build, Trace, and Evaluate a Personalized Shopping Agent: LLM calls, context, history, tokens and trace inspection."><title>PyData · Part 0 preview</title><style>''' + css + '''</style></head><body>

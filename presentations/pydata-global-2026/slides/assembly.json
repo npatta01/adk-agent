@@ -1,7 +1,7 @@
 {
-  "revision": "2026-12-09-speaker-photo-and-slide-copy",
+  "revision": "2026-12-10-part0-four-messages-in-python",
   "target_minutes": 90,
-  "status": "Workshop feedback revision with speaker portrait and simpler TV and memory slides",
+  "status": "Part 0 workshop review with paired diagrams and Python examples",
   "sections": [
     {
       "key": "opening-setup",
@@ -18,10 +18,10 @@
       "label": "Part 0 \u2014 LLM calls and context",
       "source": "sections/part0",
       "preview": "preview/part0-preview.html",
-      "frames": 6,
+      "frames": 5,
       "status": "review-draft",
       "previous_status": "reviewed",
-      "expected_preview_sha256": "eeec212e5e76271b94e22fda571999f718687c6082b4e810a80a9bb7a1fd0c69"
+      "expected_preview_sha256": "e6582ca40a9e2a5f89189464e001c8e514006f58203ce91d76904d146f4e75c2"
     },
     {
       "key": "part1",
@@ -106,10 +106,12 @@
     "recap": "closing-recap",
     "questions": "closing-questions",
     "closing-takeaway": "closing-recap",
-    "llm": "part0-call",
-    "model-call": "part0-call",
-    "prompt": "part0-request",
-    "context": "part0-request",
+    "part0-call": "part0-history",
+    "llm": "part0-history",
+    "model-call": "part0-history",
+    "part0-request": "part0-history",
+    "prompt": "part0-history",
+    "context": "part0-history",
     "chatbot": "part0-history",
     "tool-handoff": "part1-tool-request",
     "python-tool": "part1-python-tool",

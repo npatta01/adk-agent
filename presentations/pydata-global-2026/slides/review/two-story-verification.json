@@ -1,8 +1,8 @@
 {
-  "checks": 95,
-  "passed": 95,
+  "checks": 101,
+  "passed": 101,
   "results": {
-    "65_frames_and_no_pending": true,
+    "64_frames_and_no_pending": true,
     "cover_still_first": true,
     "original_v4_source_preserved": true,
     "opening-title_corrected_retail_art": true,
@@ -14,7 +14,13 @@
     "notebook_zero_path": true,
     "no_hub_placeholder": true,
     "model_bot_and_label": true,
+    "merged_first_call_copy": true,
+    "first_call_bookmarks": true,
     "agent_title_action_image": true,
+    "part0_sequence": true,
+    "one_python_slide_per_turn": true,
+    "followup_code_shows_four_messages": true,
+    "followup_code_shows_example_reply": true,
     "flow_checkpoint_before_walkthrough": true,
     "flow_chapter_highlight": true,
     "concepts_chapter_highlight": true,
@@ -98,7 +104,7 @@
     "approved_notebook0_exact_artifacts": true,
     "recap_five_matched_outcomes": true
   },
-  "preview_sha256": "30bfe854bb674bdec694533bb178531df8de4ed9567029ecfe3310d5bc8044b2",
+  "preview_sha256": "ffd7cc5f1a0805360ec65f3c64f58efc74b6470489819d6e7ab17fa3f202442c",
   "browser_rendering": "unverified; no alternate route attempted after policy rejection",
   "live_calls": 0
 }

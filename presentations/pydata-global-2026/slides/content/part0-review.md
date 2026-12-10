@@ -1,12 +1,20 @@
 # Part 0 review and preview
 
-**Current status — 2026-12-01:** the requested six-slide Part 0 preview is implemented and verified. The former agent/tool slides have moved out of the active sequence, and the notebook handoff is LLM-only. Visual acceptance and notebook implementation remain separate.
+## December 10 sequence revision
 
-## Current deliverable
+The combined deck and standalone preview pair each turn’s diagram with its Python example, followed by Notebook 1. The first diagram introduces the input roles, token definition, example counts, and saved exchange. The second Python slide spells out the four messages it sends. The assistant entry uses the reply from the first call, with an example value shown below the code. Former `part0-call` and `part0-request` bookmarks open `part0-history`.
+
+The standalone preview passed 105 checks across seven viewport widths and three themes. The combined deck passed its source and repeat-build checks, including the new order and the bookmark alias.
+
+## December 1 standalone review
+
+**Status at that review:** the requested six-slide Part 0 preview is implemented and verified. The former agent/tool slides have moved out of the active sequence, and the notebook handoff is LLM-only. Visual acceptance and notebook implementation remain separate.
+
+## December 1 deliverable
 
 [Six-slide standalone HTML](https://github.com/npatta01/adk-agent/blob/1e389f7b9ceafeb1391e365169f5a9e41dae930f/conferences/pydata-global-2026/part0/preview/part0-preview.html), with [source/rebuild instructions](../sections/part0/README.md) and a [verification receipt](../sections/part0/verification.json). The canonical outline and the standalone source snapshot match.
 
-Active IDs/order: `part0-call`, `part0-request`, `part0-code`, `part0-history`, `part0-history-turn2`, `part0-notebook`.
+December 1 IDs/order: `part0-call`, `part0-request`, `part0-code`, `part0-history`, `part0-history-turn2`, `part0-notebook`.
 
 ## Confirmed boundary applied
 
