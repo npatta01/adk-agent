@@ -7,6 +7,7 @@ Build a Python agent that compares TVs and remembers a shopper’s milk preferen
 - [Run the workshop locally](#run-locally).
 - [Open the slides](https://npatta01.github.io/adk-agent/presentations/pydata-global-2026/slides/pydata-shopping-agent.html#opening-title).
 - [Notebook guide](presentations/pydata-global-2026/notebooks/README.md)
+- [Browse saved Phoenix traces inside the notebooks](presentations/pydata-global-2026/notebooks/README.md#present-from-saved-traces).
 
 <img src="presentations/pydata-global-2026/slides/sections/shared/assets/shopping-crew-associate-v4.png" alt="A fox shopper compares two TVs with a robot store associate." width="680">
 

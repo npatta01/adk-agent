@@ -29,7 +29,7 @@
     "model_calls": 1,
     "max_output_tokens": 32
   },
-  "final_cell_output": "\u2705 If you got this far, your setup is ready!\n",
+  "final_cell_output": "✅ If you got this far, your setup is ready!\n",
   "artifact_sha256": {
     "00_setup.ipynb": "ecd9f574ab1ec7a6427038b6f157213021812afb8b8434466a007d7201d8f641",
     "notebook0_utils.py": "f1f090ca737392b225ad0a0c655ad256f6df8f9477d46ad168fb414c1d7490b7"
@@ -101,5 +101,14 @@
       "00_setup.ipynb": "ecd9f574ab1ec7a6427038b6f157213021812afb8b8434466a007d7201d8f641",
       "notebook0_utils.py": "bc2f7c8a2ebc88d8ce5098b8eb8e468218536b599331c0868fae21f0b33afcec"
     }
+  },
+  "offline_trace_capture": {
+    "date": "2026-12-12",
+    "source": "December 12 local attendee rehearsal, selected call_llm in Phoenix",
+    "trace_id": "45fd47aed989c490156120491b377c79",
+    "span_id": "e00fac27c9ccd2ef",
+    "image_sha256": "f39f2470601b71e404e7427770cb0769eeedfaa9dc95e632bea02116018ad151",
+    "notebook_sha256": "2b7a60674d5cd22db8663794760cfef5d75e172144968cfc2738f984e36f355c",
+    "verification": "Saved trace input and output checked against Phoenix. Executable cells and prior saved outputs preserved."
   }
 }

@@ -27,6 +27,34 @@ The [shared agent definition](../notebooks/pydata_course/shopping_agent.py) comb
 
 ## Verification
 
+### Offline presenter captures from the December 12 local rehearsal
+
+The screenshots in the following lessons come from persisted Phoenix spans in the local attendee rehearsal. The capstone uses the bundled teaching catalog. These identifiers refer to the rehearsal database. Each new live run creates its own traces.
+
+| Notebook | What to show | Rehearsal trace ID |
+| --- | --- | --- |
+| 0 | Setup model input and greeting | `45fd47aed989c490156120491b377c79` |
+| 1 | Follow-up without and with the earlier 4K exchange | `086275aeaf26ff6712f22465e3012159`, `bf04f49b03354a489d435ffe65d4a014` |
+| 5 | TV case, four grades and the tool sequence | `47e3c36eff0459169a0ca598cf6acadb` (shopping experiment, run 1) |
+| 5b | Order starter, shipped status and missing delivery estimate | `4fc59f2c10dce37d51fd6f4c1c739007` |
+| 5c | Processing order, lookup and final reply | `e2241337b7a39fe3ca06265783def622` |
+| 5c | Avocado query, catalog result and two-price reply | `f8d198b6074030d87406fef6dc7c10a0` |
+| 5c | Ingredient tool input and final shopping list | `b793a05c81af8935e0dfeac15f2102d1` |
+| 7 | Allowed order record and blocked order result | `1f81a464569edc2ed7caa62fcc8338ad`, `62de056b383027d3f337bb830b807b8f` |
+
+Additional December 12 screenshots follow the individual decisions inside these runs. The two card-selection images in Notebook 5b belong to the TV starter. The expanded Notebook 5c images use the same order, produce, and recipe traces listed above.
+
+| Notebook | Captured steps | Rehearsal trace ID |
+| --- | --- | --- |
+| 3 | Direct Python search, MCP transport child and structured search result | `fb0c8a9f086533bbbc400e7aba9376db`, `5f71e461921b46c1b8b24f678ce9356d` |
+| 4 | First-visit message, generic query, returning-shopper lookup and branded query | `43b63fa3d72f1b73aa5106acf854aea3`, `7c5a047df100f9c71d287c06965dc795`, `4b206ee03578f0b970938988ec6726fe` |
+| 5 | Memory evidence and grades, other-store lookup and the two scope grades | `69c1fad8007d921c2721cfcf874dd43e`, `f2b9a121476dba2d23d97d4d24e6569e`, `d8a0099430fec40a2d4e14d2dcb22258` |
+| 5b | Nine catalog candidates followed by the two IDs selected for cards | `ca10c56d0cd66a26f23ec936150112da` |
+| 6 | Separate order calls through MCP and both calls inside one Code Mode program | `0e8220314863923b407ec81931892043`, `3c03f58d61a0845a705d2cd51c3879a0` |
+| 7 | Budget-limit reply and status-only reply | `ea881f86d9a6b6fef8816efe0502ec81`, `2ef74fe907ef81558a96495acdc36b4a` |
+
+For the expanded set, all 23 new PNGs were decoded in JupyterLab from standalone copies of the seven affected notebooks, with no adjacent assets or executed lesson cells. Each image matched the bytes embedded in the attendee ZIP. The ten-notebook source verifier, 12 contract checks, and 87 workshop tests passed.
+
 ### Notebook 5c on the workshop Hub
 
 On December 10, 2026, a fresh ordinary-attendee kernel executed all four code cells in [Notebook 5c](../notebooks/05c_shopping_agent_scenarios.ipynb). The three prompts were expanded, and Phoenix recorded each tool call.
