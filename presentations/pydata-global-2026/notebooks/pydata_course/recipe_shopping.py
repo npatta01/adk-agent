@@ -22,7 +22,7 @@ async def shop_recipe_ingredients(ingredients: list[str]) -> dict[str, Any]:
     if not 1 <= len(queries) <= 3 or any(len(query) > 100 for query in queries):
         return {"error": "Provide one to three short ingredient search terms."}
 
-    catalog = load_catalog_tools()
+    catalog = load_catalog_tools(timeout=660)
 
     async def find(ingredient: str) -> dict[str, Any]:
         try:

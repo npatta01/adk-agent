@@ -327,7 +327,7 @@ Run this cell to see the two tools we’ll give the agent. The catalog client ha
         code("""from pydata_course.live import load_catalog_tools
 from workshop.display import source_text
 
-catalog_tools = load_catalog_tools()
+catalog_tools = load_catalog_tools(timeout=660)
 print(source_text(catalog_tools.search_products))
 print(source_text(catalog_tools.get_product_details))"""),
         md("""<a id="agent"></a>
