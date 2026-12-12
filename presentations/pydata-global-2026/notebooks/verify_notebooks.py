@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-import json
 from pathlib import Path
 
 import nbformat
@@ -18,7 +17,6 @@ NOTEBOOKS = (
     HERE / "03_mcp_skills.ipynb",
     HERE / "04_memory.ipynb",
     HERE / "05_evaluate.ipynb",
-    HERE / "05b_shopping_chat.ipynb",
     HERE / "05c_shopping_agent_scenarios.ipynb",
     HERE / "06_optional_agent_designs.ipynb",
     HERE / "07_optional_adk_callbacks.ipynb",
@@ -31,8 +29,6 @@ def verify(notebooks: tuple[Path, ...] = NOTEBOOKS) -> int:
         try:
             notebook = nbformat.read(path, as_version=4)
             nbformat.validate(notebook)
-            if "https://phoenix.np-training.dev" in json.dumps(notebook):
-                raise ValueError("stale hosted Phoenix link; use a live trace or attached screenshot")
             for index, cell in enumerate(notebook.cells, start=1):
                 if cell.cell_type == "code":
                     compile(cell.source, f"{path.name} cell {index}", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)

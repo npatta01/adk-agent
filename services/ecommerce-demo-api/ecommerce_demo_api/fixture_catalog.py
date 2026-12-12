@@ -23,10 +23,7 @@ _CACHE = json.loads(_CACHE_PATH.read_text(encoding="utf-8"))
 _DETAILS = json.loads(_DETAILS_PATH.read_text(encoding="utf-8"))
 _TEACHING = json.loads(_TEACHING_PATH.read_text(encoding="utf-8"))
 
-# The recorded cache preserves the live workshop's TV and milk examples.  The
-# separate teaching file adds the grocery searches used by Notebook 5c and the
-# optional interactive shopping chat without implying that those values came
-# from a fresh provider call.
+# Keep the recorded TV and milk results alongside the sample groceries for Notebook 5c.
 for _query, _response in _TEACHING["searches"].items():
     _CACHE.setdefault(f"walmart:search:{_query}", _response)
 _TEACHING_DETAILS = _TEACHING["details"]

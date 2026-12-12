@@ -18,4 +18,3 @@ python-dotenv==1.2.4
 nbformat==5.11.1
 ipython==9.19.1
 ipykernel==7.4.0
-ipywidgets==8.1.9

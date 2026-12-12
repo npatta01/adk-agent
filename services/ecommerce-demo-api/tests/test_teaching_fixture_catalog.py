@@ -37,7 +37,7 @@ from ecommerce_demo_api.product_service import ProductService
         ("black bean burgers", 0),
     ],
 )
-async def test_fixture_covers_notebook_5c_and_shopping_chat_queries(query, count):
+async def test_fixture_covers_notebook_5c_queries(query, count):
     settings = Settings(product_catalog_mode="fixture")
     store = FirestoreStore(settings)
     products = ProductService(settings, store)

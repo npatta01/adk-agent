@@ -35,7 +35,7 @@ curl http://127.0.0.1:8000/v1/products/14566603957
 
 The fixture also covers plant-based milk, Oatly oat-based milk, fresh Hass
 avocados, corn tortillas, and canned black beans. These grocery records power
-the Notebook 5c scenarios and the optional interactive shopping chat. Unrelated
+the Notebook 5c scenarios. Unrelated
 searches return zero results. Recorded TV and milk values come from saved
 workshop responses; grocery values are clearly marked constructed teaching
 records in [the fixture manifest](ecommerce_demo_api/data/fixture_catalog.json).

@@ -159,7 +159,7 @@ the files with their ordinary Linux permissions.
 Each new server opens nbgitpuller, clones or updates `~/adk-agent`, and goes
 straight to `presentations/pydata-global-2026/notebooks/00_setup.ipynb`.
 For an already-running JupyterLab session, share the
-[attendee sync and reset steps](#sync-or-reset-workshop-notebooks).
+[attendee sync and reset steps](../../presentations/pydata-global-2026/notebooks/README.md#sync-or-reset-workshop-notebooks).
 The sync link uses the same `targetPath=adk-agent` as server startup.
 
 Prepare the course repository before enabling student access. Export the
@@ -275,7 +275,7 @@ Admin. Clerk display names and email addresses can differ from Hub names.
 
 #### Reset one user's environment
 
-Start with the [attendee sync and reset steps](#sync-or-reset-workshop-notebooks)
+Start with the [attendee sync and reset steps](../../presentations/pydata-global-2026/notebooks/README.md#sync-or-reset-workshop-notebooks)
 for a stuck kernel or stale course files. Use the procedure below if an
 administrator needs to replace the attendee’s checkout or reset their home
 directory to clear user-installed packages and settings.
@@ -383,21 +383,3 @@ This permanently deletes Hub configuration, notebooks, and user homes on the boo
 The base script manages its two original firewall rules. Follow the
 [additional cleanup commands](OPERATIONS.md#full-teardown-cleanup) for the
 SSH deny rule and any remaining preparation HTTPS rules.
-
-## Sync or reset workshop notebooks
-
-When you start a new server from the Hub landing page, it syncs `adk-agent`
-and opens Notebook 0. If you already have JupyterLab open, save and close
-your course notebooks. Use the sync link below and wait for Notebook 0 to
-open, then reopen the notebook you want to use.
-[Sync the workshop notebooks](https://search-workshop.np-training.dev/hub/user-redirect/git-pull?repo=file%3A%2F%2F%2Fsrv%2Fsearch-workshop%2Fcourse.git&branch=main&targetPath=adk-agent&urlpath=lab%2Ftree%2Fadk-agent%2Fpresentations%2Fpydata-global-2026%2Fnotebooks%2F00_setup.ipynb)
-
-- **Restart Python.** Select **Kernel → Restart Kernel** to clear the
-  notebook’s Python state, then run its cells from the top.
-- **Restore one notebook.** Sync keeps your edits when they overlap a course
-  update. To get the published copy, save and close the notebook and move it
-  to a folder outside `adk-agent` in the file browser. Sync again to restore
-  the published file at its original path.
-- **Reset the course folder.** Save and close your course notebooks. In the
-  file browser, rename `adk-agent` to an unused name such as `adk-agent-backup`.
-  Sync again to create a fresh `adk-agent`. Your work stays in the renamed folder.

@@ -13,6 +13,24 @@ Follow the [local setup guide](../../../README.md#run-locally) from a complete c
 
 Start at **00_setup.ipynb**. Select **Run → Run All Cells** and open the Phoenix trace printed after the agent replies. For the rest of the course, run the cells from the top of each notebook. Use **Kernel → Restart Kernel** to repeat a lesson with fresh session state.
 
+## Sync or reset workshop notebooks
+
+When you start a new server from the Hub landing page, it syncs `adk-agent`
+and opens Notebook 0. If you already have JupyterLab open, save and close
+your course notebooks. Use the sync link below and wait for Notebook 0 to
+open, then reopen the notebook you want to use.
+[Sync the workshop notebooks](https://search-workshop.np-training.dev/hub/user-redirect/git-pull?repo=file%3A%2F%2F%2Fsrv%2Fsearch-workshop%2Fcourse.git&branch=main&targetPath=adk-agent&urlpath=lab%2Ftree%2Fadk-agent%2Fpresentations%2Fpydata-global-2026%2Fnotebooks%2F00_setup.ipynb)
+
+- **Restart Python.** Select **Kernel → Restart Kernel** to clear the
+  notebook’s Python state, then run its cells from the top.
+- **Restore one notebook.** Sync keeps your edits when they overlap a course
+  update. To get the published copy, save and close the notebook and move it
+  to a folder outside `adk-agent` in the file browser. Sync again to restore
+  the published file at its original path.
+- **Reset the course folder.** Save and close your course notebooks. In the
+  file browser, rename `adk-agent` to an unused name such as `adk-agent-backup`.
+  Sync again to create a fresh `adk-agent`. Your work stays in the renamed folder.
+
 ## Workshop notebooks
 
 The individual downloads below are for browsing. To run the lessons, keep the notebooks and the rest of the course together.
@@ -25,7 +43,6 @@ The individual downloads below are for browsing. To run the lessons, keep the no
 | <a id="notebook-3" href="03_mcp_skills.ipynb" download>Download 3 · MCP and Skills (.ipynb)</a> | Compare the same TV request through Python tools and MCP. Then add the product-research Skill and show product cards. |
 | <a id="notebook-4" href="04_memory.ipynb" download>Download 4 · Memory (.ipynb)</a> | Assemble the complete shopping agent and compare the catalog queries and cards in two fresh chats. |
 | <a id="notebook-5" href="05_evaluate.ipynb" download>Download 5 · Evaluate an agent (.ipynb)</a> | Grade TV research, order lookup, a returning shopper, and two requests outside the store’s scope. |
-| <a id="shopping-chat" href="05b_shopping_chat.ipynb" download>Download 5b · Shopping chat (.ipynb)</a> | Send a starter prompt, ask a follow-up, and inspect the agent’s tool calls. |
 | <a id="shopping-scenarios" href="05c_shopping_agent_scenarios.ipynb" download>Download 5c · Shopping agent scenarios (.ipynb)</a> | Run the visible order lookup, fresh produce search, and recipe prompts in Python. Compare the replies, tool calls, and Phoenix traces. |
 | <a id="notebook-6" href="06_optional_agent_designs.ipynb" download>Download 6 · Optional agent designs (.ipynb)</a> | Find an order by date, discover MCP tools, compare four ways to run the same request, and compare Skills with specialist subagents. |
 | <a id="notebook-7" href="07_optional_adk_callbacks.ipynb" download>Download 7 · Optional ADK callbacks (.ipynb)</a> | Enforce order access before tool execution, limit model calls, and return a tool’s ready answer. |
