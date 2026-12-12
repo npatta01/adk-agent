@@ -5,7 +5,7 @@ The canonical sequence after Notebook 0 is:
 1. **01_llm_calls.ipynb** — three live LiteLLM calls. Ask the Part 0 4K question, send its follow-up on its own, then send the same follow-up with the first question and actual model reply. Compare request inputs and tokens in Phoenix.
 2. **02_function_tools.ipynb** — TV search then comparison, using the actual query-only Python search and returned-ID detail interface, with one ADK runner/session.
 3. **03_mcp_skills.ipynb** compares Python tools and direct MCP using the same TV prompt, model, and instructions in two fresh sessions. The product-research Skill activity then follows the detail lookups and product cards in Phoenix.
-4. **04_memory.ipynb** assembles the complete shopping agent and saves the shopper’s Oatly preference in ADK’s in-memory service. Compare the queries and cards for the same request in two fresh chats, one with empty memory and one with the saved preference. The production note introduces Mem0, Google Cloud Memory Bank, and a structured shopper profile.
+4. **04_memory.ipynb** assembles the complete shopping agent and saves the shopper’s Oatly preference in ADK’s in-memory service. Compare the queries and cards for the same request in two fresh chats, one with empty memory and one with the saved preference. The production note compares the original message with a Google Cloud Memory Bank profile using a separate recorded trace.
 5. **05_evaluate.ipynb** loads the same agent definition. It grades TV research, two order lookups, a returning shopper, and two scope cases. The returning-shopper check requires the agent to retrieve the preference before using Oatly in a search.
 6. **06_optional_agent_designs.ipynb** discovers MCP tools and compares Python tools, direct MCP, Code Mode, and an MCP-backed Order Skill on the same request. It also compares a single agent with Skills and a parent with specialists.
 7. **07_optional_adk_callbacks.ipynb** demonstrates a trusted order-access rule, a per-turn model budget, and a direct reply from a successful tool result.
@@ -15,6 +15,16 @@ Participants run complete supplied cells in the prepared workshop Hub. Every not
 Notebooks 2–5 share the ADK turn helper in `pydata_course/live.py`. Notebooks 3 and 4 share the product cards in `pydata_course/ui_tools.py` and `pydata_course/notebook_views.py`. Notebook 2’s Python catalog tools use the same `ORDER_API_BASE_URL` setting as Notebook 0. An HTTP 404 from its product details becomes a `not_found` tool result.
 
 The [shared agent definition](../notebooks/pydata_course/shopping_agent.py) combines Notebook 3’s MCP catalog, product-research Skill, and cards with ADK memory lookup and the existing Orders API tool. Notebook 4 displays this source. Notebook 5 shows the session loop, output fields, and graders. It uses `workshop/evaluation.py` to load cases, capture the actual ADK tool schemas, and select the tool evidence sent to Phoenix.
+
+## Notebook 4 · Google Cloud profile comparison
+
+The [profile-first shopping trace](http://127.0.0.1:6006/redirects/traces/1ec4a19624a6a59fb9d2707d98906027) uses the workshop shopping agent with Gemini 3.1 Flash Lite through Google Cloud, a standalone Google Memory Bank reader and the local MCP catalog fixture. The exercise itself still uses ADK in-memory storage. No GCP credentials are needed to see the screenshots.
+
+The [first attempt](http://127.0.0.1:6006/redirects/traces/dfe3cfbb759b09209d915acc4035751c) skipped the lookup and searched for Silk. In the illustrated run, the instruction explicitly required a profile lookup before skill calls on broad requests. Neither the return prompt nor the instructions named Oatly.
+
+- The [second model input](../notebooks/assets/04-profile-llm-input.png) contains the same function response and ID as the preceding profile lookup. The model loaded product research, then issued the [Oatly search](../notebooks/assets/04-profile-search.png). The catalog returned 10 listings and the agent chose four IDs for display.
+- Phoenix measured 3.6 seconds for the returning turn, four model calls and four ADK tool calls. Provider usage was 7,532 input and 116 output tokens. Profile generation happened before the turn. Both temporary banks returned 404 after deletion.
+- The [earlier direct comparison](http://127.0.0.1:6006/redirects/traces/e8c1dc1d5d38b89f8038ebe194a70ca0) shows only retrieval. All trace links require the original loopback Phoenix database.
 
 ## Evidence labels
 
