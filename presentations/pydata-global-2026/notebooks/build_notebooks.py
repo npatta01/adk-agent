@@ -922,7 +922,7 @@ print("First visit added to memory.")
         with_images(
             """### What did the first visit record?
 
-The December 12 first-visit trace pairs the shopper’s exact preference with the agent’s acknowledgment. In the cell above, `add_session_to_memory` saves the completed conversation after this reply. On the return visit, look for the shopper’s own words.
+After the agent replies, `add_session_to_memory` saves the conversation.
 
 ![Phoenix first-visit input reads I like Oatly oat-based milk and the output acknowledges the preference.](attachment:04-first-visit.png)""",
             "04-first-visit.png",
@@ -974,7 +974,7 @@ finally:
         with_images(
             """### Follow the preference into the catalog query
 
-In the December 12 rehearsal, both new chats began with “Find plant-based milk.” With an empty memory store the search tool received the generic query below.
+Both chats start with “Find plant-based milk.” With empty memory, the agent searches for exactly that.
 
 ![Empty-memory chat search input with the query plant-based milk.](attachment:04-empty-query.png)
 
@@ -993,7 +993,7 @@ The next catalog search keeps the shopper’s current request and adds the recal
 
 Open each Phoenix link and find `load_memory`. What did it return? Then open `search_products` and compare its query across the two chats."""),
         nbf.v4.new_markdown_cell(
-            """### A comparison from a live run
+            """### Compare the two traces
 
 Both chats asked “Find plant-based milk.” These traces show the memory lookup, search, and cards for each chat. In your run, the agent can also call `load_skill` to open the product-research instructions.
 
@@ -1029,23 +1029,21 @@ Both chats asked “Find plant-based milk.” These traces show the memory looku
                 for name in trace_images
             },
         ),
-        md("""## Memory in production
+        with_images(
+            """## Profile inspection
 
-ADK keeps this notebook’s memory in the kernel. A production app can save useful facts under the shopper’s ID so they are available on a later visit.
+The exercise uses `load_memory` to recall the shopper’s words. In this separate trace, we asked the agent to call `load_profiles` first to read the same preference from [Google Cloud Memory Bank](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/profiles).
 
-- <img src="../slides/sections/part3/assets/mem0.svg" alt="Mem0" width="62" style="vertical-align:middle; margin-right:0.25em;"> extracts facts from messages and retrieves relevant memories for a shopper. An adapter connects it to ADK. [Mem0’s ADK guide](https://docs.mem0.ai/integrations/google-ai-adk)
-- <img src="../slides/sections/part3/assets/vertex-ai-mark.png" alt="" width="21" style="vertical-align:middle; margin-right:0.25em;"> **Google Cloud Memory Bank** can extract and consolidate facts from sessions in a managed store. In ADK, give the runner a `VertexAiMemoryBankService`. [Memory Bank quickstart](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/adk-quickstart)
-- **Structured profiles** store known preferences as fields you can read and update directly. A database record for our shopper could look like this.
+In the next `call_llm` span, compare **user** with **tool: load_profiles**. The shopper asked for plant-based milk. The tool supplied the brand.
 
-```json
-{
-  "shopper_id": "shopper",
-  "category": "plant-based milk",
-  "preferred_brand": "Oatly"
-}
-```
+![Phoenix shows the unchanged shopper request, the model calling load_profiles and the tool returning milk_base oat and milk_brand Oatly in the next model input.](attachment:04-profile-llm-input.png)
 
-Keep a request for two cartons today in the current chat. If the shopper changes their preferred brand, update the saved field."""),
+Now look at the input to `search_products`. The agent added Oatly to the query.
+
+![The catalog received the query Oatly plant-based milk.](attachment:04-profile-search.png)""",
+            "04-profile-llm-input.png",
+            "04-profile-search.png",
+        ),
         md("""## What we did
 
 We saved the first visit, opened two fresh chats, and followed the memory lookup into the catalog search. A fresh session starts its own conversation. ADK memory can supply a preference from an earlier visit.
