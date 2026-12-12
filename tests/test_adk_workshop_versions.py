@@ -17,10 +17,10 @@ EXPECTED_WORKSHOP_PACKAGES = {
     "litellm": "1.111.1",
     "filelock": "4.3.2",
     "ipykernel": "7.4.0",
+    "ipywidgets": "8.1.9",
 }
 DEFERRED_NOTEBOOK_PACKAGES = (
     "langfuse",
-    "ipywidgets",
 )
 
 
@@ -103,6 +103,7 @@ def test_tljh_bootstrap_uses_the_exact_workshop_baseline() -> None:
         "python-dotenv",
         "nbformat",
         "ipykernel",
+        "ipywidgets",
     ):
         assert f'  "{requirement}"' not in source
 

@@ -140,6 +140,7 @@ class CourseContracts(unittest.TestCase):
             '03_mcp_skills.ipynb': 'run_adk_turn_live',
             '04_memory.ipynb': 'run_adk_turn_live',
             '05_evaluate.ipynb': 'client.experiments.run_experiment',
+            '05b_shopping_chat.ipynb': 'open_shopping_chat',
             '05c_shopping_agent_scenarios.ipynb': 'run_agent',
         }
         for filename, live_function in live_functions.items():
