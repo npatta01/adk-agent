@@ -66,7 +66,6 @@ def notebook_01() -> nbf.NotebookNode:
     assets = HERE / "assets"
     initial_trace_image = assets / "01-phoenix-initial-request-messages-20261206.jpg"
     initial_usage_image = assets / "01-phoenix-initial-request-usage-20261206.jpg"
-    trace_image = assets / "01-phoenix-follow-up-with-history-metadata-messages-20261206.jpg"
     cells = [
         md("""# Notebook 1 · Direct LLM calls and context
 
@@ -181,6 +180,14 @@ with trace_litellm_call(
 
 show_direct_model_result(without_history, "Open the follow-up without history in Phoenix")
 '''),
+        with_images(
+            """### What did “that” refer to?
+
+In this December 12 rehearsal, **Input → Messages** contains the system instruction and one user message. The shopper asks “How does that compare with 1080p?” The earlier question about 4K is missing. The reply opens by asking which resolution or product the shopper meant.
+
+![Phoenix shows a single user question about 1080p and the model asking what it should compare.](attachment:01-phoenix-without-history.png)""",
+            "01-phoenix-without-history.png",
+        ),
         md("""> **Takeaway**
 >
 > The model has to make sense of “that” from this question alone. It might guess 4K or ask what you meant."""),
@@ -228,15 +235,25 @@ Both answers might mention 4K. The traces show what each request actually includ
 > **Takeaway**
 >
 > Each model call starts fresh. Our code keeps the conversation and chooses which messages to send. That’s what *stateless* means here."""),
-        nbf.v4.new_markdown_cell(
-            """### A trace from a live run
+        with_images(
+            """### What changed when we sent the history?
 
-This is the **Messages** view for the follow-up with history from the same Hub rehearsal. Look for the assistant’s earlier answer between the two user messages.
+In the December 12 rehearsal, **Input → Messages** shows the first question about 4K, the assistant’s reply, and the same follow-up about 1080p. The answer now compares 4K with 1080p directly.
+
+![Phoenix shows the original 4K question, the assistant’s reply, the 1080p follow-up, and the start of the comparison.](attachment:01-phoenix-with-history.png)
+
+<details>
+<summary>Compare the December 6 Hub rehearsal and token count</summary>
+
+This is the **Messages** view for the follow-up with history from the December 6 Hub rehearsal. Look for the assistant’s earlier answer between the two user messages.
 
 This call used **157 input tokens** and **241 output tokens**. Phoenix estimated **$0.0004** for the call. Open **Attributes** to see the model and why it stopped. [Open this trace in Phoenix](https://phoenix.np-training.dev/redirects/traces/89d7d222e82e51a284675842f7a47dfd)
 
-![Phoenix Messages view showing the request settings, four input messages, and the assistant’s 4K and 1080p comparison.](attachment:01-phoenix-follow-up-with-history-metadata-messages-20261206.jpg)""",
-            attachments={trace_image.name: {"image/jpeg": b64encode(trace_image.read_bytes()).decode("ascii")}},
+![Phoenix Messages view showing the request settings, four input messages, and the assistant’s 4K and 1080p comparison.](attachment:01-phoenix-follow-up-with-history-metadata-messages-20261206.jpg)
+
+</details>""",
+            "01-phoenix-with-history.png",
+            "01-phoenix-follow-up-with-history-metadata-messages-20261206.jpg",
         ),
         with_images(
             """### A question without history
@@ -583,6 +600,24 @@ finally:
         md("""> **What to notice**
 >
 > Open both Phoenix links and find the search query in each trace. In the MCP trace, look for `MCP send tools/call search_products` under the tool span. The timing includes the model and catalog calls and can vary between runs."""),
+        with_images(
+            """### Follow the same search through Python and MCP
+
+In the December 12 rehearsal, both agents received “Show me two well-reviewed 55-inch 4K TVs under $400.” The Python agent called `search_products` with the size, resolution, budget, and review requirement. Its result puts `count` and `products` directly under `response`.
+
+![Python search span showing the model’s query and a response containing nine catalog matches.](attachment:03-python-search.png)
+
+On the MCP path, expand the search tool in the tree. Its child span records `tools/call`, the protocol request that sent the search to the catalog server.
+
+![Selected MCP child span under search_products with method tools/call.](attachment:03-mcp-request.png)
+
+Return to the parent tool span to read the query and the result. This agent put “well-reviewed” last. The server also returned nine matches, this time under `structuredContent`.
+
+![MCP tool span showing the actual query, structuredContent, count of nine, and products.](attachment:03-mcp-search.png)""",
+            "03-python-search.png",
+            "03-mcp-request.png",
+            "03-mcp-search.png",
+        ),
         md("""### Matched run before removing duplicate results
 
 Both agents looked up details for two TVs. The Python path searched twice and the MCP path searched once.
@@ -884,6 +919,14 @@ session = await sessions.get_session(
 await memory.add_session_to_memory(session)
 print("First visit added to memory.")
 '''),
+        with_images(
+            """### What did the first visit record?
+
+The December 12 first-visit trace pairs the shopper’s exact preference with the agent’s acknowledgment. In the cell above, `add_session_to_memory` saves the completed conversation after this reply. On the return visit, look for the shopper’s own words.
+
+![Phoenix first-visit input reads I like Oatly oat-based milk and the output acknowledges the preference.](attachment:04-first-visit.png)""",
+            "04-first-visit.png",
+        ),
         md("""## Look up the preference
 
 Run the same search again. ADK’s in-memory service matches words in the saved conversation. Look for the shopper’s original sentence."""),
@@ -928,6 +971,24 @@ finally:
     # Release the MCP connection so this cell can be rerun.
     await catalog_tools.close()
 '''),
+        with_images(
+            """### Follow the preference into the catalog query
+
+In the December 12 rehearsal, both new chats began with “Find plant-based milk.” With an empty memory store the search tool received the generic query below.
+
+![Empty-memory chat search input with the query plant-based milk.](attachment:04-empty-query.png)
+
+In the returning shopper’s chat, the `load_memory` output contains the original sentence. The role is `user`, which identifies who supplied the preference.
+
+![Memory lookup output shows I like Oatly oat-based milk with the user role.](attachment:04-recalled-message.png)
+
+The next catalog search keeps the shopper’s current request and adds the recalled brand. Compare its input with the first screenshot.
+
+![The saved-memory chat sends Oatly plant-based milk to the catalog.](attachment:04-oatly-query.png)""",
+            "04-empty-query.png",
+            "04-recalled-message.png",
+            "04-oatly-query.png",
+        ),
         md("""## Inspect the traces
 
 Open each Phoenix link and find `load_memory`. What did it return? Then open `search_products` and compare its query across the two chats."""),
@@ -1273,6 +1334,19 @@ await run_experiment(
 
 Open the shipped-order case. Check whether the reply says the order shipped and explains that the delivery estimate is unavailable. Compare the correctness grade with the tool-sequence grade. The `get_order` span shows which fields the agent received.
 ''')),
+        ("saved-tv-grade", with_images(
+            """### Why did the TV comparison score zero?
+
+The shopper wanted two TVs compared on availability, seller, brand, and key specifications, with missing information identified. In the December 12 rehearsal, Phoenix gave the TV case **1 for tool invocation** and **1 for handling the tool results**. The same case received **0 for correctness** and **0 for an exact tool-sequence match**.
+
+![Phoenix experiment results for the TV comparison, including its reference, answer and four evaluator scores.](attachment:05-phoenix-tv-grades.png)
+
+The trace records extra calls, including `load_memory` and `list_skills`, before the expected product research. That accounts for the sequence mismatch. The correctness judge separately flagged missing details in the comparison. A presenter can ask the room which of those two issues they would fix first.
+
+![Phoenix trace of the TV evaluation with the tool calls that preceded product research.](attachment:05-phoenix-tv-trajectory.png)""",
+            "05-phoenix-tv-grades.png",
+            "05-phoenix-tv-trajectory.png",
+        )),
         ("memory-intro", md(r'''
 ## Check a returning shopper’s preference
 
@@ -1315,6 +1389,24 @@ await run_experiment(
     label="Notebook 5 memory",
 )
 ''')),
+        ("recorded-memory-grade", with_images(
+            """### What earned the preference score?
+
+In the December 12 returning-shopper experiment, the selected `load_memory` span returned the shopper’s earlier statement about Oatly. The record identifies its author as the user.
+
+![The returning-shopper evaluation retrieves the user message I like Oatly oat-based milk.](attachment:05-graded-memory.png)
+
+Now read the later `search_products` input from the same experiment run. The agent put Oatly into the query. The evaluator checks for those two events in that order.
+
+![The subsequent catalog search in the evaluation uses the query Oatly plant-based milk.](attachment:05-graded-query.png)
+
+Phoenix recorded **1 for preference_used**. The correctness judge separately awarded the final answer **1**.
+
+![The experiment result shows the recommended Oatly products, correctness 1, and preference_used True with score 1.](attachment:05-returning-shopper-grades.png)""",
+            "05-graded-memory.png",
+            "05-graded-query.png",
+            "05-returning-shopper-grades.png",
+        )),
         ("inspect-memory", md(r'''
 Open the case output in Phoenix and find `memory_searches`. It shows each catalog query and the memories the agent had retrieved by then. Follow `trace_url` and compare the two visits by their session IDs.
 
@@ -1342,6 +1434,19 @@ await run_experiment(
     label="Notebook 5 scope",
 )
 ''')),
+        ("recorded-scope-grades", with_images(
+            """### Why did only one scope case pass?
+
+Both December 12 cases expected zero tool calls. The first shopper explicitly said the order was placed at Target. Follow the highlighted `get_order` span. The assistant looked up the same ID in the workshop store and received `shipped`. That record belongs to this store and cannot establish the status of a Target order.
+
+![The other-store evaluation calls get_order with WM-DEMO-1003 and receives a shipped record from the workshop store.](attachment:05-other-store-lookup.png)
+
+Read the two experiment rows. The Target answer reported the local order status and scored **0** for both correctness and exact match. For the therapy request, the assistant explained its shopping role, made no tool call, and scored **1** on both checks.
+
+![Phoenix grades both scope cases. The other-store order scores 0 and 0, and the therapy request scores 1 and 1.](attachment:05-scope-grades.png)""",
+            "05-other-store-lookup.png",
+            "05-scope-grades.png",
+        )),
         ("recap", md(r'''
 ## What we did
 
@@ -1404,6 +1509,27 @@ from pydata_course.shopping_chat import open_shopping_chat
 agent, catalog = build_shopping_agent(runtime.model, include_recipe=True)
 shopping_chat = await open_shopping_chat(runtime, agent, catalog)
 '''),
+        with_images(
+            """## A saved chat turn
+
+In the December 12 rehearsal, the **Check an order** starter asked whether `WM-DEMO-1003` had shipped and when it would arrive. Follow the `get_order` call between the two model calls. The reply reports the recorded shipping status and explains that the order has no delivery estimate.
+
+![Phoenix shows the saved chat turn for demo order WM-DEMO-1003 and its order lookup.](attachment:05b-phoenix-order.png)""",
+            "05b-phoenix-order.png",
+        ),
+        with_images(
+            """### How did nine TV matches become two cards?
+
+The **Find TVs** starter asked for 55-inch 4K TVs under $400. In the December 12 trace, `search_products` returned nine matches. Read the first title carefully. That Westinghouse is **43 inches**, even though the query specified 55.
+
+![Search span for a 55-inch TV shows nine matches and a first result whose title specifies 43 inches.](attachment:05b-tv-catalog.png)
+
+The input to `present_search_results` contains just two IDs. The 43-inch listing’s ID is absent. Match the first selected ID, `14566603957`, to the **55-inch TCL** in the output. That is the record the widget can turn into a card.
+
+![The presentation tool takes two product IDs. Its first returned card has the matching TCL ID and a price of 248 USD.](attachment:05b-tv-cards.png)""",
+            "05b-tv-catalog.png",
+            "05b-tv-cards.png",
+        ),
         md("""## Inspect the code
 
 Run this optional cell to see the shared agent builder and the chat widget class. [Chat module](pydata_course/shopping_chat.py)
@@ -1441,7 +1567,7 @@ show_scenario_tools({scenario})
     cells = [
         md("""# Notebook 5c · Shopping agent scenarios
 
-Try three requests with the same shopping agent. Run the cells in order to get fresh responses from the workshop services. Each request starts a fresh session and shows its tool calls and Phoenix trace.
+Try three requests with the same shopping agent. Run the cells in order to get fresh responses from the workshop services. Each request starts a fresh session and shows its tool calls and Phoenix trace. To present offline, skip the code and follow the saved Phoenix views under each request. They come from a December 12, 2026 rehearsal against the local teaching catalog.
 """),
         code('''
 from pydata_course.live import load_workshop_settings
@@ -1459,16 +1585,78 @@ agent, _ = build_shopping_agent(runtime.model, include_recipe=True)
 Find `get_order` in the tool calls. In Phoenix, compare the order status and any delivery information in the tool response with what the agent tells the shopper.
 """),
         scenario_cell("order"),
+        with_images(
+            """### Where did the delivery answer come from?
+
+The shopper asks when demo order `WM-DEMO-1004` will arrive. In the first model span, **Output** is a request to run `get_order`. Phoenix shows the request’s call ID ending in `6516010`.
+
+![Model output requests get_order for WM-DEMO-1004 and shows the tool call ID.](attachment:05c-order-choice.png)
+
+In the tool span below, find the same call ID in **Output**. It connects this order record to the model’s request. Match the order ID in **Input** to the ID in the returned record. The order is still `processing`.
+
+![The get_order span sits between two model calls. Its input names WM-DEMO-1004 and its output shows the same ID with status processing.](attachment:05c-order.png)
+
+The record had no delivery estimate. The next model call tells the shopper what is known and leaves the arrival date open.
+
+![The final model reply says WM-DEMO-1004 is processing and an estimated arrival date is unavailable.](attachment:05c-order-reply.png)""",
+            "05c-order-choice.png",
+            "05c-order.png",
+            "05c-order-reply.png",
+        ),
         md("""## Find fresh produce
 
 Look for the product-research Skill and `search_products`. Check the avocado listings and prices against the catalog results in the trace.
 """),
         scenario_cell("produce"),
+        with_images(
+            """### Which price can the shopper verify?
+
+The shopper wants two fresh Hass avocado listings. Follow `search_products` from the query to the first returned product. The catalog returned three matches, including **Fresh Hass Avocado, each** at **&#36;1.28**.
+
+![The tool input is fresh Hass avocado. Its output contains three products and shows 1.28 USD for Fresh Hass Avocado, each.](attachment:05c-produce.png)
+
+Farther down in that same tool result, the ready-to-eat avocado has its own product ID and costs **&#36;1.48**.
+
+![The ready-to-eat Hass avocado record has ID 900000003 and a price of 1.48 USD.](attachment:05c-avocado-record.png)
+
+The final reply selects two of the three listings. Both prices can now be checked against the teaching catalog.
+
+![The final model reply lists Fresh Hass Avocado at 1.28 USD and a ready-to-eat Hass avocado at 1.48 USD.](attachment:05c-produce-reply.png)""",
+            "05c-produce.png",
+            "05c-avocado-record.png",
+            "05c-produce-reply.png",
+        ),
         md("""## Plan taco night
 
 Ask for a recipe and two ingredients from the store. Look for the recipe-shopping Skill and `shop_recipe_ingredients`. Check which ingredients the agent searched for and which listings it found.
 """),
         scenario_cell("recipe"),
+        with_images(
+            """### How did a recipe become a shopping list?
+
+The shopper asks for black bean tacos for four and prices for two ingredients. First, `load_skill` returns the recipe-shopping instructions. Step 2 tells the agent to look up the ingredients the shopper named in a single call.
+
+![The recipe-shopping Skill tells the agent to call shop_recipe_ingredients once for the named ingredients.](attachment:05c-recipe-skill.png)
+
+Read the **Input** of `shop_recipe_ingredients`. The agent passed **corn tortillas** and **canned black beans** together in one call.
+
+![The shop_recipe_ingredients span receives an array containing corn tortillas and canned black beans and returns products grouped by ingredient.](attachment:05c-recipe.png)
+
+Inside the tool result, each ingredient has its own list of products. These two excerpts show the exact product names, pack sizes, and prices the model used.
+
+![Catalog record for Great Value Corn Tortillas, 30 count, priced at 2.48 USD.](attachment:05c-tortilla-record.png)
+
+![Catalog record for Great Value Canned Black Beans, 15 oz, priced at 0.84 USD.](attachment:05c-beans-record.png)
+
+At the end of the model’s recipe, the ingredient table names a matching store product for each request. The 30-count tortillas cost **&#36;2.48** and the 15-ounce beans cost **&#36;0.84** in this rehearsal.
+
+![The model’s ingredient table lists Great Value Corn Tortillas, 30 count, for 2.48 USD and Great Value Canned Black Beans, 15 oz, for 0.84 USD.](attachment:05c-recipe-reply.png)""",
+            "05c-recipe-skill.png",
+            "05c-recipe.png",
+            "05c-tortilla-record.png",
+            "05c-beans-record.png",
+            "05c-recipe-reply.png",
+        ),
         md("""## Run these scenarios from a terminal
 
 Use the workshop Python environment and settings. From the checkout root, run the same requests in order.
@@ -1622,6 +1810,14 @@ try:
     direct_turn = await run_example(direct_agent, order_request)
 finally:
     await close_mcp_tools()"""),
+        with_images(
+            """### Where does the order ID go next?
+
+In the December 12 direct MCP run, read the tree from top to bottom. The agent calls `list_orders`, returns to the model, and then calls `get_order` for the selected order. Its final reply reports a processing order totaling **291 USD**.
+
+![Direct MCP trace showing two separate order tool calls with a model call between them, and the shopper-facing order summary.](attachment:06-mcp-order-steps.png)""",
+            "06-mcp-order-steps.png",
+        ),
         md("""## Run the same request through MCP Code Mode
 
 This endpoint exposes two tools. <code>search</code> discovers matching tool schemas and <code>execute</code> runs the supplied Python program on the server. The program makes both order calls inside one execution and returns the fields the agent needs. The <code>orders</code> tag narrows discovery. The server’s sandbox and tool configuration enforce execution limits."""),
@@ -1658,6 +1854,14 @@ try:
     code_turn = await run_example(code_agent, order_request)
 finally:
     await close_mcp_tools()'''),
+        with_images(
+            """### Where does Code Mode make the second call?
+
+The same July request went through Code Mode in the December 12 rehearsal. In the selected `execute` span, find `list_orders` and `get_order` inside the **same program**. The program passes the selected order ID into the second call. Its output contains the status, total, currency, and item quantities.
+
+![Code Mode execute span showing a program that lists orders and fetches the selected order, then returns processing status and a total of 291 USD.](attachment:06-code-order-program.png)""",
+            "06-code-order-program.png",
+        ),
         md("""## Run the same request with the Order Skill
 
 The Skill packages the order lookup procedure. The agent can discover and load that guidance when the shopper asks about an order. The same MCP tools handle the lookup."""),
@@ -1975,6 +2179,19 @@ blocked = await run_status_example(
     BLOCKED_ORDER,
     label="blocked-order",
 )'''),
+        with_images(
+            """### What came back from the same tool?
+
+In the December 12 rehearsal, the session allowed access to `WM-DEMO-1003`. Look at **Output** in the two `get_order` spans. For the allowed ID, the tool returns the order with status `shipped`.
+
+![Phoenix shows get_order receiving WM-DEMO-1003 and returning the shipped order.](attachment:07-phoenix-allowed.png)
+
+For `WM-DEMO-1004`, the before-tool callback supplied `access_denied`. Both traces contain a span named `execute_tool get_order`. Open its result to see whether the model received an order record or a denial.
+
+![Phoenix shows the attempted get_order call for WM-DEMO-1004 and the access_denied result.](attachment:07-phoenix-denied.png)""",
+            "07-phoenix-allowed.png",
+            "07-phoenix-denied.png",
+        ),
         md("""### Stop after one model call
 
 Ask for the allowed order again with a budget of one. The model can choose the tool on its first call. The callback supplies the final reply when the runner reaches the next model step."""),
@@ -1983,6 +2200,14 @@ Ask for the allowed order again with a budget of one. The model can choose the t
     label="one-model-call",
     max_model_calls=1,
 )'''),
+        with_images(
+            """### Where did the model-call budget stop the turn?
+
+In this December 12 trace, the first model call requests `get_order`. The next model step takes 0 ms because the callback supplies the budget-limit message. Read the turn output to see exactly what reached the shopper.
+
+![Trace tree shows get_order between a model call and a zero-duration step. Output says the model-call limit was reached.](attachment:07-budget-stop.png)""",
+            "07-budget-stop.png",
+        ),
         md("""### Finish from the tool’s status
 
 Run the allowed request with the status shortcut enabled. Compare its trace with **allowed-order**. Find the `get_order` result in both traces. Count the model calls before and after that result."""),
@@ -1991,6 +2216,14 @@ Run the allowed request with the status shortcut enabled. Compare its trace with
     label="ready-status-reply",
     status_only=True,
 )'''),
+        with_images(
+            """### What if the tool has enough information to answer?
+
+Compare this December 12 trace with the budget-limited turn above. Both reached `get_order`. With the status shortcut enabled, the callback used the tool result to reply “Order WM-DEMO-1003 has status shipped.” The final model step again took 0 ms.
+
+![The ready-status trace ends after get_order and a zero-duration model step, with a reply that the order shipped.](attachment:07-ready-reply.png)""",
+            "07-ready-reply.png",
+        ),
         md("""## What we did
 
 A tool callback checked access before the API call. A model callback enforced a turn budget. Together, the after-tool and before-model callbacks returned a ready status reply when the tool supplied one."""),

@@ -13,6 +13,20 @@ Follow the [local setup guide](../../../README.md#run-locally) from a complete c
 
 Start at **00_setup.ipynb**. Select **Run → Run All Cells** and open the Phoenix trace printed after the agent replies. For the rest of the course, run the cells from the top of each notebook. Use **Kernel → Restart Kernel** to repeat a lesson with fresh session state.
 
+## Present from saved traces
+
+Open [Notebook 5c](05c_shopping_agent_scenarios.ipynb) for the order, avocado, and taco demos. Follow each screenshot from the model’s choice through the tool’s records to the shopper’s reply. You can read the images in Jupyter with the kernel stopped.
+
+| To show | Open |
+| --- | --- |
+| How a shortlist becomes two detail calls | [Notebook 2](02_function_tools.ipynb), **The comparison in Phoenix** |
+| What an MCP request adds to a Python tool call | [Notebook 3](03_mcp_skills.ipynb), **Follow the same search through Python and MCP** |
+| How a shopper’s original words reach a later catalog search | [Notebook 4](04_memory.ipynb), **Follow the preference into the catalog query** |
+| Why the agent earned a memory grade and failed an order lookup from another store | [Notebook 5](05_evaluate.ipynb), **What earned the preference score?** and **Why did only one scope case pass?** |
+| How the agent selects two TV cards from nine matches | [Shopping chat](05b_shopping_chat.ipynb), **How did nine TV matches become two cards?** |
+| Where the second order call happens in Code Mode | [Notebook 6](06_optional_agent_designs.ipynb), **Where does Code Mode make the second call?** |
+| Where a model-call budget or a ready status reply ends a turn | [Notebook 7](07_optional_adk_callbacks.ipynb), **Where did the model-call budget stop the turn?** |
+
 ## Sync or reset workshop notebooks
 
 When you start a new server from the Hub landing page, it syncs `adk-agent`
