@@ -1383,6 +1383,42 @@ Next, open [Notebook 5c · Shopping agent scenarios](05c_shopping_agent_scenario
     return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
 
 
+def notebook_shopping_chat() -> nbf.NotebookNode:
+    cells = [
+        md("""# Try the shopping agent
+
+Run the first cell to open a live chat with the agent from Notebooks 4 and 5, with the recipe Skill enabled. Choose a starter or type your own message. Use demo orders and sample shopper preferences in the workshop.
+
+After **Find TVs**, ask which TV the agent would pick for a bright room. For **Shop for tacos**, look for catalog listings grouped by ingredient. In the local launcher or prepared workshop Hub, each reply links to its Phoenix trace.
+
+To try memory, say “I like Oatly oat milk.” Choose **Save visit & start new chat**, then ask “Find plant-based milk.” The notebook keeps the saved visit until you rerun the launch cell or restart the kernel.
+"""),
+        code('''
+from pydata_course.live import load_workshop_settings
+
+runtime, _ = load_workshop_settings("pydata_shopping_chat")
+
+from pydata_course.shopping_agent import build_shopping_agent
+from pydata_course.shopping_chat import open_shopping_chat
+
+agent, catalog = build_shopping_agent(runtime.model, include_recipe=True)
+shopping_chat = await open_shopping_chat(runtime, agent, catalog)
+'''),
+        md("""## Inspect the code
+
+Run this optional cell to see the shared agent builder and the chat widget class. [Chat module](pydata_course/shopping_chat.py)
+"""),
+        code('''
+from workshop import show_source
+from pydata_course.shopping_chat import ShoppingChat
+
+show_source(build_shopping_agent)
+show_source(ShoppingChat)
+'''),
+    ]
+    return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
+
+
 def notebook_shopping_scenarios() -> nbf.NotebookNode:
     from pydata_course.shopping_scenarios import SCENARIOS
 
@@ -1968,6 +2004,7 @@ NOTEBOOKS = {
     "03_mcp_skills.ipynb": notebook_03,
     "04_memory.ipynb": notebook_04,
     "05_evaluate.ipynb": notebook_05,
+    "05b_shopping_chat.ipynb": notebook_shopping_chat,
     "05c_shopping_agent_scenarios.ipynb": notebook_shopping_scenarios,
     "06_optional_agent_designs.ipynb": notebook_06,
     "07_optional_adk_callbacks.ipynb": notebook_07,

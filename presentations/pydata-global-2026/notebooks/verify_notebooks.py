@@ -17,6 +17,7 @@ NOTEBOOKS = (
     HERE / "03_mcp_skills.ipynb",
     HERE / "04_memory.ipynb",
     HERE / "05_evaluate.ipynb",
+    HERE / "05b_shopping_chat.ipynb",
     HERE / "05c_shopping_agent_scenarios.ipynb",
     HERE / "06_optional_agent_designs.ipynb",
     HERE / "07_optional_adk_callbacks.ipynb",

@@ -28,7 +28,7 @@ Use the full course folder so Jupyter can find the helpers, Skills, and catalog 
    uv run --python 3.12 workshop/local.py
    ```
 
-4. Open **00_setup.ipynb**. If JupyterLab asks for a kernel, select **Python 3 (ipykernel)**. Choose **Run → Run All Cells**. You should see a TV listing, an agent reply, and a link to that run in your local Phoenix. Continue through **01–05**. Try **05c** for the order, avocado, and taco scenarios. **06–07** are optional labs.
+4. Open **00_setup.ipynb**. If JupyterLab asks for a kernel, select **Python 3 (ipykernel)**. Choose **Run → Run All Cells**. You should see a TV listing, an agent reply, and a link to that run in your local Phoenix. Continue through **01–05**. Try **05b** for an interactive shopping chat or **05c** for the order, avocado, and taco scenarios. **06–07** are optional labs.
 
 The notebooks include screenshots and saved outputs from the workshop. Use the trace links printed by your new run to inspect it in local Phoenix.
 

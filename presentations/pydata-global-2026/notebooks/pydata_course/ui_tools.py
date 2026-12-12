@@ -102,6 +102,17 @@ def present_product_details(product_id: str, tool_context: ToolContext) -> dict[
 UI_TOOLS = (present_search_results, present_product_details)
 
 
+def shopping_views(turn: dict[str, Any]) -> list[dict[str, Any]]:
+    """Read the product views actually returned by presentation tools."""
+    presenters = {tool.__name__ for tool in UI_TOOLS}
+    return [
+        response.response
+        for event in turn["events"]
+        for response in event.get_function_responses()
+        if response.name in presenters and response.response and "view" in response.response
+    ]
+
+
 def show_shopping_turn(turn: dict[str, Any], *, photos: dict[str, str] | None = None) -> None:
     """Show tool calls, product cards, and the Phoenix link for one turn."""
     from IPython.display import HTML, display
@@ -112,13 +123,7 @@ def show_shopping_turn(turn: dict[str, Any], *, photos: dict[str, str] | None = 
     if calls:
         print(" → ".join(calls))
 
-    presenters = {tool.__name__ for tool in UI_TOOLS}
-    views = [
-        response.response
-        for event in turn["events"]
-        for response in event.get_function_responses()
-        if response.name in presenters and response.response and "view" in response.response
-    ]
+    views = shopping_views(turn)
     for view in views:
         display(HTML(render_view(view, photos)))
 
