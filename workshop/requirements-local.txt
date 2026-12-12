@@ -1,0 +1,4 @@
+# Phoenix server is intentionally resolved in a separate uv environment from
+# the attendee kernel. Phoenix 22 uses a newer OpenAI SDK than the pinned ADK
+# kernel, so do not merge this file into requirements.txt.
+arize-phoenix==22.1.0

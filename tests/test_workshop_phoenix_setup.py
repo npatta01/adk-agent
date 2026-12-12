@@ -15,6 +15,7 @@ def phoenix_setup(monkeypatch, tmp_path):
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-openrouter-key")
     monkeypatch.setenv("PHOENIX_API_KEY", "test-member-key")
     monkeypatch.setenv("JUPYTERHUB_USER", "learner-a")
+    monkeypatch.setenv("PYDATA_HUB_MODE", "1")
     for name in ("PHOENIX_BASE_URL", "PHOENIX_COLLECTOR_ENDPOINT", "PHOENIX_UI_URL"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(runtime, "load_workshop_env", lambda **kwargs: load_workshop_env(
@@ -83,7 +84,7 @@ def test_collector_only_override_derives_its_ui(phoenix_setup, monkeypatch):
     assert runtime.setup_workshop("phoenix-config").phoenix_url == "http://127.0.0.1:6006"
 
 
-def test_local_model_runs_with_phoenix_disabled(phoenix_setup, monkeypatch):
+def test_local_model_always_uses_loopback_phoenix_without_a_key(phoenix_setup, monkeypatch):
     runtime, calls = phoenix_setup
     monkeypatch.setenv("PYDATA_LOCAL_MODE", "1")
     monkeypatch.delenv("PHOENIX_API_KEY")
@@ -91,9 +92,10 @@ def test_local_model_runs_with_phoenix_disabled(phoenix_setup, monkeypatch):
     configured = runtime.setup_workshop("local-model")
 
     assert configured.model is not None
-    assert configured.tracer_provider is None
-    assert configured.phoenix_url is None
-    assert calls == []
+    assert configured.tracer_provider is not None
+    assert configured.phoenix_url == "http://127.0.0.1:6006"
+    assert calls[0]["api_key"] is None
+    assert calls[0]["endpoint"] == "http://127.0.0.1:6006/v1/traces"
 
 
 def test_local_phoenix_can_use_a_loopback_collector_without_a_key(phoenix_setup, monkeypatch):
@@ -107,3 +109,14 @@ def test_local_phoenix_can_use_a_loopback_collector_without_a_key(phoenix_setup,
     assert configured.phoenix_url == "http://127.0.0.1:6006"
     assert calls[0]["api_key"] is None
     assert calls[0]["endpoint"] == "http://127.0.0.1:6006/v1/traces"
+
+
+def test_local_mode_rejects_stale_remote_service_urls(phoenix_setup, monkeypatch):
+    runtime, calls = phoenix_setup
+    monkeypatch.setenv("PYDATA_LOCAL_MODE", "1")
+    monkeypatch.delenv("PHOENIX_API_KEY")
+    monkeypatch.setenv("ORDER_API_BASE_URL", "https://ecommerce-demo-api.example")
+
+    with pytest.raises(ValueError, match="remote ORDER_API_BASE_URL"):
+        runtime.setup_workshop("local-model")
+    assert calls == []

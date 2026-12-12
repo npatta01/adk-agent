@@ -11,8 +11,10 @@ from typing import Any, Sequence
 
 import httpx
 
+from .environment import HOSTED_CATALOG_BASE_URL, get_catalog_base_url
 
-PRODUCT_API_BASE_URL = "https://ecommerce-demo-api-222609509207.us-east1.run.app"
+
+PRODUCT_API_BASE_URL = HOSTED_CATALOG_BASE_URL
 REQUEST_TIMEOUT_SECONDS = 200.0
 
 
@@ -36,9 +38,10 @@ class CatalogClient:
         self, path: str, *, params: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         """Fetch one bounded JSON response without exposing unexpected bodies."""
+        base_url = get_catalog_base_url()
         try:
             with httpx.Client(
-                base_url=os.getenv("ORDER_API_BASE_URL") or PRODUCT_API_BASE_URL,
+                base_url=base_url,
                 timeout=self.timeout,
             ) as client:
                 response = client.get(path, params=params)

@@ -16,6 +16,7 @@ EXPECTED_WORKSHOP_PACKAGES = {
     "openinference-instrumentation-google-adk": "1.1.9",
     "litellm": "1.111.1",
     "filelock": "4.3.2",
+    "ipykernel": "7.4.0",
 }
 DEFERRED_NOTEBOOK_PACKAGES = (
     "langfuse",
@@ -101,6 +102,7 @@ def test_tljh_bootstrap_uses_the_exact_workshop_baseline() -> None:
         "httpx",
         "python-dotenv",
         "nbformat",
+        "ipykernel",
     ):
         assert f'  "{requirement}"' not in source
 

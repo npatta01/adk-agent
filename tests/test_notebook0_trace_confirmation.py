@@ -33,3 +33,21 @@ def test_setup_waits_for_new_phoenix_project(monkeypatch):
     result = SimpleNamespace(answer="Hello, workshop!", model_calls=1, trace_url=f"https://phoenix.example/redirects/traces/{trace_id}")
     utils.confirm_setup([utils.Product("tv", "55-inch TV", 300)], result)
     assert waits == [2]
+
+
+def test_notebook0_catalog_uses_shared_local_endpoint_guard(monkeypatch):
+    notebook_dir = Path(__file__).resolve().parents[1] / "presentations/pydata-global-2026/notebooks"
+    monkeypatch.syspath_prepend(str(notebook_dir))
+    import notebook0_utils as utils
+
+    monkeypatch.setenv("PYDATA_LOCAL_MODE", "1")
+    monkeypatch.setenv("ORDER_API_BASE_URL", "http://127.0.0.1:46108")
+    assert utils.get_catalog_service().base_url == "http://127.0.0.1:46108"
+
+    monkeypatch.setenv("ORDER_API_BASE_URL", "https://workshop.example")
+    try:
+        utils.get_catalog_service()
+    except RuntimeError as error:
+        assert "remote ORDER_API_BASE_URL" in str(error)
+    else:
+        raise AssertionError("Notebook 0 accepted a remote catalog in local mode")

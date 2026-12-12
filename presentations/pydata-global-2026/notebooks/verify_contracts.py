@@ -334,6 +334,7 @@ class CourseContracts(unittest.TestCase):
         )
 
 class RecipeShoppingContracts(unittest.IsolatedAsyncioTestCase):
+    @patch.dict("os.environ", {"MCP_ENDPOINT": "http://127.0.0.1:8000/mcp"})
     async def test_recipe_tool_is_available_only_in_the_turn_that_loads_its_skill(self):
         from google.adk.models.lite_llm import LiteLlm
         from pydata_course.shopping_agent import build_shopping_agent

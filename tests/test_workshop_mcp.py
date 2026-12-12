@@ -44,6 +44,7 @@ def test_order_mcp_helpers_expose_only_the_teaching_tools(monkeypatch):
     import workshop.mcp as mcp
     from google.adk.tools import mcp_tool
 
+    monkeypatch.setenv("ORDER_API_BASE_URL", "http://127.0.0.1:46108")
     FakeToolset.instances.clear()
     monkeypatch.setattr(mcp_tool, "McpToolset", FakeToolset)
     monkeypatch.setattr(
@@ -63,3 +64,13 @@ def test_order_mcp_helpers_expose_only_the_teaching_tools(monkeypatch):
     asyncio.run(mcp.close_mcp_tools())
     assert direct.closed is True
     assert code.closed is True
+
+
+def test_local_mcp_rejects_stale_remote_endpoint(monkeypatch):
+    import workshop.mcp as mcp
+
+    monkeypatch.setenv("PYDATA_LOCAL_MODE", "1")
+    monkeypatch.setenv("MCP_ENDPOINT", "https://workshop.example/mcp")
+
+    with pytest.raises(RuntimeError, match="remote MCP_ENDPOINT"):
+        mcp._direct_endpoint()

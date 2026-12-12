@@ -91,5 +91,15 @@
     }
   },
   "hub_course_commit": "8362674f332a2cc3f7e3505678fae2fe18122682",
-  "course_upstream_commit": "9a737ef853d125df4de2ee4cbe6934153b415249"
+  "course_upstream_commit": "9a737ef853d125df4de2ee4cbe6934153b415249",
+  "post_workshop_local_verification": {
+    "date": "2026-12-12",
+    "environment": "Fresh Python 3.12 JupyterLab kernel from the local runtime branch, local fixture catalog and Phoenix, direct OpenRouter model call",
+    "passed_cells": 4,
+    "trace_id": "3338a1f733298fc5aee74f0fd5262ca7",
+    "artifact_sha256": {
+      "00_setup.ipynb": "ecd9f574ab1ec7a6427038b6f157213021812afb8b8434466a007d7201d8f641",
+      "notebook0_utils.py": "bc2f7c8a2ebc88d8ce5098b8eb8e468218536b599331c0868fae21f0b33afcec"
+    }
+  }
 }

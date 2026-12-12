@@ -7,16 +7,11 @@ redirect_from:
 
 # PyData workshop notebooks
 
-Open [JupyterHub](https://search-workshop.np-training.dev/) and run `presentations/pydata-global-2026/notebooks/00_setup.ipynb` from the workshop checkout. Get the shared [Phoenix viewer](https://phoenix.np-training.dev/login) sign-in from the instructor. For self-study, [start JupyterLab with the local catalog](../../../README.md#run-locally).
-
 ## Choose your starting notebook
 
-- **Start with Notebook 0** on the workshop Hub or when you’ve configured
-  Phoenix for a local run. It checks the catalog, OpenRouter, and a recorded
-  Phoenix trace. Continue to Notebook 1 after it passes.
-- **Start with Notebook 1** for local self-study without Phoenix after
-  setting `OPENROUTER_API_KEY` and launching JupyterLab. You’ll get live model
-  answers without trace links. [Local setup](../../../README.md#run-locally)
+Follow the [local setup guide](../../../README.md#run-locally) from a complete copy of the course. The launcher opens JupyterLab with a local catalog and Phoenix. You supply your OpenRouter key for live model calls.
+
+Start at **00_setup.ipynb**. Select **Run → Run All Cells** and open the Phoenix trace printed after the agent replies. For the rest of the course, run the cells from the top of each notebook. Use **Kernel → Restart Kernel** to repeat a lesson with fresh session state.
 
 ## Sync or reset workshop notebooks
 
@@ -38,7 +33,7 @@ open, then reopen the notebook you want to use.
 
 ## Workshop notebooks
 
-Run the supplied cells in order from the workshop checkout. The links below download individual notebook files.
+The individual downloads below are for browsing. To run the lessons, keep the notebooks and the rest of the course together.
 
 | Notebook | What to inspect |
 | --- | --- |
@@ -61,7 +56,7 @@ catalog, model, and Phoenix checks finish.
 Instructor notes and trace receipts are available in the
 [notebook handoff](../verification/NOTEBOOKS-HANDOFF.md).
 
-Run every notebook live in the prepared workshop Hub. Notebook 4 keeps the shopper’s preference in ADK’s in-memory service for the life of the kernel. Notebook 5 saves grades in Phoenix for the shopping, memory, and scope experiments.
+Run the notebooks in the JupyterLab window opened by the local launcher. Notebook 4 keeps the shopper’s preference in ADK’s in-memory service for the life of the kernel. Notebook 5 saves grades in Phoenix for the shopping, memory, and scope experiments.
 
 ## Earlier lessons and exercises
 

@@ -16,6 +16,8 @@ __pycache__/
 
 # Local notebook credentials
 .env
+.env.local
+.local/
 .env.workshop.enc.yaml
 !/.env.workshop.enc.yaml
 !.env.example

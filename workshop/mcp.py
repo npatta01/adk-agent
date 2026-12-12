@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 from typing import Any
 
+from .environment import get_catalog_base_url, is_loopback_url
+
 
 MCP_ENDPOINT = os.getenv(
     "MCP_ENDPOINT",
@@ -21,10 +23,12 @@ _active_toolsets: list[Any] = []
 def _direct_endpoint() -> str:
     """Resolve overrides after workshop setup has loaded its environment."""
     if endpoint := os.getenv("MCP_ENDPOINT"):
+        if os.getenv("PYDATA_LOCAL_MODE") == "1" and not is_loopback_url(endpoint):
+            raise RuntimeError(
+                "Local mode refuses the remote MCP_ENDPOINT. Start workshop/local.py."
+            )
         return endpoint
-    if base_url := os.getenv("ORDER_API_BASE_URL"):
-        return base_url.rstrip("/") + "/mcp"
-    return MCP_ENDPOINT
+    return get_catalog_base_url() + "/mcp"
 
 
 def order_tools_from_mcp():
@@ -51,10 +55,14 @@ def order_code_from_mcp():
         StreamableHTTPConnectionParams,
     )
 
+    code_endpoint = os.getenv("MCP_CODE_ENDPOINT", "").strip()
+    if os.getenv("PYDATA_LOCAL_MODE") == "1" and code_endpoint and not is_loopback_url(code_endpoint):
+        raise RuntimeError(
+            "Local mode refuses the remote MCP_CODE_ENDPOINT. Start workshop/local.py."
+        )
     toolset = McpToolset(
         connection_params=StreamableHTTPConnectionParams(
-            url=os.getenv("MCP_CODE_ENDPOINT")
-            or _direct_endpoint().removesuffix("/mcp") + "/mcp-code"
+            url=code_endpoint or _direct_endpoint().removesuffix("/mcp") + "/mcp-code"
         ),
         tool_filter=["search", "execute"],
     )

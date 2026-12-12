@@ -96,6 +96,7 @@ def test_workshop_catalog_uses_the_configured_service_and_keeps_timeouts_local(m
 
 def test_workshop_catalog_only_returns_not_found_for_a_real_product_404(monkeypatch) -> None:
     client = httpx.Client
+    monkeypatch.setenv("ORDER_API_BASE_URL", "http://127.0.0.1:46108")
 
     def handle(request):
         status = 404 if request.url.path.endswith("/123") else 503
@@ -112,6 +113,14 @@ def test_workshop_catalog_only_returns_not_found_for_a_real_product_404(monkeypa
         catalog.get_product_details("456")
     with pytest.raises(RuntimeError, match="HTTP 404"):
         module.get_product_details("123")
+
+
+def test_local_mode_rejects_a_stale_remote_catalog_url(monkeypatch) -> None:
+    monkeypatch.setenv("PYDATA_LOCAL_MODE", "1")
+    monkeypatch.setenv("ORDER_API_BASE_URL", "https://workshop.example")
+
+    with pytest.raises(RuntimeError, match="remote ORDER_API_BASE_URL"):
+        module.search_products("TV")
 
 
 def test_cli_prints_json(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
