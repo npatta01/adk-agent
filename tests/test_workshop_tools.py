@@ -36,6 +36,7 @@ def test_get_order_separates_a_missing_order_from_an_api_failure(monkeypatch):
     import httpx
     import workshop.tools as tools
 
+    monkeypatch.setenv("ORDER_API_BASE_URL", "http://127.0.0.1:46108")
     original_client = httpx.Client
 
     def respond(request):

@@ -9,6 +9,8 @@ from typing import Any
 
 import httpx
 
+from .environment import get_catalog_base_url
+
 
 ORDER_API_BASE_URL = "https://ecommerce-demo-api-222609509207.us-east1.run.app"
 ORDER_ID_PATTERN = re.compile(r"WM-DEMO-[0-9]{4}")
@@ -21,13 +23,16 @@ class OrderAPIError(RuntimeError):
 
 def _get_json(path: str, *, params: dict[str, str] | None = None) -> Any:
     try:
+        base_url = get_catalog_base_url()
         with httpx.Client(
-            base_url=os.getenv("ORDER_API_BASE_URL", ORDER_API_BASE_URL),
+            base_url=base_url,
             timeout=REQUEST_TIMEOUT_SECONDS,
         ) as client:
             response = client.get(path, params=params)
             response.raise_for_status()
             return response.json()
+    except RuntimeError as error:
+        raise OrderAPIError(str(error)) from error
     except httpx.TimeoutException as error:
         raise OrderAPIError(
             "The teaching Orders service timed out. Please run the cell once more."

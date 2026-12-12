@@ -33,10 +33,15 @@ curl --get --data-urlencode 'q=55-inch 4K TV under $400' \
 curl http://127.0.0.1:8000/v1/products/14566603957
 ```
 
-The fixture also covers plant-based milk and Oatly oat-based milk. Unrelated
-searches return zero results. Five products have recorded details. A valid ID
-without a saved detail returns HTTP 404. Prices and ratings come from the
-recordings. [Fixture manifest](ecommerce_demo_api/data/fixture_catalog.json)
+The fixture also covers plant-based milk, Oatly oat-based milk, fresh Hass
+avocados, corn tortillas, and canned black beans. These grocery records power
+the Notebook 5c scenarios and the optional interactive shopping chat. Unrelated
+searches return zero results. Recorded TV and milk values come from saved
+workshop responses; grocery values are clearly marked constructed teaching
+records in [the fixture manifest](ecommerce_demo_api/data/fixture_catalog.json).
+TV search IDs without a saved detail return a sparse local detail with unknown
+detail-only fields, while a valid milk ID without a saved detail returns HTTP
+404 so the missing-product path remains teachable.
 
 ## REST and MCP
 

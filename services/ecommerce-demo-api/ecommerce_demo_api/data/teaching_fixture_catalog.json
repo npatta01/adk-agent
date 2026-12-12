@@ -1,0 +1,205 @@
+{
+  "fixture_id": "pydata-global-2026-teaching-catalog-v1",
+  "evidence_status": "constructed local teaching records for Notebook 5c and the optional shopping chat",
+  "searches": {
+    "fresh hass avocado": {
+      "query": "fresh hass avocado",
+      "products": [
+        {
+          "product_id": "900000001",
+          "name": "Fresh Hass Avocado, each",
+          "price": 1.28,
+          "currency": "USD",
+          "image_url": "https://example.invalid/catalog/900000001.jpg",
+          "url": "https://example.invalid/catalog/900000001",
+          "rating": 4.6,
+          "review_count": 320
+        },
+        {
+          "product_id": "900000002",
+          "name": "Organic Hass Avocados, 4 count",
+          "price": 4.98,
+          "currency": "USD",
+          "image_url": "https://example.invalid/catalog/900000002.jpg",
+          "url": "https://example.invalid/catalog/900000002",
+          "rating": 4.5,
+          "review_count": 75
+        },
+        {
+          "product_id": "900000003",
+          "name": "Hass Avocado, ready-to-eat, each",
+          "price": 1.48,
+          "currency": "USD",
+          "image_url": "https://example.invalid/catalog/900000003.jpg",
+          "url": "https://example.invalid/catalog/900000003",
+          "rating": 4.4,
+          "review_count": 102
+        }
+      ]
+    },
+    "corn tortillas": {
+      "query": "corn tortillas",
+      "products": [
+        {
+          "product_id": "900000101",
+          "name": "Great Value Corn Tortillas, 30 count",
+          "price": 2.48,
+          "currency": "USD",
+          "image_url": "https://example.invalid/catalog/900000101.jpg",
+          "url": "https://example.invalid/catalog/900000101",
+          "rating": 4.7,
+          "review_count": 1100
+        },
+        {
+          "product_id": "900000102",
+          "name": "Mission Extra Thin Yellow Corn Tortillas, 30 count",
+          "price": 3.48,
+          "currency": "USD",
+          "image_url": "https://example.invalid/catalog/900000102.jpg",
+          "url": "https://example.invalid/catalog/900000102",
+          "rating": 4.8,
+          "review_count": 900
+        }
+      ]
+    },
+    "canned black beans": {
+      "query": "canned black beans",
+      "products": [
+        {
+          "product_id": "900000201",
+          "name": "Great Value Canned Black Beans, 15 oz",
+          "price": 0.84,
+          "currency": "USD",
+          "image_url": "https://example.invalid/catalog/900000201.jpg",
+          "url": "https://example.invalid/catalog/900000201",
+          "rating": 4.7,
+          "review_count": 820
+        },
+        {
+          "product_id": "900000202",
+          "name": "Bush's Best Black Beans, 15 oz",
+          "price": 1.28,
+          "currency": "USD",
+          "image_url": "https://example.invalid/catalog/900000202.jpg",
+          "url": "https://example.invalid/catalog/900000202",
+          "rating": 4.8,
+          "review_count": 620
+        }
+      ]
+    }
+  },
+  "details": {
+    "900000001": {
+      "product_id": "900000001",
+      "name": "Fresh Hass Avocado, each",
+      "url": "https://example.invalid/catalog/900000001",
+      "price": 1.28,
+      "currency": "USD",
+      "availability": "in_stock",
+      "seller": "Local study fixture",
+      "brand": "Fresh Produce",
+      "description": "A ripe Hass avocado sold individually.",
+      "images": ["https://example.invalid/catalog/900000001.jpg"],
+      "category_path": ["Fresh Produce", "Avocados"],
+      "rating": 4.6,
+      "review_count": 320,
+      "specifications": {"package_size": "1 each"}
+    },
+    "900000002": {
+      "product_id": "900000002",
+      "name": "Organic Hass Avocados, 4 count",
+      "url": "https://example.invalid/catalog/900000002",
+      "price": 4.98,
+      "currency": "USD",
+      "availability": "in_stock",
+      "seller": "Local study fixture",
+      "brand": "Organic Valley Market",
+      "description": "Four organic Hass avocados in a produce pack.",
+      "images": ["https://example.invalid/catalog/900000002.jpg"],
+      "category_path": ["Fresh Produce", "Avocados"],
+      "rating": 4.5,
+      "review_count": 75,
+      "specifications": {"package_size": "4 count", "organic": "yes"}
+    },
+    "900000003": {
+      "product_id": "900000003",
+      "name": "Hass Avocado, ready-to-eat, each",
+      "url": "https://example.invalid/catalog/900000003",
+      "price": 1.48,
+      "currency": "USD",
+      "availability": "in_stock",
+      "seller": "Local study fixture",
+      "brand": "Fresh Produce",
+      "description": "A ready-to-eat Hass avocado sold individually.",
+      "images": ["https://example.invalid/catalog/900000003.jpg"],
+      "category_path": ["Fresh Produce", "Avocados"],
+      "rating": 4.4,
+      "review_count": 102,
+      "specifications": {"package_size": "1 each", "ripeness": "ready-to-eat"}
+    },
+    "900000101": {
+      "product_id": "900000101",
+      "name": "Great Value Corn Tortillas, 30 count",
+      "url": "https://example.invalid/catalog/900000101",
+      "price": 2.48,
+      "currency": "USD",
+      "availability": "in_stock",
+      "seller": "Local study fixture",
+      "brand": "Great Value",
+      "description": "Soft yellow corn tortillas for tacos and enchiladas.",
+      "images": ["https://example.invalid/catalog/900000101.jpg"],
+      "category_path": ["Pantry", "Tortillas"],
+      "rating": 4.7,
+      "review_count": 1100,
+      "specifications": {"package_size": "30 count", "type": "yellow corn"}
+    },
+    "900000102": {
+      "product_id": "900000102",
+      "name": "Mission Extra Thin Yellow Corn Tortillas, 30 count",
+      "url": "https://example.invalid/catalog/900000102",
+      "price": 3.48,
+      "currency": "USD",
+      "availability": "in_stock",
+      "seller": "Local study fixture",
+      "brand": "Mission",
+      "description": "Extra-thin yellow corn tortillas for tacos.",
+      "images": ["https://example.invalid/catalog/900000102.jpg"],
+      "category_path": ["Pantry", "Tortillas"],
+      "rating": 4.8,
+      "review_count": 900,
+      "specifications": {"package_size": "30 count", "type": "yellow corn"}
+    },
+    "900000201": {
+      "product_id": "900000201",
+      "name": "Great Value Canned Black Beans, 15 oz",
+      "url": "https://example.invalid/catalog/900000201",
+      "price": 0.84,
+      "currency": "USD",
+      "availability": "in_stock",
+      "seller": "Local study fixture",
+      "brand": "Great Value",
+      "description": "Canned black beans, ready to heat for tacos.",
+      "images": ["https://example.invalid/catalog/900000201.jpg"],
+      "category_path": ["Pantry", "Canned Beans"],
+      "rating": 4.7,
+      "review_count": 820,
+      "specifications": {"package_size": "15 oz can"}
+    },
+    "900000202": {
+      "product_id": "900000202",
+      "name": "Bush's Best Black Beans, 15 oz",
+      "url": "https://example.invalid/catalog/900000202",
+      "price": 1.28,
+      "currency": "USD",
+      "availability": "in_stock",
+      "seller": "Local study fixture",
+      "brand": "Bush's Best",
+      "description": "Seasoned-ready canned black beans for tacos and bowls.",
+      "images": ["https://example.invalid/catalog/900000202.jpg"],
+      "category_path": ["Pantry", "Canned Beans"],
+      "rating": 4.8,
+      "review_count": 620,
+      "specifications": {"package_size": "15 oz can"}
+    }
+  }
+}

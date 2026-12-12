@@ -6,7 +6,7 @@ the [local setup guide](../README.md#run-locally).
 
 | File | What it does |
 | --- | --- |
-| `local.py` | Starts the fixture catalog and JupyterLab. Use `--check` to verify search and details. |
+| `local.py` | Starts the fixture catalog, Phoenix, and JupyterLab on loopback. Use `--check` to verify search and details. |
 | `environment.py` | Finds workshop settings on the Hub or on your computer. |
 | `models.py` | Builds the OpenRouter model adapter. |
 | `runtime.py` | Starts ADK sessions, runs agent turns, and configures Phoenix tracing. |

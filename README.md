@@ -4,47 +4,30 @@ Build a Python agent that compares TVs and remembers a shopper’s milk preferen
 
 ## Workshop materials
 
+- [Run the workshop locally](#run-locally).
 - [Open the slides](https://npatta01.github.io/adk-agent/presentations/pydata-global-2026/slides/pydata-shopping-agent.html#opening-title).
-- [Notebooks](https://npatta01.github.io/adk-agent/conferences/pydata-global-2026/notebooks/)
-
-## Join the live workshop
-
-[PyData Global 2026 tutorial](https://pretalx.com/pydata-global-2026/talk/3BCZT7/) · Thursday, December 10, 2026 · 1:45–3:15 p.m. ET
-
-- [Open JupyterHub](https://search-workshop.np-training.dev/). Run **Notebook 0 · Setup** first to check your environment.
-- If JupyterLab is already open, follow the [notebook sync and reset steps](presentations/pydata-global-2026/notebooks/README.md#sync-or-reset-workshop-notebooks).
-- [Open Phoenix](https://phoenix.np-training.dev/login). Use the workshop sign-in instructions to view the traces and evaluation results.
-
-Use sample shopping requests in the shared workshop. Traces record prompts and tool results.
-
-<img src="presentations/pydata-global-2026/slides/sections/shared/assets/shopping-crew-associate-v4.png" alt="A fox shopper compares two TVs with a robot store associate." width="680">
+- [Notebook guide](presentations/pydata-global-2026/notebooks/README.md)
 
 ## Run locally
 
-From the checkout root, use [uv](https://docs.astral.sh/uv/) to try the saved workshop catalog. This checks a TV search and its product details with zero setup files or API keys.
+Use the full course folder so Jupyter can find the helpers, Skills, and catalog data beside the notebooks. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and open a terminal in the folder containing this README. The launcher selects Python 3.12.
 
-```bash
-uv run --python 3.12 workshop/local.py --check
-```
+1. Check the local catalog. The first run downloads Python packages. A successful check prints a TV search result and its product details.
 
-Start JupyterLab with the same local REST and MCP catalog. Open the URL printed in the terminal.
+   ```bash
+   uv run --python 3.12 workshop/local.py --check
+   ```
 
-```bash
-uv run --python 3.12 workshop/local.py
-```
+2. Copy `.env.example` to `.env.local` in this folder and set `OPENROUTER_API_KEY` to your own key. The live exercises send their prompts and tool results to OpenRouter and use your account’s credits. Use the sample shopper and order data.
 
-For live model calls, copy `.env.example` to `.env` in the repository root and
-set `OPENROUTER_API_KEY`.
+3. Start the course and open the JupyterLab URL printed in your terminal.
 
-### Choose your starting notebook
+   ```bash
+   uv run --python 3.12 workshop/local.py
+   ```
 
-- **Start with Notebook 0** if you’re using Phoenix. Set `PHOENIX_BASE_URL` in
-  `.env` and add `PHOENIX_API_KEY` if your server requires authentication.
-  Notebook 0 checks the catalog, OpenRouter, and a recorded Phoenix trace.
-  After it passes, continue to Notebook 1.
-- **Start with Notebook 1** if you’re working locally without Phoenix. The
-  model calls run live and show answers without trace links.
+4. Open **00_setup.ipynb**. If JupyterLab asks for a kernel, select **Python 3 (ipykernel)**. Choose **Run → Run All Cells**. You should see a TV listing, an agent reply, and a link to that run in your local Phoenix. Continue through **01–05**. Try **05b** for interactive chat or **05c** for the order, avocado, and taco scenarios. **06–07** are optional labs.
 
-Notebook 5’s evaluation experiments also require Phoenix.
+Keep the terminal open while you work. Press Ctrl+C there to stop JupyterLab, Phoenix, and the catalog. Your traces and evaluation grades stay in `.local/phoenix/` inside this course folder. Product search, order lookup, and both MCP tool endpoints use the bundled catalog. The TV and milk listings are saved workshop responses. The avocado, tortilla, and black bean listings use sample prices for the capstone. Try changing a prompt and inspect the tool arguments in Phoenix to see how the agent searched. An unrelated product can return an empty list.
 
-[See the catalog fixture and API](services/ecommerce-demo-api/README.md) · [Workshop outline and source](presentations/pydata-global-2026/) · [Earlier presentations](presentations/README.md)
+[Notebook guide](presentations/pydata-global-2026/notebooks/README.md) · [Catalog fixture and API](services/ecommerce-demo-api/README.md) · [PyData Global 2026 tutorial](https://pretalx.com/pydata-global-2026/talk/3BCZT7/)

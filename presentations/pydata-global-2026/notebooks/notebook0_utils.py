@@ -25,7 +25,7 @@ from google.adk.agents import Agent
 from google.adk.models.lite_llm import LiteLlm
 from google.genai.types import GenerateContentConfig
 from workshop.runtime import RunResult, run_agent as _run_agent, setup_workshop
-from workshop.tools import ORDER_API_BASE_URL
+from workshop.environment import get_catalog_base_url
 
 
 _TRACE_NAME = "notebook0-setup-check"
@@ -59,19 +59,32 @@ class CatalogService:
                 raise ValueError("empty catalog result")
             return products
         except (httpx.HTTPError, KeyError, TypeError, ValueError):
-            raise RuntimeError("The catalog check failed. Ask the instructor to check the teaching API.") from None
+            raise RuntimeError(
+                "The catalog check failed. For local study, start "
+                "`uv run --python 3.12 workshop/local.py`; on the Hub, "
+                "rerun Notebook 0 after checking the workshop connection."
+            ) from None
 
 
 def get_openrouter_model() -> LiteLlm:
     """Load existing settings, enable Phoenix, and reuse the OpenRouter model."""
     runtime = setup_workshop(_TRACE_NAME)
     if not isinstance(runtime.model, LiteLlm) or not runtime.model.model.startswith("openrouter/"):
-        raise RuntimeError("Ask the instructor to check the workshop's OpenRouter model setting.")
+        raise RuntimeError(
+            "The configured model is not an OpenRouter model. Set "
+            "OPENROUTER_MODEL in .env.local or use the prepared Hub settings."
+        )
     return runtime.model
 
 
 def get_catalog_service() -> CatalogService:
-    return CatalogService(os.getenv("ORDER_API_BASE_URL", ORDER_API_BASE_URL))
+    try:
+        return CatalogService(get_catalog_base_url())
+    except RuntimeError as error:
+        raise RuntimeError(
+            f"{error} For local study, use `uv run --python 3.12 workshop/local.py`; "
+            "on the Hub, use the prepared workshop kernel."
+        ) from None
 
 
 async def run_agent(agent: Agent, prompt: str) -> RunResult:
@@ -81,7 +94,10 @@ async def run_agent(agent: Agent, prompt: str) -> RunResult:
         async with asyncio.timeout(45):
             return await _run_agent(agent, prompt, trace_name=_TRACE_NAME)
     except Exception:
-        raise RuntimeError("The agent call failed. Ask the instructor to check the OpenRouter connection.") from None
+        raise RuntimeError(
+            "The agent call failed. Check OPENROUTER_API_KEY in .env.local and "
+            "ensure the local launcher or prepared Hub connection is running."
+        ) from None
 
 
 def confirm_setup(products: list[Product], result: RunResult) -> None:
@@ -90,7 +106,10 @@ def confirm_setup(products: list[Product], result: RunResult) -> None:
         raise RuntimeError("Complete the catalog and agent cells before the final check.")
     trace_id = result.trace_url.rsplit("/", 1)[-1]
     if re.fullmatch(r"[0-9a-f]{32}", trace_id) is None:
-        raise RuntimeError("A setup trace was not returned. Ask the instructor to check Phoenix.")
+        raise RuntimeError(
+            "A setup trace was not returned. Ensure the local launcher or the "
+            "prepared Hub Phoenix connection is running, then rerun the agent cell."
+        )
     runtime = setup_workshop(_TRACE_NAME)
     collector = os.environ["PHOENIX_COLLECTOR_ENDPOINT"].rstrip("/").removesuffix("/v1/traces")
     headers = {"Authorization": f"Bearer {os.environ['PHOENIX_API_KEY']}"} if os.getenv("PHOENIX_API_KEY") else {}
@@ -112,4 +131,7 @@ def confirm_setup(products: list[Product], result: RunResult) -> None:
                 sleep(2)
     except (httpx.HTTPError, KeyError, TypeError, ValueError):
         pass
-    raise RuntimeError("Phoenix has not confirmed this model trace. Ask the instructor to check tracing.") from None
+    raise RuntimeError(
+        "Phoenix has not confirmed this model trace. Ensure the local launcher "
+        "or the prepared Hub Phoenix connection is running, then rerun Notebook 0."
+    ) from None

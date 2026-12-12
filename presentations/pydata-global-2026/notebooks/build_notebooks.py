@@ -9,12 +9,14 @@ from __future__ import annotations
 import argparse
 from base64 import b64encode
 from pathlib import Path
+import re
 from textwrap import wrap
 
 import nbformat as nbf
 
 
 HERE = Path(__file__).resolve().parent
+_PHOENIX_LINK = re.compile(r"\s*\[[^\]]+\]\(https://phoenix\.np-training\.dev/[^)]+\)")
 
 
 def md(text: str) -> nbf.NotebookNode:
@@ -38,6 +40,13 @@ def with_images(source: str, *filenames: str) -> nbf.NotebookNode:
 
 def code(text: str) -> nbf.NotebookNode:
     return nbf.v4.new_code_cell(text.strip())
+
+
+def _remove_historical_phoenix_links(notebook: nbf.NotebookNode) -> None:
+    """Keep attached historical screenshots, but remove stale live URLs."""
+    for cell in notebook.cells:
+        if cell.cell_type == "markdown":
+            cell.source = _PHOENIX_LINK.sub("", cell.source)
 
 
 BOOTSTRAP = r'''
@@ -74,12 +83,11 @@ def notebook_01() -> nbf.NotebookNode:
 
 A shopper asks, “What does 4K mean?” Then comes “How does that compare with 1080p?” Try the follow-up twice and see what the model has to go on.
 
-Complete Notebook 0 first if you’re on the workshop Hub or have configured
-Phoenix locally. For local self-study without Phoenix, set `OPENROUTER_API_KEY`,
-launch JupyterLab with the local launcher, and start here.
+Complete Notebook 0 first. The local launcher and the prepared workshop Hub
+both provide live OpenRouter calls and loopback or hosted Phoenix tracing.
 
-Run the cells in order for live answers. When tracing is off, use the saved
-screenshots to see what the Phoenix traces look like.
+Run the cells in order for live answers. The attached screenshots preserve a
+historical trace view while each run produces its own Phoenix link.
 [Local setup](../../../README.md#run-locally)
 
 ## What you’ll learn
@@ -146,7 +154,7 @@ show_direct_model_result(first, "Open the initial request in Phoenix")
         nbf.v4.new_markdown_cell(
             """### The initial request in Phoenix
 
-In the December 6, 2026 Hub rehearsal, the first call used **25 input tokens** and **115 output tokens**. Phoenix estimated **$0.0002** for the call. [Open the rehearsal trace](https://phoenix.np-training.dev/redirects/traces/4d4e056ff9c666293647c5882008040b)
+In the December 6, 2026 Hub rehearsal, the first call used **25 input tokens** and **115 output tokens**. Phoenix estimated **$0.0002** for the call. The screenshots below preserve that historical trace view.
 
 ![Phoenix Messages view showing the system instruction, the question about 4K, and the model’s answer.](attachment:01-phoenix-initial-request-messages-20261206.jpg)
 
@@ -233,7 +241,7 @@ Both answers might mention 4K. The traces show what each request actually includ
 
 This is the **Messages** view for the follow-up with history from the same Hub rehearsal. Look for the assistant’s earlier answer between the two user messages.
 
-This call used **157 input tokens** and **241 output tokens**. Phoenix estimated **$0.0004** for the call. Open **Attributes** to see the model and why it stopped. [Open this trace in Phoenix](https://phoenix.np-training.dev/redirects/traces/89d7d222e82e51a284675842f7a47dfd)
+This call used **157 input tokens** and **241 output tokens**. Phoenix estimated **$0.0004** for the call. Open **Attributes** in the saved screenshot to see the model and why it stopped.
 
 ![Phoenix Messages view showing the request settings, four input messages, and the assistant’s 4K and 1080p comparison.](attachment:01-phoenix-follow-up-with-history-metadata-messages-20261206.jpg)""",
             attachments={trace_image.name: {"image/jpeg": b64encode(trace_image.read_bytes()).decode("ascii")}},
@@ -281,7 +289,7 @@ A shopper is looking for a 55-inch 4K TV under $400. “Can you find me two good
 
 Give the agent two catalog tools so it can search for TVs. Then ask it to compare the shortlist and recommend one.
 
-Run the cells in order on the workshop Hub. Each request gives you a reply and a link to its Phoenix trace.
+Run the cells in order in the local launcher or the workshop Hub. Each request gives you a live reply and a link to its Phoenix trace.
 
 ## What you’ll learn
 
@@ -383,7 +391,7 @@ Take a product ID straight from the tool response already recorded in this turn.
 
 These screenshots follow one search from the December 6 Hub rehearsal.
 
-**1. What the model receives.** In the first `call_llm` span, choose **Input → Tools**. Search requires a string called `query`. The details tool requires a string called `product_id`. [Open the model span](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/185fedaa763421f00765c05080720935?timeRangeKey=7d&selectedSpanNodeId=U3Bhbjo3NDg%3D)
+**1. What the model receives.** In the first `call_llm` span, choose **Input → Tools**. Search requires a string called `query`. The details tool requires a string called `product_id`. The saved screenshot shows these definitions.
 
 ![Phoenix tool definition for search_products, showing its description and required string argument query.](attachment:02-phoenix-search-definition.jpg)
 
@@ -393,7 +401,7 @@ These screenshots follow one search from the December 6 Hub rehearsal.
 
 ![Phoenix model output showing one search_products tool call and its 55-inch 4K TV query.](attachment:02-phoenix-model-tool-call.jpg)
 
-**3. What the tool returns.** The matching call ID appears in **Output** on `execute_tool search_products`. This excerpt folds the first three records to show the shortlisted Samsung and its `product_id`, `18211860309`. [Open the tool span](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/185fedaa763421f00765c05080720935?timeRangeKey=7d&selectedSpanNodeId=U3Bhbjo3NDc%3D)
+**3. What the tool returns.** The matching call ID appears in **Output** on `execute_tool search_products`. This excerpt folds the first three records to show the shortlisted Samsung and its `product_id`, `18211860309`, as shown in the saved screenshot.
 
 ![Phoenix tool output showing the matching call ID, the search response, and Samsung product ID 18211860309.](attachment:02-phoenix-search-result.jpg)""",
             "02-phoenix-search-definition.jpg",
@@ -418,7 +426,7 @@ Keep the same runner and session ID so the agent knows which two TVs the shopper
         with_images(
             """### The comparison in Phoenix
 
-**1. The shortlist the model received.** In the first `call_llm` span, open **Input → Messages**. The earlier reply lists the Samsung U8000H (`18211860309`) and the onn 55S4V1 (`16112057713`). Each ID appears at the end of its product link. [Open the first model span](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/a69e28f0e40046b6424beb725698be6e?timeRangeKey=7d&selectedSpanNodeId=U3Bhbjo3NTY%3D)
+**1. The shortlist the model received.** In the first `call_llm` span, open **Input → Messages**. The earlier reply lists the Samsung U8000H (`18211860309`) and the onn 55S4V1 (`16112057713`). Each ID appears at the end of its product link, as shown in the saved screenshot.
 
 ![Phoenix model input showing the previous shortlist with Samsung product ID 18211860309 and onn product ID 16112057713 at the ends of their product links.](attachment:02-phoenix-comparison-shortlist.jpg)
 
@@ -426,7 +434,7 @@ Keep the same runner and session ID so the agent knows which two TVs the shopper
 
 ![Phoenix model output showing two get_product_details calls with product IDs 18211860309 and 16112057713.](attachment:02-phoenix-comparison-calls.jpg)
 
-**3. The records the model received.** Open the next `call_llm` span and expand both `tool: get_product_details` cards in **Input → Messages**. Match each result to its request by call ID. The excerpts show the start of each record, including price, stock, and seller. [Open the next model span](https://phoenix.np-training.dev/projects/UHJvamVjdDo3/traces/a69e28f0e40046b6424beb725698be6e?timeRangeKey=7d&selectedSpanNodeId=U3Bhbjo3NTc%3D)
+**3. The records the model received.** Open the next `call_llm` span and expand both `tool: get_product_details` cards in **Input → Messages**. Match each result to its request by call ID. The excerpts show the start of each record, including price, stock, and seller, as shown in the saved screenshot.
 
 ![The next model input showing the Samsung detail result with its matching call ID, product ID 18211860309, price 298 USD, and in-stock status.](attachment:02-phoenix-comparison-samsung-result.jpg)
 
@@ -470,7 +478,7 @@ def notebook_03() -> nbf.NotebookNode:
 
 In Notebook 2, our shopping agent used Python functions to find and compare TVs. Now we’ll give it access to the same kind of catalog tools through MCP and add a reusable product-research Skill.
 
-Run the cells in order in the workshop Hub to get your own answers and trace links.
+Run the cells in order in the local launcher or the workshop Hub to get your own answers and trace links.
 
 ## What you’ll learn
 
@@ -589,8 +597,8 @@ Both agents looked up details for two TVs. The Python path searched twice and th
 
 | Tool path | Searches | Detail calls | Total tokens | Elapsed | Trace |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Python | 2 | 2 | 14,932 | 16.04 s | [Open the Python trace](https://phoenix.np-training.dev/redirects/traces/9599d49a666442adebed4a58793db917) |
-| MCP | 1 | 2 | 21,743 | 6.82 s | [Open the MCP trace](https://phoenix.np-training.dev/redirects/traces/0f88f4f9c3e195cb2dd5051b2052d567) |
+| Python | 2 | 2 | 14,932 | 16.04 s | Historical screenshot |
+| MCP | 1 | 2 | 21,743 | 6.82 s | Historical screenshot |
 
 #### Why the token counts differ
 
@@ -602,7 +610,7 @@ The largest difference came from what went back into the model after the tools r
 
 MCP servers can return both forms for compatibility with older clients. The workshop uses ADK 2.15.1, which forwards both fields to the model. The after-tool callback keeps the structured data our product cards and evaluator read and drops a text block only when it repeats that data. Errors and distinct content pass through. [Callback source](pydata_course/mcp_results.py) · [ADK PR #8550 proposes built-in handling](https://github.com/google/adk-python/pull/8550) · [MCP tool results](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content)
 
-Applying the callback to the same three reference results reduced the tool payload from about **46 KB to 22 KB**. A new live run of the TV request sent one copy of each result to the model and used **10,934 total tokens**. [Open the new MCP trace](https://phoenix.np-training.dev/redirects/traces/e55d5491aa8a6f711a43f2c96bd37fc1)"""),
+Applying the callback to the same three reference results reduced the tool payload from about **46 KB to 22 KB**. A new live run of the TV request sent one copy of each result to the model and used **10,934 total tokens**, as shown in the saved screenshot."""),
         md("""<a id="skill"></a>
 ## Add the product-research Skill
 
@@ -790,7 +798,7 @@ A shopper says, “I like Oatly oat-based milk.” On a later visit they ask for
 
 <img src="assets/04-memory-comparison.webp" width="700" alt="The fox asks for plant-based milk in both panels. The robot checks an empty memory box on the left and lifts a saved Oatly card on the right.">
 
-Run Notebook 0 first, then run these cells in order on the workshop Hub. We’ll add memory to the shopping agent from Notebook 3.
+Run Notebook 0 first, then run these cells in order in the local launcher or the workshop Hub. We’ll add memory to the shopping agent from Notebook 3.
 
 ## What you’ll learn
 
@@ -1004,7 +1012,7 @@ def notebook_05() -> nbf.NotebookNode:
 
 <img src="../slides/sections/part4/assets/agent-judge-natural-arms-v3.png" width="700" alt="The shopping agent presents two TVs while a robot judge checks its work against a checklist.">
 
-Run Notebook 0 first, then run these cells in order on the workshop Hub. Phoenix saves grades for TV research, order lookup, a returning shopper, and two requests outside the store’s scope.
+Run Notebook 0 first, then run these cells in order in the local launcher or the workshop Hub. Phoenix saves grades for TV research, order lookup, a returning shopper, and two requests outside the store’s scope.
 
 ## What you’ll learn
 
@@ -1380,6 +1388,42 @@ Next, open [Notebook 5c · Shopping agent scenarios](05c_shopping_agent_scenario
                         "text/markdown": "*Saved workshop rehearsal. Run the cell to create your own experiment.*",
                     }))
 
+    return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
+
+
+def notebook_shopping_chat() -> nbf.NotebookNode:
+    cells = [
+        md("""# Try the shopping agent
+
+Run the first cell to open a live chat with the agent from Notebooks 4 and 5, with the recipe Skill enabled. Choose a starter or type your own message. Use demo orders and sample shopper preferences in the workshop.
+
+After **Find TVs**, ask which TV the agent would pick for a bright room. For **Shop for tacos**, look for catalog listings grouped by ingredient. In the local launcher or prepared workshop Hub, each reply links to its Phoenix trace.
+
+To try memory, say “I like Oatly oat milk.” Choose **Save visit & start new chat**, then ask “Find plant-based milk.” The notebook keeps the saved visit until you rerun the launch cell or restart the kernel.
+"""),
+        code('''
+from pydata_course.live import load_workshop_settings
+
+runtime, _ = load_workshop_settings("pydata_shopping_chat")
+
+from pydata_course.shopping_agent import build_shopping_agent
+from pydata_course.shopping_chat import open_shopping_chat
+
+agent, catalog = build_shopping_agent(runtime.model, include_recipe=True)
+shopping_chat = await open_shopping_chat(runtime, agent, catalog)
+'''),
+        md("""## Inspect the code
+
+Run this optional cell to see the shared agent builder and the chat widget class. [Chat module](pydata_course/shopping_chat.py)
+"""),
+        code('''
+from workshop import show_source
+from pydata_course.shopping_chat import ShoppingChat
+
+show_source(build_shopping_agent)
+show_source(ShoppingChat)
+'''),
+    ]
     return nbf.v4.new_notebook(cells=cells, metadata={"language_info": {"name": "python"}})
 
 
@@ -1968,6 +2012,7 @@ NOTEBOOKS = {
     "03_mcp_skills.ipynb": notebook_03,
     "04_memory.ipynb": notebook_04,
     "05_evaluate.ipynb": notebook_05,
+    "05b_shopping_chat.ipynb": notebook_shopping_chat,
     "05c_shopping_agent_scenarios.ipynb": notebook_shopping_scenarios,
     "06_optional_agent_designs.ipynb": notebook_06,
     "07_optional_adk_callbacks.ipynb": notebook_07,
@@ -1979,6 +2024,7 @@ def build(notebook_name: str | None = None) -> None:
     for filename in filenames:
         path = HERE / filename
         notebook = NOTEBOOKS[filename]()
+        _remove_historical_phoenix_links(notebook)
         notebook["metadata"]["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
         nbf.write(notebook, path)
         print(path)

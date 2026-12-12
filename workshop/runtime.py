@@ -15,13 +15,20 @@ from uuid import uuid4
 from google.adk.runners import InMemoryRunner
 from google.adk.models.base_llm import BaseLlm
 
-from .environment import EnvironmentStatus, load_workshop_env
+from .environment import (
+    EnvironmentStatus,
+    MissingWorkshopEnvironment,
+    is_hosted_workshop,
+    is_loopback_url,
+    load_workshop_env,
+)
 from .models import DEFAULT_MODEL, create_model
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 MODEL = DEFAULT_MODEL
 DEFAULT_PHOENIX_URL = "https://phoenix.np-training.dev"
+DEFAULT_LOCAL_PHOENIX_URL = "http://127.0.0.1:6006"
 
 
 @dataclass
@@ -56,6 +63,35 @@ def _quiet_teaching_warnings() -> None:
     warnings.filterwarnings("ignore", category=UserWarning, module=r"google\..*")
 
 
+def _local_phoenix_url() -> str:
+    """Resolve a loopback Phoenix viewer URL and reject remote overrides."""
+
+    candidate = (
+        os.getenv("PYDATA_LOCAL_PHOENIX_URL", "").strip()
+        or os.getenv("PHOENIX_BASE_URL", "").strip()
+        or DEFAULT_LOCAL_PHOENIX_URL
+    ).rstrip("/")
+    if not is_loopback_url(candidate):
+        raise ValueError(
+            "Local mode refuses a remote Phoenix endpoint. Start the local "
+            "launcher or set PYDATA_LOCAL_PHOENIX_URL to a loopback URL "
+            "such as http://127.0.0.1:6006."
+        )
+    return candidate
+
+
+def _require_loopback_url(name: str, value: str) -> None:
+    """Reject a stale hosted service route in local kernel mode."""
+
+    if not is_loopback_url(value):
+        if not value:
+            raise ValueError(f"Local mode requires {name} to be a loopback HTTP URL.")
+        raise ValueError(
+            f"Local mode refuses the remote {name}={value!r}. "
+            "Start workshop/local.py so the notebook gets loopback service URLs."
+        )
+
+
 def setup_workshop(app_name: str) -> WorkshopRuntime:
     """Load model settings and configure tracing once for this kernel."""
 
@@ -65,15 +101,42 @@ def setup_workshop(app_name: str) -> WorkshopRuntime:
 
     _quiet_teaching_warnings()
     local_mode = os.getenv("PYDATA_LOCAL_MODE") == "1"
-    required = ("OPENROUTER_API_KEY",) if local_mode else ("OPENROUTER_API_KEY", "PHOENIX_API_KEY")
-    environment = load_workshop_env(repository_root=REPOSITORY_ROOT, required=required)
+    if not local_mode and not is_hosted_workshop():
+        raise MissingWorkshopEnvironment(
+            "This notebook is not connected to a configured workshop environment. "
+            "For local self-study, run `uv run --python 3.12 workshop/local.py` "
+            "with your own key in `.env.local`; Hub kernels provide JUPYTERHUB_USER."
+        )
+
+    required = (
+        ("OPENROUTER_API_KEY",)
+        if local_mode
+        else ("OPENROUTER_API_KEY", "PHOENIX_API_KEY")
+    )
+    environment = load_workshop_env(
+        repository_root=REPOSITORY_ROOT,
+        required=required,
+        local_only=local_mode,
+    )
     project_name = os.getenv("JUPYTERHUB_USER") or getuser()
-    base = os.getenv("PHOENIX_BASE_URL", "").strip().rstrip("/")
-    explicit_collector = os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "").strip()
     tracer_provider = None
     viewer = None
 
-    if base or explicit_collector or not local_mode:
+    if local_mode:
+        # Local mode is intentionally immune to stale hosted values inherited
+        # from a shell, a copied `.env`, or a parent Jupyter process.  The
+        # launcher supplies a dynamic loopback URL; direct local setup uses
+        # the conventional Phoenix port.
+        base = _local_phoenix_url()
+        collector = f"{base}/v1/traces"
+        viewer = base
+        os.environ.pop("PHOENIX_API_KEY", None)
+        for name in ("ORDER_API_BASE_URL", "MCP_ENDPOINT", "MCP_CODE_ENDPOINT"):
+            if value := os.getenv(name, "").strip():
+                _require_loopback_url(name, value)
+    else:
+        base = os.getenv("PHOENIX_BASE_URL", "").strip().rstrip("/")
+        explicit_collector = os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "").strip()
         collector = explicit_collector or f"{base or DEFAULT_PHOENIX_URL}/v1/traces"
         if "app.phoenix.arize.com" in collector:
             raise ValueError(
@@ -81,23 +144,26 @@ def setup_workshop(app_name: str) -> WorkshopRuntime:
                 "Update PHOENIX_BASE_URL and PHOENIX_COLLECTOR_ENDPOINT using .env.example."
             )
         viewer = os.getenv("PHOENIX_UI_URL", "").strip() or base or collector.removesuffix("/v1/traces").rstrip("/")
-        os.environ["PHOENIX_PROJECT_NAME"] = project_name
-        os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = collector
 
-        from openinference.instrumentation.google_adk import GoogleADKInstrumentor
-        from phoenix.otel import register
+    os.environ["PHOENIX_PROJECT_NAME"] = project_name
+    os.environ["PHOENIX_COLLECTOR_ENDPOINT"] = collector
+    os.environ["PHOENIX_BASE_URL"] = viewer
+    os.environ["PHOENIX_UI_URL"] = viewer
 
-        tracer_provider = register(
-            endpoint=collector,
-            api_key=os.getenv("PHOENIX_API_KEY") or None,
-            project_name=project_name,
-            batch=True,
-            protocol="http/protobuf",
-            verbose=False,
-        )
-        # ADK's instrumentor already records model calls. Adding the LiteLLM
-        # instrumentor here would emit each request twice.
-        GoogleADKInstrumentor().instrument(tracer_provider=tracer_provider)
+    from openinference.instrumentation.google_adk import GoogleADKInstrumentor
+    from phoenix.otel import register
+
+    tracer_provider = register(
+        endpoint=collector,
+        api_key=None if local_mode else os.getenv("PHOENIX_API_KEY") or None,
+        project_name=project_name,
+        batch=True,
+        protocol="http/protobuf",
+        verbose=False,
+    )
+    # ADK's instrumentor already records model calls. Adding the LiteLLM
+    # instrumentor here would emit each request twice.
+    GoogleADKInstrumentor().instrument(tracer_provider=tracer_provider)
 
     _runtime_state = WorkshopRuntime(
         app_name=app_name,

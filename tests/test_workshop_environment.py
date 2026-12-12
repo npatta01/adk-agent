@@ -46,6 +46,73 @@ def test_env_candidates_end_with_hosted_jupyter_fallback(tmp_path):
     assert len(candidates) == len(set(candidates))
 
 
+def test_local_environment_candidates_never_include_shared_or_parent_env(tmp_path):
+    from workshop.environment import env_candidates
+
+    repository = tmp_path / "repo"
+    candidates = env_candidates(
+        repository_root=repository,
+        cwd=repository / "notebooks",
+        home=tmp_path / "home",
+        shared_env=tmp_path / "shared.env",
+        local_only=True,
+    )
+
+    assert candidates == (repository / ".env.local", repository / "notebooks" / ".env.local")
+    assert all(path.name == ".env.local" for path in candidates)
+
+
+def test_local_environment_loads_only_local_file(tmp_path, monkeypatch):
+    from workshop.environment import load_workshop_env
+
+    repository = tmp_path / "repo"
+    repository.mkdir()
+    (repository / ".env").write_text("OPENROUTER_API_KEY=hosted-key\n", encoding="utf-8")
+    (repository / ".env.local").write_text("OPENROUTER_API_KEY=local-key\n", encoding="utf-8")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+
+    status = load_workshop_env(
+        repository_root=repository,
+        cwd=repository,
+        shared_env=tmp_path / "shared.env",
+        local_only=True,
+    )
+
+    assert status.selected_path == repository / ".env.local"
+    assert status.values == {"OPENROUTER_API_KEY": "local-key"}
+
+
+def test_unmarked_jupyterhub_user_is_not_hosted_mode(monkeypatch):
+    from workshop.environment import is_hosted_workshop
+
+    monkeypatch.setenv("JUPYTERHUB_USER", "unrelated-user")
+    monkeypatch.delenv("JUPYTERHUB_SERVICE_PREFIX", raising=False)
+    monkeypatch.delenv("PYDATA_HUB_MODE", raising=False)
+    monkeypatch.delenv("WORKSHOP_HOSTED_MODE", raising=False)
+
+    assert is_hosted_workshop() is False
+
+
+def test_explicit_loopback_catalog_wins_over_hosted_flags(monkeypatch):
+    from workshop.environment import get_catalog_base_url
+
+    monkeypatch.setenv("PYDATA_LOCAL_MODE", "1")
+    monkeypatch.setenv("PYDATA_HUB_MODE", "1")
+    monkeypatch.setenv("ORDER_API_BASE_URL", "http://127.0.0.1:46108")
+
+    assert get_catalog_base_url() == "http://127.0.0.1:46108"
+
+
+def test_local_catalog_refuses_stale_remote_url(monkeypatch):
+    from workshop.environment import get_catalog_base_url
+
+    monkeypatch.setenv("PYDATA_LOCAL_MODE", "1")
+    monkeypatch.setenv("ORDER_API_BASE_URL", "https://workshop.example")
+
+    with pytest.raises(RuntimeError, match="remote ORDER_API_BASE_URL"):
+        get_catalog_base_url()
+
+
 def test_load_workshop_env_uses_first_file_without_overriding_kernel(
     tmp_path, monkeypatch
 ):

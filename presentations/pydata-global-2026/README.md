@@ -7,8 +7,7 @@ redirect_from:
 
 # PyData Global 2026 · Personalized shopping agent
 
-Start with Notebook 0 on the workshop Hub. If you’re working locally, choose your
-starting notebook based on whether you’ve configured Phoenix.
+Follow the [local setup guide](../../README.md#run-locally), then open Notebook 0 to check your catalog, model, and Phoenix trace.
 [Notebook guide](notebooks/README.md#choose-your-starting-notebook) · [Workshop deck](slides/pydata-shopping-agent.html#opening-title)
 
 You’ll build a shopping agent with Python tools, connect it to MCP, add instructions through a Skill, save a shopper preference, and grade the agent’s behavior in Phoenix. The first six notebooks are the guided workshop. Two optional labs cover order discovery, MCP Code Mode, specialist subagents, and ADK callbacks.

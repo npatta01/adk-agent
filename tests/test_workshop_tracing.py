@@ -20,6 +20,7 @@ def test_one_model_request_is_counted_once_in_the_workshop_trace(monkeypatch):
     monkeypatch.setattr(runtime, "_runtime_state", None)
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setenv("PHOENIX_API_KEY", "test-member-key")
+    monkeypatch.setenv("PYDATA_HUB_MODE", "1")
 
     async def complete(**kwargs):
         return litellm.ModelResponse(

@@ -23,7 +23,7 @@ This repository teaches Python developers to build, trace, and evaluate a person
 ## Runtime and evidence
 
 - Use Python 3.12. The hosted Hub supplies dependencies and configuration. Keep installs out of attendee cells and preserve the shared environment loader, including its `/etc/skel/.env` fallback.
-- Run hosted workshop exercises live. For self-study, use the [local launcher](README.md#run-locally) with the recorded catalog. Live model calls and Phoenix use the optional root `.env`.
+- Run hosted workshop exercises live. For self-study, use the [local launcher](README.md#run-locally) with the recorded catalog. The local launcher starts Phoenix on loopback. Attendees supply their own OpenRouter key for live model calls.
 - Use sample shopper requests and synthetic order data in shared traces and screenshots. Keep plaintext credentials in the environment and out of notebooks, outputs, and Git.
 - Label live runs, historical captures, and constructed examples clearly. Link to the exact Phoenix trace when verified. Report model and tool calls, tokens, and latency from observed evidence, with the measurement scope.
 - For comparisons, hold the shopper request, model, and base instructions steady. Explain what each design puts in model context and which trade-offs the results show.
